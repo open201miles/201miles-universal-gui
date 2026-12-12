@@ -1,0 +1,162 @@
+// Optional native menu entry "Werkzeuge -> Lokales Werkzeug öffnen".
+//
+// The program is named in a user-local file; the shell knows nothing about its purpose.
+// Nothing here is reachable from a webview: no command, no capability, no event. The menu
+// handler calls `open` directly, and neither the path nor the outcome is handed to any window.
+use std::fs::File;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use tauri::{AppHandle, Manager};
+
+const FILE_NAME: &str = "local-tool.json";
+const MAX_BYTES: u64 = 4096;
+
+// Pure check of the file content. Anything but `{"program": "<absolute path of an existing file>"}`
+// counts as "not set up".
+fn check(bytes: &[u8]) -> Result<PathBuf, &'static str> {
+    if bytes.len() as u64 > MAX_BYTES {
+        return Err("file too large");
+    }
+    let value: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| "not JSON")?;
+    let object = value.as_object().filter(|o| o.len() == 1).ok_or("not an object with exactly one key")?;
+    let text = object.get("program").and_then(|v| v.as_str()).ok_or("no program text")?;
+    if text.is_empty() || text.contains('\0') {
+        return Err("empty program text");
+    }
+    let path = Path::new(text);
+    if !path.is_absolute() {
+        return Err("program path is not absolute");
+    }
+    if !std::fs::metadata(path).is_ok_and(|m| m.is_file()) {
+        return Err("program is not an existing file");
+    }
+    Ok(path.to_path_buf())
+}
+
+fn program(config_dir: &Path) -> Result<PathBuf, &'static str> {
+    let file = File::open(config_dir.join(FILE_NAME)).map_err(|_| "file not readable")?;
+    let mut bytes = Vec::new();
+    file.take(MAX_BYTES + 1).read_to_end(&mut bytes).map_err(|_| "file not readable")?;
+    check(&bytes)
+}
+
+fn config_dir(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok()
+}
+
+/// True when the file is valid right now; decides whether the menu entry exists at all.
+pub fn configured(app: &AppHandle) -> bool {
+    config_dir(app).is_some_and(|dir| program(&dir).is_ok())
+}
+
+/// Re-reads and re-checks the file, then starts the program without arguments. Failure only
+/// prints one line to stderr.
+pub fn open(app: &AppHandle) {
+    if let Err(reason) = launch(app) {
+        eprintln!("local tool not started: {reason}");
+    }
+}
+
+fn launch(app: &AppHandle) -> Result<(), String> {
+    let dir = config_dir(app).ok_or("no config directory")?;
+    let path = program(&dir)?;
+    let mut command = Command::new(&path);
+    command
+        .current_dir(path.parent().ok_or("program has no folder")?)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW: no console flash for .bat/.cmd
+    }
+    let mut child = command.spawn().map_err(|err| err.to_string())?;
+    // Do not wait for the program, but reap it so it does not linger as a zombie.
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn exe() -> PathBuf {
+        std::env::current_exe().unwrap()
+    }
+
+    fn scratch(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("local-tool-test-{}-{name}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn accepts_existing_absolute_file() {
+        let bytes = json!({"program": exe()}).to_string();
+        assert_eq!(check(bytes.as_bytes()), Ok(exe()));
+    }
+
+    #[test]
+    fn rejects_oversized_file() {
+        let padding = " ".repeat(MAX_BYTES as usize);
+        let bytes = format!("{}{padding}", json!({"program": exe()}));
+        assert_eq!(check(bytes.as_bytes()), Err("file too large"));
+    }
+
+    #[test]
+    fn rejects_non_json_and_non_objects() {
+        assert_eq!(check(b"program = x"), Err("not JSON"));
+        assert!(check(b"").is_err());
+        assert!(check(json!([exe()]).to_string().as_bytes()).is_err());
+        assert!(check(json!("x").to_string().as_bytes()).is_err());
+    }
+
+    #[test]
+    fn rejects_extra_or_wrong_keys() {
+        let extra = json!({"program": exe(), "args": ["x"]}).to_string();
+        assert!(check(extra.as_bytes()).is_err());
+        assert!(check(json!({"prog": exe()}).to_string().as_bytes()).is_err());
+        assert!(check(json!({"program": 7}).to_string().as_bytes()).is_err());
+    }
+
+    #[test]
+    fn rejects_empty_text_and_nul() {
+        assert_eq!(check(json!({"program": ""}).to_string().as_bytes()), Err("empty program text"));
+        let with_nul = json!({"program": format!("{}\0", exe().display())}).to_string();
+        assert_eq!(check(with_nul.as_bytes()), Err("empty program text"));
+    }
+
+    #[test]
+    fn rejects_relative_path() {
+        let name = exe().file_name().unwrap().to_str().unwrap().to_owned();
+        let bytes = json!({"program": name}).to_string();
+        assert_eq!(check(bytes.as_bytes()), Err("program path is not absolute"));
+    }
+
+    #[test]
+    fn rejects_folder_and_missing_file() {
+        let dir = scratch("folder");
+        let folder = json!({"program": &dir}).to_string();
+        assert_eq!(check(folder.as_bytes()), Err("program is not an existing file"));
+        let missing = json!({"program": dir.join("missing")}).to_string();
+        assert_eq!(check(missing.as_bytes()), Err("program is not an existing file"));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn reads_the_file_from_the_config_directory() {
+        let dir = scratch("read");
+        assert_eq!(program(&dir), Err("file not readable"));
+        std::fs::write(dir.join(FILE_NAME), json!({"program": exe()}).to_string()).unwrap();
+        assert_eq!(program(&dir), Ok(exe()));
+        std::fs::write(dir.join(FILE_NAME), " ".repeat(MAX_BYTES as usize + 1)).unwrap();
+        assert_eq!(program(&dir), Err("file too large"));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}

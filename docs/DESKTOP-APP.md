@@ -48,10 +48,62 @@ behauptet weder `instance_verified` noch einen Backendstart. Die Herkunftsanzeig
 der gemeinsamen GUI bleibt für den nativen Datenquellennachweis maßgeblich.
 
 Die Windowsbinary verwendet auch im Debugbau das GUI-Subsystem. Der Rust-Kern
-startet keine Git-, Konsolen-, Backend- oder Workerprozesse. Die Webview verwendet
+startet keine Git-, Konsolen-, Backend- oder Workerprozesse; die einzige Ausnahme
+ist der optionale Menüpunkt `Werkzeuge → Lokales Werkzeug öffnen` (nächster
+Abschnitt). Die Webview verwendet
 die Rendererprozesse ihrer Plattformruntime; diese sind von den persistenten
 Backendjobs getrennt. Der CI-Bau prüft das GUI-Subsystem zusätzlich direkt im
 erzeugten PE-Header.
+
+## Optionaler Menüpunkt „Lokales Werkzeug öffnen“
+
+Wer neben der GUI ein eigenes lokales Programm verwendet, kann es aus der
+Desktop-App starten. Die Shell kennt weder dessen Zweck noch dessen Inhalt; sie
+startet nur die Datei, die der Nutzer selbst benannt hat.
+
+Der Nutzer legt dazu die Datei `local-tool.json` im App-Konfigurationsordner an
+(Tauri `app_config_dir`, also der Konfigurationsordner des Betriebssystems
+unterhalb der App-ID `ai.ellmos.system-gui.desktop`). Der Inhalt hat genau diese Form:
+
+```json
+{"program": "/opt/example/tool"}
+```
+
+Unter Windows steht der Pfad mit doppelten Backslashes, etwa
+`"C:\\Example\\tool.exe"`. Die Datei gilt nur dann als eingerichtet, wenn sie
+höchstens 4 KiB groß ist, ein JSON-Objekt mit genau dem einen Schlüssel `program`
+enthält und dessen Wert ein nicht leerer, absoluter Pfad ohne NUL-Zeichen ist, der
+auf eine vorhandene reguläre Datei zeigt. Jede andere Datei gilt als „nicht
+eingerichtet“. Weitere Schlüssel, Argumente oder Umgebungsvariablen aus der Datei
+gibt es nicht.
+
+Was die Shell zusagt:
+
+- Das Untermenü `Werkzeuge` mit dem Eintrag `Lokales Werkzeug öffnen` entsteht nur,
+  wenn die Datei beim Start der App gültig ist. Ohne gültige Datei bleibt das Menü
+  unverändert.
+- Beim Klick wird die Datei neu gelesen und neu geprüft. Das Programm startet dann
+  ohne Argumente und ohne Shelltext, mit Standardein- und -ausgabe auf null und dem
+  Ordner des Programms als Arbeitsordner. Die App wartet nicht auf sein Ende.
+- Schlägt Lesen, Prüfen oder Start fehl, geschieht nichts außer einer Zeile auf der
+  Fehlerausgabe. Es gibt keinen Dialog.
+- Der Start ist nur über das native Menü möglich. Es gibt dafür kein
+  `#[tauri::command]`, keine Capability und kein Ereignis an ein Fenster; weder der
+  Pfad noch der Erfolg des Starts erreichen eine Webview. Weder die gebündelte
+  Anschlussseite noch ein angeschlossenes Backend kann den Start auslösen oder das
+  Programm bestimmen. `tests/pb19-tauri-parity.test.mjs` prüft diese Zusage
+  statisch, die Dateiprüfung hat eigene Rust-Unit-Tests (`local_tool::tests`).
+
+Unter Windows startet die Shell das Programm mit `CREATE_NO_WINDOW`, damit bei
+einer `.bat`- oder `.cmd`-Datei kein Konsolenfenster aufblitzt. Rusts
+`std::process::Command` führt solche Dateien derzeit über `cmd.exe` aus; die
+Rust-Dokumentation weist darauf hin, dass dieses Verhalten künftig entfallen kann.
+Eine `.exe` ist daher die robustere Wahl. Der Start einer `.bat` unter Windows ist
+in der CI nicht belegt.
+
+Wer die Datei `local-tool.json` schreiben kann, kann als dieser Nutzer ohnehin
+beliebige Programme starten. Der Menüpunkt erweitert dessen Rechte nicht; er
+verhindert nur, dass eine Webview oder ein Backend das Programm bestimmt.
 
 ## Bauen und native Pakete
 

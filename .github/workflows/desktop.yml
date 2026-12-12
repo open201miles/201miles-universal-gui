@@ -219,6 +219,10 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: src-tauri
         run: cargo test --release --locked desktop_updates::tests
+      - name: Verify local tool file check
+        if: runner.os == 'Linux'
+        working-directory: src-tauri
+        run: cargo test --release --locked local_tool::tests
       - name: Verify Windows GUI subsystem
         if: runner.os == 'Windows'
         shell: python

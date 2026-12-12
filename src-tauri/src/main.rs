@@ -1,6 +1,7 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 mod desktop_updates;
+mod local_tool;
 #[cfg(all(target_os = "macos", feature = "macos-native-smoke"))]
 mod macos_native_smoke;
 
@@ -255,7 +256,15 @@ fn main() {
                 .item(&PredefinedMenuItem::paste(app, Some("Einfügen"))?)
                 .item(&PredefinedMenuItem::select_all(app, Some("Alles auswählen"))?)
                 .build()?;
-            let menu = MenuBuilder::new(app).item(&connection).item(&edit).build()?;
+            let mut menu = MenuBuilder::new(app).item(&connection).item(&edit);
+            // Only with a valid user-local file; otherwise the menu stays exactly as before.
+            if local_tool::configured(app.handle()) {
+                let tools = SubmenuBuilder::new(app, "Werkzeuge")
+                    .text("local-tool", "Lokales Werkzeug öffnen")
+                    .build()?;
+                menu = menu.item(&tools);
+            }
+            let menu = menu.build()?;
             app.set_menu(menu)?;
             app.on_menu_event(|app, event| match event.id().as_ref() {
                 "connection" => {
@@ -275,6 +284,7 @@ fn main() {
                     }
                 }
                 "quit" => app.exit(0),
+                "local-tool" => local_tool::open(app),
                 _ => {}
             });
             // Tauri shortens the exact name "index.html" to a pathless custom URL.

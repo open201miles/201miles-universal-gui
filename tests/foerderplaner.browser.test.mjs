@@ -109,6 +109,7 @@ test('without name recognition the cloud steps stay disabled and the reason is s
     assert.equal(await page.locator('#report-cloud-steps').evaluate(node => node.disabled), true);
     assert.match(await page.locator('#report-mode-cloud-state').innerText(), /gesperrt/i);
     assert.match(await page.locator('#report-mode-local').innerText(), /Modus lokal/);
+    assert.match(await page.locator('#report-confirm-note').innerText(), /Werkzeuge → Lokales Werkzeug öffnen/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
