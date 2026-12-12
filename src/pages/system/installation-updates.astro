@@ -44,7 +44,7 @@ import BachLayout from "../../layouts/BachLayout.astro";
           <h2 id="onboarding-wizard-title">🧭 4-Stufen-Onboarding: Vom Rinnsal über mile200 bis mile201</h2>
           <p class="section-copy">Schrittweise Inbetriebnahme deines Systems — von den Modell-Zugängen über Kern-MCPs und Connectoren bis zur gewünschten Ausdehnungsstufe.</p>
         </div>
-        <span class="status-pill" id="onboarding-scale-badge" style="border-color:#38bdf8;color:#38bdf8;">🌊 Aktive Ausdehnung: mile200 / mile201</span>
+        <span class="status-pill" id="onboarding-scale-badge" style="border-color:#38bdf8;color:#38bdf8;">Gewählte Ausdehnung wird geladen …</span>
       </div>
 
       <div class="onboarding-stages-grid">
@@ -103,7 +103,7 @@ import BachLayout from "../../layouts/BachLayout.astro";
             <button type="button" class="scale-pill is-active" data-scale-mode="bach" title="Standard: Persönlicher Assistent, Kern-MCPs & gesteuerte Task-Worker">🏞️ mile200</button>
             <button type="button" class="scale-pill" data-scale-mode="meer" title="Vollausbau: Alle mile201-Module, Live-Voice-Funkgerät, Schwarm-Teams & Always-On">🌊 Meer (mile201)</button>
           </div>
-          <small id="onb-scale-feedback" class="summary-detail">Aktuell: mile200 — Ausgewogene Balance aus Assistenz und Ressourcenschonung.</small>
+          <small id="onb-scale-feedback" class="summary-detail">Wähle die gewünschte Ausdehnung.</small>
         </article>
       </div>
     </section>
@@ -222,30 +222,31 @@ import BachLayout from "../../layouts/BachLayout.astro";
 
     const scaleDescriptions = {
       rinnsal: {
-        badge: "💧 Aktive Ausdehnung: Rinnsal (Leichtgewicht)",
-        note: "💧 Rinnsal aktiv: Nur direkter Chat bei Bedarf, Hintergrund-Wächter pausiert, RAM-Vorrang auf Compute.",
+        label: "Rinnsal (Leichtgewicht)",
+        note: "Nur direkter Chat bei Bedarf, Hintergrund-Wächter pausiert, RAM-Vorrang auf Compute.",
       },
       bach: {
-        badge: "🏞️ Aktive Ausdehnung: mile200 (Standard)",
-        note: "🏞️ mile200 aktiv: Persönlicher Assistent, Kern-MCPs, Funkgerät auf Push-to-Talk & kontrollierte Task-Läufe.",
+        label: "mile200 (Standard)",
+        note: "Persönlicher Assistent, Kern-MCPs, Funkgerät auf Push-to-Talk & kontrollierte Task-Läufe.",
       },
       meer: {
-        badge: "🌊 Aktive Ausdehnung: Meer / mile201 (Vollausbau)",
-        note: "🌊 Meer (mile201) aktiv: Voller Multi-Agenten-Schwarm, Always-On-Wächter, mile201 Talk & alle 19 mile201-Module.",
+        label: "mile201 (Vollausbau)",
+        note: "Voller Multi-Agenten-Schwarm, Always-On-Wächter, mile201 Talk & alle 19 mile201-Module.",
       },
     };
 
     async function applyScaleMode(mode, persistRemote = true) {
-      const norm = scaleDescriptions[mode] ? mode : "bach";
+      const norm = Object.hasOwn(scaleDescriptions, mode) ? mode : "bach";
+      const description = scaleDescriptions[norm];
       try { localStorage.setItem(SCALE_KEY, norm); } catch (_) {}
       pills.forEach((p) => {
         const active = p.getAttribute("data-scale-mode") === norm;
         p.classList.toggle("is-active", active);
         p.setAttribute("aria-checked", String(active));
       });
-      if (scaleBadge) scaleBadge.textContent = scaleDescriptions[norm].badge;
-      if (scaleFeedback) scaleFeedback.textContent = scaleDescriptions[norm].note;
-      if (s4) s4.textContent = norm.toUpperCase();
+      if (scaleBadge) scaleBadge.textContent = "Gewählte Ausdehnung: " + description.label;
+      if (scaleFeedback) scaleFeedback.textContent = description.note;
+      if (s4) s4.textContent = description.label;
       if (!persistRemote) return;
       try {
         if (norm === "rinnsal") {

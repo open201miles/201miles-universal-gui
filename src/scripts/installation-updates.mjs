@@ -1,6 +1,7 @@
 import {
   INVENTORY_SOURCES,
   hasAdvertisedReadRoute,
+  installationBackendLabel,
   installerActionState,
   isCapabilitiesDocument,
   liveReleaseState,
@@ -322,7 +323,7 @@ if (root) {
         ? capabilitiesResult.value
         : null;
       const backend = backendResult.status === 'fulfilled' ? backendResult.value : null;
-      setText(elements.backendName, safeText(capabilities?.system?.id, 'Backend unbekannt'));
+      setText(elements.backendName, installationBackendLabel(capabilities));
       setText(elements.backendDetail, 'Bestandsabfrage wird geladen.');
       setText(elements.targetHost, 'Noch nicht bekannt');
       setText(elements.observedAt, formatObservedAt(capabilities?.observed_at));
@@ -348,7 +349,7 @@ if (root) {
         setText(elements.inventoryDiagnostic, `${elements.inventoryDiagnostic.textContent} Eine Online-Release-Route ist registriert, aber ihre Quelle ist noch nicht bestätigt.`);
       }
     } catch {
-      setText(elements.backendName, 'Backend unbekannt');
+      setText(elements.backendName, installationBackendLabel(null));
       setText(elements.backendDetail, 'Systemanbindung konnte nicht bestätigt werden.');
       setText(elements.targetHost, 'Nicht belegt');
       setText(elements.observedAt, 'Nicht gelesen');

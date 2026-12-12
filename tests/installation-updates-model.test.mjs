@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {
   INVENTORY_SOURCES,
   hasAdvertisedReadRoute,
+  installationBackendLabel,
   installerActionState,
   liveReleaseState,
   managementHref,
@@ -24,6 +25,20 @@ test('only explicitly advertised GET inventory routes are read', () => {
   assert.equal(hasAdvertisedReadRoute(capabilities, '/api/capabilities/software'), true);
   assert.equal(hasAdvertisedReadRoute(capabilities, '/api/capabilities/ocean'), false);
   assert.equal(hasAdvertisedReadRoute(capabilities, '/api/installer/apply'), false);
+});
+
+test('backend display requires a recognized schema and system identity', () => {
+  const cases = [
+    [{...capabilities, system: {id: 'bach'}}, 'mile200 (Legacy)'],
+    [{...capabilities, schema: 'mile201.gui.capabilities.v1', system: {id: 'mile201'}}, 'mile201'],
+    [{...capabilities, system: {id: 'anderer-anbieter'}}, 'Backend unbekannt'],
+    [{...capabilities, system: {id: 'mile201'}}, 'Backend unbekannt'],
+    [{...capabilities, schema: 'anderes.schema.v1', system: {id: 'bach'}}, 'Backend unbekannt'],
+    [capabilities, 'Backend unbekannt'],
+    [{schema: capabilities.schema, system: {id: 'bach'}}, 'Backend unbekannt'],
+    [null, 'Backend unbekannt'],
+  ];
+  for (const [document, expected] of cases) assert.equal(installationBackendLabel(document), expected);
 });
 
 test('installed and runtime evidence preserves unknown as unknown', () => {

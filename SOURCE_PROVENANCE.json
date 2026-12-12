@@ -260,7 +260,7 @@
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
     "src/lib/gemini-avatar-assets.mjs": "72f30b9af1c0374ab30aef6cdb5f5a662af8d4f9448ff86596e0b6fd607e115a",
     "src/lib/i18n.mjs": "726aded8be4e35e10363ad7fccb85f5e4b041db2639884d67a65c4f9ef76e5ab",
-    "src/lib/installation-updates-model.mjs": "6ec5199d6cb28a208a250d89758c0e2a293831de944810f34a5b1eb22bf3ce72",
+    "src/lib/installation-updates-model.mjs": "bfdf03d4d5f4459a98526ec5019b42d7395e3f62c5a5cf67840e325d8ca6470f",
     "src/lib/model-sockets-ui.mjs": "1325abb9e163348b3542e906ab5fa16e7b905a2ad10332369db5245f6c0a7379",
     "src/lib/model-sockets.mjs": "ad170a078e00f8347c31daa2915cb3b6db2bf729bfae8101ecf1cfc2fabd1e74",
     "src/lib/navigation-route-inventory.mjs": "619425d5a43f5e2075f4639724add2d906ba76cbe0b846c183a47fb16f462bd2",
@@ -299,14 +299,14 @@
     "src/pages/governance/index.astro": "f8314d3d861d8fca93c84747a6667cef1f9155009756e5bd84969366e3de2d5d",
     "src/pages/governance/logs.astro": "2031045f8242fc6dca677be99f0cf84160fafe0f01166d27f994896c7c742842",
     "src/pages/governance/usecases.astro": "263f8f759c73b797eeb8792730721687bc7dcfec882fab33c4b22cecdfbeb9b6",
-    "src/pages/help.astro": "59984517b59010c6a98ae64d2c916ad3625797964362baf63b3d798aa31f777d",
+    "src/pages/help.astro": "6e357498ffe10546d0dfff694a01a9a825455cf8e5a3b7c23445859a68620b34",
     "src/pages/inbox.astro": "bbf7ea46658020ff9c3a876a7d5cef373f5f74e602de6c05b35900047bb76d06",
     "src/pages/index.astro": "b407bfcb253059d48199dc61c7a093193f57fd5f787c7e2470eb91914d22352c",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
     "src/pages/life.astro": "de3d90267a0967c93a33ab60c5ab53e44e0b919210f50cfbefb2aa5bae454a72",
     "src/pages/maintenance.astro": "e0ce6259b9a295afccb903dd67d13f18d4911fbd5ca09b2b375e03d5389ea09b",
     "src/pages/memory.astro": "6ebbef6e70dd714351ab636055af590c541d945090622ff1e5a703bcce2fc042",
-    "src/pages/modules.astro": "07474ec4f13448a8bcaceff051aed6d6537ffeecbd21eb227b4237078d5d1f2c",
+    "src/pages/modules.astro": "003683fdd9f7bceccee5df26f578b91f391461f0b645429254fed265d7442473",
     "src/pages/notizen.astro": "10fd6fc915b2d73daf43b37a57f7bbc29bc2b7c6989f5d6f0399204650843b5c",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
@@ -318,7 +318,7 @@
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
     "src/pages/skills/software.astro": "25289586822281d3e694765d4544f4483e6bced8d306a3792e4f7a991458d003",
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
-    "src/pages/system/installation-updates.astro": "6d0fe7ee3bcb211ddeae8479d6d68cfecb9e61580e8e7b0dc68284615b8fd8ec",
+    "src/pages/system/installation-updates.astro": "713fe143044129ba796361f125d39a5ba2b5b749050ae336eb095081dee56a8e",
     "src/pages/talk.astro": "5a7c1c113c292b213353b60b4d0fca3c0ca9c6cd7a333adfe5a0bb7d7ab047bf",
     "src/pages/tasks.astro": "69d3c28f1fb9042257e276b2dc24424168fd53344eab0ee4712c15a5f5bf8cb7",
     "src/pages/tools.astro": "a3886934057b07d630c026dc29101242e14f8ec89b24021a49a1fe4c5a12c086",
@@ -328,7 +328,7 @@
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
     "src/scripts/blueprint-studio.mjs": "af402794b132392de5f1a85369824f9c64991e1c3f32023c84808ec13c1047c7",
     "src/scripts/domain-studio.mjs": "5aed1658c09b34dd7cbbc33d215c1debe9e73ded0921c2c31f999f6cfeb6d60f",
-    "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
+    "src/scripts/installation-updates.mjs": "3381e5133cbe7fe7a961944184e609dfc16909b42857fd8c55d41e56384be369",
     "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
     "src/styles/main.css": "5b5fba38c92f84622792030734e8579168972b6a02a0f1b492fdf03cef85bafb",
@@ -348,7 +348,7 @@
     "tests/frontend-parity.test.mjs": "5a727678063cada5d3d83aec609fd24110fb50694ed8d643efd1f7ad07459e7b",
     "tests/gui-shell-navigation.test.mjs": "a004ae48fd7ff829e25139ddff0cbe976548dd80f30c57cc19ace5268097631b",
     "tests/gui100-regressions.test.mjs": "c35ffdbc229a13da85b57619a3a225ddb821c6cebe05f01fcbe16eb401259d2b",
-    "tests/installation-updates-model.test.mjs": "c8509643c399b7a8f4006983383963f8027d35050362e59bba5ac0b7262a34dd",
+    "tests/installation-updates-model.test.mjs": "1688e7860b26a5e265c9d55a2ed1614e05d88b287de0acc9fe95283cec7b910b",
     "tests/legacy-route-fallback.test.mjs": "aa2ff2c6ee8812888cf5c8766be0d83de868a941ab2d6d44fcd5c12312a6d74e",
     "tests/marblerun-studio.test.mjs": "f21ec6d0b86120108e29f76c0b5f3417d7198719bf2ed480ef9b1fe30513e0f3",
     "tests/memory-facts.test.mjs": "7d3ebe2b9f5201ee8047c7db537c19b224890b50ca6ed7b39d78e8027aac9e1d",
@@ -428,7 +428,7 @@
     "tests/ocean-module-list.browser.test.mjs": "784d7697035a7f69755f1ebd42044e35084eb25536c4d05a8cc9229325be7ad3",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
-    "tests/pb25-items-1-4-10-12.test.mjs": "0be24e02d67c5922e79b3a00e140c995d9141a808ae9db66e432b0db413cd2eb",
+    "tests/pb25-items-1-4-10-12.test.mjs": "ed4efdd8d6ebb8e605423b43b1b1fabacc0d78a94dc284cf1b39e783a927b8d5",
     "tests/agent-roles-tab.browser.test.mjs": "409537c50310847dbb01e95928b38630de08cc237ad14700549c11c697cfacff",
     "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
     "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
@@ -8686,6 +8686,48 @@
           "path": "tests/life-health-and-wishlist.test.mjs",
           "previous_sha256": "9d11e6952877debfc373e6dab1c3bba57c351b1e000aabc28ccc7fbbc2141a80",
           "sha256": "c15bc9d7561777a83eee2240fa17bd39bcd034294203dfeabe76620835d78263"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "scope": "Show verified backend identity, localized onboarding scale, and descriptive help and module-loading labels.",
+      "source_base_commit": "225d8ba1c7dca03c1e7be674e17861db54ac3057",
+      "files": [
+        {
+          "path": "src/lib/installation-updates-model.mjs",
+          "previous_sha256": "6ec5199d6cb28a208a250d89758c0e2a293831de944810f34a5b1eb22bf3ce72",
+          "sha256": "bfdf03d4d5f4459a98526ec5019b42d7395e3f62c5a5cf67840e325d8ca6470f"
+        },
+        {
+          "path": "src/pages/help.astro",
+          "previous_sha256": "59984517b59010c6a98ae64d2c916ad3625797964362baf63b3d798aa31f777d",
+          "sha256": "6e357498ffe10546d0dfff694a01a9a825455cf8e5a3b7c23445859a68620b34"
+        },
+        {
+          "path": "src/pages/modules.astro",
+          "previous_sha256": "07474ec4f13448a8bcaceff051aed6d6537ffeecbd21eb227b4237078d5d1f2c",
+          "sha256": "003683fdd9f7bceccee5df26f578b91f391461f0b645429254fed265d7442473"
+        },
+        {
+          "path": "src/pages/system/installation-updates.astro",
+          "previous_sha256": "6d0fe7ee3bcb211ddeae8479d6d68cfecb9e61580e8e7b0dc68284615b8fd8ec",
+          "sha256": "713fe143044129ba796361f125d39a5ba2b5b749050ae336eb095081dee56a8e"
+        },
+        {
+          "path": "src/scripts/installation-updates.mjs",
+          "previous_sha256": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
+          "sha256": "3381e5133cbe7fe7a961944184e609dfc16909b42857fd8c55d41e56384be369"
+        },
+        {
+          "path": "tests/installation-updates-model.test.mjs",
+          "previous_sha256": "c8509643c399b7a8f4006983383963f8027d35050362e59bba5ac0b7262a34dd",
+          "sha256": "1688e7860b26a5e265c9d55a2ed1614e05d88b287de0acc9fe95283cec7b910b"
+        },
+        {
+          "path": "tests/pb25-items-1-4-10-12.test.mjs",
+          "previous_sha256": "0be24e02d67c5922e79b3a00e140c995d9141a808ae9db66e432b0db413cd2eb",
+          "sha256": "ed4efdd8d6ebb8e605423b43b1b1fabacc0d78a94dc284cf1b39e783a927b8d5"
         }
       ]
     }

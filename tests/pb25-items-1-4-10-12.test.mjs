@@ -119,15 +119,16 @@ test('PB-25 Punkt (11): Saubere Trennung zwischen Dokumentation und Interaktion'
   assert.match(helpAstro, /data-section-role="documentation"/);
 });
 
-test('PB-25 Punkt (12): Ocean-Dokusystem (doc-keeper & help_projection) sichtbar angebunden', () => {
+test('PB-25 Punkt (12): Dokusystem und Hilfetexte sichtbar angebunden', () => {
   assert.match(helpAstro, /id="ocean-doc-system"/);
   assert.match(helpAstro, /data-help-ocean-docs="true"/);
   assert.match(helpAstro, /data-doc-keeper="true"/);
   assert.match(helpAstro, /data-help-projection="true"/);
 
-  // doc-keeper & help_projection Erwähnung und BACH /api/help Kompatibilität
+  // Fachliche Beschreibung und veröffentlichter /api/help-Vertrag
   assert.match(helpAstro, /ellmos-doc-keeper/);
-  assert.match(helpAstro, /help_projection\.py/);
+  assert.match(helpAstro, /Aufbereitung der Hilfetexte/);
+  assert.doesNotMatch(helpAstro, /bach\.db|bach-composition-matrix\.v1\.json|sessions\.astro|help_projection|system\/docs\/help\/\*\.txt/);
   assert.match(helpAstro, /\/api\/help/);
 
   // Themen-Katalog

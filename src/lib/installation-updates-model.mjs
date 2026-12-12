@@ -13,6 +13,15 @@ export function isCapabilitiesDocument(value) {
   return capabilityProvider(value) !== null && Array.isArray(value.endpoints);
 }
 
+export function installationBackendLabel(capabilities) {
+  if (isCapabilitiesDocument(capabilities)) {
+    const provider = capabilityProvider(capabilities);
+    if (provider === 'mile201') return 'mile201';
+    if (provider === 'bach' && capabilities.system?.id === 'bach') return 'mile200 (Legacy)';
+  }
+  return 'Backend unbekannt';
+}
+
 export function hasAdvertisedReadRoute(capabilities, route) {
   if (!isCapabilitiesDocument(capabilities)) return false;
   return capabilities.endpoints.some((endpoint) => endpoint
