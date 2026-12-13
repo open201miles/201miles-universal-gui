@@ -117,10 +117,11 @@ function escapeAttr(value) {
  * Decorative by default (aria-hidden="true"). Pass a non-empty `label` for standalone controls.
  */
 export function renderIconSvg(name, options = {}) {
+  if (typeof name !== 'string' || !Object.hasOwn(ICON_PATHS, name)) return '';
   const inner = ICON_PATHS[name];
-  if (!inner) return '';
-  const size = Number(options.size) > 0 ? Number(options.size) : 16;
-  const strokeWidth = Number(options.strokeWidth) > 0 ? Number(options.strokeWidth) : 1.75;
+  const positive = (value, fallback) => (Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : fallback);
+  const size = positive(options.size, 16);
+  const strokeWidth = positive(options.strokeWidth, 1.75);
   const cls = options.className ? `ui-icon ${escapeAttr(options.className)}` : 'ui-icon';
   const label = typeof options.label === 'string' ? options.label.trim() : '';
   const a11y = label

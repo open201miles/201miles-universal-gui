@@ -26,6 +26,16 @@ test('Tabler icon system renders safe outline SVGs with currentColor and accessi
   assert.equal(renderIconSvg('unknown-icon-name'), '');
 });
 
+test('renderIconSvg ignores inherited object keys and non-finite sizes', () => {
+  for (const name of ['toString', 'constructor', '__proto__', 'hasOwnProperty', undefined, null, 42]) {
+    assert.equal(renderIconSvg(name), '', String(name));
+  }
+  const svg = renderIconSvg('x', { size: Infinity, strokeWidth: NaN });
+  assert.match(svg, /width="16" height="16"/);
+  assert.match(svg, /stroke-width="1\.75"/);
+  assert.doesNotMatch(renderIconSvg('x', { size: -Infinity }), /Infinity/);
+});
+
 test('nav_config.json uses only registered Tabler icon names and zero emoji icons', () => {
   const nav = JSON.parse(read('src/config/nav_config.json'));
   const emojiRe = /[\p{Extended_Pictographic}\u2600-\u27BF\u2300-\u23FF]/u;

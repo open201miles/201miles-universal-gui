@@ -32,7 +32,6 @@ const model = areaNavModel(area, currentPath, currentSearch);
 <script>
   // The static page cannot see the query string; the browser refines the server's path-based marking.
   import { areaNavModel } from "../lib/area-nav.mjs";
-import Icon from "./Icon.astro";
 
   function refreshAreaNav() {
     document.querySelectorAll<HTMLElement>("[data-area-nav]").forEach((nav) => {

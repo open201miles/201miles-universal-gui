@@ -767,6 +767,7 @@ label {
 .badge {
     display: inline-flex;
     align-items: center;
+    gap: 0.35rem;
     padding: 0.2rem 0.625rem;
     border-radius: 100px;
     font-size: 0.6875rem;
@@ -1532,6 +1533,7 @@ a:not(.nav-item):not(.dropdown-item):not([class*="btn"]):hover {
 .badge {
     display: inline-flex;
     align-items: center;
+    gap: 0.35rem;
     padding: 0.2rem 0.5rem;
     font-size: 0.72rem;
     font-weight: 700;
@@ -1797,7 +1799,6 @@ html[data-ui-icon-style="emoji"] .icon-glyph-emoji {
     display: inline;
 }
 
-html:not([data-ui-icon-style="emoji"]) .icon,
 html:not([data-ui-icon-style="emoji"]) .card-icon,
 html:not([data-ui-icon-style="emoji"]) .stat-icon,
 html:not([data-ui-icon-style="emoji"]) .learning-icon,

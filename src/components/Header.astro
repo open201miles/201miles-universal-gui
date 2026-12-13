@@ -475,7 +475,7 @@ function lineIconSvg(id: string): string {
         aria-current={isActive(presetId, preset.home) ? "page" : undefined}
         title={preset.home.description || undefined}
       >
-        <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={preset.home.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={preset.home.icon} size={16} /></span></span>
+        <span class="nav-icon" aria-hidden="true"><Icon name={preset.home.icon} size={16} /></span>
         <span class="nav-label">{preset.home.label}</span>
       </a>
       <nav class="main-nav" aria-label={`${preset.label} Hauptnavigation`}>
@@ -487,7 +487,7 @@ function lineIconSvg(id: string): string {
                 item.children ? (
                   <details class="sidebar-group sidebar-nested" data-nav-group={item.id} open={hasActiveItem(presetId, item) ? true : undefined}>
                     <summary class="sidebar-group-title">
-                      <span class="sidebar-group-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={item.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={item.icon} size={16} /></span></span>
+                      <span class="sidebar-group-icon" aria-hidden="true"><Icon name={item.icon} size={16} /></span>
                       <span>{item.label}</span>
                       <span class="sidebar-group-chevron" aria-hidden="true">⌄</span>
                     </summary>
@@ -503,7 +503,7 @@ function lineIconSvg(id: string): string {
                           aria-current={isActive(presetId, child) ? "page" : undefined}
                           title={child.description || undefined}
                         >
-                          <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={child.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={child.icon} size={16} /></span></span>
+                          <span class="nav-icon" aria-hidden="true"><Icon name={child.icon} size={16} /></span>
                           <span class="nav-label">{child.label}</span>
                         </a>
                       ))}
@@ -520,7 +520,7 @@ function lineIconSvg(id: string): string {
                     aria-current={isActive(presetId, item) ? "page" : undefined}
                     title={item.description || undefined}
                   >
-                    <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={item.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={item.icon} size={16} /></span></span>
+                    <span class="nav-icon" aria-hidden="true"><Icon name={item.icon} size={16} /></span>
                     <span class="nav-label">{item.label}</span>
                   </a>
                 )
