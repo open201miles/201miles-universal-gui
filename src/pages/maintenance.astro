@@ -1,5 +1,6 @@
 ---
 import BachLayout from '../layouts/BachLayout.astro';
+import Icon from '../components/Icon.astro';
 import LegacyRouteFallback from '../components/LegacyRouteFallback.astro';
 import { legacyFallbackRoutes } from '../lib/navigation-route-inventory.mjs';
 
@@ -10,16 +11,16 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
     <div>
       <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Betrieb › Wartung (#2485, #2488)</p>
-      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;">🛠️ Wartung, System-Health &amp; Datenbankpflege</h1>
+      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="tool" size={24} /> Wartung, System-Health &amp; Datenbankpflege</h1>
       <p style="margin:0;opacity:0.85;font-size:0.9rem;">
         Live-Status für das System, Datenbankbestände, Backups, Sperren und Qualitätsprüfungen.
       </p>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-      <button type="button" id="maint-refresh-btn" class="btn btn-primary btn-sm">🔄 Live-Status prüfen</button>
-      <a href="/daemon?from=betrieb" class="btn btn-secondary btn-sm">⚙️ Dienste &amp; Daemon</a>
-      <a href="/routinen?from=betrieb" class="btn btn-secondary btn-sm">⏱️ Routinen &amp; Jobs</a>
-      <a href="/governance/logs?from=betrieb" class="btn btn-secondary btn-sm">📜 Logs &amp; Audit</a>
+      <button type="button" id="maint-refresh-btn" class="btn btn-primary btn-sm"><Icon name="refresh" size={15} /> Live-Status prüfen</button>
+      <a href="/daemon?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="settings" size={15} /> Dienste &amp; Daemon</a>
+      <a href="/routinen?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="clock" size={15} /> Routinen &amp; Jobs</a>
+      <a href="/governance/logs?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="file-certificate" size={15} /> Logs &amp; Audit</a>
     </div>
   </div>
 
@@ -47,7 +48,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.25rem;">
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">🩺 1. System-Health &amp; Daemon</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="stethoscope" size={17} /> 1. System-Health &amp; Daemon</h2>
         <span class="badge" id="maint-health-badge">Wird geprüft…</span>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Prüft Erreichbarkeit des mile201-Backends, verifizierten Scheduler-Daemon und aktive Jobs.</p>
@@ -57,7 +58,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">🗄️ 2. Datenbankpflege &amp; Backups</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="database" size={17} /> 2. Datenbankpflege &amp; Backups</h2>
         <span class="badge" id="maint-db-badge">Wird geprüft…</span>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Tabellenbestände (<code>memory_facts</code>, <code>memory_lessons</code>, <code>memory_working</code>) und Backup-Stand.</p>
@@ -68,7 +69,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">🔒 3. Lock-Hygiene &amp; Sperren</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="lock" size={17} /> 3. Lock-Hygiene &amp; Sperren</h2>
         <span class="badge" id="maint-locks-badge">Wird geprüft…</span>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Prüfung abgelaufener Arbeits-Locks (<code>prune_stale_locks.py</code>) bei striktem Schutz aller <code>LOCK.user.*</code>-Sperren.</p>
@@ -78,7 +79,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">✅ 4. Qualität, Tests &amp; Use Cases</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="circle-check" size={17} /> 4. Qualität, Tests &amp; Use Cases</h2>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Vertrags- und Oberflächentests sowie Use-Case-Prüfungen unter Betrieb › Qualität &amp; Tests.</p>
       <a href="/governance/usecases" class="btn btn-secondary btn-sm" style="justify-self:start;">Qualität &amp; Tests öffnen →</a>

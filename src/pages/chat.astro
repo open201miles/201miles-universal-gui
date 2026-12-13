@@ -2,6 +2,7 @@
 // chat.astro - Ocean/BACH chat: sends through the chat-control route, lists stored sessions (Ich / Buddha / Worker / System),
 // opens and continues them, shows failed answers. Logic lives in src/scripts/chat-page.mjs and src/lib/chat-client.mjs.
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 import UiIcon from "../components/UiIcon.astro";
 ---
 
@@ -9,7 +10,7 @@ import UiIcon from "../components/UiIcon.astro";
   <div class="chat-page">
     <header class="card-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
       <div>
-        <span class="badge">💬 mile201 Native Chat &amp; ellmos-voice-io</span>
+        <span class="badge"><Icon name="message" size={14} /> mile201 Native Chat &amp; ellmos-voice-io</span>
         <h1 style="margin:0.35rem 0 0.2rem;font-size:1.5rem;" data-i18n="chat.title">mile201 Live-Chat &amp; Voice-IO</h1>
         <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
           Chat mit Buddha, gespeicherte Verläufe aller Agenten und Spracheingabe (<code>ellmos-voice-io</code>).
@@ -19,13 +20,13 @@ import UiIcon from "../components/UiIcon.astro";
         <label style="font-size:0.82rem;color:var(--text-muted);display:flex;align-items:center;gap:0.4rem;">
           <span>Steckplatz für neue Chats:</span>
           <select id="chat-slot-select" class="lang-switcher" style="min-width:210px;">
-            <option value="buddha_chat">💬 Buddha Chat</option>
-            <option value="buddha_always_on">⚡ Buddha Always-On</option>
+            <option value="buddha_chat">Buddha Chat</option>
+            <option value="buddha_always_on">Buddha Always-On</option>
           </select>
         </label>
-        <a href="/agenten/blueprints?restore=prompts" class="btn btn-secondary" title="System- und Rollenprompts einsehen, bearbeiten oder auf den selbstheilenden Werkstandard zurücksetzen">📝 Systemprompts</a>
+        <a href="/agenten/blueprints?restore=prompts" class="btn btn-secondary" title="System- und Rollenprompts einsehen, bearbeiten oder auf den selbstheilenden Werkstandard zurücksetzen"><Icon name="file-text" size={15} /> Systemprompts</a>
         <a href="/talk" class="btn btn-secondary"><UiIcon name="mic" size={16} /> <span data-i18n="chat.talk_window">mile201 Talk öffnen</span></a>
-        <a href="/sensation" class="btn btn-secondary">👁️ Sensation &amp; Kamera</a>
+        <a href="/sensation" class="btn btn-secondary"><Icon name="eye" size={15} /> Sensation &amp; Kamera</a>
       </div>
     </header>
 

@@ -1,5 +1,6 @@
 ---
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 ---
 <BachLayout title="Langzeitgedächtnis" currentPath="/memory">
   <div class="memory-ltm">
@@ -13,7 +14,7 @@ import BachLayout from "../layouts/BachLayout.astro";
     </header>
     <p class="badge" id="chip-sys-status" role="status" aria-live="polite">Bestand wird geprüft …</p>
     <section class="card" id="memory-ltm" aria-labelledby="memory-ltm-title" style="border:1px solid var(--border);padding:1.5rem;background:var(--bg-card);">
-      <h2 id="memory-ltm-title" style="margin:0 0 0.5rem 0;font-size:1.35rem;color:var(--text);">💾 Langzeitgedächtnis</h2>
+      <h2 id="memory-ltm-title" style="margin:0 0 0.5rem 0;font-size:1.35rem;color:var(--text);"><Icon name="database" size={20} /> Langzeitgedächtnis</h2>
       <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">
         Fakten und Lessons aus den verfügbaren Gedächtnisquellen. Die Quellen werden beim Abruf geprüft; eine Anzeige belegt keinen laufenden Konsolidierungsprozess.
       </p>
@@ -46,7 +47,7 @@ import BachLayout from "../layouts/BachLayout.astro";
         <div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
             <h4 style="margin:0;font-size:1.05rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-              <span>🔍</span> Fakten und Lessons bearbeiten
+              <Icon name="search" size={15} /> Fakten und Lessons bearbeiten
             </h4>
             <div style="display:flex;gap:0.35rem;">
               <button class="db-tab-btn active" data-dbtab="facts" onclick="switchDbTab('facts')">Fakten</button>

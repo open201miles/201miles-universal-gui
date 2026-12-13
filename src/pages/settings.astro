@@ -1,6 +1,7 @@
 ---
 // src/pages/settings.astro - Einstellungen, Setup, Ocean Modulschaltplan & Installer
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 import SystemClusterStatus from "../components/SystemClusterStatus.astro";
 import WorkerPolicySettings from "../components/WorkerPolicySettings.astro";
 import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
@@ -10,20 +11,20 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
   <div class="settings-container">
     <div class="page-header">
       <div class="header-content">
-        <h1><span class="icon">⚙️</span> Einstellungen</h1>
+        <h1><span class="icon"><Icon name="settings" size={24} /></span> Einstellungen</h1>
         <p class="subtitle">Verbindung, Gerät, Darstellung und Regeln für die tägliche Arbeit</p>
       </div>
     </div>
 
     <!-- Tab Bar -->
     <div class="tab-bar" role="tablist" aria-label="Einstellungsbereiche">
-      <button class="tab-btn active" data-tab="connections" id="settings-tab-connections" type="button" role="tab" aria-controls="pane-connections" aria-selected="true" tabindex="0"><span class="icon" aria-hidden="true">🔗</span> Verbindungen & Gerät</button>
-      <button class="tab-btn" data-tab="appearance" id="settings-tab-appearance" type="button" role="tab" aria-controls="pane-appearance" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true">🎨</span> Darstellung</button>
-      <button class="tab-btn" data-tab="worker-policy" id="settings-tab-worker-policy" type="button" role="tab" aria-controls="pane-worker-policy" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true">🧭</span> Worker & Aufgaben</button>
-      <button class="tab-btn" data-tab="ocean-map" id="settings-tab-ocean-map" type="button" role="tab" aria-controls="pane-ocean-map" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true">🌊</span> mile201-Modulschaltplan</button>
-      <button class="tab-btn" data-tab="installer" id="settings-tab-installer" type="button" role="tab" aria-controls="pane-installer" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true">📦</span> Installer & Erweiterungen</button>
-      <button class="tab-btn" data-tab="learning" id="settings-tab-learning" type="button" role="tab" aria-controls="pane-learning" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true">🧠</span> NemoFold & Skill-Gärtner (Lernen)</button>
-      <button class="tab-btn" data-tab="core" id="settings-tab-core" type="button" role="tab" aria-controls="pane-core" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true">🧠</span> Modelle, Ressourcen & Core</button>
+      <button class="tab-btn active" data-tab="connections" id="settings-tab-connections" type="button" role="tab" aria-controls="pane-connections" aria-selected="true" tabindex="0"><span class="icon" aria-hidden="true"><Icon name="plug-connected" size={16} /></span> Verbindungen & Gerät</button>
+      <button class="tab-btn" data-tab="appearance" id="settings-tab-appearance" type="button" role="tab" aria-controls="pane-appearance" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="palette" size={16} /></span> Darstellung</button>
+      <button class="tab-btn" data-tab="worker-policy" id="settings-tab-worker-policy" type="button" role="tab" aria-controls="pane-worker-policy" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="compass" size={16} /></span> Worker & Aufgaben</button>
+      <button class="tab-btn" data-tab="ocean-map" id="settings-tab-ocean-map" type="button" role="tab" aria-controls="pane-ocean-map" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="ripple" size={16} /></span> mile201-Modulschaltplan</button>
+      <button class="tab-btn" data-tab="installer" id="settings-tab-installer" type="button" role="tab" aria-controls="pane-installer" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="package" size={16} /></span> Installer & Erweiterungen</button>
+      <button class="tab-btn" data-tab="learning" id="settings-tab-learning" type="button" role="tab" aria-controls="pane-learning" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="brain" size={16} /></span> NemoFold & Skill-Gärtner (Lernen)</button>
+      <button class="tab-btn" data-tab="core" id="settings-tab-core" type="button" role="tab" aria-controls="pane-core" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="cpu" size={16} /></span> Modelle, Ressourcen & Core</button>
     </div>
 
     <div class="tab-pane active" id="pane-connections" role="tabpanel" aria-labelledby="settings-tab-connections" tabindex="0">
@@ -47,7 +48,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       </div>
       <div class="card-grid">
         <div class="glass-card" id="operating-mode-card">
-          <h2>🧭 Betriebsart (#2485)</h2>
+          <h2><Icon name="compass" size={18} /> Betriebsart (#2485)</h2>
           <p class="card-desc">Wähle, ob dieses Gerät eigenständig lokal arbeitet, sich im Verbund mit einem zentralen Server synchronisiert oder nur das Backend bereitstellt.</p>
           <label for="operating-mode-select" style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.35rem;">Betriebsart auswählen</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
@@ -56,11 +57,11 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
               <option value="standalone">Einzelgerät (alles lokal)</option>
               <option value="server_only">Nur Server (Headless Backend)</option>
             </select>
-            <a href="/system/ocean" class="btn btn-secondary">🖥️ Betrieb › Systeme öffnen</a>
+            <a href="/system/ocean" class="btn btn-secondary"><Icon name="server" size={16} /> Betrieb › Systeme öffnen</a>
           </div>
         </div>
         <div class="glass-card" id="cloud-mounts">
-          <h2>🔗 Cloud, Netzlaufwerke &amp; Mounts (#2483)</h2>
+          <h2><Icon name="link" size={18} /> Cloud, Netzlaufwerke &amp; Mounts (#2483)</h2>
           <p class="card-desc">Aus der früheren Dateieingangs-Seite übernommene Mount- und Brückenübersicht:</p>
           <ul style="margin:0 0 0.75rem 0;padding-left:1.2rem;font-size:0.84rem;color:var(--text-muted);line-height:1.6;">
             <li><strong>OneDrive / .SYNC:</strong> Gemeinsamer Regel-, Skill- und Konfigurations-Transfer (<code>sync_agy.py</code>)</li>
@@ -78,13 +79,13 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
 
     <!-- TAB 1: OCEAN MODULSCHALTPLAN -->
     <div class="tab-pane" id="pane-ocean-map" role="tabpanel" aria-labelledby="settings-tab-ocean-map" tabindex="0" hidden>
-      <p class="text-muted">Systemaufbau · <a href="/skills/ocean">mile201-Module und Quellen durchsuchen ↗</a></p>
+      <p class="text-muted">Systemaufbau · <a href="/skills/ocean">mile201-Module und Quellen durchsuchen <Icon name="arrow-up-right" size={14} /></a></p>
       <div class="header-actions">
         <span class="badge">Modulstatus ungeprüft</span>
         <button class="btn btn-secondary" type="button" onclick="loadOceanMap()">Modulschaltplan aktualisieren</button>
       </div>
       <div class="glass-card">
-        <h3><span class="icon">🌊</span> mile201 Architektur- &amp; Modulschaltplan</h3>
+        <h3><span class="icon"><Icon name="ripple" size={18} /></span> mile201 Architektur- &amp; Modulschaltplan</h3>
         <p class="card-desc">Visuelle Topologie der Kernsysteme aus <code>ellmos-ai</code> (Trithon, Muschelgrund, Salt & Subsysteme)</p>
 
         <div class="ocean-components-grid" id="ocean-components-grid">
@@ -97,7 +98,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     <div class="tab-pane" id="pane-installer" role="tabpanel" aria-labelledby="settings-tab-installer" tabindex="0" hidden>
       <div class="card-grid">
         <div class="glass-card">
-          <h3><span class="icon">📦</span> Backend-Installer</h3>
+          <h3><span class="icon"><Icon name="package" size={18} /></span> Backend-Installer</h3>
           <p class="card-desc">In Arbeit: Für eine Installation fehlen ein gepinnter Paket-Hash, ein signierter CapabilityGrant, ein passendes ApprovalReceipt, Installationsprotokoll und Rollback. Die Oberfläche führt keine Paketinstallation aus.</p>
           <div class="installer-box">
             <label>Paket oder Modulname zur Nachinstallation</label>
@@ -110,7 +111,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         </div>
 
         <div class="glass-card">
-          <h3><span class="icon">🔌</span> Verfügbare Erweiterungen</h3>
+          <h3><span class="icon"><Icon name="plug" size={18} /></span> Verfügbare Erweiterungen</h3>
           <ul class="extension-list">
             <li>
               <div><strong>ellmos-voice-io</strong><p>Sprachein- und -ausgabe via Whisper & TTS</p></div>
@@ -130,8 +131,8 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         <!-- GUX-066: Externe Artefakte & Prompt-Suiten -->
         <div class="glass-card" style="grid-column: 1 / -1;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-            <h3><span class="icon">📦</span> Belegte Externe Prompt-Suiten & Artefakte (GUX-066)</h3>
-            <button class="btn btn-secondary" style="font-size:0.75rem;padding:0.25rem 0.5rem;" onclick="loadExternalArtifacts()">🔄 Neu prüfen</button>
+            <h3><span class="icon"><Icon name="package" size={18} /></span> Belegte Externe Prompt-Suiten & Artefakte (GUX-066)</h3>
+            <button class="btn btn-secondary" style="font-size:0.75rem;padding:0.25rem 0.5rem;" onclick="loadExternalArtifacts()"><Icon name="refresh" size={14} /> Neu prüfen</button>
           </div>
           <p class="card-desc">Forensische Erkennung und verifizierter Import von ProfiPrompt, PromptBoard und Explorer Pro Suiten.</p>
           <div id="settings-artifacts-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));gap:1rem;margin-top:1rem;">
@@ -146,7 +147,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       <div class="card-grid">
         <div class="glass-card">
           <div class="learning-header">
-            <span class="learning-icon">🧬</span>
+            <span class="learning-icon"><Icon name="dna" size={24} /></span>
             <div>
               <h3>NemoFold: Workflow-Lernen & Step-Ketten</h3>
               <p class="card-desc">Autonomes Lernen: analysiert Werkzeugfolgen, synthetisiert geprüfte Step-Ketten für MarbleRun und sichert Rollbacks via Two-Phase Action Journal ab.</p>
@@ -179,7 +180,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
 
         <div class="glass-card">
           <div class="learning-header">
-            <span class="learning-icon">📜</span>
+            <span class="learning-icon"><Icon name="file-certificate" size={24} /></span>
             <div>
               <h3>Skill-Gärtner: Skill-Lernen aus Chat-Sessions</h3>
               <p class="card-desc">Autonome Skill-Destillation aus Dialogen mit Rauschfilterung & Human-in-the-Loop Freigabe</p>
@@ -216,13 +217,13 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
           <div>
             <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-              <span>🧬</span> NemoFold Workbench: Gelernte Step-Ketten (MarbleRun)
+              <span><Icon name="dna" size={18} /></span> NemoFold Workbench: Gelernte Step-Ketten (MarbleRun)
             </h3>
             <p class="card-desc" style="margin: 0.25rem 0 0 0;">Human-in-the-Loop Freigabe: Geprüfte Ketten werden sofort im MarbleRun Designer aktivierbar.</p>
           </div>
           <div style="display: flex; gap: 0.5rem;">
             <button class="btn btn-secondary" id="btn-nemofold-refresh" onclick="loadNemoFoldCandidates()">Aktualisieren</button>
-            <button class="btn btn-accent" id="btn-nemofold-synthesize" onclick="triggerNemoFoldSynthesis()">▶ Synthese ausführen</button>
+            <button class="btn btn-accent" id="btn-nemofold-synthesize" onclick="triggerNemoFoldSynthesis()"><Icon name="player-play" size={15} /> Synthese ausführen</button>
           </div>
         </div>
 
@@ -276,7 +277,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     <div class="tab-pane" id="pane-appearance" role="tabpanel" aria-labelledby="settings-tab-appearance" tabindex="0" hidden>
       <div class="card-grid">
         <div class="glass-card">
-          <h3><span class="icon" aria-hidden="true">🎨</span> Darstellung</h3>
+          <h3><span class="icon" aria-hidden="true"><Icon name="palette" size={18} /></span> Darstellung</h3>
           <p class="card-desc">Theme des verbundenen Backends. Eine Änderung gilt erst nach bestätigtem Speichern und erneutem Lesen.</p>
           <label for="theme-select">Farbschema</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
@@ -304,7 +305,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
           <p class="card-desc" style="margin-top:0.5rem;margin-bottom:0;">Steuert die orange 201-Boje auf der Wasserlinie („An“ = animiert, „Aus“ = ausgeblendet, „Logo“ = stehend am Logo). Eine versunkene Boje wird beim Umschalten wieder sichtbar.</p>
         </div>
         <div class="glass-card">
-          <h3><span class="icon" aria-hidden="true">🧭</span> Navigationsstil &amp; Darstellung</h3>
+          <h3><span class="icon" aria-hidden="true"><Icon name="compass" size={18} /></span> Navigationsstil &amp; Darstellung</h3>
           <p class="card-desc">Wähle zwischen der neuen Arbeitsnavigation und der vertrauten mile201-Klassik sowie Bereichsauswahl, Symbolsatz und Dichte. Die Auswahl wirkt seitenweit und wird über das verbundene Backend gespeichert.</p>
           <label for="ui-preset-select">Oberflächenstil</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
@@ -361,7 +362,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       <div class="card-grid">
         <div class="glass-card" id="models-resources" style="grid-column: 1 / -1;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
-            <h3 style="margin:0;"><span class="icon">🧠</span> Modelle & Ressourcen</h3>
+            <h3 style="margin:0;"><span class="icon"><Icon name="cpu" size={18} /></span> Modelle & Ressourcen</h3>
             <span class="badge" id="settings-torch-observed-at">Nicht geprüft</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0.75rem;">
@@ -394,7 +395,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
 
         <div class="glass-card" id="settings-local-model-tuning" style="grid-column: 1 / -1;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.5rem;">
-            <h3 style="margin:0;"><span class="icon" aria-hidden="true">🎛️</span> Lokale Modelle · Hardware-Default-Profile &amp; Kontextfenster (<code>num_ctx</code>)</h3>
+            <h3 style="margin:0;"><span class="icon" aria-hidden="true"><Icon name="adjustments-horizontal" size={18} /></span> Lokale Modelle · Hardware-Default-Profile &amp; Kontextfenster (<code>num_ctx</code>)</h3>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="badge" id="settings-model-tuning-host-ram">Wird geprüft</span>
               <button id="settings-model-tuning-refresh" class="btn btn-secondary" type="button" style="font-size:0.78rem;padding:0.25rem 0.6rem;">Aktualisieren</button>
@@ -441,7 +442,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
 
         <div class="glass-card" id="settings-openrouter-card" style="grid-column: 1 / -1;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.5rem;">
-            <h3 style="margin:0;"><span class="icon">🌐</span> OpenRouter · kostenlose Modelle (Free Tier)</h3>
+            <h3 style="margin:0;"><span class="icon"><Icon name="world" size={18} /></span> OpenRouter · kostenlose Modelle (Free Tier)</h3>
             <span class="badge" id="settings-openrouter-credential-state">Wird geprüft</span>
           </div>
           <p class="card-desc">Der kostenlose Router und seine Modelle werden ausschließlich aus dem aktuellen Adapterkatalog angezeigt. Ohne Katalogantwort bleibt die Auswahl nicht verfügbar.</p>
@@ -452,7 +453,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         <SystemClusterStatus />
 
         <div class="glass-card" id="inbox-rules">
-          <h3><span class="icon">📥</span> Dateieingang · Ordner- &amp; Scan-Regeln (#2483)</h3>
+          <h3><span class="icon"><Icon name="inbox" size={18} /></span> Dateieingang · Ordner- &amp; Scan-Regeln (#2483)</h3>
           <p class="card-desc">Aus der früheren <code>/inbox</code>-Seite in die Einstellungen überführt: Überwachte Eingangsordner und automatische Vorverarbeitung.</p>
           <div class="repo-box">
             <div class="repo-item">
@@ -467,23 +468,23 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
             </div>
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem;">
-            <a href="/artefakte" class="btn btn-secondary">💾 Artefakte &amp; Exporte</a>
-            <a href="/anonymizer" class="btn btn-secondary">🎭 Datenschutz &amp; Anonymisierung</a>
-            <a href="/routinen" class="btn btn-secondary">⏱️ Routinen &amp; Jobs</a>
+            <a href="/artefakte" class="btn btn-secondary"><Icon name="device-floppy" size={16} /> Artefakte &amp; Exporte</a>
+            <a href="/anonymizer" class="btn btn-secondary"><Icon name="mask" size={16} /> Datenschutz &amp; Anonymisierung</a>
+            <a href="/routinen" class="btn btn-secondary"><Icon name="clock" size={16} /> Routinen &amp; Jobs</a>
           </div>
         </div>
 
         <div class="glass-card" id="restore-system-agents">
-          <h3><span class="icon">📝</span> System- &amp; Rollenprompts · Werkstandard (#2478)</h3>
+          <h3><span class="icon"><Icon name="file-text" size={18} /></span> System- &amp; Rollenprompts · Werkstandard (#2478)</h3>
           <p class="card-desc">System- und Rollenprompts direkt einsehen, bearbeiten oder auf den selbstheilenden Werkstandard zurücksetzen:</p>
           <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.85rem 0;">
             Die Werkstandards verweisen auf lebende Steuerdateien und Werkzeuge statt auf statische Modell- oder Versionsangaben. Hier öffnest du den Prompt-Editor für den Systemprompt (Buddha) und alle Rollenvorlagen.
           </p>
-          <a href="/agenten/blueprints?restore=prompts" class="btn btn-secondary">📝 System- &amp; Rollenprompts öffnen / zurücksetzen</a>
+          <a href="/agenten/blueprints?restore=prompts" class="btn btn-secondary"><Icon name="file-text" size={16} /> System- &amp; Rollenprompts öffnen / zurücksetzen</a>
         </div>
 
         <div class="glass-card">
-          <h3><span class="icon">🏛️</span> Repo- & Architektur-Klassifizierung</h3>
+          <h3><span class="icon"><Icon name="building-bank" size={18} /></span> Repo- & Architektur-Klassifizierung</h3>
           <p class="card-desc">Klare Trennung der Komponenten und Verantwortlichkeiten:</p>
           <div class="repo-box">
             <div class="repo-item">
@@ -744,7 +745,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         header.className = 'ocean-card-header';
         const icon = document.createElement('span');
         icon.className = 'ocean-card-icon';
-        icon.textContent = String(component.icon || '🌊');
+        icon.textContent = String(component.icon || 'MOD');
         const title = document.createElement('div');
         title.className = 'ocean-card-title';
         title.textContent = String(component.name || 'Unbenanntes Modul');
@@ -871,7 +872,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
           <td><span style="font-weight:600; color:var(--accent-text);">${Math.round((c.confidence_score || 0.8) * 100)}%</span></td>
           <td>
             <span class="badge ${c.tuv_status === 'certified' ? 'badge-success' : 'badge-warning'}">
-              ${c.tuv_status === 'certified' ? '🛡️ TÜV OK' : '⚠️ Prüfung'}
+              ${c.tuv_status === 'certified' ? 'TÜV geprüft (OK)' : 'Prüfung ausstehend'}
             </span>
           </td>
           <td>
@@ -977,7 +978,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
             ` : ''}
           </div>
           <button class="btn btn-primary" style="width:100%;font-size:0.8rem;padding:0.35rem 0.6rem;" ${!art.can_import ? 'disabled' : ''} onclick="importExternalArtifact('${art.id}')">
-            📥 ${art.present ? 'In Prompt-DB importieren' : 'Nicht verfügbar'}
+            ${art.present ? 'In Prompt-DB importieren' : 'Nicht verfügbar'}
           </button>
         </div>
       `).join('');

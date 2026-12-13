@@ -1,7 +1,10 @@
+---
+import Icon from "./Icon.astro";
+---
 <div class="card" id="system-cluster-status" style="margin-bottom:1.5rem;">
   <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
     <div>
-      <h3 class="card-title">🔱 Trithon, Muschelgrund & Salt</h3>
+      <h3 class="card-title"><Icon name="trident" size={18} /> Trithon, Muschelgrund & Salt</h3>
       <p style="font-size:0.8rem;color:var(--text-muted);margin:0.35rem 0 0;">
         Konfiguration und Laufstatus werden erst mit passenden Modulprüfungen angezeigt.
       </p>
@@ -10,17 +13,17 @@
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
     <div class="status-card" style="background:var(--bg-dark);padding:1rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
-      <div style="display:flex;align-items:center;gap:0.5rem;"><span aria-hidden="true">🔱</span><strong>Trithon Engine</strong></div>
+      <div style="display:flex;align-items:center;gap:0.5rem;"><Icon name="trident" size={16} /><strong>Trithon Engine</strong></div>
       <p id="system-trithon-detail" style="font-size:0.78rem;color:var(--text-muted);">Konfiguration und Laufzeit nicht geprüft</p>
       <span class="badge" id="system-trithon-status">Status unbekannt</span>
     </div>
     <div class="status-card" style="background:var(--bg-dark);padding:1rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
-      <div style="display:flex;align-items:center;gap:0.5rem;"><span aria-hidden="true">🐚</span><strong>Muschelgrund</strong></div>
+      <div style="display:flex;align-items:center;gap:0.5rem;"><Icon name="database" size={16} /><strong>Muschelgrund</strong></div>
       <p id="system-muschelgrund-detail" style="font-size:0.78rem;color:var(--text-muted);">Aufgaben- und Speicheranbindung nicht geprüft</p>
       <span class="badge" id="system-muschelgrund-status">Sync unbekannt</span>
     </div>
     <div class="status-card" style="background:var(--bg-dark);padding:1rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
-      <div style="display:flex;align-items:center;gap:0.5rem;"><span aria-hidden="true">🧂</span><strong>Salt Lease</strong></div>
+      <div style="display:flex;align-items:center;gap:0.5rem;"><Icon name="salt" size={16} /><strong>Salt Lease</strong></div>
       <p id="system-salt-detail" style="font-size:0.78rem;color:var(--text-muted);">Lease- und Claim-Anbindung nicht geprüft</p>
       <span class="badge" id="system-salt-status">Status unbekannt</span>
     </div>

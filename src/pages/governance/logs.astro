@@ -1,12 +1,13 @@
 ---
 // src/pages/governance/logs.astro — verifizierbare Audit-Metadaten
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 ---
 
 <BachLayout title="Audit | Governance" currentPath="/governance/logs">
   <div class="audit-header" data-source="task-history-audit">
     <div>
-      <h1>📜 Audit &amp; Systemlogs</h1>
+      <h1><Icon name="chart-bar" size={24} /> Audit &amp; Systemlogs</h1>
       <p>Aufgabenänderungen aus der mile201-Datenbank. Inhalte und Akteursidentitäten werden hier nicht ausgegeben.</p>
     </div>
     <button id="audit-refresh" class="btn btn-sm btn-primary" type="button">Aktualisieren</button>

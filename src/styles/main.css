@@ -1,9 +1,7 @@
-/* BACH Dashboard — Design System
-   Aesthetic: Modern & Raffiniert
-   Typography: Plus Jakarta Sans + JetBrains Mono
+/* mile201 Universal GUI — Design System
+   Aesthetic: Instrument / Evidence Console (see docs/DESIGN-RICHTUNG.md)
+   Typography: IBM Plex Sans + IBM Plex Mono (locally bundled via @fontsource, OFL-1.1)
 */
-
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
     /* Backgrounds — deep navy, layered depth */
@@ -82,7 +80,7 @@ body, .container, .main-content { min-width: 0; overflow-wrap: break-word; }
 pre { max-width: 100%; overflow-x: auto; }
 
 body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     background: var(--bg-dark);
     color: var(--text);
     min-height: 100vh;
@@ -90,7 +88,7 @@ body {
     flex-direction: column;
     font-size: 0.9375rem;
     line-height: 1.6;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
 }
 
 /* ── Header ── */
@@ -878,7 +876,23 @@ tr:hover td {
 code,
 pre,
 .mono {
-    font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+    font-family: 'IBM Plex Mono', 'Consolas', 'Monaco', monospace;
+}
+
+/* ── Unified Tabler Icon System (src/components/Icon.astro) ── */
+.ui-icon {
+    display: inline-block;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+    color: currentColor;
+    stroke: currentColor;
+    fill: none;
+}
+
+.status-with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
 }
 
 pre {

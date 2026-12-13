@@ -1,12 +1,13 @@
 ---
 // src/pages/governance/funk.astro — Agentenfunk-Vertragsplatz
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 ---
 
 <BachLayout title="Agentenfunk | Governance" currentPath="/governance/funk">
   <header class="funk-header" data-source="agentenfunk-contract">
     <div>
-      <h1>📻 Agentenfunk</h1>
+      <h1><Icon name="radio" size={24} /> Agentenfunk</h1>
       <p>Nachrichten und Signale zwischen Agenten. Benachrichtigungen und Verläufe stehen unter <a href="/agenten/sessions?tab=inbox&from=governance">Nachrichten</a>.</p>
     </div>
     <span class="badge">Transportstatus unbekannt</span>
@@ -15,7 +16,7 @@ import BachLayout from "../../layouts/BachLayout.astro";
 
   <div class="funk-grid">
     <section class="card">
-      <h2>📡 Signal übertragen</h2>
+      <h2><Icon name="broadcast" size={18} /> Signal übertragen</h2>
       <p>In Arbeit: Es fehlt ein geprüfter Empfänger- und Zustellvertrag. Ein lokaler Eintrag im Browser wäre noch keine zugestellte Nachricht.</p>
       <form class="funk-form">
         <label>Absender <input type="text" value="Geräteidentität noch nicht gebunden" disabled /></label>
@@ -27,7 +28,7 @@ import BachLayout from "../../layouts/BachLayout.astro";
     </section>
 
     <section class="card">
-      <h2>📜 Zustellung &amp; Verlauf</h2>
+      <h2><Icon name="file-certificate" size={18} /> Zustellung &amp; Verlauf</h2>
       <p>In Arbeit: Für einen Verlauf braucht die Oberfläche quittierte Sendungen, Empfängerbezug und eine zugriffsgeschützte Quelle. Derzeit liegt kein bestätigter Live-Feed vor.</p>
       <p role="status" class="funk-state">Keine Transportmessung verfügbar</p>
     </section>

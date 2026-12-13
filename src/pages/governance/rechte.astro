@@ -1,6 +1,7 @@
 ---
 // src/pages/governance/rechte.astro - Autorität & Erlaubnisse: Raster aus dem Berechtigungsmodul (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import "../../styles/governance.css";
 ---
 
@@ -8,7 +9,7 @@ import "../../styles/governance.css";
   <div data-source="permission-matrix">
     <header class="gov-head">
       <div>
-        <h1>🗝️ Autorität &amp; Erlaubnisse</h1>
+        <h1><Icon name="key" size={24} /> Autorität &amp; Erlaubnisse</h1>
         <p>Pro Handlung mit Außenwirkung und Akteur: erlaubt, nur nach Rückfrage oder nie. Die Werte kommen aus dem Berechtigungsmodul des Backends, nicht aus dieser Seite.</p>
       </div>
       <button type="button" class="btn btn-sm" id="matrix-reload">Neu lesen</button>

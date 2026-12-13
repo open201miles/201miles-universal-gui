@@ -1,6 +1,7 @@
 ---
 // running.astro - Deine Agenten · Living & Running
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import portraitAtlas from '../../assets/agent-portraits.png';
 import '../../styles/agent-avatars.css';
 import '../../styles/ticket-symbols.css';
@@ -14,7 +15,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
     <div>
       <h1 style="font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.25rem;">
-        ⚡ Deine Agenten · Living & Running
+        <Icon name="activity" size={24} /> Deine Agenten · Living & Running
       </h1>
       <p style="color:var(--text-muted);font-size:0.875rem;">
         Running und Verlauf • Deine Agenten • Teams und Staffeln
@@ -23,16 +24,16 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
     <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
       <a href="/memory" class="btn">
-        <span>🧠</span> Memory
+        <Icon name="brain" size={16} /> Memory
       </a>
       <a href="/agenten/blueprints?restore=prompts" class="btn">
-        <span>📝</span> Systemprompts
+        <Icon name="file-text" size={16} /> Systemprompts
       </a>
       <a href="/agenten/blueprints?new=1" class="btn">
         <UiIcon name="plus" /> Vorlage anlegen
       </a>
       <a href="/agenten/blueprints" class="btn">
-        <span>🤖</span> Agenten-Bibliothek
+        <Icon name="robot" size={16} /> Agenten-Bibliothek
       </a>
       <button class="btn btn-primary" onclick="refreshAll(true)">
         <UiIcon name="refresh" /> Aktualisieren
@@ -44,7 +45,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <div class="running-history-group">
   <!-- Aktuell arbeitende Agenten; Ready-Worker werden nicht als Running ausgegeben. -->
   <section class="card" aria-labelledby="running-agents-title">
-    <div class="card-header"><h2 class="card-title" id="running-agents-title">⚡ Running · Aktive Läufe</h2></div>
+    <div class="card-header"><h2 class="card-title" id="running-agents-title"><Icon name="activity" size={18} /> Running · Aktive Läufe</h2></div>
 
     <div class="agent-overview-controls" role="group" aria-label="Gemeinsame Gliederung für einsatzbereite und laufende Agenten">
       <label class="agent-overview-search">Suchen<input id="agent-overview-query" data-agent-overview-control="query" type="search" maxlength="120" placeholder="Name, Anbieter oder Modell" /></label>
@@ -64,7 +65,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
   <!-- 6. VERLAUF SESSIONS & LÄUFE (TIMELINE) -->
   <details class="card" id="activity-timeline">
-    <summary class="card-header" style="cursor:pointer;">📜 Verlauf: Sessions & Task-Läufe <span id="activity-count" class="badge">Wird geladen</span></summary>
+    <summary class="card-header" style="cursor:pointer;"><span><Icon name="file-certificate" size={18} /> Verlauf: Sessions & Task-Läufe</span> <span id="activity-count" class="badge">Wird geladen</span></summary>
     <p style="margin:1rem;"><a href="/agenten/sessions" class="btn btn-secondary btn-sm">Gespeicherte Dialoge & dauerhafte Taskereignisse öffnen</a></p>
     <button class="btn btn-sm" type="button" onclick="refreshActivity()">Neu laden</button>
     <div style="overflow:auto;max-height:420px;margin-top:0.75rem;">
@@ -87,7 +88,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
   <!-- PB-4: zurückgegebene Aufgaben und Abbrüche sichtbar machen -->
   <details class="card" id="return-timeline-section">
-    <summary class="card-header" style="cursor:pointer;">↩️ Rückgaben und Abbrüche <span id="running-returns-alert" class="badge" style="text-transform:none;letter-spacing:0" hidden></span></summary>
+    <summary class="card-header" style="cursor:pointer;"><span><Icon name="arrow-back-up" size={18} /> Rückgaben und Abbrüche</span> <span id="running-returns-alert" class="badge" style="text-transform:none;letter-spacing:0" hidden></span></summary>
     <ReturnTimeline id="rt-running" />
   </details>
   </div>
@@ -95,17 +96,17 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <div class="agent-creation-group">
   <!-- 3. ANSICHT: DEINE AGENTEN (LIVING / READY) -->
   <details class="card collapsible-section" aria-labelledby="ready-agents-title" open>
-    <summary class="card-header"><span><span class="card-title" id="ready-agents-title">✨ Deine Agenten</span><span class="section-description">Konfigurierte Agentenprofile und System-Agenten verwalten.</span></span></summary>
+    <summary class="card-header"><span><span class="card-title" id="ready-agents-title"><Icon name="robot" size={18} /> Deine Agenten</span><span class="section-description">Konfigurierte Agentenprofile und System-Agenten verwalten.</span></span></summary>
     <div class="section-action-bar">
       <div class="creation-actions">
-        <button class="btn btn-sm btn-primary" type="button" onclick="openOneOffModal()"><UiIcon name="sparkles" /> Agenten erstellen</button>
+        <button class="btn btn-sm btn-primary" type="button" onclick="openOneOffModal()"><Icon name="plus" size={15} /> Agenten erstellen</button>
         <button class="btn btn-sm" type="button" onclick="openPickupWerkstattModal()"><UiIcon name="package" /> Vorlage auswählen</button>
         <button class="btn btn-sm" type="button" onclick="openCoreEditor()"><UiIcon name="plus" /> Systemprofil</button>
       </div>
       <button class="btn btn-sm" type="button" onclick="loadBackgroundWorkers(); loadCoreSlots(); refreshWorkerTaskInventory();"><UiIcon name="refresh" /> Neu prüfen</button>
     </div>
     <section class="local-agent-ready" aria-labelledby="local-agent-ready-title" style="margin-top:0.5rem;">
-      <h3 id="local-agent-ready-title">🤖 Deine Agenten</h3>
+      <h3 id="local-agent-ready-title"><Icon name="robot" size={17} /> Deine Agenten</h3>
       <p class="section-description">Konfigurierte Agentenprofile in Ruhestellung. Die Modellbindung steht direkt beim Agentenprofil.</p>
       <p id="worker-status-summary" role="status" aria-live="polite" style="font-size:0.78rem;color:var(--text-muted);margin:0.25rem 0 0.65rem 0;">Workerstatus wird geprüft…</p>
       <div id="worker-task-inventory" class="worker-task-inventory text-muted" role="status" aria-live="polite" data-state="loading">
@@ -118,14 +119,14 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       </div>
     </section>
     <section class="core-agent-ready" aria-labelledby="core-agent-ready-title">
-      <h3 id="core-agent-ready-title">🏛️ Systemagenten · Systemrollen</h3>
+      <h3 id="core-agent-ready-title"><Icon name="building-bank" size={17} /> Systemagenten · Systemrollen</h3>
       <p class="section-description">Primäre Schnittstellen (Chat, Connectoren, Talk, Always-On) — aktiv, sobald ein Modell oder Agent zugewiesen ist.</p>
       <div id="core-agent-feedback" role="status" aria-live="polite"></div>
       <div id="core-agent-cards" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;">
         <p class="loading-state">System-Agenten werden geprüft…</p>
       </div>
       <details class="optional-interfaces-drawer">
-        <summary>🔌 Optionale Modul-Schnittstellen (SmartHome, Sensation, Robotics)</summary>
+        <summary><Icon name="plug" size={16} /> Optionale Modul-Schnittstellen (SmartHome, Sensation, Robotics)</summary>
         <div id="optional-interface-slot-cards" class="core-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:0.85rem;margin-top:0.75rem;"></div>
       </details>
     </section>
@@ -133,7 +134,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
   <!-- 4. ANSICHT: TEAMS UND STAFFELN -->
   <details class="card collapsible-section" open>
-    <summary class="card-header"><span><span class="card-title" id="ready-teams-title">👥 Teams und Staffeln</span><span class="section-description">Teamkonfigurationen und sequenzielle Agenten- oder Skillfolgen erstellen und ausstatten.</span></span></summary>
+    <summary class="card-header"><span><span class="card-title" id="ready-teams-title"><Icon name="users" size={18} /> Teams und Staffeln</span><span class="section-description">Teamkonfigurationen und sequenzielle Agenten- oder Skillfolgen erstellen und ausstatten.</span></span></summary>
     <div class="section-action-bar">
       <div class="creation-actions">
         <button class="btn btn-sm btn-primary" type="button" onclick="openPickupTeamModal()"><UiIcon name="plus" /> Team erstellen</button>
@@ -147,7 +148,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       <div class="card" id="teams" style="background:var(--bg-dark);border:1px solid var(--border);">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <h3 style="font-size:1.05rem;font-weight:700;margin:0;">👥 Teams (Swarm-AI)</h3>
+            <h3 style="font-size:1.05rem;font-weight:700;margin:0;"><Icon name="users" size={17} /> Teams (Swarm-AI)</h3>
             <p style="font-size:0.75rem;color:var(--text-muted);margin:0.15rem 0 0 0;">
               Mitglieder mit Modellen ausstatten & starten
             </p>
@@ -163,12 +164,12 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       <div class="card" id="staffeln" style="background:var(--bg-dark);border:1px solid var(--border);">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <h3 style="font-size:1.05rem;font-weight:700;margin:0;">⛓️ Agenten-Staffeln (MarbleRun)</h3>
+            <h3 style="font-size:1.05rem;font-weight:700;margin:0;"><Icon name="link" size={17} /> Agenten-Staffeln (MarbleRun)</h3>
             <p style="font-size:0.75rem;color:var(--text-muted);margin:0.15rem 0 0 0;">
               Schritte ansehen · Bearbeitung und Ausführung im Staffel-Editor
             </p>
           </div>
-          <a href="/agenten/marblerun" class="btn btn-sm">Ketten-Editor ↗</a>
+          <a href="/agenten/marblerun" class="btn btn-sm">Ketten-Editor <Icon name="arrow-up-right" size={14} /></a>
         </div>
         <div id="staffel-beseelen-container" style="display:flex;flex-direction:column;gap:1rem;margin-top:0.75rem;">
           <p class="loading-state">Lade Agenten-Staffeln...</p>
@@ -269,7 +270,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
 
   <div class="card models-relocated-banner" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:0.85rem 1.1rem;margin-bottom:1rem;">
     <div>
-      <strong style="font-size:0.9rem;">🔥 RAM-Zuteilung &amp; Modellzeit-Zuteilung · Claiming (Klassen 1–4)</strong>
+      <strong style="font-size:0.9rem;"><Icon name="flame" size={16} /> RAM-Zuteilung &amp; Modellzeit-Zuteilung · Claiming (Klassen 1–4)</strong>
       <p style="font-size:0.8rem;color:var(--text-muted);margin:0.15rem 0 0 0;">Zweistufiger Ressourcen-Claim: <strong>RAM-Zuteilung</strong> (Stufe 1: physischer RAM/VRAM über RAMDistributor) &amp; <strong>Modellzeit-Zuteilung</strong> (Stufe 2: Inferenz-Turns nach Nutzernähe-Klassen 1 Interaktiv → 2 Auftrag → 3 Termin → 4 Hintergrund). <span id="running-release-compute-note"></span></p>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
@@ -284,7 +285,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <!-- Gemessene lokale Modell- und Ressourcenansicht nach den Agentenbereichen. -->
   <details class="card hardware-torch" id="models-resources" aria-labelledby="models-resources-title">
     <summary class="torch-summary">
-      <span id="models-resources-title">🧠 Modelle & Ressourcen</span>
+      <span id="models-resources-title"><Icon name="cpu" size={16} /> Modelle & Ressourcen</span>
       <span class="badge" id="torch-observed-at">Nicht geprüft</span>
     </summary>
     <div class="torch-grid">
@@ -343,10 +344,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     <div class="card" style="max-width:700px;width:94%;margin:auto;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 15px 35px rgba(0,0,0,0.6);">
       <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <h2 class="card-title" style="margin:0;">✨ Agenten erstellen</h2>
+          <h2 class="card-title" style="margin:0;"><Icon name="plus" size={18} /> Agenten erstellen</h2>
           <p style="font-size:0.75rem;color:var(--text-muted);margin:0.2rem 0 0 0;">Maßgeschneidertes Worker-Profil ohne vorherigen Blueprint anlegen</p>
         </div>
-        <button class="btn btn-sm" onclick="closeOneOffModal()">✕</button>
+        <button class="btn btn-sm" onclick="closeOneOffModal()" aria-label="Dialog schließen"><Icon name="x" size={15} /></button>
       </div>
 
       <div style="padding:1.25rem;overflow-y:auto;flex:1;">
@@ -1972,7 +1973,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
                   const curMod = typeof modelsMap[m] === 'string' ? modelsMap[m] : '';
                   return `
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
-                      <span style="font-size:0.78rem;color:var(--text);">🤖 ${escapeHtml(m)}</span>
+                      <span style="font-size:0.78rem;color:var(--text);">${escapeHtml(m)}</span>
                       <input class="team-member-model-input" data-team="${t.id}" data-member="${escapeHtml(m)}" value="${escapeHtml(curMod)}" placeholder="Modell-ID aus Adapter" aria-label="Modell-ID für ${escapeHtml(m)}" style="padding:0.2rem 0.4rem;font-size:0.72rem;background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:4px;min-width:10rem;" />
                     </div>
                   `;
@@ -1981,9 +1982,9 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
               <small style="display:block;color:var(--text-muted);font-size:0.72rem;margin-bottom:0.6rem;">Keine Modellliste wird vorgetäuscht. Trage eine vom zuständigen Adapter gemeldete Modell-ID ein.</small>
 
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <button class="btn btn-sm" style="font-size:0.72rem;color:var(--error-text);" onclick="deleteTeamFromRunning(${t.id})">🗑️ Löschen</button>
+                <button class="btn btn-sm" style="font-size:0.72rem;color:var(--error-text);" onclick="deleteTeamFromRunning(${t.id})">Löschen</button>
                 <button class="btn btn-sm btn-primary" style="font-size:0.75rem;" onclick="saveTeamBeseelung(${t.id})">
-                  ✨ Speichern
+                  Speichern
                 </button>
               </div>
             </div>
@@ -2009,7 +2010,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
           body: JSON.stringify({ member_models })
         });
         if (res.ok) {
-          alert('✨ Team-Beseelung erfolgreich gespeichert!');
+          alert('Team-Beseelung erfolgreich gespeichert.');
           loadTeamsBeseelen();
         } else {
           alert('Fehler beim Speichern.');
@@ -2896,10 +2897,10 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slot_id: 'buddha_always_on', updates: { enabled: false } }),
           });
-          if (note) note.textContent = ' ✅ Modell & RAM freigegeben (RAM-Zuteilung → Compute-Vorrang, Hintergrundworker pausiert).';
+          if (note) note.textContent = ' Modell & RAM freigegeben (RAM-Zuteilung → Compute-Vorrang, Hintergrundworker pausiert).';
           refreshAll();
         } catch (_) {
-          if (note) note.textContent = ' ⚠️ Freigabe fehlgeschlagen.';
+          if (note) note.textContent = ' Warnung: Freigabe fehlgeschlagen.';
         }
       });
     });

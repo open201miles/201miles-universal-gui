@@ -1,22 +1,23 @@
 ---
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import TaskCreateForm from "../../components/TaskCreateForm.astro";
 import ReturnTimeline from "../../components/ReturnTimeline.astro";
 ---
 <BachLayout title="Nachrichten · Benachrichtigungen, Verlauf & Agentenfunk" currentPath="/agenten/sessions">
   <section id="native-history" aria-label="Nachrichten, Verlauf und Agentenfunk" class="history-container">
     <header class="history-heading">
-      <div><h1>✉️ Nachrichten</h1><p class="text-muted">Benachrichtigungen, Verlauf · Chats &amp; Läufe (inkl. Taskereignisse &amp; Diagnose) sowie Agentenfunk unter einem Dach.</p></div>
-      <button id="history-refresh" class="btn btn-secondary" type="button">🔄 Aktualisieren</button>
+      <div><h1><Icon name="mail" size={24} /> Nachrichten</h1><p class="text-muted">Benachrichtigungen, Verlauf · Chats &amp; Läufe (inkl. Taskereignisse &amp; Diagnose) sowie Agentenfunk unter einem Dach.</p></div>
+      <button id="history-refresh" class="btn btn-secondary" type="button"><Icon name="refresh" size={16} /> Aktualisieren</button>
     </header>
     <nav class="history-tabs" aria-label="Nachrichtenbereiche">
-      <button class="btn btn-secondary" type="button" data-history-tab="inbox" aria-pressed="false">✉️ Benachrichtigungen</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="sessions" aria-pressed="true">💬 Verlauf · Chats &amp; Läufe</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="tasks" aria-pressed="false">📋 Taskereignisse</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="returns" aria-pressed="false">↩️ Rückgaben</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="notes" aria-pressed="false">📝 Gedächtnisnotizen</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="lessons" aria-pressed="false">💡 Lessons &amp; Best-Practices</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="funk" aria-pressed="false">📻 Agentenfunk</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="inbox" aria-pressed="false"><Icon name="mail" size={15} /> Benachrichtigungen</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="sessions" aria-pressed="true"><Icon name="message" size={15} /> Verlauf · Chats &amp; Läufe</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="tasks" aria-pressed="false"><Icon name="checklist" size={15} /> Taskereignisse</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="returns" aria-pressed="false"><Icon name="arrow-back-up" size={15} /> Rückgaben</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="notes" aria-pressed="false"><Icon name="notes" size={15} /> Gedächtnisnotizen</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="lessons" aria-pressed="false"><Icon name="bulb" size={15} /> Lessons &amp; Best-Practices</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="funk" aria-pressed="false"><Icon name="radio" size={15} /> Agentenfunk</button>
     </nav>
     <div id="history-panel" class="history-panel">
     <section id="history-session-filters" class="history-filters" aria-label="Dialogfilter">
@@ -64,7 +65,7 @@ import ReturnTimeline from "../../components/ReturnTimeline.astro";
     <section id="funk-panel" aria-label="Agentenfunk" hidden>
       <div class="inbox-columns">
         <section class="history-card">
-          <h2>📡 Signal übertragen</h2>
+          <h2><Icon name="broadcast" size={18} /> Signal übertragen</h2>
           <p class="text-muted">Nachrichten und Signale zwischen Agenten. Es gilt der geprüfte Empfänger- und Zustellvertrag.</p>
           <div class="history-filters" style="display:grid;gap:.65rem;margin-top:.75rem;">
             <label>Absender<input type="text" value="Geräteidentität noch nicht gebunden" disabled /></label>
@@ -75,7 +76,7 @@ import ReturnTimeline from "../../components/ReturnTimeline.astro";
           </div>
         </section>
         <section class="history-card">
-          <h2>📜 Zustellung &amp; Verlauf (Agentenfunk)</h2>
+          <h2><Icon name="file-certificate" size={18} /> Zustellung &amp; Verlauf (Agentenfunk)</h2>
           <p class="text-muted">Für einen Verlauf braucht die Oberfläche quittierte Sendungen, Empfängerbezug und eine zugriffsgeschützte Quelle.</p>
           <p role="status" class="text-muted" style="padding:.65rem;border:1px solid var(--border);border-radius:6px;margin-top:.75rem;">Keine Transportmessung verfügbar · <a href="/governance/funk">Vollständige Agentenfunk-Ansicht</a></p>
         </section>

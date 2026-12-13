@@ -1,6 +1,7 @@
 ---
 // src/pages/governance/index.astro - Governance Control Room: Kennzahlen und Verweise auf die Teilbereiche (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import "../../styles/governance.css";
 ---
 
@@ -8,7 +9,7 @@ import "../../styles/governance.css";
   <div data-source="governance-status">
     <header class="gov-head">
       <div>
-        <h1>🛡️ Governance Control Room</h1>
+        <h1><Icon name="shield" size={24} /> Governance Control Room</h1>
         <p>Übersicht über Regeln, Sperren, Schutzmechanismen und Berechtigungen. Jeder Bereich hat eine eigene Seite; diese Übersicht zeigt nur den Stand und führt dorthin.</p>
       </div>
       <span class="badge" id="governance-status-badge" style="font-size:0.85rem;padding:0.4rem 0.8rem;">● Durchsetzung nicht geprüft</span>
@@ -17,32 +18,32 @@ import "../../styles/governance.css";
 
     <section class="gov-cards" aria-label="Governance-Bereiche">
       <a class="gov-card" href="/governance/regeln">
-        <h2>📜 Regeln &amp; Entscheidungen</h2>
+        <h2><Icon name="gavel" size={18} /> Regeln &amp; Entscheidungen</h2>
         <p>Entscheidungsregister, Policies, Policy-Registry und wirksame Policy je Scope.</p>
         <span class="badge" id="decisions-count-badge">Entscheidungen nicht geprüft</span>
       </a>
       <a class="gov-card" href="/governance/sperren">
-        <h2>🔒 Sperren</h2>
+        <h2><Icon name="lock" size={18} /> Sperren</h2>
         <p>Aktive Locks aus dem Lock-Scan. Ein fehlender oder veralteter Scan ist keine Schreibfreigabe.</p>
         <span class="badge" id="locks-count-badge">Lock-Feed nicht geprüft</span>
       </a>
       <a class="gov-card" href="/governance/hooks">
-        <h2>🪝 Hooks &amp; Guards</h2>
+        <h2><Icon name="fish-hook" size={18} /> Hooks &amp; Guards</h2>
         <p>Schutzskripte, die das Backend tatsächlich vorfindet.</p>
         <span class="badge" id="hooks-count-badge">Hooks nicht geprüft</span>
       </a>
       <a class="gov-card" href="/governance/rechte">
-        <h2>🗝️ Autorität &amp; Erlaubnisse</h2>
+        <h2><Icon name="key" size={18} /> Autorität &amp; Erlaubnisse</h2>
         <p>Erlaubnis-Raster für Handlungen mit Außenwirkung, je Akteur.</p>
         <span class="badge" id="authority-count-badge">Raster nicht geprüft</span>
       </a>
       <a class="gov-card" href="/governance/funk">
-        <h2>📻 Agentenfunk</h2>
+        <h2><Icon name="radio" size={18} /> Agentenfunk</h2>
         <p>Nachrichten und Signale zwischen Agenten. Zustellung wird nicht gemessen.</p>
         <span class="badge">Zustellung nicht geprüft</span>
       </a>
       <a class="gov-card" href="/governance/logs">
-        <h2>📊 Logs &amp; Audit</h2>
+        <h2><Icon name="chart-bar" size={18} /> Logs &amp; Audit</h2>
         <p>Änderungen an Aufgaben aus der mile201-Datenbank, ohne Inhalte und ohne verifizierte Akteursidentität.</p>
         <span class="badge">Aufgaben-Audit</span>
       </a>

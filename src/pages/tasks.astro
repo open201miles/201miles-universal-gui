@@ -1,6 +1,7 @@
 ---
 // tasks.astro - Das moderne BACH Aufgabenboard mit Filterung
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 import TaskCreateForm from "../components/TaskCreateForm.astro";
 import TaskWorkerPolicySettings from "../components/TaskWorkerPolicySettings.astro";
 import TaskLeasePanel from "../components/TaskLeasePanel.astro";
@@ -23,7 +24,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
     <div style="display:flex;gap:0.5rem;" id="modal-new-task" class="modal-new-task">
       <TaskCreateForm id="task-create-dialog" label="Neue Aufgabe" />
       <button class="btn" onclick="loadTasks()">
-        <span>🔄</span> Aktualisieren
+        <Icon name="refresh" size={16} /> Aktualisieren
       </button>
     </div>
   </div>
@@ -42,13 +43,13 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
   <div class="card task-filter-bar">
     <div class="task-filter-controls" aria-label="Aufgaben kombinieren">
       <label for="tasks-assignment-filter">Zuordnung<select id="tasks-assignment-filter">
-        <option value="all">Alle Aufgaben</option><option value="user">👤 Persönlich (User)</option>
-        <option value="auto">🤖 Automatisiert / Agenten</option><option value="unassigned">Unzugewiesen</option>
+        <option value="all">Alle Aufgaben</option><option value="user">Persönlich (User)</option>
+        <option value="auto">Automatisiert / Agenten</option><option value="unassigned">Unzugewiesen</option>
       </select></label>
       <label for="tasks-status-filter">Status<select id="tasks-status-filter">
         <optgroup label="Sammelfilter">
-          <option value="open" selected>⏳ Offen · alle aktiven</option>
-          <option value="done">✅ Erledigt · alle</option>
+          <option value="open" selected>Offen · alle aktiven</option>
+          <option value="done">Erledigt · alle</option>
           <option value="all">Alle Status</option>
         </optgroup>
         <optgroup label="Einzelstatus">
@@ -320,6 +321,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
 
   <script>
     import {readTaskHindrances, renderTaskHindrances} from '../lib/task-hindrances.mjs';
+    import {renderIconSvg} from '../lib/icons.mjs';
     import {loadTaskReturns, returnBadge, renderBadge, renderReasonBlock} from '../lib/task-returns.mjs';
     import {taskRationale} from '../lib/task-rationale.mjs';
     import {createAssignmentController, taskResponseError, assignmentCatalogue, isGateReopenBlocked} from '../lib/task-assignment.mjs';
@@ -483,15 +485,15 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
                      <div style="display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start;">
                        <span class="badge ${isDone ? 'badge-success' : 'badge-warning'}" data-task-status="${escapeHtml(normalizedStatus(t.status) || 'unknown')}">${escapeHtml(statusLabel(t.status))}</span>
                        <span data-task-return="${Number(t.id)}" data-task-status="${escapeHtml(normalizedStatus(t.status))}"></span>
-                       ${normalizedStatus(t.status) === 'in_progress' || normalizedStatus(t.status) === 'progress' ? `<span class="badge badge-accent task-inline-lease-badge" data-task-lease-badge="${Number(t.id)}" style="font-size:0.7rem;">⚡ läuft · ${escapeHtml(rawAssignee)}${t.lease_expires_in_minutes ? ` · noch ${escapeHtml(t.lease_expires_in_minutes)} Min.` : ''}</span>` : ''}
+                       ${normalizedStatus(t.status) === 'in_progress' || normalizedStatus(t.status) === 'progress' ? `<span class="badge badge-accent task-inline-lease-badge" data-task-lease-badge="${Number(t.id)}" style="font-size:0.7rem;">${renderIconSvg('activity', {size: 13})} läuft · ${escapeHtml(rawAssignee)}${t.lease_expires_in_minutes ? ` · noch ${escapeHtml(t.lease_expires_in_minutes)} Min.` : ''}</span>` : ''}
                      </div>
                   </td>
                   <td style="padding:0.75rem 0.5rem;text-align:right;width:120px;box-sizing:border-box;">
                     <div class="task-row-actions">
-                      <button type="button" class="btn" title="Aufgabe öffnen" aria-label="Aufgabe #${Number(t.id)} öffnen" onclick="openTask(${Number(t.id)})"><span aria-hidden="true">👁</span><span>Öffnen</span></button>
-                      ${normalizedStatus(t.status) === 'review' ? `<button type="button" class="btn" title="Ergebnis prüfen" aria-label="Ergebnis von Aufgabe #${Number(t.id)} prüfen" onclick="openTask(${Number(t.id)})"><span aria-hidden="true">🔎</span><span>Ergebnis prüfen</span></button>` : !isTerminal ? `
-                        <button type="button" class="btn" title="Aufgabe als erledigt markieren" aria-label="Aufgabe #${Number(t.id)} als erledigt markieren" onclick="completeTask(${Number(t.id)})"><span aria-hidden="true">✓</span><span>Erledigt</span></button>
-                      ` : (isDone ? '<span class="task-action-state" style="color:var(--success-text);">✓ Erledigt</span>' : '<span class="task-action-state" style="color:var(--text-muted);">Beendet</span>')}
+                      <button type="button" class="btn" title="Aufgabe öffnen" aria-label="Aufgabe #${Number(t.id)} öffnen" onclick="openTask(${Number(t.id)})">${renderIconSvg('eye', {size: 14})}<span>Öffnen</span></button>
+                      ${normalizedStatus(t.status) === 'review' ? `<button type="button" class="btn" title="Ergebnis prüfen" aria-label="Ergebnis von Aufgabe #${Number(t.id)} prüfen" onclick="openTask(${Number(t.id)})">${renderIconSvg('search', {size: 14})}<span>Ergebnis prüfen</span></button>` : !isTerminal ? `
+                        <button type="button" class="btn" title="Aufgabe als erledigt markieren" aria-label="Aufgabe #${Number(t.id)} als erledigt markieren" onclick="completeTask(${Number(t.id)})">${renderIconSvg('check', {size: 14})}<span>Erledigt</span></button>
+                      ` : (isDone ? `<span class="task-action-state" style="color:var(--success-text);">${renderIconSvg('check', {size: 14})} Erledigt</span>` : '<span class="task-action-state" style="color:var(--text-muted);">Beendet</span>')}
                     </div>
                   </td>
                 </tr>

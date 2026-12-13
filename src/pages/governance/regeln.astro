@@ -1,6 +1,7 @@
 ---
 // src/pages/governance/regeln.astro - Regeln & Entscheidungen: Register, Policies, Registry, wirksame Policy (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import "../../styles/governance.css";
 ---
 
@@ -8,7 +9,7 @@ import "../../styles/governance.css";
   <div data-source="policy-registry">
   <header class="gov-head">
     <div>
-      <h1>📜 Regeln &amp; Entscheidungen</h1>
+      <h1><Icon name="gavel" size={24} /> Regeln &amp; Entscheidungen</h1>
       <p>Entscheidungsregister, Policies und Policy-Registry aus der verbundenen Registry. Diese Ansicht schreibt nicht; eine Quellenprüfung belegt keine Durchsetzung.</p>
     </div>
     <span class="badge" id="governance-status-badge" style="font-size:0.85rem;padding:0.4rem 0.8rem;">● Durchsetzung nicht geprüft</span>
@@ -28,7 +29,7 @@ import "../../styles/governance.css";
   <!-- Oberer Bereich: Decision-Clicker (Human-in-the-Loop) -->
   <div class="card" style="margin-bottom:1.5rem;border-left:4px solid var(--warning);">
     <div class="card-header">
-      <h2 class="card-title">⚖️ Decision-Clicker (Offene menschliche Entscheidungen)</h2>
+      <h2 class="card-title"><Icon name="scale" size={18} /> Decision-Clicker (Offene menschliche Entscheidungen)</h2>
       <span class="badge" id="decisions-count-badge">Entscheidungen nicht geprüft</span>
     </div>
     <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">
@@ -48,10 +49,10 @@ import "../../styles/governance.css";
         </div>
         <div style="display:flex;gap:0.5rem;">
           <button class="btn btn-primary" style="padding:0.4rem 0.8rem;font-size:0.8rem;" disabled title="Freigabe-Endpunkt nicht angebunden">
-            ✓ Genehmigen (nicht verfügbar)
+            <Icon name="check" size={14} /> Genehmigen (nicht verfügbar)
           </button>
           <button class="btn" style="padding:0.4rem 0.8rem;font-size:0.8rem;" disabled title="Freigabe-Endpunkt nicht angebunden">
-            ✕ Ablehnen (nicht verfügbar)
+            <Icon name="x" size={14} /> Ablehnen (nicht verfügbar)
           </button>
         </div>
       </div>
@@ -79,7 +80,7 @@ import "../../styles/governance.css";
   <section class="card" id="decision-processing-rules-card" data-schema="ellmos.governance.decision-rules-and-tunneling.v1" style="margin-bottom:1.5rem;border:1px solid var(--border);background:var(--bg-card);">
     <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
       <div>
-        <h2 class="card-title" style="margin:0 0 0.25rem 0;">⚖️ Transparente Entscheidungsverarbeitungsregeln &amp; 3-Stufen-Autoritäts-Tunnel</h2>
+        <h2 class="card-title" style="margin:0 0 0.25rem 0;"><Icon name="scale" size={18} /> Transparente Entscheidungsverarbeitungsregeln &amp; 3-Stufen-Autoritäts-Tunnel</h2>
         <p style="margin:0;font-size:0.83rem;color:var(--text-muted);">
           Bestimmt das Verhalten von mile201 &amp; mile200 deterministisch (<code>config/doc_machine.config.json</code> &amp; <code>escalation_ladder.py</code>): Kein künstlicher Verfalls-Timer; Schutz vor der Autoritätswüste (<code>error_authority_desert</code>).
         </p>
@@ -88,7 +89,7 @@ import "../../styles/governance.css";
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;margin-top:0.85rem;font-size:0.83rem;">
       <div style="padding:0.85rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);">
-        <strong style="color:var(--text);">🚇 3-Stufen-Autoritäts-Tunneling</strong>
+        <strong style="color:var(--text);"><Icon name="train" size={16} /> 3-Stufen-Autoritäts-Tunneling</strong>
         <ul style="margin:0.4rem 0 0;padding-left:1.1rem;color:var(--text-muted);">
           <li><strong>Stufe 1 (~80 % Alltag):</strong> <code>semantic_tunneling</code> via Goal/Plan (verhindert Autoritätswüste).</li>
           <li><strong>Stufe 2 (~15 % Schwellen):</strong> <code>quote_evidence_tunnel</code> (&lt;1 ms Wortwörtlich-Check aus NemoFold).</li>
@@ -96,7 +97,7 @@ import "../../styles/governance.css";
         </ul>
       </div>
       <div style="padding:0.85rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);">
-        <strong style="color:var(--text);">🧭 3-Ursachen-Routing (<code>decision_processing_rules</code>)</strong>
+        <strong style="color:var(--text);"><Icon name="compass" size={16} /> 3-Ursachen-Routing (<code>decision_processing_rules</code>)</strong>
         <ul style="margin:0.4rem 0 0;padding-left:1.1rem;color:var(--text-muted);">
           <li><strong>1. Ungewollte Erosion:</strong> <code>["local_taskplan", "user_notification"]</code> (P1-Reparatur-Task + Hinweis).</li>
           <li><strong>2. Geplantes Terraforming:</strong> <code>["local_taskplan"]</code> (P2-Bau-Task + SOLL/IST-Trennung).</li>
@@ -104,7 +105,7 @@ import "../../styles/governance.css";
         </ul>
       </div>
       <div style="padding:0.85rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);">
-        <strong style="color:var(--text);">🧞 Lokale Wishes-Come-True &amp; Entwickler-Umleitung</strong>
+        <strong style="color:var(--text);"><Icon name="cpu" size={16} /> Lokale Wishes-Come-True &amp; Entwickler-Umleitung</strong>
         <p style="margin:0.4rem 0 0;color:var(--text-muted);" id="gov-decision-rules-live">
           Standard: Lokale Task in mile201 (<code>local_taskplan</code>) oder lokale MarbleRun-Staffette (<code>wishes-come-true-local</code>). Entwickler-Umleitung (<code>wishes_redirect</code>) in <code>doc_machine.config.json</code> frei kombinierbar.
         </p>

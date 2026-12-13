@@ -3,6 +3,7 @@
 import navConfig from "../config/nav_config.json";
 import talkHandmicImg from "../assets/talk-handmic-comic.jpg";
 import { resolveSidebarActive } from "../lib/area-nav.mjs";
+import Icon from "./Icon.astro";
 import UiIcon from "./UiIcon.astro";
 
 interface Props {
@@ -255,7 +256,7 @@ function lineIconSvg(id: string): string {
           <div class="talk-console-identity">
             <div id="header-talk-mini-orb" class="talk-console-orb">
               <img src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';" alt="" class="talk-console-orb-img" width="36" height="36" />
-              <span id="header-talk-mini-emoji" class="talk-console-orb-emoji">🧘</span>
+              <span id="header-talk-mini-emoji" class="talk-console-orb-emoji"><Icon name="user" size={14} /></span>
             </div>
             <div class="talk-console-titles">
               <div class="talk-console-title-row">
@@ -425,16 +426,16 @@ function lineIconSvg(id: string): string {
 
     <!-- World Language Pack Switcher -->
     <select id="lang-switcher" class="lang-switcher" aria-label="Sprache wählen / Select language" title="World Language Pack (10 Sprachen)">
-      <option value="de">🇩🇪 DE</option>
-      <option value="en">🇬🇧 EN</option>
-      <option value="es">🇪🇸 ES</option>
-      <option value="fr">🇫🇷 FR</option>
-      <option value="zh">🇨🇳 ZH</option>
-      <option value="ja">🇯🇵 JA</option>
-      <option value="ru">🇷🇺 RU</option>
-      <option value="ar">🇸🇦 AR</option>
-      <option value="pt">🇵🇹 PT</option>
-      <option value="hi">🇮🇳 HI</option>
+      <option value="de">DE</option>
+      <option value="en">EN</option>
+      <option value="es">ES</option>
+      <option value="fr">FR</option>
+      <option value="zh">ZH</option>
+      <option value="ja">JA</option>
+      <option value="ru">RU</option>
+      <option value="ar">AR</option>
+      <option value="pt">PT</option>
+      <option value="hi">HI</option>
     </select>
 
     <!-- Theme Switcher -->
@@ -474,7 +475,7 @@ function lineIconSvg(id: string): string {
         aria-current={isActive(presetId, preset.home) ? "page" : undefined}
         title={preset.home.description || undefined}
       >
-        <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line" set:html={lineIconSvg(preset.home.id)} /><span class="icon-glyph icon-glyph-emoji">{preset.home.icon}</span></span>
+        <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={preset.home.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={preset.home.icon} size={16} /></span></span>
         <span class="nav-label">{preset.home.label}</span>
       </a>
       <nav class="main-nav" aria-label={`${preset.label} Hauptnavigation`}>
@@ -486,7 +487,7 @@ function lineIconSvg(id: string): string {
                 item.children ? (
                   <details class="sidebar-group sidebar-nested" data-nav-group={item.id} open={hasActiveItem(presetId, item) ? true : undefined}>
                     <summary class="sidebar-group-title">
-                      <span class="sidebar-group-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line" set:html={lineIconSvg(item.id)} /><span class="icon-glyph icon-glyph-emoji">{item.icon}</span></span>
+                      <span class="sidebar-group-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={item.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={item.icon} size={16} /></span></span>
                       <span>{item.label}</span>
                       <span class="sidebar-group-chevron" aria-hidden="true">⌄</span>
                     </summary>
@@ -502,7 +503,7 @@ function lineIconSvg(id: string): string {
                           aria-current={isActive(presetId, child) ? "page" : undefined}
                           title={child.description || undefined}
                         >
-                          <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line" set:html={lineIconSvg(child.id)} /><span class="icon-glyph icon-glyph-emoji">{child.icon}</span></span>
+                          <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={child.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={child.icon} size={16} /></span></span>
                           <span class="nav-label">{child.label}</span>
                         </a>
                       ))}
@@ -519,7 +520,7 @@ function lineIconSvg(id: string): string {
                     aria-current={isActive(presetId, item) ? "page" : undefined}
                     title={item.description || undefined}
                   >
-                    <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line" set:html={lineIconSvg(item.id)} /><span class="icon-glyph icon-glyph-emoji">{item.icon}</span></span>
+                    <span class="nav-icon" aria-hidden="true"><span class="icon-glyph icon-glyph-line"><Icon name={item.icon} size={16} /></span><span class="icon-glyph icon-glyph-emoji"><Icon name={item.icon} size={16} /></span></span>
                     <span class="nav-label">{item.label}</span>
                   </a>
                 )
@@ -1535,14 +1536,14 @@ function lineIconSvg(id: string): string {
                 const data = await res.json();
                 if (data?.text?.trim()) {
                   appendTranscriptToElement(el, data.text.trim());
-                  if (statusEl) statusEl.textContent = `✅ Diktat übernommen (${data.backend || "ellmos-voice-io"}).`;
+                  if (statusEl) statusEl.textContent = `Diktat übernommen (${data.backend || "ellmos-voice-io"}).`;
                 } else if (statusEl) {
-                  statusEl.textContent = "ℹ️ Keine Sprache erkannt.";
+                  statusEl.textContent = "Keine Sprache erkannt.";
                 }
               }
             }
           } catch (_) {
-            if (statusEl) statusEl.textContent = "⚠️ STT-Übertragung fehlgeschlagen.";
+            if (statusEl) statusEl.textContent = "Warnung: STT-Übertragung fehlgeschlagen.";
           }
         };
         recorder.start();
@@ -1551,7 +1552,7 @@ function lineIconSvg(id: string): string {
         }, 3500);
       } catch (_) {
         setMicButtonRecording(btn, false);
-        if (statusEl) statusEl.textContent = "⚠️ Mikrofonzugriff verweigert oder nicht verfügbar.";
+        if (statusEl) statusEl.textContent = "Warnung: Mikrofonzugriff verweigert oder nicht verfügbar.";
       }
     }
 
@@ -1570,7 +1571,7 @@ function lineIconSvg(id: string): string {
             const t = ev.results?.[0]?.[0]?.transcript || "";
             if (t) {
               appendTranscriptToElement(el, t);
-              if (statusEl) statusEl.textContent = "✅ Diktat übernommen.";
+              if (statusEl) statusEl.textContent = "Diktat übernommen.";
             }
           };
           rec.onend = () => setMicButtonRecording(btn, false);
@@ -2067,7 +2068,7 @@ function lineIconSvg(id: string): string {
     font-size: 0.85rem;
   }
   .talk-console-freq {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.63rem;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -2180,7 +2181,7 @@ function lineIconSvg(id: string): string {
     color: var(--text-muted);
   }
   .talk-mono-pill {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.65rem;
     text-transform: none;
     letter-spacing: 0;

@@ -1,6 +1,7 @@
 ---
 // sensation.astro - Unified ELLMOS Sensation Camera, Mic, Presence & Consent Panel
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 import BackButton from "../components/BackButton.astro";
 import UiIcon from "../components/UiIcon.astro";
 ---
@@ -10,21 +11,21 @@ import UiIcon from "../components/UiIcon.astro";
     <BackButton fallback="/" />
     <header class="card-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
       <div>
-        <span class="badge">👁️ ellmos-sensation · Kamera, Mikrofon, Sound &amp; Präsenz-Gate</span>
+        <span class="badge"><Icon name="eye" size={14} /> ellmos-sensation · Kamera, Mikrofon, Sound &amp; Präsenz-Gate</span>
         <h1 style="margin:0.35rem 0 0.2rem;font-size:1.5rem;">mile201 Sensation — Geräte-Sensorik &amp; Präsenzschutz</h1>
         <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
           Berechtigungsgesteuerter Zugriff auf Kamera, Mikrofone und Klangerzeugung. Erkennt Nutzer-Präsenz am PC und pausiert bei Anwesenheit automatisch störende Desktop-Automationen (<code>open-compute</code>).
         </p>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <a href="/governance" class="btn btn-secondary">🛡️ Governance &amp; Control</a>
+        <a href="/governance" class="btn btn-secondary"><Icon name="shield" size={15} /> Governance &amp; Control</a>
         <a href="/talk" class="btn btn-secondary"><UiIcon name="mic" size={16} /> mile201 Talk</a>
       </div>
     </header>
 
     <div class="grid grid-cols-3" style="margin-bottom:1.5rem;">
       <section class="card">
-        <span class="badge">📷 Kamera-Gate</span>
+        <span class="badge"><Icon name="camera" size={14} /> Kamera-Gate</span>
         <h2 style="margin:0.4rem 0;font-size:1.15rem;" id="sen-cam-state">Prüfe Berechtigung …</h2>
         <p style="margin:0 0 0.75rem;font-size:0.84rem;color:var(--text-muted);">Präsenzerkennung am Arbeitsplatz (Opt-in über Tray / Governance).</p>
         <button type="button" class="btn btn-secondary" data-perm-toggle="camera">Kamera umschalten</button>
@@ -36,7 +37,7 @@ import UiIcon from "../components/UiIcon.astro";
         <button type="button" class="btn btn-secondary" data-perm-toggle="microphone">Mikrofon umschalten</button>
       </section>
       <section class="card">
-        <span class="badge">🖥️ Open-Compute Guard</span>
+        <span class="badge"><Icon name="device-desktop" size={14} /> Open-Compute Guard</span>
         <h2 style="margin:0.4rem 0;font-size:1.15rem;" id="sen-guard-state">Aktiv (Nutzer hat Vorrang)</h2>
         <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Sobald Nutzer-Präsenz erkannt wird, pausiert <code>open-compute</code> automatisch.</p>
       </section>
@@ -55,8 +56,8 @@ import UiIcon from "../components/UiIcon.astro";
           if (!res.ok) return;
           const data = await res.json();
           perms = data.permissions || data || {};
-          if (camEl) camEl.textContent = perms.camera ? '✅ Freigegeben' : '🔒 Gesperrt (Fail-Closed)';
-          if (micEl) micEl.textContent = (perms.microphone || perms.speech_to_text) ? '✅ Freigegeben' : '🔒 Gesperrt (Fail-Closed)';
+          if (camEl) camEl.textContent = perms.camera ? 'Freigegeben' : 'Gesperrt (Fail-Closed)';
+          if (micEl) micEl.textContent = (perms.microphone || perms.speech_to_text) ? 'Freigegeben' : 'Gesperrt (Fail-Closed)';
         } catch (_) {}
       }
 

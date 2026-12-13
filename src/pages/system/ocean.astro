@@ -1,5 +1,6 @@
 ---
 import BachLayout from '../../layouts/BachLayout.astro';
+import Icon from '../../components/Icon.astro';
 import OceanSystem from '../../components/OceanSystem.astro';
 ---
 <script is:inline>
@@ -28,7 +29,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.9rem;">
       <div>
         <p style="margin:0 0 0.25rem;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">PB-7 · MODUL-ANBINDUNGSRASTER (<code>/api/modules/surfaces</code>)</p>
-        <h2 id="ocean-surfaces-title" style="margin:0 0 0.25rem;font-size:1.25rem;">🧩 Modul-Oberflächen &amp; Anbindungsstand</h2>
+        <h2 id="ocean-surfaces-title" style="margin:0 0 0.25rem;font-size:1.25rem;"><Icon name="puzzle" size={20} /> Modul-Oberflächen &amp; Anbindungsstand</h2>
         <p id="ocean-surfaces-status" style="margin:0;font-size:0.84rem;color:var(--text-muted);" role="status" aria-live="polite">Lade Modul-Anbindungsraster …</p>
       </div>
       <div id="ocean-surfaces-kpis" style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;"></div>

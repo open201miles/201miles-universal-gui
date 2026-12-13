@@ -1,5 +1,6 @@
 ---
 import BachLayout from '../layouts/BachLayout.astro';
+import Icon from '../components/Icon.astro';
 const routePath = '/foerderplaner';
 const field = 'padding:0.45rem;border-radius:6px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text);';
 const label = 'font-size:0.8rem;color:var(--text-muted);display:grid;gap:0.25rem;';
@@ -10,7 +11,7 @@ const status = 'font-size:0.8rem;color:var(--text-muted);';
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
     <div>
       <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Förderplaner · Fachseite</p>
-      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;">📄 Förderbericht vorbereiten</h1>
+      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="file-text" size={24} /> Förderbericht vorbereiten</h1>
       <p style="margin:0;font-size:0.9rem;color:var(--text-muted);max-width:62rem;">
         Akte übernehmen, Profil anlegen, Prompt für ein Cloud-Modell erzeugen, Antwort einfügen und den Bericht erstellen.
         Die Tarnwerte werden nach der Antwort lokal zurückersetzt.
@@ -24,12 +25,12 @@ const status = 'font-size:0.8rem;color:var(--text-muted);';
 
   <section aria-label="Modus" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem;margin:0 0 1.25rem 0;">
     <article id="report-mode-cloud" class="card" style={card + 'display:grid;gap:0.4rem;'}>
-      <h2 style="margin:0;font-size:1rem;">☁️ Modus Cloud (pseudonymisiert)</h2>
+      <h2 style="margin:0;font-size:1rem;"><Icon name="cloud" size={17} /> Modus Cloud (pseudonymisiert)</h2>
       <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">Diese Seite. Namen, Daten, Adressen und Namen anderer Personen werden vor dem Kopieren durch Tarnwerte ersetzt; eine Datenschutz-Sperre prüft den ganzen Prompt.</p>
       <p id="report-mode-cloud-state" role="status" style="margin:0;font-size:0.85rem;font-weight:600;color:var(--text);">Bereitschaft wird geprüft …</p>
     </article>
     <article id="report-mode-local" class="card" style={card + 'display:grid;gap:0.4rem;'}>
-      <h2 style="margin:0;font-size:1rem;">🖥️ Modus lokal (ohne Pseudonymisierung)</h2>
+      <h2 style="margin:0;font-size:1rem;"><Icon name="device-desktop" size={17} /> Modus lokal (ohne Pseudonymisierung)</h2>
       <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">Wenn dein Förderplaner für die lokale Erstellung eingerichtet ist, nutze dort den freigegebenen Aktenordner und die vorgesehene Originalvorlage. Verarbeite Klartext nur auf eigenen Geräten mit einem lokalen Modell.</p>
       <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">Ob die lokale Erstellung eingerichtet ist, kann diese Seite nicht prüfen.</p>
       <p id="report-confirm-note" style="margin:0;font-size:0.85rem;color:var(--text-muted);">Die Bestätigung eines Berichtslaufs geschieht außerhalb dieser Oberfläche in einem eigenen privaten Fenster. Wenn du es eingerichtet hast, öffnest du es in der Desktop-App über „Werkzeuge → Lokales Werkzeug öffnen“.</p>
