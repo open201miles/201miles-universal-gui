@@ -17,6 +17,7 @@
 </section>
 
 <script>
+  import {isReviewPullUrl} from '../lib/review-contract-url.mjs';
   const reviewHex64 = /^[a-f0-9]{64}$/;
   const reviewHex40 = /^[a-f0-9]{40}$/;
   let reviewTask = null;
@@ -70,8 +71,7 @@
     const valid = keys.length === expectedKeys.length
       && keys.every((key, index) => key === expectedKeys[index])
       && value.schema === 'bach.worker-github-review-contract.v1'
-      && typeof value.pull_url === 'string'
-      && /^https:\/\/github\.com\/ellmos-ai\/bach\/pull\/[1-9]\d*$/.test(value.pull_url)
+      && isReviewPullUrl(value.pull_url)
       && Array.isArray(checks) && checks.length >= 1 && checks.length <= 32
       && checks.every(name => typeof name === 'string' && name.length > 0
         && name.length <= 180 && name.trim() === name)
