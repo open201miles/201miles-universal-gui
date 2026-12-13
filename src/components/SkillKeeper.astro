@@ -1,10 +1,11 @@
 ---
+import Icon from "./Icon.astro";
 ---
     <section id="skill-keeper" class="card" aria-labelledby="skill-keeper-title" style="margin-top:1.75rem;padding:1.25rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
         <div>
-          <h2 id="skill-keeper-title" style="margin:0 0 0.25rem 0;font-size:1.2rem;color:var(--text);">🌙 Skill-Gärtner: Skill-Lernen & Destillation</h2>
+          <h2 id="skill-keeper-title" style="margin:0 0 0.25rem 0;font-size:1.2rem;color:var(--text);"><Icon name="moon" size={18} /> Skill-Gärtner: Skill-Lernen & Destillation</h2>
           <p style="color:var(--text-muted);font-size:0.875rem;margin:0;">
             Autonome Extraktion von Verhaltensweisen, Lessons Learned und neuen Skills aus Roh-Logs nach deterministischer Rauschreduzierung.
           </p>
@@ -42,7 +43,7 @@
         <!-- WORKBENCH -->
         <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;">
           <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-            <span>⚡</span> Interaktive Destillation (Transkript oder Dialogtext)
+            <Icon name="bolt" size={16} /> Interaktive Destillation (Transkript oder Dialogtext)
           </h4>
           <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">
             Füge einen Rohtext, einen Transkript-Ausschnitt oder eine Session-ID ein. Der Skill-Gärtner filtert das Rauschen (~76%), extrahiert Lessons Learned und synthetisiert einen normgerechten SKILL.md-Entwurf.
@@ -66,7 +67,7 @@
 
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <button class="btn btn-sm btn-primary" onclick="submitHermesDistill()" id="btn-hermes-distill">
-              ⚡ Destillation starten
+              <Icon name="bolt" size={15} /> Destillation starten
             </button>
             <span id="hermes-distill-feedback" style="font-size:0.8rem;color:var(--text-muted);"></span>
           </div>
@@ -74,7 +75,7 @@
           <!-- Ergebnis-Vorschau -->
           <div id="hermes-result-container" style="display:none;margin-top:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-              <strong style="font-size:0.85rem;color:var(--text);">🎉 Destillations-Ergebnis</strong>
+              <strong style="font-size:0.85rem;color:var(--text);"><Icon name="circle-check" size={16} /> Destillations-Ergebnis</strong>
               <span class="badge badge-accent" id="hermes-result-noise-badge">-</span>
             </div>
             <div id="hermes-result-details" style="font-size:0.8rem;color:var(--text-muted);line-height:1.5;"></div>
@@ -86,7 +87,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
             <div>
               <h4 style="margin:0;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-                <span>📋</span> Skill-Kandidaten Queue (Human-in-the-Loop)
+                <Icon name="checklist" size={16} /> Skill-Kandidaten Queue (Human-in-the-Loop)
               </h4>
               <span style="font-size:0.75rem;color:var(--text-muted);">
                 Vom Skill-Gärtner autonom generierte Skills erfordern eine Operator-Freigabe vor der Aktivierung.
@@ -209,10 +210,10 @@
                 </div>
               </div>
               <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
-                <button class="btn btn-sm btn-secondary" onclick="viewCandidateModal(${safeId(c.id)})" title="SKILL.md Quellcode ansehen">📄 Anzeigen</button>
+                <button class="btn btn-sm btn-secondary" onclick="viewCandidateModal(${safeId(c.id)})" title="SKILL.md Quellcode ansehen">Anzeigen</button>
                 ${c.status === 'pending' ? `
-                  <button class="btn btn-sm btn-primary" onclick="approveCandidate(${safeId(c.id)})" style="background:var(--success);border-color:var(--success);">✅ Freigeben</button>
-                  <button class="btn btn-sm btn-secondary" onclick="rejectCandidate(${safeId(c.id)})" style="color:var(--danger);">❌ Ablehnen</button>
+                  <button class="btn btn-sm btn-primary" onclick="approveCandidate(${safeId(c.id)})" style="background:var(--success);border-color:var(--success);color:var(--on-accent);">Freigeben</button>
+                  <button class="btn btn-sm btn-secondary" onclick="rejectCandidate(${safeId(c.id)})" style="color:var(--error-text);">Ablehnen</button>
                 ` : ''}
               </div>
             </div>
@@ -240,7 +241,7 @@
     }
 
     if (btn) btn.disabled = true;
-    if (feedback) feedback.textContent = '⏳ Der Skill-Gärtner destilliert (Rauschfilterung & Lessons)...';
+    if (feedback) feedback.textContent = 'Der Skill-Gärtner destilliert (Rauschfilterung & Lessons)...';
 
     try {
       const res = await fetch('/api/learning/hermes/distill', {
@@ -255,20 +256,20 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Destillation fehlgeschlagen');
 
-      if (feedback) feedback.textContent = `✅ Abgeschlossen (Run #${data.run_id})`;
+      if (feedback) feedback.textContent = `Abgeschlossen (Run #${data.run_id})`;
       if (resultBox && noiseBadge && details) {
         resultBox.style.display = 'block';
         noiseBadge.textContent = `${data.noise_reduction_percent}% Rauschfilter`;
         details.innerHTML = `
           <div><strong>Kandidat erzeugt:</strong> <code>${escapeHtml(data.skill_candidate?.name || 'Skill')}</code> (${escapeHtml(data.skill_candidate?.category || 'utilities')})</div>
           <div><strong>Lessons Learned extrahiert:</strong> ${data.lessons_extracted?.length || 0}</div>
-          <div style="margin-top:0.35rem;"><button class="btn btn-sm btn-secondary" onclick="viewCandidateModal(${safeId(data.skill_candidate?.id)})">📄 Erzeugten SKILL.md-Entwurf prüfen</button></div>
+          <div style="margin-top:0.35rem;"><button class="btn btn-sm btn-secondary" onclick="viewCandidateModal(${safeId(data.skill_candidate?.id)})">Erzeugten SKILL.md-Entwurf prüfen</button></div>
         `;
       }
       loadHermesStats();
       loadHermesCandidates('pending');
     } catch (e) {
-      if (feedback) feedback.textContent = `❌ Fehler: ${e.message}`;
+      if (feedback) feedback.textContent = `Fehler: ${e.message}`;
     } finally {
       if (btn) btn.disabled = false;
     }

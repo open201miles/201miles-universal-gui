@@ -1,0 +1,24 @@
+---
+// Icon.astro - Unified Tabler outline icon component (@tabler/icons 3.58.0, MIT).
+// Decorative by default (aria-hidden="true"); pass `label` for standalone icon controls.
+import { renderIconSvg } from "../lib/icons.mjs";
+
+interface Props {
+  name: string;
+  size?: number;
+  strokeWidth?: number;
+  class?: string;
+  label?: string;
+}
+
+const {
+  name,
+  size = 16,
+  strokeWidth = 1.75,
+  class: className = "",
+  label = "",
+} = Astro.props;
+
+const svg = renderIconSvg(name, { size, strokeWidth, className, label });
+---
+{svg && <Fragment set:html={svg} />}

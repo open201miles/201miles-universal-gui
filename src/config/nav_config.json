@@ -8,7 +8,7 @@
       "home": {
         "id": "start",
         "label": "Start",
-        "icon": "⌂",
+        "icon": "home",
         "href": "/"
       },
       "sections": [
@@ -19,40 +19,40 @@
             {
               "id": "chat",
               "label": "Chat",
-              "icon": "💬",
+              "icon": "message",
               "href": "/chat",
               "description": "Persönliche Gespräche und Modellzugänge"
             },
             {
               "id": "tasks",
               "label": "Aufgaben",
-              "icon": "📋",
+              "icon": "checklist",
               "href": "/tasks",
               "description": "Aufgabenboard, Filter und Arbeitsverlauf"
             },
             {
               "id": "messages",
               "label": "Nachrichten",
-              "icon": "✉️",
+              "icon": "mail",
               "href": "/user-inbox",
               "description": "Benachrichtigungen und Nachrichtenverlauf"
             },
             {
               "id": "agents",
               "label": "Deine Agenten",
-              "icon": "⚡",
+              "icon": "activity",
               "children": [
                 {
                   "id": "living-running",
                   "label": "Living & Running",
-                  "icon": "⚡",
+                  "icon": "activity",
                   "href": "/agenten/running",
                   "description": "Living & Running, Läufe und Fortsetzung"
                 },
                 {
                   "id": "memory",
                   "label": "Memory",
-                  "icon": "🧠",
+                  "icon": "brain",
                   "href": "/memory",
                   "description": "Fakten und Lessons im Langzeitgedächtnis"
                 }
@@ -61,75 +61,75 @@
             {
               "id": "routines",
               "label": "Routinen & Jobs",
-              "icon": "⏱️",
+              "icon": "clock",
               "href": "/routinen",
               "description": "Eine gemeinsame Liste für Routinen und Jobs"
             },
             {
               "id": "library",
               "label": "Bibliothek",
-              "icon": "📚",
+              "icon": "books",
               "children": [
                 {
                   "id": "agent-library",
                   "label": "Agenten-Bibliothek",
-                  "icon": "🤖",
+                  "icon": "robot",
                   "href": "/agenten/blueprints",
                   "description": "Vorlagen, Prompt-Agenten und Agenten zusammenstellen"
                 },
                 {
                   "id": "chains",
                   "label": "Ketten",
-                  "icon": "⛓️",
+                  "icon": "link",
                   "href": "/agenten/marblerun",
                   "description": "MarbleRun und Werkzeugketten"
                 },
                 {
                   "id": "skill-keeper",
                   "label": "Skill Keeper",
-                  "icon": "🧭",
+                  "icon": "compass",
                   "href": "/skills",
                   "description": "Skills und Fähigkeiten verwalten"
                 },
                 {
                   "id": "ocean-modules",
                   "label": "mile201-Module",
-                  "icon": "🌊",
+                  "icon": "ripple",
                   "href": "/skills/ocean",
                   "description": "Registrierte mile201-Quellen durchsuchen"
                 },
                 {
                   "id": "plugins",
                   "label": "Plugins",
-                  "icon": "🧩",
+                  "icon": "puzzle",
                   "href": "/skills/plugins",
                   "description": "Plugin-Zustand und Erweiterungen"
                 },
                 {
                   "id": "mcp",
                   "label": "MCP",
-                  "icon": "🔌",
+                  "icon": "plug",
                   "href": "/skills/mcp",
                   "description": "MCP-Verbindungen und Cookbooks"
                 },
                 {
                   "id": "software",
                   "label": "Software",
-                  "icon": "🖥️",
+                  "icon": "device-desktop",
                   "href": "/skills/software",
                   "description": "Softwaremodule und Werkzeuge"
                 },
                 {
                   "id": "find-tools",
                   "label": "Werkzeug finden",
-                  "icon": "🔎",
+                  "icon": "search",
                   "href": "/tools",
                   "description": "Verfügbare Werkzeuge durchsuchen"
                 },
                 {
                   "id": "profile-prompts",
                   "label": "Profil & Prompts",
-                  "icon": "📝",
+                  "icon": "file-text",
                   "href": "/prompt-library",
                   "description": "Profil- und Promptbibliothek"
                 }
@@ -138,14 +138,14 @@
             {
               "id": "artifacts",
               "label": "Artefakte",
-              "icon": "💾",
+              "icon": "device-floppy",
               "href": "/artefakte",
               "description": "Berichte, Exporte und generierte Ergebnisse"
             },
             {
               "id": "notes",
               "label": "Notizen",
-              "icon": "📝",
+              "icon": "notes",
               "href": "/notizen",
               "description": "Gedanken (vormals Denkarium) und chronologisches Logbuch"
             }
@@ -158,103 +158,103 @@
             {
               "id": "connections",
               "label": "Verbindungen",
-              "icon": "🔗",
+              "icon": "plug-connected",
               "href": "/settings?tab=connections",
               "description": "Backend- und Geräteverbindungen"
             },
             {
               "id": "models-resources",
               "label": "Modelle & Ressourcen",
-              "icon": "🧠",
+              "icon": "cpu",
               "href": "/settings?tab=core",
               "description": "Modelle, Zugänge und Ressourcenstatus"
             },
             {
               "id": "systems",
               "label": "Systeme",
-              "icon": "🖥️",
+              "icon": "server",
               "href": "/system/ocean",
               "description": "Systemübersicht und mile201-Schaltplan"
             },
             {
               "id": "installation-updates",
               "label": "Installation & Updates",
-              "icon": "📦",
+              "icon": "package",
               "href": "/system/installation-updates",
               "description": "Komponentenquellen, Installationsstände und verfügbare Aktionen prüfen"
             },
             {
               "id": "services",
               "label": "Dienste",
-              "icon": "⚙️",
+              "icon": "settings",
               "href": "/daemon",
               "description": "Dienste, Daemons und Taktgeber"
             },
             {
               "id": "maintenance",
               "label": "Wartung",
-              "icon": "🛠️",
+              "icon": "tool",
               "href": "/maintenance",
               "description": "Wartungs- und Integritätsprüfungen"
             },
             {
               "id": "quality",
               "label": "Qualität & Tests",
-              "icon": "✅",
+              "icon": "circle-check",
               "href": "/governance/usecases",
               "description": "Use Cases, Prüfungen und Testnachweise"
             },
             {
               "id": "governance",
               "label": "Governance",
-              "icon": "🛡️",
+              "icon": "shield",
               "children": [
                 {
                   "id": "overview",
                   "label": "Control Room",
-                  "icon": "🏛️",
+                  "icon": "building-bank",
                   "href": "/governance",
                   "description": "Kennzahlen und Verweise auf alle Governance-Bereiche"
                 },
                 {
                   "id": "rules-decisions",
                   "label": "Regeln & Entscheidungen",
-                  "icon": "📜",
+                  "icon": "gavel",
                   "href": "/governance/regeln",
                   "description": "Regeln, Entscheidungen und Freigaben"
                 },
                 {
                   "id": "locks",
                   "label": "Locks",
-                  "icon": "🔒",
+                  "icon": "lock",
                   "href": "/governance/sperren",
                   "description": "Fail-closed Sperren und Lockstatus"
                 },
                 {
                   "id": "hooks-guards",
                   "label": "Hooks & Guards",
-                  "icon": "🪝",
+                  "icon": "fish-hook",
                   "href": "/governance/hooks",
                   "description": "Schutzmechanismen und Hook-Nachweise"
                 },
                 {
                   "id": "authority",
                   "label": "Authority / Permissions",
-                  "icon": "🗝️",
+                  "icon": "key",
                   "href": "/governance/rechte",
                   "description": "Berechtigungen und Autoritätsgrenzen"
                 },
                 {
                   "id": "agentenfunk",
                   "label": "Agentenfunk",
-                  "icon": "📻",
+                  "icon": "radio",
                   "href": "/governance/funk",
                   "description": "Nachrichten zwischen Agenten und Systemen"
                 },
                 {
                   "id": "audit",
                   "label": "Logs & Audit",
-                  "icon": "📊",
+                  "icon": "chart-bar",
                   "href": "/governance/logs",
                   "description": "System- und Agentenereignisse"
                 }
@@ -269,14 +269,14 @@
             {
               "id": "life",
               "label": "Life",
-              "icon": "🌱",
+              "icon": "leaf",
               "href": "/life",
               "description": "Kalender, Routinen und Selbstmanagement"
             },
             {
               "id": "other-domains",
               "label": "Weitere Domänen",
-              "icon": "🌐",
+              "icon": "world",
               "href": "/domains",
               "description": "Fachmodule und angepinnte Domänen"
             }
@@ -289,14 +289,14 @@
             {
               "id": "settings",
               "label": "Einstellungen",
-              "icon": "⚙️",
+              "icon": "settings",
               "href": "/settings",
               "description": "Verbindungen, Darstellung und Regeln"
             },
             {
               "id": "help",
               "label": "Hilfe",
-              "icon": "❓",
+              "icon": "help-circle",
               "href": "/help",
               "description": "Dokumentation und Orientierung"
             }
@@ -310,7 +310,7 @@
       "home": {
         "id": "dashboard",
         "label": "Dashboard",
-        "icon": "⌂",
+        "icon": "home",
         "href": "/"
       },
       "sections": [
@@ -321,47 +321,47 @@
             {
               "id": "tasks",
               "label": "Aufgaben",
-              "icon": "📋",
+              "icon": "checklist",
               "href": "/tasks",
               "description": "Aufgabenboard und Arbeitsverlauf"
             },
             {
               "id": "assistant",
               "label": "Persönlicher Assistent",
-              "icon": "🧘",
+              "icon": "user",
               "href": "/persoenlich",
               "description": "Persönlicher Arbeitsbereich"
             },
             {
               "id": "living-running",
               "label": "Living & Running",
-              "icon": "⚡",
+              "icon": "activity",
               "href": "/agenten/running",
               "description": "Laufende Agenten, Worker und Fortsetzung"
             },
             {
               "id": "messages",
               "label": "Nachrichten",
-              "icon": "✉️",
+              "icon": "mail",
               "href": "/user-inbox",
               "description": "Benachrichtigungen und Verlauf"
             },
             {
               "id": "agents",
               "label": "Agenten",
-              "icon": "🤖",
+              "icon": "activity",
               "children": [
                 {
                   "id": "agent-library",
                   "label": "Agenten-Bibliothek",
-                  "icon": "📚",
+                  "icon": "robot",
                   "href": "/agenten/blueprints",
                   "description": "Vorlagen und Agentenbibliothek"
                 },
                 {
                   "id": "memory",
                   "label": "Memory",
-                  "icon": "🧠",
+                  "icon": "brain",
                   "href": "/memory",
                   "description": "Fakten und Lessons im Langzeitgedächtnis"
                 }
@@ -370,21 +370,21 @@
             {
               "id": "skills-software",
               "label": "Skills & Software",
-              "icon": "🔌",
+              "icon": "plug",
               "href": "/skills",
               "description": "Skills, Plugins und Softwaremodule"
             },
             {
               "id": "artifacts",
               "label": "Artefakte & Exporte",
-              "icon": "💾",
+              "icon": "device-floppy",
               "href": "/artefakte",
               "description": "Berichte, Pläne und Exporte"
             },
             {
               "id": "notes",
               "label": "Notizen",
-              "icon": "📝",
+              "icon": "notes",
               "href": "/notizen",
               "description": "Gedanken und Logbuch"
             }
@@ -397,19 +397,19 @@
             {
               "id": "domains",
               "label": "Domänen",
-              "icon": "🌍",
+              "icon": "world",
               "children": [
                 {
                   "id": "life",
                   "label": "Life",
-                  "icon": "🌱",
+                  "icon": "leaf",
                   "href": "/life",
                   "description": "Life zuerst: Kalender und Routinen"
                 },
                 {
                   "id": "other-domains",
                   "label": "Weitere Domänen",
-                  "icon": "🧩",
+                  "icon": "world",
                   "href": "/domains",
                   "description": "Fachmodule und Domänenpins"
                 }
@@ -424,61 +424,61 @@
             {
               "id": "governance-control",
               "label": "Governance & Control",
-              "icon": "🛡️",
+              "icon": "shield",
               "href": "/governance",
               "description": "Regeln, Locks und Audit"
             },
             {
               "id": "system",
               "label": "System",
-              "icon": "⚙️",
+              "icon": "settings",
               "children": [
                 {
                   "id": "connections",
                   "label": "Verbindungen",
-                  "icon": "🔗",
+                  "icon": "plug-connected",
                   "href": "/settings?tab=connections",
                   "description": "Backend- und Geräteverbindungen"
                 },
                 {
                   "id": "models-resources",
                   "label": "Modelle & Ressourcen",
-                  "icon": "🧠",
+                  "icon": "cpu",
                   "href": "/settings?tab=core",
                   "description": "Modelle und Ressourcenstatus"
                 },
                 {
                   "id": "installation-updates",
                   "label": "Installation & Updates",
-                  "icon": "📦",
+                  "icon": "package",
                   "href": "/system/installation-updates",
                   "description": "Komponentenquellen und Installationsstände prüfen"
                 },
                 {
                   "id": "services",
                   "label": "Dienste",
-                  "icon": "⚙️",
+                  "icon": "settings",
                   "href": "/daemon",
                   "description": "Dienste und Daemons"
                 },
                 {
                   "id": "maintenance",
                   "label": "Wartung",
-                  "icon": "🛠️",
+                  "icon": "tool",
                   "href": "/maintenance",
                   "description": "Wartungs- und Integritätsprüfungen"
                 },
                 {
                   "id": "quality",
                   "label": "Qualität & Tests",
-                  "icon": "✅",
+                  "icon": "circle-check",
                   "href": "/governance/usecases",
                   "description": "Use Cases, Prüfungen und Testnachweise"
                 },
                 {
                   "id": "help",
                   "label": "Hilfe",
-                  "icon": "❓",
+                  "icon": "help-circle",
                   "href": "/help",
                   "description": "Dokumentation und Orientierung"
                 }
@@ -504,13 +504,13 @@
         {
           "id": "templates",
           "label": "Vorlagen",
-          "icon": "🤖",
+          "icon": "robot",
           "href": "/agenten/blueprints"
         },
         {
           "id": "chains",
           "label": "Ketten (MarbleRun & Toolchains)",
-          "icon": "⛓️",
+          "icon": "link",
           "href": "/agenten/marblerun"
         }
       ]
@@ -528,44 +528,44 @@
         {
           "id": "connections",
           "label": "Verbindungen",
-          "icon": "🔗",
+          "icon": "plug-connected",
           "href": "/settings?tab=connections",
           "default": true
         },
         {
           "id": "models-resources",
           "label": "Modelle & Ressourcen",
-          "icon": "🧠",
+          "icon": "cpu",
           "href": "/settings?tab=core"
         },
         {
           "id": "systems",
           "label": "Systeme",
-          "icon": "🖥️",
+          "icon": "server",
           "href": "/system/ocean"
         },
         {
           "id": "installation-updates",
           "label": "Installation & Updates",
-          "icon": "📦",
+          "icon": "package",
           "href": "/system/installation-updates"
         },
         {
           "id": "services",
           "label": "Dienste",
-          "icon": "⚙️",
+          "icon": "settings",
           "href": "/daemon"
         },
         {
           "id": "maintenance",
           "label": "Wartung",
-          "icon": "🛠️",
+          "icon": "tool",
           "href": "/maintenance"
         },
         {
           "id": "quality",
           "label": "Qualität & Tests",
-          "icon": "✅",
+          "icon": "circle-check",
           "href": "/governance/usecases"
         }
       ]
@@ -582,43 +582,43 @@
         {
           "id": "overview",
           "label": "Control Room",
-          "icon": "🏛️",
+          "icon": "building-bank",
           "href": "/governance"
         },
         {
           "id": "rules-decisions",
           "label": "Regeln & Entscheidungen",
-          "icon": "📜",
+          "icon": "gavel",
           "href": "/governance/regeln"
         },
         {
           "id": "locks",
           "label": "Sperren",
-          "icon": "🔒",
+          "icon": "lock",
           "href": "/governance/sperren"
         },
         {
           "id": "hooks-guards",
           "label": "Hooks & Guards",
-          "icon": "🪝",
+          "icon": "fish-hook",
           "href": "/governance/hooks"
         },
         {
           "id": "authority",
           "label": "Autorität & Erlaubnisse",
-          "icon": "🗝️",
+          "icon": "key",
           "href": "/governance/rechte"
         },
         {
           "id": "agentenfunk",
           "label": "Agentenfunk",
-          "icon": "📻",
+          "icon": "radio",
           "href": "/governance/funk"
         },
         {
           "id": "audit",
           "label": "Logs & Audit",
-          "icon": "📜",
+          "icon": "chart-bar",
           "href": "/governance/logs"
         }
       ]

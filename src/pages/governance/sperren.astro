@@ -1,6 +1,7 @@
 ---
 // src/pages/governance/sperren.astro - Sperren: Lock-Scan-Cache lesen, Fail-Closed (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import "../../styles/governance.css";
 ---
 
@@ -8,7 +9,7 @@ import "../../styles/governance.css";
   <div data-source="lock-scan-cache">
   <header class="gov-head">
     <div>
-      <h1>🔒 Sperren</h1>
+      <h1><Icon name="lock" size={24} /> Sperren</h1>
       <p>Aktive Locks aus dem Lock-Scan-Cache. Gesperrte Bereiche (<code>LOCK.user.*</code>, <code>LOCK.condition.*</code>) sind für alle KI-Agenten fail-closed.</p>
     </div>
     <span class="badge" id="locks-count-badge">Lock-Feed nicht geprüft</span>

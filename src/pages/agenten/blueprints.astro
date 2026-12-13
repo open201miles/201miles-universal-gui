@@ -1,5 +1,6 @@
 ---
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import portraitAtlas from '../../assets/agent-portraits.png';
 import '../../styles/agent-avatars.css';
 import '../../styles/ticket-symbols.css';
@@ -8,10 +9,10 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
 <BachLayout title="Agenten-Bibliothek · Vorlagen" currentPath="/agenten/blueprints">
   <div class="workshop-scene">
   <header class="studio-header" data-portrait-atlas={portraitAtlas.src} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)} id="studio-portrait-source">
-    <div class="workshop-intro"><p class="studio-eyebrow">Agenten-Bibliothek · Reiter 1</p><h1><span aria-hidden="true">🤖</span> Agenten-Bibliothek · Vorlagen</h1><p class="studio-lead">Hier kannst du Vorlagen für Agenten und Rollen erstellen und versionieren.</p><p class="studio-note">Agenten zusammenstellen und aktivieren: <a href="/agenten/running">Living & Running</a>. Standard-Systemagenten auf Werkzustand zurücksetzen: <a href="/settings?tab=core#system-agent-restore">Systemeinstellungen</a>.</p></div>
+    <div class="workshop-intro"><p class="studio-eyebrow">Agenten-Bibliothek · Reiter 1</p><h1><Icon name="robot" size={24} /> Agenten-Bibliothek · Vorlagen</h1><p class="studio-lead">Hier kannst du Vorlagen für Agenten und Rollen erstellen und versionieren.</p><p class="studio-note">Agenten zusammenstellen und aktivieren: <a href="/agenten/running">Living & Running</a>. Standard-Systemagenten auf Werkzustand zurücksetzen: <a href="/settings?tab=core#system-agent-restore">Systemeinstellungen</a>.</p></div>
     <div class="studio-actions">
       <button class="btn" id="studio-refresh">Aktualisieren</button>
-      <button class="btn" id="studio-prompts">📝 System- &amp; Rollenprompts</button>
+      <button class="btn" id="studio-prompts"><Icon name="file-text" size={16} /> System- &amp; Rollenprompts</button>
       <button class="btn btn-primary" id="studio-new">Neue Vorlage</button>
       <a class="btn" href="/agenten/running">Deine Agenten</a>
     </div>
@@ -123,7 +124,7 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.5rem;">
         <div>
           <p class="studio-eyebrow" style="margin:0;">mile201-Rollen · Dual-Routing &amp; Rollenvorlagen mit Modell-Profilen (<code>ellmos.role-socket-catalog.v1</code>)</p>
-          <h2 style="font-size:1.15rem;margin:0.15rem 0 0;">🔌 6 Koordinations-Rollen, Domänen-Experten &amp; <span id="ocean-module-role-count"></span>Modul-Rollen (<code>roles[]</code>)</h2>
+          <h2 style="font-size:1.15rem;margin:0.15rem 0 0;"><Icon name="plug" size={18} /> 6 Koordinations-Rollen, Domänen-Experten &amp; <span id="ocean-module-role-count"></span>Modul-Rollen (<code>roles[]</code>)</h2>
         </div>
         <label style="flex-direction:row;align-items:center;gap:0.45rem;margin:0;">
           <span>Anbieter für Modellvorschau</span>

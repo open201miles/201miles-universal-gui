@@ -1,5 +1,6 @@
 ---
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 import LegacyRouteFallback from "../components/LegacyRouteFallback.astro";
 import MemoryModelDiagram from "../components/MemoryModelDiagram.astro";
 import { legacyFallbackRoutes } from "../lib/navigation-route-inventory.mjs";
@@ -11,7 +12,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
     <div>
       <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Hilfe · Architektur · Dokumentation</p>
-      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;">❓ Hilfe &amp; Architektur-Dokumentation (#2455, #2459, #2480)</h1>
+      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="help-circle" size={24} /> Hilfe &amp; Architektur-Dokumentation (#2455, #2459, #2480)</h1>
       <p style="margin:0;opacity:0.85;font-size:0.9rem;">
         Kognitives System, Memory-Karte, mile201-Modulschaltplan und mile201-Dokusystem (doc-keeper &amp; help_projection).
       </p>
@@ -27,7 +28,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
   >
     <div style="max-width:55ch;">
       <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
-        <span class="badge" style="background:var(--accent);color:#fff;">⚡ Operative Eingriffe</span>
+        <span class="badge" style="background:var(--accent);color:var(--on-accent);"><Icon name="bolt" size={14} /> Operative Eingriffe</span>
         <strong style="font-size:1rem;color:var(--text);">Direkte System-Interaktion (Operative Ansichten)</strong>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);line-height:1.4;">
@@ -35,19 +36,19 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       </p>
     </div>
     <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
-      <a href="/memory" class="btn btn-secondary btn-sm" id="interact-link-memory">🧠 Fakten &amp; Lessons öffnen (/memory)</a>
-      <a href="/skills" class="btn btn-secondary btn-sm" id="interact-link-skills">🧭 Skills schalten (/skills)</a>
-      <a href="/notizen" class="btn btn-secondary btn-sm" id="interact-link-notizen">📝 Notizen anlegen (/notizen)</a>
-      <a href="/routinen" class="btn btn-secondary btn-sm" id="interact-link-routinen">⏱️ Routinen &amp; Jobs (/routinen)</a>
-      <a href="/chat?agent=ticket-master" class="btn btn-primary btn-sm" id="interact-link-chat">🎫 Frag den Ticket-Master →</a>
+      <a href="/memory" class="btn btn-secondary btn-sm" id="interact-link-memory"><Icon name="brain" size={15} /> Fakten &amp; Lessons öffnen (/memory)</a>
+      <a href="/skills" class="btn btn-secondary btn-sm" id="interact-link-skills"><Icon name="compass" size={15} /> Skills schalten (/skills)</a>
+      <a href="/notizen" class="btn btn-secondary btn-sm" id="interact-link-notizen"><Icon name="notes" size={15} /> Notizen anlegen (/notizen)</a>
+      <a href="/routinen" class="btn btn-secondary btn-sm" id="interact-link-routinen"><Icon name="clock" size={15} /> Routinen &amp; Jobs (/routinen)</a>
+      <a href="/chat?agent=ticket-master" class="btn btn-primary btn-sm" id="interact-link-chat"><Icon name="ticket" size={15} /> Frag den Ticket-Master →</a>
     </div>
   </section>
 
   <!-- Reiter-Leiste Hilfe › Architektur & Memory / Modulschaltplan / Dokusystem & Bedienungsanleitung -->
   <nav aria-label="Hilfe-Bereiche" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem;padding:0.65rem 0.9rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
-    <button type="button" class="btn btn-primary btn-sm help-tab-btn" data-help-tab="architecture">🏗️ Architektur &amp; Kognitiver Schaltplan</button>
-    <button type="button" class="btn btn-secondary btn-sm help-tab-btn" data-help-tab="modules">🌊 mile201-Modulschaltplan &amp; Schnittplan</button>
-    <button type="button" class="btn btn-secondary btn-sm help-tab-btn" data-help-tab="manual">📘 mile201-Dokusystem &amp; Moduldoku</button>
+    <button type="button" class="btn btn-primary btn-sm help-tab-btn" data-help-tab="architecture"><Icon name="crane" size={15} /> Architektur &amp; Kognitiver Schaltplan</button>
+    <button type="button" class="btn btn-secondary btn-sm help-tab-btn" data-help-tab="modules"><Icon name="ripple" size={15} /> mile201-Modulschaltplan &amp; Schnittplan</button>
+    <button type="button" class="btn btn-secondary btn-sm help-tab-btn" data-help-tab="manual"><Icon name="book" size={15} /> mile201-Dokusystem &amp; Moduldoku</button>
   </nav>
 
   <!-- REITER 1: ARCHITEKTUR & KOGNITIVER SCHALTPLAN + MEMORY-KARTE (PB-25 Punkt 10) -->
@@ -55,8 +56,8 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <!-- Kognitiver Memory-Schaltplan -->
     <div style="min-width:0;padding:1.25rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
-        <h2 style="margin:0;font-size:1.15rem;">🧠 Kognitiver Memory-Schaltplan (Prozess-Topologie)</h2>
-        <a href="/memory" class="btn btn-secondary btn-sm">Langzeitgedächtnis öffnen ↗</a>
+        <h2 style="margin:0;font-size:1.15rem;"><Icon name="brain" size={18} /> Kognitiver Memory-Schaltplan (Prozess-Topologie)</h2>
+        <a href="/memory" class="btn btn-secondary btn-sm">Langzeitgedächtnis öffnen <Icon name="arrow-up-right" size={14} /></a>
       </div>
       <p style="margin:0 0 1rem 0;font-size:0.86rem;opacity:0.85;">
         Das Soll-Modell trennt Steuerung (Zentrale Exekutive &amp; Sensoren), Kontextbereitstellung (Hooker &amp; Startprompt-Boot-Bus), Aktionskontrolle (Guards unter <a href="/governance/hooks">Governance › Hooks &amp; Guards</a>) und Lernen (<a href="/skills#skill-keeper">Skills › Skill Keeper</a>). Die Darstellung dokumentiert Prozessideen; sie belegt keine aktive Ausführung.
@@ -64,19 +65,19 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       <MemoryModelDiagram />
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;">
         <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
-          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;">🗣️ 1. Aktives Kontextfenster</h3>
+          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="message" size={16} /> 1. Aktives Kontextfenster</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;">Phonologische Schleife nach Baddeley, CoT-Planung und innerer Monolog. Nimmt Systemkontext, Nutzereingaben, Werkzeugresultate und geprüfte Hook-Injektionen auf.</p>
         </article>
         <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
-          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;">👑 2. Zentrale Exekutive (SAS &amp; TOTE)</h3>
+          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="crown" size={16} /> 2. Zentrale Exekutive (SAS &amp; TOTE)</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;">Supervisory Attentional System (Norman &amp; Shallice) für Policies P-001 bis P-007, Circuit Breaker und kybernetischer TOTE-Regelkreis (<code>/goal</code> Checkliste &rarr; Dekomposition &rarr; Kriterienprüfung).</p>
         </article>
         <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
-          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;">📡 3. Sensoren &amp; Messtechnik</h3>
+          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="broadcast" size={16} /> 3. Sensoren &amp; Messtechnik</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;">Context-Reader Tool, Token- &amp; Health-Monitor (Frühwarnung &gt;80%) sowie CoT-Loop- &amp; Drift-Detektor beobachten das Modell lesend und liefern Rohbefunde an die Guards.</p>
         </article>
         <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
-          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;">🚀 6. Startprompt-Synthese (Boot-Bus)</h3>
+          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="rocket" size={16} /> 6. Startprompt-Synthese (Boot-Bus)</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;"><code>Startprompt = Agent (Rolle + Persona + Skills + Governance) + Systemprompt + Aufgabenprompt</code>. Einmaliger Boot-Bus vor Session-Start.</p>
         </article>
       </div>
@@ -91,13 +92,13 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     >
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
         <div>
-          <span class="badge" style="background:var(--accent);color:#fff;">🧠 5-Schichten-Gedächtnis</span>
+          <span class="badge" style="background:var(--accent);color:var(--on-accent);"><Icon name="brain" size={14} /> 5-Schichten-Gedächtnis</span>
           <h2 style="margin:0.35rem 0 0.3rem;font-size:1.3rem;">Kognitives System &amp; Gedächtnis-Architektur (Memory-Karte)</h2>
           <p style="margin:0;font-size:0.88rem;color:var(--text-muted);max-width:76ch;line-height:1.5;">
             Diese fünf Schichten sind ein historisches Zielmodell. Die Karte belegt weder ihre vollständige Umsetzung noch eine asynchrone Konsolidierung. Für verfügbare Fakten und Lessons nutze <a href="/memory">das Langzeitgedächtnis</a>; andere Verläufe bleiben in ihren jeweiligen Bereichen.
           </p>
         </div>
-        <a href="/memory" class="btn btn-secondary btn-sm">Langzeitgedächtnis ansehen (/memory) ↗</a>
+        <a href="/memory" class="btn btn-secondary btn-sm">Langzeitgedächtnis ansehen (/memory) <Icon name="arrow-up-right" size={14} /></a>
       </div>
 
       <!-- Die 5 Gedächtnisschichten -->
@@ -230,21 +231,21 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
   <!-- REITER 2: OCEAN-MODULSCHALTPLAN & SCHNITTPLAN (#2458) -->
   <section id="help-panel-modules" class="help-tab-panel" data-section-role="documentation" style="display:grid;gap:1rem;margin-bottom:1.5rem;">
     <div style="padding:1.25rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
-      <h2 style="margin:0 0 0.5rem 0;font-size:1.15rem;">🌊 mile201-Modulschaltplan &amp; Remodularisierungs-Schnittplan (#2458)</h2>
+      <h2 style="margin:0 0 0.5rem 0;font-size:1.15rem;"><Icon name="ripple" size={18} /> mile201-Modulschaltplan &amp; Remodularisierungs-Schnittplan (#2458)</h2>
       <p style="margin:0 0 0.85rem 0;font-size:0.86rem;opacity:0.85;">
         Kanonische Kompositionsmatrix (<code>bach-composition-matrix.v1.json</code>): Jede Fähigkeit ist eindeutig <code>core</code> (mile201-Kern), <code>module</code> (eigenständiges mile201-Fachmodul) oder <code>external</code> zugeordnet.
       </p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.75rem;font-size:0.84rem;">
         <div style="padding:0.85rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);">
-          <strong>⚙️ mile201-Kern (Core)</strong>
+          <strong><Icon name="settings" size={15} /> mile201-Kern (Core)</strong>
           <p style="margin:0.35rem 0 0;opacity:0.85;">Chat &amp; Buddha, Tasks &amp; Leases, Memory (<code>bach.db</code>), Governance &amp; Approvals, Geräte-ID Auth, Basis-Werkzeuge (<code>json_R</code>, <code>encoding_fixer</code>, <code>markdown_service</code>).</p>
         </div>
         <div style="padding:0.85rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);">
-          <strong>📦 mile201-Fachmodule (<code>ellmos.module.v2</code>)</strong>
+          <strong><Icon name="package" size={15} /> mile201-Fachmodule (<code>ellmos.module.v2</code>)</strong>
           <p style="margin:0.35rem 0 0;opacity:0.85;">Steuer-Assistent, Förderplaner (ICF), ATI-Entwickler, Anonymizer, Law Checker, Clip Storyboard Director, Media Studio, Doc-Services, Finanzen &amp; Versicherung.</p>
         </div>
         <div style="padding:0.85rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);">
-          <strong>🔌 MCP- &amp; Bridge-Schicht</strong>
+          <strong><Icon name="plug" size={15} /> MCP- &amp; Bridge-Schicht</strong>
           <p style="margin:0.35rem 0 0;opacity:0.85;"><code>ellmos-controlcenter-mcp</code> (bündelt alle), <code>ellmos-filecommander-mcp</code>, <code>ellmos-codecommander-mcp</code>, <code>ellmos-homebase-mcp</code>, <code>open-compute</code>.</p>
         </div>
       </div>
@@ -263,13 +264,13 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
   >
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
       <div>
-        <span class="badge" style="background:var(--accent);color:#fff;">📚 mile201-Dokusystem</span>
+        <span class="badge" style="background:var(--accent);color:var(--on-accent);"><Icon name="books" size={14} /> mile201-Dokusystem</span>
         <h2 style="margin:0.35rem 0 0.3rem;font-size:1.3rem;">mile201-Dokusystem (ellmos-doc-keeper &amp; help_projection)</h2>
         <p style="margin:0;font-size:0.88rem;color:var(--text-muted);max-width:76ch;line-height:1.5;">
           Zentrale Dokumentationsanbindung über <code>ellmos-doc-keeper</code> und <code>help_projection.py</code>, vollständig kompatibel mit der mile201-Hilfe-Schnittstelle (<code>/api/help</code>). Überwacht kontinuierlich Dokumentations-Erosion, SOLL/IST-Terraforming und mehrsprachige Parität.
         </p>
       </div>
-      <span class="badge" id="help-doc-keeper-badge" style="background:rgba(16,185,129,0.2);color:var(--text);">✓ doc-keeper aktiv &middot; mile201 /api/help kompatibel</span>
+      <span class="badge" id="help-doc-keeper-badge" style="background:rgba(16,185,129,0.2);color:var(--text);"><Icon name="check" size={14} /> doc-keeper aktiv &middot; mile201 /api/help kompatibel</span>
     </div>
 
     <!-- Verbindliche Rangfolge -->
@@ -282,42 +283,42 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <h3 style="font-size:1.05rem;margin:1.2rem 0 0.6rem 0;color:var(--text);">Themen-Katalog der Dokumentation</h3>
     <div class="doc-topic-catalog" data-topic-catalog="true" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.85rem;margin-bottom:1.4rem;">
       <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
-        <strong style="color:var(--text);font-size:0.92rem;">🏛️ Kern &amp; Architektur (<code>core</code>)</strong>
+        <strong style="color:var(--text);font-size:0.92rem;"><Icon name="building-bank" size={15} /> Kern &amp; Architektur (<code>core</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Systemarchitektur, Sicherheit, Governance-Policies (P-001 bis P-007), Agenten-Protokolle, Rollen und Lebenszyklus. Einstieg: <code>docs/CORE.md</code>.
         </p>
       </article>
 
       <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
-        <strong style="color:var(--text);font-size:0.92rem;">📦 Fachmodule (<code>modules</code>)</strong>
+        <strong style="color:var(--text);font-size:0.92rem;"><Icon name="package" size={15} /> Fachmodule (<code>modules</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Spezialisierte Fachdomänen: Steuer, Förderplaner (ICF), Media Studio, Anonymizer, Clip Storyboard Director und Doc-Services.
         </p>
       </article>
 
       <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
-        <strong style="color:var(--text);font-size:0.92rem;">🧭 Fähigkeiten &amp; Skills (<code>skills</code>)</strong>
+        <strong style="color:var(--text);font-size:0.92rem;"><Icon name="compass" size={15} /> Fähigkeiten &amp; Skills (<code>skills</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Skill-Bibliothek, SKILL.md-Konventionen, Werkzeug-Bindungen, Prompt-Injektionen und Skill-Gärtner-Destillation.
         </p>
       </article>
 
       <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
-        <strong style="color:var(--text);font-size:0.92rem;">🔌 Schnittstellen &amp; MCP (<code>mcp</code>)</strong>
+        <strong style="color:var(--text);font-size:0.92rem;"><Icon name="plug" size={15} /> Schnittstellen &amp; MCP (<code>mcp</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Meta-Server <code>ellmos-controlcenter-mcp</code>, FileCommander, CodeCommander, ServerCommander und Homebase-Verbindungen.
         </p>
       </article>
 
       <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
-        <strong style="color:var(--text);font-size:0.92rem;">📐 Schnittstellenverträge (<code>api</code>)</strong>
+        <strong style="color:var(--text);font-size:0.92rem;"><Icon name="ruler-2" size={15} /> Schnittstellenverträge (<code>api</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           REST-API-Endpunkte, Event-Streams, JSON-Schemas (<code>ellmos.*</code>), CAS-Versionierung und Fehlerklassifikation.
         </p>
       </article>
 
       <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
-        <strong style="color:var(--text);font-size:0.92rem;">🛠️ Betrieb &amp; Wartung (<code>operations</code>)</strong>
+        <strong style="color:var(--text);font-size:0.92rem;"><Icon name="tool" size={15} /> Betrieb &amp; Wartung (<code>operations</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Installation, Komponenten-Updates, Daemon-Verwaltung, Log-Audit und Integritätsprüfungen (<code>/maintenance</code>).
         </p>
@@ -391,7 +392,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <!-- 3-Ursachen-Dokumentationsmaschine (doc-keeper Audit-Karte) -->
     <div id="help-doc-keeper-audit-card" data-schema="ellmos.doc-keeper-audit-report.v1" style="margin-top:1.4rem;padding:0.95rem;border-radius:10px;border:1px solid rgba(16,185,129,0.35);background:rgba(6,78,59,0.22);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-        <strong>🔍 3-Ursachen-Dokumentationsmaschine (<code>doc-keeper-machine</code> · SOLL vs. IST)</strong>
+        <strong><Icon name="search" size={16} /> 3-Ursachen-Dokumentationsmaschine (<code>doc-keeper-machine</code> · SOLL vs. IST)</strong>
         <span id="help-doc-audit-badge" role="status" style="font-size:0.78rem;padding:0.2rem 0.55rem;border-radius:6px;background:rgba(148,163,184,0.18);">Prüfstatus wird abgerufen …</span>
       </div>
       <p style="margin:0.35rem 0 0.5rem;font-size:0.83rem;opacity:0.9;">
@@ -418,7 +419,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <div id="help-live-topics-browser" style="margin-top:1.4rem;padding:1.1rem;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:rgba(15,23,42,0.55);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.65rem;">
         <div>
-          <strong style="font-size:1rem;">📚 mile201-Hilfebrowser (Live-Hilfetexte)</strong>
+          <strong style="font-size:1rem;"><Icon name="books" size={16} /> mile201-Hilfebrowser (Live-Hilfetexte)</strong>
           <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--text-muted);">Durchsuche die lokalen mile201-Hilfetexte (<code>system/docs/help/*.txt</code>) direkt nach Thema und Sprache.</p>
         </div>
         <span id="help-topic-status" role="status" style="font-size:0.78rem;padding:0.2rem 0.55rem;border-radius:6px;background:rgba(148,163,184,0.18);">Lade Themen …</span>

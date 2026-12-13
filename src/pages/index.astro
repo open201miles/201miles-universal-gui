@@ -1,6 +1,7 @@
 ---
 // index.astro - Das moderne, modulare BACH Dashboard
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 import portraitAtlas from '../assets/agent-portraits.png';
 import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
 ---
@@ -24,7 +25,7 @@ import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
     <!-- System Status -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📊 System Status</h2>
+        <h2 class="card-title"><Icon name="chart-bar" size={18} /> System Status</h2>
         <span class="badge badge-accent">API-Daten</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1rem;text-align:center;">
@@ -46,7 +47,7 @@ import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
     <!-- Aktive Agenten -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">🤖 Aktive Agenten</h2>
+        <h2 class="card-title"><Icon name="robot" size={18} /> Aktive Agenten</h2>
         <a href="/agenten/running" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Verwalten →</a>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:1rem;text-align:center;">
@@ -64,7 +65,7 @@ import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
     <!-- Cluster & Daemons -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">⚡ Dienste & Daemons</h2>
+        <h2 class="card-title"><Icon name="bolt" size={18} /> Dienste & Daemons</h2>
         <span class="badge" id="stat-overall-status">Status unbekannt</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
@@ -87,7 +88,7 @@ import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
   <section class="card dashboard-agent-overview" aria-labelledby="dashboard-agent-overview-title" data-portrait-atlas={portraitAtlas.src} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)}>
     <div class="card-header">
       <div>
-        <h2 id="dashboard-agent-overview-title" class="card-title">⚡ Aktuelle Running-Läufe (Kompaktansicht)</h2>
+        <h2 id="dashboard-agent-overview-title" class="card-title"><Icon name="activity" size={18} /> Aktuelle Running-Läufe (Kompaktansicht)</h2>
         <p id="dashboard-agent-overview-summary" role="status" aria-live="polite" style="margin:.35rem 0 0;color:var(--text-muted);font-size:.8rem;">Laufstatus unbekannt · Daten werden geprüft.</p>
       </div>
       <a href="/agenten/running" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Deine Agenten · Running →</a>
@@ -111,7 +112,7 @@ import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
     <!-- Aktuelle Tasks -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📋 Aktuelle Tasks</h2>
+        <h2 class="card-title"><Icon name="checklist" size={18} /> Aktuelle Tasks</h2>
         <a href="/tasks" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Alle anzeigen →</a>
       </div>
       <div id="tasks-container" style="display:flex;flex-direction:column;gap:0.75rem;">
@@ -122,7 +123,7 @@ import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
     <!-- Governance & Active Locks Snapshot -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">🛡️ Governance & Lock-Status</h2>
+        <h2 class="card-title"><Icon name="shield" size={18} /> Governance & Lock-Status</h2>
         <a href="/governance" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">CONTROL Room →</a>
       </div>
       <div id="governance-container" style="display:flex;flex-direction:column;gap:0.75rem;">

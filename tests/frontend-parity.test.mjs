@@ -63,12 +63,11 @@ test('verified core errors and unknown states never become ready',()=>{
 });
 
 test('the Agenten-Werkstatt icon is consistent across navigation, heading, and shortcut',()=>{
-  const robot=String.fromCodePoint(0x1f916);
   const navigation=JSON.parse(read('src/config/nav_config.json'));
   const links=Object.values(navigation.presets).flatMap(preset=>preset.sections.flatMap(section=>section.items.flatMap(item=>item.children||[item])));
   const workshop=links.find(item=>item.href==='/agenten/blueprints');
   assert.equal(workshop?.label,'Agenten-Bibliothek');
-  assert.equal(workshop?.icon,robot);
+  assert.equal(workshop?.icon,'robot');
   assert.ok(read('src/pages/agenten/fabrika.astro').includes('/agenten/blueprints'));
   const dashboard=read('src/pages/index.astro');
   assert.doesNotMatch(dashboard,/Schnellstart &amp; Arbeitsbereiche/);

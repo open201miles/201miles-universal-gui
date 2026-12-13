@@ -1,22 +1,23 @@
 ---
 // modules.astro - Canonical Ocean Module Overview & 7-Step Transfer Contracts (#3716, #1854-#1916)
 import BachLayout from "../layouts/BachLayout.astro";
+import Icon from "../components/Icon.astro";
 ---
 
 <BachLayout title="mile201-Module & Transferverträge" currentPath="/skills/ocean">
   <div class="modules-page">
     <header class="card-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
       <div>
-        <span class="badge">🌊 mile201 Stack · Kanonischer Modulkatalog &amp; 7-Schritte-Vertrag</span>
+        <span class="badge"><Icon name="ripple" size={14} /> mile201 Stack · Kanonischer Modulkatalog &amp; 7-Schritte-Vertrag</span>
         <h1 style="margin:0.35rem 0 0.2rem;font-size:1.5rem;" data-i18n="modules.title">mile201-Modulkatalog &amp; 7-Schritte-Transferverträge</h1>
         <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
           Live-Übersicht aller 11 gebundenen mile201-Kernmodule, der 6 multimodalen Capability-Erweiterungen und der 55 maschinell geprüften 7-Schritte-Transferverträge (<code>#1854</code>–<code>#1916</code>, <code>#3716</code>).
         </p>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <a href="/skills/ocean" class="btn btn-secondary">🌊 mile201 Capability Board</a>
-        <a href="/system/ocean" class="btn btn-secondary">🧭 mile201-Schaltplan</a>
-        <a href="/system/installation-updates" class="btn btn-secondary">📦 Installation &amp; Updates</a>
+        <a href="/skills/ocean" class="btn btn-secondary"><Icon name="ripple" size={15} /> mile201 Capability Board</a>
+        <a href="/system/ocean" class="btn btn-secondary"><Icon name="compass" size={15} /> mile201-Schaltplan</a>
+        <a href="/system/installation-updates" class="btn btn-secondary"><Icon name="package" size={15} /> Installation &amp; Updates</a>
       </div>
     </header>
 
@@ -78,7 +79,7 @@ import BachLayout from "../layouts/BachLayout.astro";
             <div style="padding:0.85rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);">
               <div class="module-entry-header">
                 <strong>${item.id}</strong>
-                <span class="badge">${item.bound ? '✅ Gebunden' : '⚠️ Offline'}</span>
+                <span class="badge ${item.bound ? 'badge-success' : 'badge-warning'}">${item.bound ? 'Gebunden' : 'Offline'}</span>
               </div>
               <div style="font-size:0.8rem;color:var(--text-muted);">Typ: ${item.kind} · <code>${item.module || ''}</code></div>
             </div>
@@ -96,7 +97,7 @@ import BachLayout from "../layouts/BachLayout.astro";
           <div style="padding:0.85rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);">
             <div class="module-entry-header">
               <strong>#${c.task_id} · ${c.module_id}</strong>
-              <span class="badge">7/7 Schritte ✅</span>
+              <span class="badge badge-success">7/7 Schritte geprüft</span>
             </div>
             <div style="font-size:0.8rem;color:var(--text-muted);">
               Seam: <code>${c.steps?.step_3_pinned_adapter?.adapter_path || ''}</code><br/>

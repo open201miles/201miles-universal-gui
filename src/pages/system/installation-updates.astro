@@ -1,5 +1,6 @@
 ---
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 ---
 
 <BachLayout title="Installation & Updates" currentPath="/system/installation-updates">
@@ -41,10 +42,10 @@ import BachLayout from "../../layouts/BachLayout.astro";
       <div class="section-heading">
         <div>
           <p class="eyebrow">OUT-OF-THE-BOX EINRICHTUNG · SET-02</p>
-          <h2 id="onboarding-wizard-title">🧭 4-Stufen-Onboarding: Vom Rinnsal über mile200 bis mile201</h2>
+          <h2 id="onboarding-wizard-title"><Icon name="compass" size={18} /> 4-Stufen-Onboarding: Vom Rinnsal über mile200 bis mile201</h2>
           <p class="section-copy">Schrittweise Inbetriebnahme deines Systems — von den Modell-Zugängen über Kern-MCPs und Connectoren bis zur gewünschten Ausdehnungsstufe.</p>
         </div>
-        <span class="status-pill" id="onboarding-scale-badge" style="border-color:#38bdf8;color:#38bdf8;">🌊 Aktive Ausdehnung: mile200 / mile201</span>
+        <span class="status-pill" id="onboarding-scale-badge" style="border-color:var(--accent-blue-text);color:var(--accent-blue-text);"><Icon name="ripple" size={14} /> Aktive Ausdehnung: mile200 / mile201</span>
       </div>
 
       <div class="onboarding-stages-grid">
@@ -54,11 +55,11 @@ import BachLayout from "../../layouts/BachLayout.astro";
             <span class="step-number">STUFE 01</span>
             <span class="stage-status-chip" id="onb-stage1-status">Prüfe…</span>
           </div>
-          <h3>🧠 1. Modelle, Subscriptions &amp; API-Keys</h3>
+          <h3><Icon name="cpu" size={17} /> 1. Modelle, Subscriptions &amp; API-Keys</h3>
           <p>Lokale Modelle (Ollama / MLX), Cloud-Abos (Claude, Codex, Gemini) und kostenlose Router (OpenRouter Free Tier) verbinden.</p>
           <div class="stage-actions">
-            <a href="/settings?tab=connections" class="btn btn-sm btn-primary">🔑 Zugänge &amp; Keys</a>
-            <a href="/agenten/running?from=betrieb" class="btn btn-sm">🤖 System-Agenten binden</a>
+            <a href="/settings?tab=connections" class="btn btn-sm btn-primary"><Icon name="key" size={15} /> Zugänge &amp; Keys</a>
+            <a href="/agenten/running?from=betrieb" class="btn btn-sm"><Icon name="robot" size={15} /> System-Agenten binden</a>
           </div>
         </article>
 
@@ -68,11 +69,11 @@ import BachLayout from "../../layouts/BachLayout.astro";
             <span class="step-number">STUFE 02</span>
             <span class="stage-status-chip" id="onb-stage2-status">Prüfe…</span>
           </div>
-          <h3>🛠️ 2. Wichtige System-MCPs &amp; Rechte</h3>
+          <h3><Icon name="tool" size={17} /> 2. Wichtige System-MCPs &amp; Rechte</h3>
           <p>Kern-MCP-Server (FileCommander, CodeCommander, ControlCenter, Homebase) sowie Mikrofon-, Kamera- und Voice-Freigaben prüfen.</p>
           <div class="stage-actions">
-            <a href="/skills/mcp?from=betrieb" class="btn btn-sm btn-primary">🔌 MCP-Server</a>
-            <a href="/sensation?from=betrieb" class="btn btn-sm">🛡️ Hardware-Rechte</a>
+            <a href="/skills/mcp?from=betrieb" class="btn btn-sm btn-primary"><Icon name="plug" size={15} /> MCP-Server</a>
+            <a href="/sensation?from=betrieb" class="btn btn-sm"><Icon name="shield" size={15} /> Hardware-Rechte</a>
           </div>
         </article>
 
@@ -82,11 +83,11 @@ import BachLayout from "../../layouts/BachLayout.astro";
             <span class="step-number">STUFE 03</span>
             <span class="stage-status-chip" id="onb-stage3-status">Bereit</span>
           </div>
-          <h3>📡 3. Connectoren &amp; Funkgerät</h3>
+          <h3><Icon name="broadcast" size={17} /> 3. Connectoren &amp; Funkgerät</h3>
           <p>Nachrichtenkanäle (Telegram, Signal, Discord, Mail) sowie das Header-Funkgerät (mile201 Talk) für Rückfragen einrichten.</p>
           <div class="stage-actions">
-            <a href="/connectors?from=betrieb" class="btn btn-sm btn-primary">💬 Connectoren</a>
-            <a href="/talk?from=betrieb" class="btn btn-sm">📻 mile201 Talk</a>
+            <a href="/connectors?from=betrieb" class="btn btn-sm btn-primary"><Icon name="message" size={15} /> Connectoren</a>
+            <a href="/talk?from=betrieb" class="btn btn-sm"><Icon name="radio" size={15} /> mile201 Talk</a>
           </div>
         </article>
 
@@ -96,12 +97,12 @@ import BachLayout from "../../layouts/BachLayout.astro";
             <span class="step-number">STUFE 04</span>
             <span class="stage-status-chip" id="onb-stage4-status">Wählbar</span>
           </div>
-          <h3>🌊 4. Ausdehnung: Rinnsal ↔ mile200 ↔ mile201</h3>
+          <h3><Icon name="ripple" size={17} /> 4. Ausdehnung: Rinnsal · mile200 · mile201</h3>
           <p>Bestimme, wie weit sich das System auf diesem Host ausdehnt (Ressourcen-Claiming &amp; aktive Hintergrunddienste):</p>
           <div class="scale-selector-row" role="radiogroup" aria-label="System-Ausdehnung wählen">
-            <button type="button" class="scale-pill" data-scale-mode="rinnsal" title="Minimal: Nur Hauptdialog & Compute-Vorrang, keine Hintergrundworker">💧 Rinnsal</button>
-            <button type="button" class="scale-pill is-active" data-scale-mode="bach" title="Standard: Persönlicher Assistent, Kern-MCPs & gesteuerte Task-Worker">🏞️ mile200</button>
-            <button type="button" class="scale-pill" data-scale-mode="meer" title="Vollausbau: Alle mile201-Module, Live-Voice-Funkgerät, Schwarm-Teams & Always-On">🌊 Meer (mile201)</button>
+            <button type="button" class="scale-pill" data-scale-mode="rinnsal" title="Minimal: Nur Hauptdialog & Compute-Vorrang, keine Hintergrundworker"><Icon name="droplet" size={14} /> Rinnsal</button>
+            <button type="button" class="scale-pill is-active" data-scale-mode="bach" title="Standard: Persönlicher Assistent, Kern-MCPs & gesteuerte Task-Worker"><Icon name="mountain" size={14} /> mile200</button>
+            <button type="button" class="scale-pill" data-scale-mode="meer" title="Vollausbau: Alle mile201-Module, Live-Voice-Funkgerät, Schwarm-Teams & Always-On"><Icon name="ripple" size={14} /> Meer (mile201)</button>
           </div>
           <small id="onb-scale-feedback" class="summary-detail">Aktuell: mile200 — Ausgewogene Balance aus Assistenz und Ressourcenschonung.</small>
         </article>
@@ -195,11 +196,11 @@ import BachLayout from "../../layouts/BachLayout.astro";
         <p>Client-Aktivierung und Agentenzuordnung bleiben in ihren bestehenden Ansichten. Diese Links installieren oder verändern nichts.</p>
       </div>
       <nav class="management-links" aria-label="Installierte Fähigkeiten ansehen">
-        <a href="/skills?from=betrieb">Skills ansehen <span>↗</span></a>
-        <a href="/skills/plugins?from=betrieb">Plugins ansehen <span>↗</span></a>
-        <a href="/skills/mcp?from=betrieb">MCP ansehen <span>↗</span></a>
-        <a href="/skills/software?from=betrieb">Software ansehen <span>↗</span></a>
-        <a href="/skills/ocean?from=betrieb">mile201 ansehen <span>↗</span></a>
+        <a href="/skills?from=betrieb">Skills ansehen <Icon name="arrow-up-right" size={14} /></a>
+        <a href="/skills/plugins?from=betrieb">Plugins ansehen <Icon name="arrow-up-right" size={14} /></a>
+        <a href="/skills/mcp?from=betrieb">MCP ansehen <Icon name="arrow-up-right" size={14} /></a>
+        <a href="/skills/software?from=betrieb">Software ansehen <Icon name="arrow-up-right" size={14} /></a>
+        <a href="/skills/ocean?from=betrieb">mile201 ansehen <Icon name="arrow-up-right" size={14} /></a>
       </nav>
     </section>
   </section>
@@ -222,16 +223,16 @@ import BachLayout from "../../layouts/BachLayout.astro";
 
     const scaleDescriptions = {
       rinnsal: {
-        badge: "💧 Aktive Ausdehnung: Rinnsal (Leichtgewicht)",
-        note: "💧 Rinnsal aktiv: Nur direkter Chat bei Bedarf, Hintergrund-Wächter pausiert, RAM-Vorrang auf Compute.",
+        badge: "Aktive Ausdehnung: Rinnsal (Leichtgewicht)",
+        note: "Rinnsal aktiv: Nur direkter Chat bei Bedarf, Hintergrund-Wächter pausiert, RAM-Vorrang auf Compute.",
       },
       bach: {
-        badge: "🏞️ Aktive Ausdehnung: mile200 (Standard)",
-        note: "🏞️ mile200 aktiv: Persönlicher Assistent, Kern-MCPs, Funkgerät auf Push-to-Talk & kontrollierte Task-Läufe.",
+        badge: "Aktive Ausdehnung: mile200 (Standard)",
+        note: "mile200 aktiv: Persönlicher Assistent, Kern-MCPs, Funkgerät auf Push-to-Talk & kontrollierte Task-Läufe.",
       },
       meer: {
-        badge: "🌊 Aktive Ausdehnung: Meer / mile201 (Vollausbau)",
-        note: "🌊 Meer (mile201) aktiv: Voller Multi-Agenten-Schwarm, Always-On-Wächter, mile201 Talk & alle 19 mile201-Module.",
+        badge: "Aktive Ausdehnung: Meer / mile201 (Vollausbau)",
+        note: "Meer (mile201) aktiv: Voller Multi-Agenten-Schwarm, Always-On-Wächter, mile201 Talk & alle 19 mile201-Module.",
       },
     };
 

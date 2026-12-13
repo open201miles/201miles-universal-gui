@@ -4,6 +4,13 @@ import Header from "../components/Header.astro";
 import AreaNav from "../components/AreaNav.astro";
 import navConfig from "../config/nav_config.json";
 import { areaForPath } from "../lib/area-nav.mjs";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import "../styles/main.css";
 
 interface Props {
@@ -47,13 +54,7 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
 
     <script is:inline src="/device-fetch.js"></script>
 
-    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Schriften (IBM Plex Sans & IBM Plex Mono) werden lokal über @fontsource gebündelt (kein CDN). -->
 
     <slot name="head" />
   </head>

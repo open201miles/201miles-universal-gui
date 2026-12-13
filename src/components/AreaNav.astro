@@ -2,6 +2,7 @@
 // AreaNav.astro - the one area navigation of the GUI (B-08, B-10, B-11, B-12).
 // Every page of an area renders this component through BachLayout; entries come from nav_config.json "area_navs".
 import { areaNavModel } from "../lib/area-nav.mjs";
+import Icon from "./Icon.astro";
 
 interface Props {
   area: any;
@@ -22,7 +23,7 @@ const model = areaNavModel(area, currentPath, currentSearch);
           data-area-entry={entry.id}
           data-area-default={entry.default ? "true" : undefined}
           aria-current={entry.current ? "page" : undefined}
-        ><span class="area-nav-icon" aria-hidden="true">{entry.icon}</span> {entry.label}</a>
+        ><span class="area-nav-icon" aria-hidden="true"><Icon name={entry.icon} size={15} /></span> {entry.label}</a>
       </li>
     ))}
   </ul>
@@ -54,7 +55,7 @@ const model = areaNavModel(area, currentPath, currentSearch);
   .area-nav { margin: 0 0 1rem; }
   .area-nav-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
   .area-nav-list li { display: contents; }
-  .area-nav-icon { margin-right: 0.15rem; }
+  .area-nav-icon { display: inline-flex; align-items: center; margin-right: 0.15rem; }
   @media (max-width: 640px) {
     .area-nav-list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.35rem; scroll-snap-type: x proximity; }
     .area-nav-list :global(a) { flex: 0 0 auto; scroll-snap-align: start; }

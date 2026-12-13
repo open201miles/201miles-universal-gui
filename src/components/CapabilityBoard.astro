@@ -1,5 +1,6 @@
 ---
 import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
+import Icon from './Icon.astro';
 import '../styles/ticket-symbols.css';
 interface Props { board: 'skills' | 'plugins' | 'mcp' | 'software' | 'ocean' }
 const {board} = Astro.props;
@@ -20,7 +21,7 @@ const tabs = [
 ];
 ---
 <section id="capability-board" data-board={board} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)}>
-  {board === 'ocean' && <p class="text-muted">Module und Quellen finden · <a href="/system/ocean">mile201-Modulschaltplan in System öffnen ↗</a> · <a href="/modules">Alle mile201-Module &amp; 7-Schritte-Verträge ↗</a></p>}
+  {board === 'ocean' && <p class="text-muted">Module und Quellen finden · <a href="/system/ocean">mile201-Modulschaltplan in System öffnen <Icon name="arrow-up-right" size={14} /></a> · <a href="/modules">Alle mile201-Module &amp; 7-Schritte-Verträge <Icon name="arrow-up-right" size={14} /></a></p>}
   <header class="board-heading">
     <div><p class="board-eyebrow">Skills & Software</p><h1>{titles[board]}</h1><p>{descriptions[board]}</p></div>
     <div class="board-actions" id="board-actions">
@@ -28,7 +29,7 @@ const tabs = [
       <button type="button" class="btn" id="board-refresh">Aktualisieren</button>
     </div>
   </header>
-  <p class="board-management-link"><span>Installation und Versionsverwaltung</span><a href="/system/installation-updates">Im System öffnen ↗</a></p>
+  <p class="board-management-link"><span>Installation und Versionsverwaltung</span><a href="/system/installation-updates">Im System öffnen <Icon name="arrow-up-right" size={14} /></a></p>
   <nav class="board-tabs" aria-label="Skills & Software">
     {tabs.map(tab=><a href={tab.href} class:list={['board-tab', {active:tab.board===board}]} aria-current={tab.board===board?'page':undefined}>{tab.label}</a>)}
   </nav>
@@ -37,12 +38,12 @@ const tabs = [
     <button type="button" role="tab" id="tab-persona-routing" data-skills-tab="persona-routing" data-tab="persona-routing" aria-controls="persona-routing-panel" aria-selected="false" tabindex="-1">Persona-Routing</button>
   </div>}
   <div id="skills-panel" role={board==='skills'?'tabpanel':undefined} aria-labelledby={board==='skills'?'tab-anleitungen':undefined}>
-  {board==='software' && <p class="processing-guide">Deterministische Verarbeitung: Software · Leichte und mittlere Aufgaben: lokale Modelle · Schwere Aufgaben: externe Modelle · <a href="/tools">🛠️ Werkzeuge nach Modulen &amp; Suche öffnen →</a></p>}
+  {board==='software' && <p class="processing-guide">Deterministische Verarbeitung: Software · Leichte und mittlere Aufgaben: lokale Modelle · Schwere Aufgaben: externe Modelle · <a href="/tools"><Icon name="tool" size={15} /> Werkzeuge nach Modulen &amp; Suche öffnen →</a></p>}
   {board==='mcp' && (
     <section class="mcp-controlcenter-spotlight" style="margin:1.1rem 0;padding:1rem 1.2rem;border-radius:var(--radius-md);border:1px solid var(--accent);background:var(--bg-card);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
       <div>
         <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.3rem;">
-          <span class="badge" style="background:var(--accent);color:#fff;">⭐ Haupt-Einstieg · Bündelt alle</span>
+          <span class="badge" style="background:var(--accent);color:var(--on-accent);"><Icon name="star" size={14} /> Haupt-Einstieg · Bündelt alle</span>
           <strong style="font-size:1.05rem;color:var(--text);">ellmos-controlcenter-mcp (ControlCenter-MCP)</strong>
         </div>
         <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">
@@ -59,7 +60,7 @@ const tabs = [
           </ul>
         </details>
       </div>
-      <a href="/tools" class="btn btn-secondary btn-sm">🔎 Werkzeug finden →</a>
+      <a href="/tools" class="btn btn-secondary btn-sm"><Icon name="search" size={15} /> Werkzeug finden →</a>
     </section>
   )}
   <div class="board-toolbar">
@@ -90,13 +91,13 @@ const tabs = [
     <div class="persona-routing-card" style="padding:1.4rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);margin-top:1rem;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
         <div>
-          <span class="badge" style="background:var(--accent);color:#fff;">🎯 Dynamisches Persona-Routing</span>
+          <span class="badge" style="background:var(--accent);color:var(--on-accent);"><Icon name="target" size={14} /> Dynamisches Persona-Routing</span>
           <h2 style="margin:0.35rem 0 0.25rem;font-size:1.3rem;">Fähigkeiten &amp; Persona-Routing</h2>
           <p class="as-muted" style="margin:0;max-width:70ch;">
             Skills, Werkzeuge und MCP-Capabilities werden dynamisch über <strong>Agenten-Profile und Personas</strong> geroutet. Jedes Agenten-Blueprint definiert seine Rollen, Fähigkeiten, Berechtigungen und Tool-Bindungen.
           </p>
         </div>
-        <a href="/agenten/blueprints" class="btn btn-primary" id="link-agent-library">🤖 Zur Agenten-Bibliothek (/agenten/blueprints) →</a>
+        <a href="/agenten/blueprints" class="btn btn-primary" id="link-agent-library"><Icon name="robot" size={16} /> Zur Agenten-Bibliothek (/agenten/blueprints) →</a>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1.2rem 0;">

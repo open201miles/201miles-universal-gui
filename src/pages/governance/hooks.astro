@@ -1,6 +1,7 @@
 ---
 // src/pages/governance/hooks.astro - Hooks & Guards: was das Backend tatsächlich vorfindet (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
 import "../../styles/governance.css";
 ---
 
@@ -8,7 +9,7 @@ import "../../styles/governance.css";
   <div data-source="hooks-dir">
     <header class="gov-head">
       <div>
-        <h1>🪝 Hooks &amp; Guards</h1>
+        <h1><Icon name="fish-hook" size={24} /> Hooks &amp; Guards</h1>
         <p>Schutzskripte, die das Backend im Hook-Ordner tatsächlich findet. Ein Fund belegt, dass die Datei da ist, nicht dass sie bei jedem Aufruf greift.</p>
       </div>
       <button type="button" class="btn btn-sm" id="hooks-reload">Neu lesen</button>

@@ -1,5 +1,6 @@
 ---
 import BachLayout from '../layouts/BachLayout.astro';
+import Icon from '../components/Icon.astro';
 import LegacyRouteFallback from '../components/LegacyRouteFallback.astro';
 import { legacyFallbackRoutes } from '../lib/navigation-route-inventory.mjs';
 
@@ -10,22 +11,22 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
     <div>
       <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Skills &amp; Software · Werkzeuge (#2481)</p>
-      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;">🛠️ Werkzeuge an Modulen &amp; Suche „Werkzeug finden“</h1>
+      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="tool" size={24} /> Werkzeuge an Modulen &amp; Suche „Werkzeug finden“</h1>
       <p style="margin:0;opacity:0.85;font-size:0.9rem;">
         Die frühere Einzel-Werkzeugseite ist aufgelöst: Werkzeuge werden direkt an ihren Modulkarten und über die zentrale Suche unter <a href="/skills">Skills &amp; Software</a> geführt.
       </p>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-      <a href="/skills" class="btn btn-primary btn-sm">📚 Skill-Zentrale öffnen →</a>
-      <a href="/skills/mcp" class="btn btn-secondary btn-sm">🔌 ControlCenter-MCP</a>
-      <a href="/skills/software" class="btn btn-secondary btn-sm">📦 Software-Katalog</a>
+      <a href="/skills" class="btn btn-primary btn-sm"><Icon name="books" size={15} /> Skill-Zentrale öffnen →</a>
+      <a href="/skills/mcp" class="btn btn-secondary btn-sm"><Icon name="plug" size={15} /> ControlCenter-MCP</a>
+      <a href="/skills/software" class="btn btn-secondary btn-sm"><Icon name="package" size={15} /> Software-Katalog</a>
     </div>
   </div>
 
   <!-- Suche: Werkzeug finden -->
   <section class="card" style="padding:1.1rem 1.25rem;margin-bottom:1.25rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
     <label style="flex:1;min-width:240px;display:grid;gap:0.3rem;font-size:0.82rem;color:var(--text-muted);">
-      🔎 Werkzeug finden (über Modulkarten &amp; mile201-Kern filtern)
+      <span class="status-with-icon"><Icon name="search" size={15} /> Werkzeug finden (über Modulkarten &amp; mile201-Kern filtern)</span>
       <input id="tool-finder-input" type="search" placeholder="Werkzeug, Skript oder Modul suchen (z. B. json_R, encoding_fixer, ocr, markdown, anonymizer) …" style="width:100%;padding:0.55rem 0.75rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text);font-size:0.9rem;" />
     </label>
     <span class="badge" id="tool-finder-count">Alle Modulgruppen</span>
@@ -35,7 +36,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
   <div id="tool-module-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;">
     <article class="card tool-module-card" data-keywords="bach kern core json_r encoding_fixer markdown_service umlaut_fixer lock_status" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">⚙️ mile201-Kern (Basis-Werkzeuge)</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="settings" size={17} /> mile201-Kern (Basis-Werkzeuge)</h2>
         <span class="badge">Verbleibt im Kern</span>
       </div>
       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:var(--text-muted);">Kleine deterministische Reparatur- und Formatwerkzeuge direkt für Agenten und Systemläufe.</p>
@@ -50,8 +51,8 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
 
     <article class="card tool-module-card" data-keywords="controlcenter filecommander codecommander mcp suche capability" style="padding:1.15rem;border:1px solid var(--accent);background:var(--bg-card);border-radius:var(--radius-md);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">⭐ ControlCenter &amp; Commander-Suite</h2>
-        <a href="/skills/mcp" class="btn btn-secondary btn-sm">MCP öffnen ↗</a>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="star" size={17} /> ControlCenter &amp; Commander-Suite</h2>
+        <a href="/skills/mcp" class="btn btn-secondary btn-sm">MCP öffnen <Icon name="arrow-up-right" size={14} /></a>
       </div>
       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:var(--text-muted);">Bündelt alle MCP-Werkzeuge, Dateisystem-Operationen und Code-Analysen.</p>
       <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
@@ -65,8 +66,8 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
 
     <article class="card tool-module-card" data-keywords="anonymizer datenschutz schwärzung pii" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">🎭 Datenschutz &amp; Anonymisierung</h2>
-        <a href="/domains?domain=anonymizer" class="btn btn-secondary btn-sm">Modul öffnen ↗</a>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="mask" size={17} /> Datenschutz &amp; Anonymisierung</h2>
+        <a href="/domains?domain=anonymizer" class="btn btn-secondary btn-sm">Modul öffnen <Icon name="arrow-up-right" size={14} /></a>
       </div>
       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:var(--text-muted);">Querschnittsdienst zum Schwärzen, Pseudonymisieren und Prüfen sensibler Dokumente und Artefakte.</p>
       <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
@@ -78,8 +79,8 @@ if (!route) throw new Error('Fallback-Konfiguration für /tools fehlt.');
 
     <article class="card tool-module-card" data-keywords="doc-services media-studio clip-storyboard-director steuer foerderplaner extraktion" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;">📦 Eigenständige mile201-Fachmodule</h2>
-        <a href="/domains" class="btn btn-secondary btn-sm">Domänen öffnen ↗</a>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="package" size={17} /> Eigenständige mile201-Fachmodule</h2>
+        <a href="/domains" class="btn btn-secondary btn-sm">Domänen öffnen <Icon name="arrow-up-right" size={14} /></a>
       </div>
       <p style="margin:0 0 0.65rem;font-size:0.84rem;color:var(--text-muted);">Aus dem früheren mile200-Sammelbestand in eigene Apps und Module überführte Werkzeuge.</p>
       <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
