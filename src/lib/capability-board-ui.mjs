@@ -4,6 +4,7 @@ import {createSymbol,mountSymbolPicker,withSkillSymbol} from './ticket-symbol.mj
 import {catalogMatches, publicationLabel, safePublicationUrl} from './software-catalog.mjs';
 import {plugCableElement} from './plugin-plug-ui.mjs';
 import {plugSummaryText} from './plugin-plug-state.mjs';
+import {prependIcon} from './icons.mjs';
 
 const LEGACY_BACH_MCP_IDS = new Set([
   'bach-codecommander',
@@ -128,13 +129,14 @@ if (board) {
       if (kind === 'plugins') {
         const isPlugged = item.enabled_in_client === true;
         const switchBtn = button(
-          isPlugged ? '🔌 Eingesteckt' : '🔌 Ausgesteckt',
+          isPlugged ? 'Eingesteckt' : 'Ausgesteckt',
           () => {
             item.enabled_in_client = !isPlugged;
             renderItems();
           },
           'plug-switch-btn'
         );
+        prependIcon(switchBtn, isPlugged ? 'plug-connected' : 'plug');
         switchBtn.setAttribute('aria-pressed', isPlugged ? 'true' : 'false');
         switchBtn.title = 'Stecker-Schalter oben rechts (Vorschau/Umschalter im Kartenkopf)';
         headRow.append(switchBtn);
@@ -145,12 +147,12 @@ if (board) {
       if (kind === 'skills') {
         meta.append(badge(item.category || 'Allgemein'));
         meta.append(node('span', formatSkillOrigin(item), 'badge badge-origin'));
-        if (item._groupedLangs?.length) meta.append(badge('🌐 ' + item._groupedLangs.join(', ')));
+        if (item._groupedLangs?.length) meta.append(prependIcon(badge(item._groupedLangs.join(', ')), 'world', {size: 12}));
         card.append(meta, node('p', item.id, 'card-caption'), button('Anleitung bearbeiten', () => openSkill(item.id), 'btn card-action'));
       } else {
         if (item.consumer) meta.append(badge(item.consumer));
-        if (isControlCenterMcp) meta.append(badge('⭐ Bündelt alle MCP-Werkzeuge'));
-        if (isDeprecatedBachMcp) meta.append(badge('⚠️ veraltet · ersetzt durch ellmos-*commander'));
+        if (isControlCenterMcp) meta.append(prependIcon(badge('Bündelt alle MCP-Werkzeuge'), 'star', {size: 12}));
+        if (isDeprecatedBachMcp) meta.append(prependIcon(badge('veraltet · ersetzt durch ellmos-*commander'), 'alert-triangle', {size: 12}));
         card.append(meta);
         let plug = null; // appended after the source details, so the plug always sits at the bottom of the tile
         if (kind === 'plugins') {

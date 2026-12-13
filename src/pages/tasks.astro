@@ -321,7 +321,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
 
   <script>
     import {readTaskHindrances, renderTaskHindrances} from '../lib/task-hindrances.mjs';
-    import {renderIconSvg} from '../lib/icons.mjs';
+    import {renderIconSvg, prependIcon} from '../lib/icons.mjs';
     import {loadTaskReturns, returnBadge, renderBadge, renderReasonBlock} from '../lib/task-returns.mjs';
     import {taskRationale} from '../lib/task-rationale.mjs';
     import {createAssignmentController, taskResponseError, assignmentCatalogue, isGateReopenBlocked} from '../lib/task-assignment.mjs';
@@ -405,7 +405,9 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
         flagged++;
         slot.replaceChildren(renderBadge(document, badge));
       }
-      alert.textContent = error ? 'Rückgabezähler nicht verfügbar' : flagged ? `⚠ ${flagged} ${flagged === 1 ? 'Aufgabe' : 'Aufgaben'} auf dieser Seite mehrfach zurückgegeben` : '';
+      alert.textContent = error ? 'Rückgabezähler nicht verfügbar' : flagged ? `${flagged} ${flagged === 1 ? 'Aufgabe' : 'Aufgaben'} auf dieser Seite mehrfach zurückgegeben` : '';
+      alert.classList.remove('icon-label');
+      if (!error && flagged) prependIcon(alert, 'alert-triangle');
       alert.dataset.level = error ? 'unavailable' : flagged ? 'warn' : 'none';
     }
 

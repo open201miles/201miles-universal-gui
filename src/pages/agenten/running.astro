@@ -417,7 +417,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     <form onsubmit="event.preventDefault();saveCoreSlot()">
       <header style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
         <h2 id="core-slot-title">Agentenprofil bearbeiten</h2>
-        <button type="button" class="btn btn-sm" onclick="document.getElementById('core-slot-editor').close()" aria-label="Schließen">✕</button>
+        <button type="button" class="btn btn-sm" onclick="document.getElementById('core-slot-editor').close()" aria-label="Schließen"><Icon name="x" size={14} /></button>
       </header>
       <div id="core-slot-fields" class="core-fields"></div>
       <input type="hidden" id="core-slot-symbol" />
@@ -449,7 +449,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
           <label class="agent-session-tool-toggle"><input type="checkbox" id="agent-session-show-tools" onchange="onAgentSessionToolsToggle()" /> Tool-Details</label>
           <button type="button" class="btn btn-sm" id="agent-session-refresh-btn" onclick="refreshAgentSessionModal()">Aktualisieren</button>
           <a id="agent-session-fullchat-link" class="btn btn-sm" href="/chat">Im Vollbild-Chat</a>
-          <button type="button" class="btn btn-sm" onclick="closeAgentSessionModal()" aria-label="Schließen">✕</button>
+          <button type="button" class="btn btn-sm" onclick="closeAgentSessionModal()" aria-label="Schließen"><Icon name="x" size={14} /></button>
         </div>
       </header>
       <div class="agent-session-layout">

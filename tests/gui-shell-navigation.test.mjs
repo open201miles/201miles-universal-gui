@@ -286,8 +286,13 @@ test('classic monochrome line symbols are default with optional emoji switcher a
   assert.match(header, /localStorage\.getItem\(uiIconStyleKey\)/);
   assert.match(header, /localStorage\.getItem\(uiNavScopeKey\)/);
   assert.match(header, /localStorage\.getItem\(uiDensityKey\)/);
-  assert.match(header, /icon-glyph-line/);
-  assert.match(header, /icon-glyph-emoji/);
+  // the quick actions and theme buttons are line/emoji pairs drawn by UiIcon (Tabler line icon, emoji only on opt-in)
+  const uiIcon = readFileSync(new URL('../src/components/UiIcon.astro', import.meta.url), 'utf8');
+  assert.match(uiIcon, /icon-glyph-line/);
+  assert.match(uiIcon, /icon-glyph-emoji/);
+  for (const name of ['calendar', 'contacts', 'help', 'theme-dark', 'theme-light', 'theme-ocean', 'theme-warm']) {
+    assert.match(header, new RegExp(`<UiIcon name="${name}"`), name);
+  }
   assert.match(header, /href="\/help"\s+class="quick-action-btn"/);
   assert.match(settings, /id="ui-preset-select"/);
   assert.match(settings, /id="ui-nav-scope-select"/);

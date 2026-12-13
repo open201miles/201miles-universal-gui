@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { ICON_LIBRARY, ICON_NAMES, ICON_PATHS, renderIconSvg } from '../src/lib/icons.mjs';
 
@@ -81,4 +82,32 @@ test('every bundled Tabler icon is attributed in THIRD_PARTY_LICENSES.md and no 
   };
   walk(srcDir);
   assert.deepEqual(cdnHits, [], 'no runtime Google Fonts CDN references in src/');
+});
+
+// Stage 2: pictographs are not used as icons. Arrows and similar typography are not counted here.
+// Each file below keeps pictographs on purpose; a new file with one fails this test.
+const PICTOGRAPH = /(?![\u2190-\u21FF\u00A9\u00AE])[\p{Extended_Pictographic}\u2600-\u27BF]/u;
+const PICTOGRAPHS_ALLOWED = {
+  'src/components/BackButton.astro': 'close glyph of the back button (typography)',
+  'src/lib/plugin-plug-ui.mjs': 'cross drawn as text inside the plug graphic',
+  'src/lib/ui-icons.mjs': 'emoji twins, shown only when the user opts in to the emoji symbol set',
+  'src/lib/domain-pins.mjs': 'emoji twins and the leading-emoji detection for the opt-in emoji symbol set',
+  'src/scripts/domain-studio.mjs': 'fallback for a domain whose own emoji is missing (data, opt-in emoji set)',
+  'src/lib/voice-and-talk-contract.mjs': 'default emoji of the talk emotion overlay (contract data)',
+  'src/pages/talk.astro': 'emotion presets of the talk overlay: the emoji is the content',
+  'src/pages/agenten/running.astro': 'talk overlay emoji and the avatar fallback of a core slot (data)',
+};
+test('no pictograph is used as an icon outside the documented exceptions', () => {
+  const hits = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) { if (entry !== 'assets') walk(full); continue; }
+      if (!/\.(astro|css|mjs|js|ts)$/.test(entry)) continue;
+      const rel = 'src' + full.split('\\').join('/').split('/src').pop();
+      if (!(rel in PICTOGRAPHS_ALLOWED) && PICTOGRAPH.test(readFileSync(full, 'utf8'))) hits.push(rel);
+    }
+  };
+  walk(fileURLToPath(new URL('../src', import.meta.url)));
+  assert.deepEqual(hits, []);
 });

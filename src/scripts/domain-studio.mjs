@@ -1,7 +1,9 @@
 import {domainWorkbenchRoute,domainAnonymizationRoute} from '../lib/domain-routes.mjs';
+import {prependIcon} from '../lib/icons.mjs';
 import {createDomainIconElement,loadDomainPins,setDomainPin,subscribePins,pinReadbackMatches} from '../lib/domain-pins.mjs';
 
 const node=(tag,className,text)=>{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=String(text??'');return n;};
+const iconNode=(tag,className,text,icon)=>prependIcon(node(tag,className,text),icon,{size:13});
 function initialize(){
   const grid=document.getElementById('domains-grid');if(!grid)return;
   const status=document.getElementById('domains-pin-status'),orphans=document.getElementById('domains-orphan-pins');
@@ -32,7 +34,7 @@ function initialize(){
     for(const b of document.querySelectorAll('[data-pin-id]')){
       const pinned=!!snapshot?.pins.some(pin=>pin.id===b.dataset.pinId);
       b.disabled=busy||!snapshot;b.setAttribute('aria-pressed',String(pinned));
-      b.textContent=!snapshot?'Pinstand nicht verfügbar':pinned?'📍 Pin entfernen':'📌 Anpinnen';
+      b.textContent=!snapshot?'Pinstand nicht verfügbar':pinned?'Pin entfernen':'Anpinnen';b.classList.remove('icon-label');if(snapshot)prependIcon(b,pinned?'pinned-off':'pin',{size:13});
       b.title=snapshot?.persisted===false&&pinned?'Voreinstellung; noch keine Pin-Konfiguration gespeichert':'Im Domänenmenü anzeigen';
     }
     orphans.replaceChildren();
@@ -41,7 +43,7 @@ function initialize(){
       if(missing.length){
         orphans.append(node('h2','', 'Pins außerhalb des aktuellen Katalogs'));
         for(const pin of missing){const p=node('div','domain-orphan-pin');p.append(node('span','',pin.name),makePinButton(pin.id));orphans.append(p);}
-        for(const b of orphans.querySelectorAll('[data-pin-id]')){b.textContent='📍 Pin entfernen';b.disabled=busy;b.setAttribute('aria-pressed','true');}
+        for(const b of orphans.querySelectorAll('[data-pin-id]')){b.textContent='Pin entfernen';b.classList.remove('icon-label');prependIcon(b,'pinned-off',{size:13});b.disabled=busy;b.setAttribute('aria-pressed','true');}
       }
     }
   }
@@ -66,12 +68,12 @@ function initialize(){
       const caps=Array.isArray(domain.capabilities)?domain.capabilities:[];
       card.append(node('p','domain-desc',domain.description||(caps.length?'Manifest-Funktionen: '+caps.join(', '):'Fachmodul für domänenspezifische Aufgaben.')));
       const states=domain.states||{},badges=node('div','domain-states');
-      badges.append(node('span','domain-state-badge','📜 Manifest'),
-        node('span','domain-state-badge'+(states.installed?' installed':''),states.installed?'📦 Installiert':'⚪ Nicht installiert'));
+      badges.append(iconNode('span','domain-state-badge','Manifest','file-text'),
+        iconNode('span','domain-state-badge'+(states.installed?' installed':''),states.installed?'Installiert':'Nicht installiert',states.installed?'package':'circle-dashed'));
       const healthy=['healthy','available'].includes(states.probe),ready=['ready','running','active'].includes(states.runtime);
-      badges.append(node('span','domain-state-badge'+(healthy?' healthy':' gated'),healthy?'🟢 Probe OK':'🟡 '+(states.probe||'Probe')),
-        node('span','domain-state-badge'+(ready?' healthy':' gated'),ready?'⚡ Bereit':'⏸️ '+(states.runtime||'Inert')));
-      if(domain.visibility==='private'||domain.is_private)badges.append(node('span','domain-state-badge private','🔒 Privat'));
+      badges.append(iconNode('span','domain-state-badge'+(healthy?' healthy':' gated'),healthy?'Probe OK':(states.probe||'Probe'),healthy?'circle-check':'alert-circle'),
+        iconNode('span','domain-state-badge'+(ready?' healthy':' gated'),ready?'Bereit':(states.runtime||'Inert'),ready?'bolt':'player-pause'));
+      if(domain.visibility==='private'||domain.is_private)badges.append(iconNode('span','domain-state-badge private','Privat','lock'));
       card.append(badges);
       const anonymizationRoute=domainAnonymizationRoute(domain.id);
       if(anonymizationRoute)card.append(node('p','domain-desc','Anonymisierungs-Job im vorhandenen Reiter: Klienten-ID, echter Name, manuelle Begriffe, Upload und aktive Anonymisierungen.'));

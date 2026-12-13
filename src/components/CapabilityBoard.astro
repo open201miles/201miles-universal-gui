@@ -132,7 +132,7 @@ const tabs = [
   </section>}
 </section>
 <dialog id="skill-editor" class="board-dialog" aria-labelledby="skill-editor-title">
-  <div class="dialog-heading"><div><p class="board-eyebrow">SKILL.md</p><h2 id="skill-editor-title">Skill bearbeiten</h2></div><button class="btn" type="button" id="skill-close" aria-label="Schließen">✕</button></div>
+  <div class="dialog-heading"><div><p class="board-eyebrow">SKILL.md</p><h2 id="skill-editor-title">Skill bearbeiten</h2></div><button class="btn" type="button" id="skill-close" aria-label="Schließen"><Icon name="x" size={14} /></button></div>
   <label>Kennung<input id="skill-id" type="text" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,79}" required /></label>
   <div id="skill-source-info"></div>
   <label>Fassung als Vorlage<select id="skill-history"><option value="">Aktuelle Fassung</option></select></label>
@@ -153,7 +153,7 @@ const tabs = [
   <div class="dialog-actions"><button type="button" class="btn" id="skill-reload">Aktuelle Fassung laden</button><button type="button" class="btn btn-primary" id="skill-save" disabled>Speichern</button></div>
 </dialog>
 <dialog id="recipe-editor" class="board-dialog" aria-labelledby="recipe-title">
-  <div class="dialog-heading"><h2 id="recipe-title">Rezeptbuch</h2><button type="button" class="btn" id="recipe-close" aria-label="Schließen">✕</button></div>
+  <div class="dialog-heading"><h2 id="recipe-title">Rezeptbuch</h2><button type="button" class="btn" id="recipe-close" aria-label="Schließen"><Icon name="x" size={14} /></button></div>
   <p id="recipe-description"></p><div id="recipe-content"></div>
 </dialog>
 <style>

@@ -28,10 +28,14 @@ test('sidebar Bibliothek has no duplicate /skills link and every nav id has a li
   assert.equal(library.children.find((c) => c.id === 'find-tools')?.href, '/tools');
   assert.doesNotMatch(toolsPage, /href="\/anonymizer"/);
 
-  const iconBlock = headerPage.slice(headerPage.indexOf('const LINE_ICON_SVGS'), headerPage.indexOf('function lineIconSvg'));
+  // Sidebar icons come from nav_config.json (Tabler names, checked against icons.mjs in icon-system.test.mjs).
+  const navIcons = new Map();
+  const collect = (item) => { navIcons.set(item.id, item.icon); item.children?.forEach(collect); };
+  for (const preset of Object.values(nav.presets)) { collect(preset.home); preset.sections.forEach((section) => section.items.forEach(collect)); }
   for (const id of ['notes', 'installation-updates', 'overview']) {
-    assert.match(iconBlock, new RegExp(`(?:"${id}"|\\b${id}):\\s*'`), `missing line icon for ${id}`);
+    assert.ok(navIcons.get(id), `missing line icon for ${id}`);
   }
+  assert.doesNotMatch(headerPage, /LINE_ICON_SVGS|lineIconSvg/);
   assert.match(headerPage, /bach-ui-nav-open-groups/);
 });
 
