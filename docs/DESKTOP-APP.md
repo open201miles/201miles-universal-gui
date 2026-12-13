@@ -11,11 +11,11 @@ entgegen. HTTPS verwendet normale Zertifikatsprüfung. HTTP ist ausschließlich
 für ausdrücklich bestätigte Loopbackadressen erlaubt. URL-Zugangsdaten,
 Suchparameter und Fragmente werden beim Anschluss abgewiesen.
 
-Die App lädt die tatsächlich von BACH oder Ocean ausgelieferte Oberfläche.
+Die App lädt die tatsächlich von mile200 oder mile201 ausgelieferte Oberfläche.
 `desktop/` enthält nur die Anschlussseite. Es enthält keine zweite fachliche GUI
 und keinen kopierten Astro-Stand. Der bestehende Server stellt die Anmeldung,
-Adapter und Hintergrundausführung bereit. Ocean-Sitzungscookies verbleiben im
-Remote-Webview; BACH verwendet seinen vorhandenen Geräteanmeldeweg. Die Shell
+Adapter und Hintergrundausführung bereit. mile201-Sitzungscookies verbleiben im
+Remote-Webview; mile200 verwendet seinen vorhandenen Geräteanmeldeweg. Die Shell
 überträgt weder Tokens noch Cookies zwischen den beiden Fenstern.
 
 `Verbindung → Verbindung wechseln …` schließt die bisherige Anzeige und öffnet

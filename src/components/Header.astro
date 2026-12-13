@@ -1552,7 +1552,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
         btn.dataset.voiceMicBtn = "true";
         btn.setAttribute("aria-label", "Spracheingabe / Direkt-Diktat (/api/voice/stt)");
         btn.setAttribute("aria-pressed", "false");
-        btn.title = "Direkt-Diktat per Mikrofon (/api/voice/stt · ellmos-voice-io)";
+        btn.title = "Direkt-Diktat per Mikrofon (/api/voice/stt · voice-io)";
         const iconTemplate = document.getElementById("ellmos-voice-mic-icon");
         if (iconTemplate instanceof HTMLTemplateElement) btn.append(iconTemplate.content.cloneNode(true));
         btn.style.cssText =

@@ -2,11 +2,11 @@
 
 # 201miles universal gui
 
-The shared user interface of **mile201** for web, desktop and app. BACH and Ocean use the same versioned Astro 7 static build and supply their own API adapters and validated runtime branding through `GET /api/gui/brand`.
+The shared user interface of **mile201** for web, desktop and app. mile200 (formerly BACH) and mile201 use the same versioned Astro 7 static build and supply their own API adapters and validated runtime branding through `GET /api/gui/brand`.
 
-The productive frontend at public BACH commit `8884fcd2277f5db89e1a267a81042b33358278b8` has been imported into the shared source, including its Blueprint editor, Living & Running controls, actual skill-source editor, five capability boards, portraits and Ticket-Master symbols. No BACH Git history, backend templates, database or device credentials were imported. [SOURCE_PROVENANCE.json](SOURCE_PROVENANCE.json) records both the pinned source hashes and final imported hashes. Shared branding and release scripts are retained. Intentional adaptations and the comparison with separate, uncommitted frontend work are described in [the import review](docs/BACH_FRONTEND_IMPORT_2026-10-08.md).
+The productive frontend at public mile200 commit `8884fcd2277f5db89e1a267a81042b33358278b8` has been imported into the shared source, including its Blueprint editor, Living & Running controls, actual skill-source editor, five capability boards, portraits and Ticket-Master symbols. No mile200 Git history, backend templates, database or device credentials were imported. [SOURCE_PROVENANCE.json](SOURCE_PROVENANCE.json) records both the pinned source hashes and final imported hashes. Shared branding and release scripts are retained. Intentional adaptations and the comparison with separate, uncommitted frontend work are described in [the import review](docs/BACH_FRONTEND_IMPORT_2026-10-08.md).
 
-This repository owns the shared frontend after the import. Consumer transition copies must be replaced by a verified pinned release; they do not become separate frontend authorities. An HTML installation alone does not provide Ocean's missing backend adapters.
+This repository owns the shared frontend after the import. Consumer transition copies must be replaced by a verified pinned release; they do not become separate frontend authorities. An HTML installation alone does not provide mile201's missing backend adapters.
 
 ## Development and verification
 
@@ -32,7 +32,7 @@ node scripts/gui-walkthrough.mjs [--base http://127.0.0.1:4321] [--only /tasks,/
 
 Per page it records the HTTP status, console errors, uncaught page errors, dead internal links (every distinct internal target is requested once), pages no other page links to, horizontal overflow and a full-page screenshot at 1440 and 390 px width, light and dark. The GUI ignores `prefers-color-scheme` and reads `localStorage["bach-theme"]`, so each variant sets that key. Failed `/api/` calls are listed separately as `backendErrors`: without a connected backend they are expected and do not fail the run; the exit code is 1 for HTTP errors, console or page errors and dead links. Playwright comes from the dev dependency `playwright-core` (no browser download; `chromium` must be installed, for example by `npx playwright-core install chromium`). `tests/gui-walkthrough.test.mjs` covers the page list, link classification and summary without a browser.
 
-Stage 2, not built yet: an LLM review of the report and screenshots against a fixed checklist (design goal and GUI design conversion from the Ocean plan, accessibility, navigation reachability, consistency across light/dark and phone/desktop). Planned input is `report.json` plus the PNGs, planned output a findings JSON with page, severity, rule and evidence, turned into tasks. The checklist and the model endpoint are decisions for the task owner; the walkthrough output format (`ellmos.gui.walkthrough.v1`) is the contract between the stages.
+Stage 2, not built yet: an LLM review of the report and screenshots against a fixed checklist (design goal and GUI design conversion from the mile201 plan, accessibility, navigation reachability, consistency across light/dark and phone/desktop). Planned input is `report.json` plus the PNGs, planned output a findings JSON with page, severity, rule and evidence, turned into tasks. The checklist and the model endpoint are decisions for the task owner; the walkthrough output format (`ellmos.gui.walkthrough.v1`) is the contract between the stages.
 
 ## Release
 
@@ -101,7 +101,7 @@ The optional native model catalogue lists verified local chat capabilities;
 embedding-only models are excluded from new chat choices, while unavailable
 provider metadata remains unknown. Configuration never starts a worker or loads
 a model. Legacy projections remain read-only until the consumer explicitly
-migrates its existing configuration. The reference backend source is BACH PR #297;
+migrates its existing configuration. The reference backend source is mile200 PR #297;
 installing this GUI alone does not install that adapter or migrate its data.
 
 Measured resource shares, runtime budget enforcement and the separate local
@@ -130,7 +130,7 @@ Memory Facts use the native categories `user`, `project`, `system` and `domain`;
 Lessons have separate free categories. A rejected save keeps the draft visible
 and shows the consumer's error as text. Failed reads are not shown as empty tables.
 
-BACH provides the reference REST adapters. Ocean must implement its own compatible handlers. The [consumer contract](docs/CONSUMER_CONTRACT.md) distinguishes configured adapter routes, runtime verification, installed modules and verified GUI artifacts. Missing adapters remain unavailable; a catalogue entry, saved profile or HTTP success alone cannot establish a running agent.
+mile200 provides the reference REST adapters. mile201 must implement its own compatible handlers. The [consumer contract](docs/CONSUMER_CONTRACT.md) distinguishes configured adapter routes, runtime verification, installed modules and verified GUI artifacts. Missing adapters remain unavailable; a catalogue entry, saved profile or HTTP success alone cannot establish a running agent.
 
 The bundled `device-fetch.js` forwards an existing device credential only to same-origin `/api/` requests. Provider-session cookies remain browser-managed. Task assignment uses `/api/task-assignees` (`bach.task-assignees.v1`) and explicit catalogue CAS. Existing unknown slots remain visible and unchanged until the user selects a new binding.
 
