@@ -1782,6 +1782,11 @@ body {
     gap: 0.4em;
 }
 
+/* pin buttons keep icon and label on one line (the hint next to them wraps instead) */
+[data-pin-id] {
+    white-space: nowrap;
+}
+
 .icon-glyph-pair {
     display: inline-flex;
     align-items: center;

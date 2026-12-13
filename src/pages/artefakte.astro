@@ -13,7 +13,7 @@ import Icon from "../components/Icon.astro";
       </div>
       <div class="header-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <button class="btn btn-primary" type="button" onclick="document.getElementById('artefakt-upload-panel')?.toggleAttribute('hidden')"><Icon name="plus" size={16} /> Datei / Artefakt hinzufügen</button>
-        <a href="/anonymizer" class="btn btn-secondary"><Icon name="mask" size={16} /> Datenschutz &amp; Anonymisierung</a>
+        <a href="/anonymizer" class="btn btn-secondary"><Icon name="spy" size={16} /> Datenschutz &amp; Anonymisierung</a>
         <a href="/settings?tab=core#inbox-rules" class="btn btn-secondary"><Icon name="settings" size={16} /> Dateieingang &amp; Scan-Regeln</a>
         <button class="btn btn-secondary" onclick="loadArtefakte()"><Icon name="refresh" size={16} /> Aktualisieren</button>
       </div>
@@ -25,7 +25,7 @@ import Icon from "../components/Icon.astro";
       <p style="margin:0 0 0.75rem 0;font-size:0.85rem;color:var(--text-muted);">Wähle eine lokale Datei zur Vorschau/Anonymisierung oder öffne direkt das Modul <a href="/anonymizer">Datenschutz &amp; Anonymisierung (/anonymizer)</a>.</p>
       <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
         <input id="artefakt-local-file" type="file" style="padding:0.4rem;border-radius:6px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text);font-size:0.84rem;" />
-        <a href="/anonymizer" class="btn btn-primary btn-sm"><Icon name="mask" size={15} /> Im Anonymizer prüfen &amp; schwärzen →</a>
+        <a href="/anonymizer" class="btn btn-primary btn-sm"><Icon name="spy" size={15} /> Im Anonymizer prüfen &amp; schwärzen →</a>
       </div>
     </section>
 
@@ -47,7 +47,7 @@ import Icon from "../components/Icon.astro";
       <pre id="artefakt-preview" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:32rem;overflow:auto;"></pre>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
         <button id="artefakt-download" class="btn btn-primary" type="button">Herunterladen</button>
-        <a id="artefakt-anonymize-link" href="/anonymizer" class="btn btn-secondary"><Icon name="mask" size={15} /> Anonymisieren</a>
+        <a id="artefakt-anonymize-link" href="/anonymizer" class="btn btn-secondary"><Icon name="spy" size={15} /> Anonymisieren</a>
       </div>
     </section>
   </div>

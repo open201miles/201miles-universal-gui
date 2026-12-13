@@ -45,7 +45,7 @@ test('all control icons except the approved microphone are Tabler icons register
 test('every icon name used by the domain pins and the badge scripts exists in icons.mjs', () => {
   const table = /const DOMAIN_ICONS=\{([^}]*)\}/.exec(read('src/lib/domain-pins.mjs'))[1];
   const names = [...table.matchAll(/:'([a-z0-9-]+)'/g)].map(m => m[1]);
-  assert.equal(names.length, 10);
+  assert.equal(names.length, 16);
   // icon names the scripts pass to prependIcon()/iconNode(), written as quoted literals
   const used = /^(plug|plug-connected|world|star|alert-triangle|alert-circle|pin|pinned-off|file-text|circle-dashed|circle-check|bolt|player-pause|lock|message-circle|notebook|notes|archive|arrow-back-up|package)$/;
   for (const file of ['src/scripts/domain-studio.mjs', 'src/scripts/notizen-page.mjs', 'src/lib/capability-board-ui.mjs', 'src/lib/task-returns.mjs']) {
@@ -60,4 +60,19 @@ test('no Feather/Lucide/agy icon code is left: the dead header icon table and th
   assert.doesNotMatch(read('src/components/Header.astro'), /LINE_ICON_SVGS|lineIconSvg|<svg viewBox="0 0 24 24" width="1[46]"/);
   assert.doesNotMatch(read('src/lib/domain-pins.mjs'), /DOMAIN_SVG_PATHS/);
   assert.doesNotMatch(read('THIRD_PARTY_LICENSES.md'), /### (Feather|Lucide)|SHELL_ICON_SOURCES|ICON_SOURCES/);
+});
+
+test('page header glyphs map to the icon that matches their meaning, anonymisation is not an image mask', async () => {
+  const {PAGE_GLYPH_ICONS, domainIconName} = await import('../src/lib/domain-pins.mjs');
+  const expected = {'👤': 'users', '📅': 'calendar', '💰': 'coins', '🏥': 'heart', '👥': 'users', '🧠': 'brain', '🌐': 'world',
+    '🌱': 'heart', '📋': 'clipboard', '🔒': 'lock', '📜': 'file-text', '📦': 'package'};
+  assert.deepEqual(PAGE_GLYPH_ICONS.map(([emoji]) => emoji).sort(), Object.keys(expected).sort());
+  for (const [emoji, key] of PAGE_GLYPH_ICONS) {
+    const icon = domainIconName(key);
+    assert.equal(icon, expected[emoji], `${emoji} -> ${icon}`);
+    assert.ok(Object.hasOwn(ICON_PATHS, icon), `${icon} is not in icons.mjs`);
+  }
+  assert.equal(domainIconName('anonymizer'), 'spy');
+  assert.equal(domainIconName('privacy'), 'spy');
+  assert.ok(!Object.hasOwn(ICON_PATHS, 'mask'), 'the Tabler layer-mask (photo mask) must not stay in the set');
 });

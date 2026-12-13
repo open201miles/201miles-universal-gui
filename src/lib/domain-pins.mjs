@@ -66,10 +66,9 @@ export async function setDomainPin(id,pinned){
   finally{busy=false;notify();}
 }
 // domain key -> Tabler icon name (icons.mjs)
-const DOMAIN_ICONS={wrench:'tool',coins:'coins',stethoscope:'stethoscope',mask:'mask',scale:'scale',film:'movie',puzzle:'puzzle',heart:'heart',calendar:'calendar',users:'users'};
-export function createDomainIconElement(id,emoji,size=16){
-  const wrap=document.createElement('span');
-  const lineSpan=document.createElement('span');lineSpan.className='icon-glyph icon-glyph-line';lineSpan.setAttribute('aria-hidden','true');
+const DOMAIN_ICONS={wrench:'tool',coins:'coins',stethoscope:'stethoscope',mask:'spy',scale:'scale',film:'movie',puzzle:'puzzle',heart:'heart',calendar:'calendar',users:'users',lock:'lock',brain:'brain',world:'world',package:'package',clipboard:'clipboard','file-text':'file-text'};
+// Pure lookup (testable without a DOM): domain id or page glyph key -> Tabler icon name.
+export function domainIconName(id){
   const pid=(id||'').toLowerCase();
   let key='puzzle';
   if(Object.hasOwn(DOMAIN_ICONS,pid))key=pid;
@@ -82,19 +81,26 @@ export function createDomainIconElement(id,emoji,size=16){
   else if(pid.includes('clip')||pid.includes('media')||pid.includes('video'))key='film';
   else if(pid.includes('routine')||pid.includes('kalend'))key='calendar';
   else if(pid.includes('kontakt')||pid.includes('bezieh'))key='users';
-  const svg=createIconElement(document,DOMAIN_ICONS[key]||DOMAIN_ICONS.puzzle,{size});
+  return DOMAIN_ICONS[key]||DOMAIN_ICONS.puzzle;
+}
+export function createDomainIconElement(id,emoji,size=16){
+  const wrap=document.createElement('span');
+  const lineSpan=document.createElement('span');lineSpan.className='icon-glyph icon-glyph-line';lineSpan.setAttribute('aria-hidden','true');
+  const svg=createIconElement(document,domainIconName(id),{size});
   if(svg)lineSpan.append(svg);
   const emojiSpan=document.createElement('span');emojiSpan.className='icon-glyph icon-glyph-emoji';emojiSpan.setAttribute('aria-hidden','true');emojiSpan.textContent=emoji||'🧩';
   wrap.append(lineSpan,emojiSpan);
   return wrap;
 }
+// emoji in page headers/tabs -> key understood by domainIconName()
+export const PAGE_GLYPH_ICONS=[
+  ['👤','users'],['📅','calendar'],['💰','coins'],['🏥','heart'],
+  ['👥','users'],['🧠','brain'],['🌐','world'],['🌱','heart'],
+  ['📋','clipboard'],['🔒','lock'],['📜','file-text'],['📦','package']
+];
 export function enhancePageIconGlyphs(){
   if(typeof document==='undefined')return;
-  const map=[
-    ['👤','users'],['📅','calendar'],['💰','coins'],['🏥','heart'],
-    ['👥','users'],['🧠','puzzle'],['🌐','puzzle'],['🌱','heart'],
-    ['📋','calendar'],['🔒','mask'],['📜','calendar'],['📦','puzzle']
-  ];
+  const map=PAGE_GLYPH_ICONS;
   for(const el of document.querySelectorAll('.page-header h1, .tab-btn, .card-icon')){
     if(el.querySelector('.icon-glyph'))continue;
     const first=el.firstChild;
