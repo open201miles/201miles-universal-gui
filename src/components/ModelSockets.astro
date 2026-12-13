@@ -1,5 +1,6 @@
 ---
 // Views and edits the consumer's single model registry; owns no runtime state.
+import Icon from "./Icon.astro";
 ---
 <div id="model-socket-editor" class="model-sockets">
   <p>Lokale Modellangebote werden von Agenten gemeinsam genutzt. Gespeicherte Zugriffszuordnungen reservieren keinen eigenen Hardwareplatz. Jede lokale Anfrage benötigt eine Ressourcenadmission; Cloudinferenz benötigt keinen lokalen Modellplatz.</p>
@@ -19,7 +20,7 @@
     <form data-sockets-form>
       <header class="model-socket-heading">
         <h2 id="model-sockets-dialog-title" data-sockets-title>Modellzuordnung bearbeiten</h2>
-        <button type="button" class="btn btn-sm" data-sockets-close aria-label="Schließen">✕</button>
+        <button type="button" class="btn btn-sm" data-sockets-close aria-label="Schließen"><Icon name="x" size={14} /></button>
       </header>
       <div data-sockets-fields class="model-fields"></div>
       <p data-sockets-feedback role="status" aria-live="polite"></p>

@@ -1,9 +1,10 @@
 // /notizen: Anzeige und Bedienung der llm-note-Notizen (PB-11, #3994). Logik und Backend-Vertrag: src/lib/notes-client.mjs.
+import {prependIcon} from '../lib/icons.mjs';
 import {archiveNote, createNote, findBrowserNotes, importBrowserNotes, loadNotes, pendingNotice, unarchiveNote} from '../lib/notes-client.mjs';
 
 const state = {kind: new URLSearchParams(location.search).get('kind') || 'all', search: '', includeArchived: false};
 const $ = id => document.getElementById(id);
-const KIND_LABEL = {note: '💭 Gedanken', logbook: '📓 Logbuch'};
+const KIND = {note: ['Gedanken', 'message-circle'], logbook: ['Logbuch', 'notebook']};
 let searchTimer;
 let requestId = 0;
 
@@ -38,7 +39,8 @@ function badge(text) {
 function renderEntry(entry) {
   const article = el('article', undefined, 'padding:0.85rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);' + (entry.is_archived ? 'opacity:0.65;' : ''));
   const head = el('div', undefined, 'display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;');
-  head.append(el('strong', `${KIND_LABEL[entry.entry_type] || '📝 Notiz'} · ${entry.title || '(ohne Titel)'}`));
+  const [kindLabel, kindIcon] = KIND[entry.entry_type] || ['Notiz', 'notes'];
+  head.append(prependIcon(el('strong', `${kindLabel} · ${entry.title || '(ohne Titel)'}`), kindIcon));
   const badges = el('span');
   badges.append(badge(entry.category || 'Notiz'));
   if (entry.is_archived) badges.append(badge('archiviert'));
@@ -46,9 +48,10 @@ function renderEntry(entry) {
   article.append(head, el('p', entry.content, 'margin:0 0 0.35rem 0;font-size:0.85rem;color:var(--text);white-space:pre-wrap;'));
   const foot = el('div', undefined, 'display:flex;justify-content:space-between;align-items:center;gap:0.5rem;');
   foot.append(el('small', entry.created_at || '', 'color:var(--text-muted);font-size:0.75rem;'));
-  const button = el('button', entry.is_archived ? '↩ Wiederherstellen' : '🗄 Archivieren');
+  const button = el('button', entry.is_archived ? 'Wiederherstellen' : 'Archivieren');
   button.type = 'button';
   button.className = 'btn btn-secondary btn-sm';
+  prependIcon(button, entry.is_archived ? 'arrow-back-up' : 'archive');
   button.addEventListener('click', () => changeArchive(entry, button));
   foot.append(button);
   article.append(foot);

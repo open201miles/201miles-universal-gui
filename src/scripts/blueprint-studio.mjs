@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // One editor for the former factory and the real blueprint/controller contracts.
+import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
 import {createAvatar,mountAvatarPicker} from '../lib/agent-avatar.mjs';
@@ -106,7 +107,6 @@ function initializeStudio() {
     team:null, copy:null, revisionContract:null, avatar:"", symbol:"", modelRequest:0};
   state.pendingModuleRoleOrigin=null;
   const labels = {agent:"Agent",role:"Rolle",skill:"Skill-Vorlage",workflow:"Workflow-Vorlage",service:"Service-Vorlage",contractus:"Arbeitsvertrag"};
-  const icons = {agent:"🤖",role:"🎭",skill:"🧩",workflow:"⛓",service:"⚙",contractus:"📜"};
   const notify = (id,text,error=false) => { $(id).textContent=text; $(id).dataset.error=String(error); };
   const close = id => $(id).close();
   const byId = id => state.blueprints.find(bp => Number(bp.id) === Number(id));
@@ -327,7 +327,7 @@ function initializeStudio() {
     $("prompt-reset").disabled=$("prompt-save").disabled;
   }
   function renderTeams() {
-    $("studio-team-grid").innerHTML=state.teams.map(team=>'<article class="studio-card"><div class="studio-card-top"><span class="studio-card-icon">👥</span><span class="studio-state">Teamkonfiguration</span></div><h3>'+escapeHtml(team.name)+'</h3><p>'+escapeHtml(team.description||"")+'</p><p>Koordination: '+escapeHtml(team.leader_agent||"–")+'<br>Mitglieder: '+escapeHtml(team.member_agents||"–")+'</p><div class="studio-card-actions"><button class="btn" data-team="'+Number(team.id)+'">Bearbeiten</button><a class="btn" href="/agenten/marblerun">Ablauf erstellen</a></div></article>').join("")||'<p class="studio-empty">Noch keine Teams gespeichert.</p>';
+    $("studio-team-grid").innerHTML=state.teams.map(team=>'<article class="studio-card"><div class="studio-card-top"><span class="studio-card-icon">'+renderIconSvg('users',{size:20})+'</span><span class="studio-state">Teamkonfiguration</span></div><h3>'+escapeHtml(team.name)+'</h3><p>'+escapeHtml(team.description||"")+'</p><p>Koordination: '+escapeHtml(team.leader_agent||"–")+'<br>Mitglieder: '+escapeHtml(team.member_agents||"–")+'</p><div class="studio-card-actions"><button class="btn" data-team="'+Number(team.id)+'">Bearbeiten</button><a class="btn" href="/agenten/marblerun">Ablauf erstellen</a></div></article>').join("")||'<p class="studio-empty">Noch keine Teams gespeichert.</p>';
   }
   function teamLeaders(value) {
     const members=checked("team-members");

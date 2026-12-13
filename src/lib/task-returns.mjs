@@ -3,6 +3,8 @@
 // Data: GET /api/task-returns?ids=…, GET /api/task-returns/timeline, worker.precondition_wait, provider terminal_reason.
 // Read only. Reasons are mapped to plain sentences with a next step; the raw code stays in the title and detail.
 
+import {prependIcon} from './icons.mjs';
+
 export const WINDOWS = [
   {hours: 24, label: '24 Stunden'},
   {hours: 168, label: '7 Tage'},
@@ -302,7 +304,8 @@ const stamp = value => {
 
 /** Warning badge; the title carries reason, next step and raw code for hover and screen readers. */
 export function renderBadge(doc, badge) {
-  const node = el(doc, 'span', `⚠ ${badge.label}`, `badge return-badge ${badge.level === 'critical' ? 'badge-error' : 'badge-warning'}`);
+  const node = el(doc, 'span', badge.label, `badge return-badge ${badge.level === 'critical' ? 'badge-error' : 'badge-warning'}`);
+  prependIcon(node, 'alert-triangle', {size: 12});
   node.dataset.returnBadge = badge.level;
   node.title = `${badge.reason.title}. ${badge.reason.hint} (${badge.reason.code || 'kein Code'})`;
   return node;

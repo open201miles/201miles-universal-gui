@@ -78,9 +78,9 @@ test('tasks: warning shield from two returns, critical for flapping and blocked,
   try {
     await page.locator('[data-task-return="101"] [data-return-badge]').waitFor();
     const badge = id => page.locator(`[data-task-return="${id}"] [data-return-badge]`);
-    assert.equal(await badge(101).innerText(), '⚠ 65× zurückgegeben · wechselt hin und her');
+    assert.equal(await badge(101).innerText(), '65× zurückgegeben · wechselt hin und her');
     assert.equal(await badge(101).getAttribute('data-return-badge'), 'critical');
-    assert.equal(await badge(102).innerText(), '⚠ 2× zurückgegeben');
+    assert.equal(await badge(102).innerText(), '2× zurückgegeben');
     assert.equal(await badge(102).getAttribute('data-return-badge'), 'warn');
     assert.match(await badge(104).innerText(), /blockiert/);
     assert.equal(await badge(103).count(), 0, 'one return is no warning');

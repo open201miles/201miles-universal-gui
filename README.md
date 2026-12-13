@@ -140,4 +140,4 @@ The separate **Universal GUI** is developed from `ellmos-unified-gui`; its Jinja
 
 German end-user labels intentionally use real umlauts. This technical README is in English.
 
-License: MIT. Third-party notices (many line icons are identical to or derived from Feather and Lucide): [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+License: MIT. Third-party notices (line icons: Tabler Icons, MIT; fonts: IBM Plex, OFL): [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
