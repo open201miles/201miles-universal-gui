@@ -10,7 +10,7 @@ import UiIcon from "../components/UiIcon.astro";
   <div class="chat-page">
     <header class="card-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
       <div>
-        <span class="badge"><Icon name="message" size={14} /> mile201 Native Chat &amp; ellmos-voice-io</span>
+        <span class="badge"><Icon name="message" size={14} /> mile201 Native Chat &amp; voice-io</span>
         <h1 style="margin:0.35rem 0 0.2rem;font-size:1.5rem;" data-i18n="chat.title">mile201 Live-Chat &amp; Voice-IO</h1>
         <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
           Chat mit Buddha, gespeicherte Verläufe aller Agenten und Spracheingabe (<code>ellmos-voice-io</code>).
@@ -79,8 +79,8 @@ import UiIcon from "../components/UiIcon.astro";
           </div>
         </div>
         <form id="chat-composer" class="chat-composer">
-          <button type="button" id="voice-dictate-btn" class="btn btn-secondary" title="Spracheingabe starten/stoppen (ellmos-voice-io)"
-            aria-label="Spracheingabe (ellmos-voice-io)" aria-pressed="false"><UiIcon name="mic" size={16} /> <span id="voice-dictate-label" data-i18n="chat.dictate">Diktat</span></button>
+          <button type="button" id="voice-dictate-btn" class="btn btn-secondary" title="Spracheingabe starten/stoppen (voice-io)"
+            aria-label="Spracheingabe (voice-io)" aria-pressed="false"><UiIcon name="mic" size={16} /> <span id="voice-dictate-label" data-i18n="chat.dictate">Diktat</span></button>
           <textarea id="chat-input" rows="2" placeholder="Nachricht eingeben oder per Diktat sprechen …"></textarea>
           <button type="submit" class="btn btn-primary" id="chat-send-btn" data-i18n="chat.send">Senden</button>
         </form>

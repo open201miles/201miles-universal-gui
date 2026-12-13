@@ -49,7 +49,7 @@
       "footer.modular": "Modulare Oberfläche · Backendstatus nach Live-Prüfung",
       "chat.title": "mile201 Live-Chat & Voice-IO",
       "chat.send": "Senden",
-      "chat.dictate": "Spracheingabe (ellmos-voice-io)",
+      "chat.dictate": "Spracheingabe (voice-io)",
       "chat.talk_window": "mile201 Talk öffnen",
       "modules.title": "mile201-Modulkatalog & 7-Schritte-Transferverträge"
     },
@@ -88,7 +88,7 @@
       "footer.modular": "Modular Interface · Live Backend Verification",
       "chat.title": "mile201 Live Chat & Voice-IO",
       "chat.send": "Send",
-      "chat.dictate": "Voice Input (ellmos-voice-io)",
+      "chat.dictate": "Voice Input (voice-io)",
       "chat.talk_window": "Open mile201 Talk",
       "modules.title": "mile201 Module Catalog & 7-Step Transfer Contracts"
     },
@@ -109,7 +109,7 @@
       "nav.connections": "Conexiones",
       "nav.help": "Ayuda",
       "chat.send": "Enviar",
-      "chat.dictate": "Entrada de voz (ellmos-voice-io)"
+      "chat.dictate": "Entrada de voz (voice-io)"
     },
     "fr": {
       "nav.start": "Accueil",
@@ -128,7 +128,7 @@
       "nav.connections": "Connexions",
       "nav.help": "Aide",
       "chat.send": "Envoyer",
-      "chat.dictate": "Entrée vocale (ellmos-voice-io)"
+      "chat.dictate": "Entrée vocale (voice-io)"
     },
     "zh": {
       "nav.start": "首页",
@@ -147,7 +147,7 @@
       "nav.connections": "连接器",
       "nav.help": "帮助",
       "chat.send": "发送",
-      "chat.dictate": "语音输入 (ellmos-voice-io)"
+      "chat.dictate": "语音输入 (voice-io)"
     },
     "ja": {
       "nav.start": "ホーム",
@@ -166,7 +166,7 @@
       "nav.connections": "コネクタ",
       "nav.help": "ヘルプ",
       "chat.send": "送信",
-      "chat.dictate": "音声入力 (ellmos-voice-io)"
+      "chat.dictate": "音声入力 (voice-io)"
     },
     "ru": {
       "nav.start": "Главная",
@@ -185,7 +185,7 @@
       "nav.connections": "Подключения",
       "nav.help": "Помощь",
       "chat.send": "Отправить",
-      "chat.dictate": "Голосовой ввод (ellmos-voice-io)"
+      "chat.dictate": "Голосовой ввод (voice-io)"
     },
     "ar": {
       "nav.start": "الرئيسية",
@@ -204,7 +204,7 @@
       "nav.connections": "الاتصالات",
       "nav.help": "مساعدة",
       "chat.send": "إرسال",
-      "chat.dictate": "إدخال صوتي (ellmos-voice-io)"
+      "chat.dictate": "إدخال صوتي (voice-io)"
     },
     "pt": {
       "nav.start": "Início",
@@ -223,7 +223,7 @@
       "nav.connections": "Conexões",
       "nav.help": "Ajuda",
       "chat.send": "Enviar",
-      "chat.dictate": "Entrada de voz (ellmos-voice-io)"
+      "chat.dictate": "Entrada de voz (voice-io)"
     },
     "hi": {
       "nav.start": "होम",
@@ -242,7 +242,7 @@
       "nav.connections": "कनेक्शन",
       "nav.help": "सहायता",
       "chat.send": "भेजें",
-      "chat.dictate": "वॉइस इनपुट (ellmos-voice-io)"
+      "chat.dictate": "वॉइस इनपुट (voice-io)"
     }
   }
 }

@@ -525,11 +525,11 @@ function initVoice() {
   }
   voiceBtn?.addEventListener('click', () => {
     if (typeof window.bachDictateIntoElement === 'function') { window.bachDictateIntoElement(input, voiceBtn, statusEl); return; }
-    if (!recognition) { if (statusEl) statusEl.textContent = 'ellmos-voice-io: Lokaler Browser-Audio-Stream wird vorbereitet …'; return; }
+    if (!recognition) { if (statusEl) statusEl.textContent = 'voice-io: Lokaler Browser-Audio-Stream wird vorbereitet …'; return; }
     if (listening) { recognition.stop(); listening = false; voiceBtn.setAttribute('aria-pressed', 'false'); }
     else {
       recognition.lang = document.documentElement.lang || 'de-DE'; recognition.start(); listening = true;
-      voiceBtn.setAttribute('aria-pressed', 'true'); if (statusEl) statusEl.textContent = 'Höre zu (ellmos-voice-io aktiv) …';
+      voiceBtn.setAttribute('aria-pressed', 'true'); if (statusEl) statusEl.textContent = 'Höre zu (voice-io aktiv) …';
     }
   });
 }

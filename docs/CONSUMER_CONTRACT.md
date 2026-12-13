@@ -6,7 +6,7 @@ Der statische `dist`-Baum ist bei allen Konsumenten bytegleich. Jeder Backend-Ko
 
 ## Backendherkunft
 
-`GET /api/gui/backend-origin` ist eine öffentliche, nichtgeheime Metadatenroute. `mode=server|local` erscheint nur, wenn der Backendadapter seine aktive Datenquelle, Verbindung, minimales Schema und Instanzbindung zur Laufzeit geprüft hat. `declared_mode` und `reason_code` trennen Konfiguration von Beobachtung. Ohne Beleg zeigt die GUI `Backend unbekannt`; bei unerreichbarer Route `Offline · Backend unbekannt`. Ein Offline-Cache darf erst gemeldet werden, wenn er tatsächlich als Datenquelle verwendet und geprüft wird. Browserhost und Bindadresse sind keine Belege. Die BACH-Referenz prüft nur SQLite-Verbindung und zwei Tabellen, nicht Integrität oder Cluster-Synchronität.
+`GET /api/gui/backend-origin` ist eine öffentliche, nichtgeheime Metadatenroute. `mode=server|local` erscheint nur, wenn der Backendadapter seine aktive Datenquelle, Verbindung, minimales Schema und Instanzbindung zur Laufzeit geprüft hat. `declared_mode` und `reason_code` trennen Konfiguration von Beobachtung. Ohne Beleg zeigt die GUI `Backend unbekannt`; bei unerreichbarer Route `Offline · Backend unbekannt`. Ein Offline-Cache darf erst gemeldet werden, wenn er tatsächlich als Datenquelle verwendet und geprüft wird. Browserhost und Bindadresse sind keine Belege. Die mile200-Referenz prüft nur SQLite-Verbindung und zwei Tabellen, nicht Integrität oder Cluster-Synchronität.
 
 ## Widget-Fähigkeiten
 
@@ -17,17 +17,17 @@ Die 22 Seiten rufen die REST-Routen des Referenzadapters auf. Der gemeinsame Met
 - `modules` bleibt das bestehende Objekt je Modul-ID mit `adapter_registered`, `available`, `runtime_verified` und `reason_code`. Das additive Array `module_sources` enthält ID, Version, Quellcommit und `verified`. Eine Deklaration ohne geprüfte Provenienz setzt `verified` nicht auf wahr.
 - `pages` enthält ID, Pfad, Status, Voraussetzungen, fehlende Bausteine und TODO. Bei bloßer Implementierung ist der Status `configured`, bei fehlendem Adapter `unavailable`; das ist keine Browser- oder Laufzeitabnahme.
 - `endpoints` enthält Methode, Pfad, Art (`read`, `write`, `action`), `available`, Provider-ID/-Version, Authentifizierung und Grund. `available` bezeichnet eine implementierte und passend konfigurierte Adapterroute. Für diese Prüfung gelten `runtime_verified: false` und `verification_scope: adapter`; ein echter Lauf benötigt einen eigenen Laufzeitbeleg.
-- Der Authentifizierungsvertrag unterscheidet `provider-session`, `device-token` und `none`. Ocean verwendet seine eigene Sessiongrenze; BACH seinen Gerätevertrag. Schlüssel gehören nicht in die Metadatenantwort.
+- Der Authentifizierungsvertrag unterscheidet `provider-session`, `device-token` und `none`. mile201 verwendet seine eigene Sessiongrenze; mile200 seinen Gerätevertrag. Schlüssel gehören nicht in die Metadatenantwort.
 
-Eine Dist-Installation und eine verfügbare Route belegen keinen laufenden Agenten. Fehlende Widgets zeigen ihren Zweck, fehlende Bausteine und offene Schritte ohne Erfolgsbehauptung. Native Slots, Runs und Tasks bleiben in einem Ocean-Adapter ohne angebundenen Laufzeitdienst nicht verfügbar.
+Eine Dist-Installation und eine verfügbare Route belegen keinen laufenden Agenten. Fehlende Widgets zeigen ihren Zweck, fehlende Bausteine und offene Schritte ohne Erfolgsbehauptung. Native Slots, Runs und Tasks bleiben in einem mile201-Adapter ohne angebundenen Laufzeitdienst nicht verfügbar.
 
 Die Frontend-Voraussetzungen des aktuellen Imports sind in [BACH_FRONTEND_IMPORT_2026-10-08.md](BACH_FRONTEND_IMPORT_2026-10-08.md) beschrieben. Die Workeransicht erwartet zusätzlich das bestehende Referenzschema `bach.workers.status.v1`; Profilzustände und bestätigte Laufreceipts werden getrennt dargestellt.
 
-Trithon, Muschelgrund und Salt haben eigene Architekturverträge. Die BACH-Teiladapter für Dispatch und Receipt-Projektion sind kein vollständiger Nachweis ihres Systemzustands. Die Systemkarten zeigen ohne Modulprobe `unbekannt`. Die Fackel bleibt bei Agenten als Compute-Vorrang; eine Prozess-ID allein belegt keine laufende Aufgabenarbeit.
+Trithon, Muschelgrund und Salt haben eigene Architekturverträge. Die mile200-Teiladapter für Dispatch und Receipt-Projektion sind kein vollständiger Nachweis ihres Systemzustands. Die Systemkarten zeigen ohne Modulprobe `unbekannt`. Die Fackel bleibt bei Agenten als Compute-Vorrang; eine Prozess-ID allein belegt keine laufende Aufgabenarbeit.
 
 ## Seiten-Lesepfade (`ellmos.gui.page-reads.v1`)
 
-Welche Backendaufrufe eine Seite macht, steht in genau einer Datei der GUI: `public/page-reads.v1.json`. Der Build legt sie als `dist/page-reads.v1.json` ab; sie steht damit im Dist-Manifest und im Release-Beleg. Konsumenten (BACH, Ocean) leiten daraus die Seiten in `GET /api/gui/capabilities` ab, statt eine eigene Seiten-zu-Endpunkt-Tabelle von Hand zu pflegen.
+Welche Backendaufrufe eine Seite macht, steht in genau einer Datei der GUI: `public/page-reads.v1.json`. Der Build legt sie als `dist/page-reads.v1.json` ab; sie steht damit im Dist-Manifest und im Release-Beleg. Konsumenten (mile200, mile201) leiten daraus die Seiten in `GET /api/gui/capabilities` ab, statt eine eigene Seiten-zu-Endpunkt-Tabelle von Hand zu pflegen.
 
 - `layout`: Aufrufe, die jede Seite über das Layout macht (Marke, Backend-Herkunft, Domänen-Pins). Einmal deklariert, immer optional.
 - `pages`: je Seitenpfad (`/`, `/skills/mcp`, ...) eine Liste von Einträgen. Eine Seite ohne Backendaufruf (Weiterleitung) hat die leere Liste.
@@ -54,7 +54,7 @@ auch für Buddha aus derselben Workerquelle. Weder Kandidatenzahlen noch eine fr
 Übernahme beweisen aktuelle Inferenz oder Ergebnisqualität. Fehlende/ungültige Daten
 bleiben unbestätigt, eine fehlgeschlagene Statusroute nicht verfügbar. Der Konsument
 behält Aufgaben, Filter, Rechte und Leases; diese Anzeige löst keine Aktion aus.
-Der vollständige Referenzvertrag steht in BACHs `docs/worker-queue.md`. Ocean muss
+Der vollständige Referenzvertrag steht in `docs/worker-queue.md` von mile200. mile201 muss
 seine eigene kanonische Auswahl entsprechend projizieren, bevor die Ansicht Daten zeigt.
 
 ## Task-Zuweisung
@@ -65,9 +65,9 @@ Unbekannte vorhandene Slots werden als nicht verfügbar angezeigt und beim Bearb
 
 ## Worker-Regeln und Task-Leases
 
-Die Worker-Einstellungen erwarten optional `GET` und `PUT /api/system/worker-policy` mit Schema `bach.worker-review-policy-settings.v1`, `configuration_version`, `policy_source` (`system_default|user_override`), `policy` und einem getrennten `selection`-Objekt. `policy` bildet den versionierten Task-Master-Vertrag `worker-review-policy.v1alpha1` ab: `policy_version`, `default_mode`, `reviewers` (je `reviewer_id` plus `standard|top`), `review_expiry_seconds` (positive Ganzzahl oder `null`), `github_external_review` und `allow_review_task_pickup`. `selection` enthält die BACH/Ocean-Auswahlregeln `resume_bound_task_first`, `decompose_when_idle` und `normal_task_order`; diese Auswahlregeln sind kein Feld der Task-Master-Abschluss-/Review-Policy. Ein Schreibaufruf trägt die gelesene Konfigurationsversion sowie `policy` und `selection`; der Adapter antwortet mit `updated=true` und `worker_started=false`. Die GUI liest die Einstellung danach erneut und vergleicht beide Objekte fachlich mit der gesendeten Konfiguration; ein erfolgreicher HTTP-Status allein genügt nicht. Zurücksetzen sendet `{configuration_version, reset_to_default: true}` an denselben `PUT`-Endpunkt und muss durch `policy_source=system_default` im Readback bestätigt werden.
+Die Worker-Einstellungen erwarten optional `GET` und `PUT /api/system/worker-policy` mit Schema `bach.worker-review-policy-settings.v1`, `configuration_version`, `policy_source` (`system_default|user_override`), `policy` und einem getrennten `selection`-Objekt. `policy` bildet den versionierten Task-Master-Vertrag `worker-review-policy.v1alpha1` ab: `policy_version`, `default_mode`, `reviewers` (je `reviewer_id` plus `standard|top`), `review_expiry_seconds` (positive Ganzzahl oder `null`), `github_external_review` und `allow_review_task_pickup`. `selection` enthält die mile200/mile201-Auswahlregeln `resume_bound_task_first`, `decompose_when_idle` und `normal_task_order`; diese Auswahlregeln sind kein Feld der Task-Master-Abschluss-/Review-Policy. Ein Schreibaufruf trägt die gelesene Konfigurationsversion sowie `policy` und `selection`; der Adapter antwortet mit `updated=true` und `worker_started=false`. Die GUI liest die Einstellung danach erneut und vergleicht beide Objekte fachlich mit der gesendeten Konfiguration; ein erfolgreicher HTTP-Status allein genügt nicht. Zurücksetzen sendet `{configuration_version, reset_to_default: true}` an denselben `PUT`-Endpunkt und muss durch `policy_source=system_default` im Readback bestätigt werden.
 
-Die Task-Detailansicht erwartet optional `GET` und `PUT /api/tasks/{id}/worker-policy` mit Schema `bach.task-worker-policy-override.v1`. Der Readback muss `task_id`, `task_version`, `configuration_version`, den Task-Override und eine effektive Entscheidung mit `policy_version`, `policy_source` (`system_default` oder `task_override`), `effective_mode`, `state`, `reason` und den wirksamen Review-Optionen enthalten. Das entspricht dem Task-Master-Worker-Policy-Vertrag; BACH/Ocean-Adapter müssen dessen Readback bereitstellen. Das `PUT` sendet beide gelesenen Versionen als Compare-and-Swap-Schutz und startet keinen Worker. Der Override verwendet die Task-Master-Felder `mode` (Modus oder `null` für Vererbung), `require_user_review` (boolesch, nur additiv wirksam), `github_external_review` und `allow_review_task_pickup` (je boolesch oder `null` für Vererbung). Die effektive Projektion liefert `user_review_required` und `allow_review_task_pickup` als boolesche Werte. Eine bestehende Nutzerreview-Pflicht kann durch einen Task-Override nicht entfernt werden. Die GUI vergleicht den Readback mit dem gesendeten Override; bei Konflikt, abweichendem Readback oder fehlendem Adapter muss neu gelesen werden. Geschützte Worker-Policy-Aufrufe senden den vorhandenen Gerätezugriffstoken nur im `Authorization: Bearer`-Header, niemals in einer URL.
+Die Task-Detailansicht erwartet optional `GET` und `PUT /api/tasks/{id}/worker-policy` mit Schema `bach.task-worker-policy-override.v1`. Der Readback muss `task_id`, `task_version`, `configuration_version`, den Task-Override und eine effektive Entscheidung mit `policy_version`, `policy_source` (`system_default` oder `task_override`), `effective_mode`, `state`, `reason` und den wirksamen Review-Optionen enthalten. Das entspricht dem Task-Master-Worker-Policy-Vertrag; mile200/mile201-Adapter müssen dessen Readback bereitstellen. Das `PUT` sendet beide gelesenen Versionen als Compare-and-Swap-Schutz und startet keinen Worker. Der Override verwendet die Task-Master-Felder `mode` (Modus oder `null` für Vererbung), `require_user_review` (boolesch, nur additiv wirksam), `github_external_review` und `allow_review_task_pickup` (je boolesch oder `null` für Vererbung). Die effektive Projektion liefert `user_review_required` und `allow_review_task_pickup` als boolesche Werte. Eine bestehende Nutzerreview-Pflicht kann durch einen Task-Override nicht entfernt werden. Die GUI vergleicht den Readback mit dem gesendeten Override; bei Konflikt, abweichendem Readback oder fehlendem Adapter muss neu gelesen werden. Geschützte Worker-Policy-Aufrufe senden den vorhandenen Gerätezugriffstoken nur im `Authorization: Bearer`-Header, niemals in einer URL.
 
 Die Running-Ansicht kann optionale aktive Leases aus `GET /api/system/workers` (`workers[]`) und `GET /api/system/core-agents` (`agents[]`) anzeigen. Nur `active_task_lease` mit Schema `bach.task-lease.v1`, Zustand `active`, Task-ID, Lease-ID, Fence, `observed_at` und `expires_at` wird als Countdown verwendet. Der Readback muss höchstens zwei Minuten alt sein und die Lease noch laufen. Fehlende oder veraltete Angaben werden als nicht bestätigt dargestellt. Countdown und Ablauf-Sortierung sind lokale Anzeigepräferenzen, standardmäßig ausgeschaltet; sie lösen keine Task- oder Worker-Aktion aus.
 
@@ -75,10 +75,10 @@ Die Antworten von GET /api/system/workers und GET /api/system/core-agents könne
 
 ## Release und Konsum
 
-Ein Release enthält `dist/` mit `dist-manifest.json` sowie `LICENSE` und ein Archiv, dessen SHA-256 öffentlich dokumentiert wird. Release-Vorprüfung, Manifestgenerator und Packager verweigern veränderte oder ungetrackte Quellstände. Ein Vorprüfungsbeleg bindet den Build an denselben sauberen Git-Commit; der Packager verweigert einen Build aus einem anderen Commit. BACH und Open-Ocean pinnen **Repo-Commit plus Archiv-SHA-256** und prüfen beide vor Installation. Sie halten keine unabhängig bearbeiteten Kopien von `src/`. Veränderte Konsumenten-Checkouts sind nur mit erhaltenem Vorabbild und einzeln geprüften Installationshashes zu aktualisieren. Open-Ocean aktiviert Panels erst nach eigenem Adapter-/Capability-Readback.
+Ein Release enthält `dist/` mit `dist-manifest.json` sowie `LICENSE` und ein Archiv, dessen SHA-256 öffentlich dokumentiert wird. Release-Vorprüfung, Manifestgenerator und Packager verweigern veränderte oder ungetrackte Quellstände. Ein Vorprüfungsbeleg bindet den Build an denselben sauberen Git-Commit; der Packager verweigert einen Build aus einem anderen Commit. mile200 und mile201 pinnen **Repo-Commit plus Archiv-SHA-256** und prüfen beide vor Installation. Sie halten keine unabhängig bearbeiteten Kopien von `src/`. Veränderte Konsumenten-Checkouts sind nur mit erhaltenem Vorabbild und einzeln geprüften Installationshashes zu aktualisieren. mile201 aktiviert Panels erst nach eigenem Adapter-/Capability-Readback.
 
 
-## Software und Ocean
+## Software und mile201
 
 Die Software-Seite /skills/software liest ausschließlich den Anwendungskatalog
 über GET /api/capabilities/software. Das bestehende Inventarschema
@@ -94,7 +94,7 @@ Die bisherigen Repository-Quellen sind unter /skills/ocean und
 GET /api/capabilities/ocean erreichbar: kind=ocean, catalog=ocean-host-sources.
 BACH_OCEAN_ROOTS konfiguriert diese Quellen; das bisherige BACH_SOFTWARE_ROOTS
 bleibt nur als kompatibler Rückfall für diese Repository-Ansicht erhalten.
-Ocean-Konsumenten müssen beide Adapter getrennt implementieren. Fehlt die
+mile201-Konsumenten müssen beide Adapter getrennt implementieren. Fehlt die
 Katalogkennung, zeigt die GUI die fehlende Anbindung statt Repository-Einträge
 als Anwendungen auszugeben.
 
@@ -109,7 +109,7 @@ gesendet. Bestehende Atlas- und Gemini-Presetkennungen bleiben unverändert.
 Der Konsument speichert das Bild in avatar beziehungsweise contractus.execution.avatar
 und gibt es unverändert zurück. Die gemeinsame Darstellung erkennt diese Bildwerte
 beim erneuten Laden und zeigt die gewählte Vorlage und Vorschau. Eine zusätzliche
-Backend-Freigabeliste für diese Bilder ist nicht erforderlich. Ein Ocean-Adapter
+Backend-Freigabeliste für diese Bilder ist nicht erforderlich. Ein mile201-Adapter
 braucht denselben begrenzten Bildvertrag. Quellbilder bleiben erhalten; die GUI
 verwendet ausschließlich die in der Provenienz festgehaltenen Vorschaubilder.
 
@@ -149,10 +149,10 @@ die Bindung ändert weder das Hauptmodell noch die Fallbackkette des Profils.
 | PUT /api/system/model-sockets/bindings/{agent_id}/{socket_id} | configuration_version und changes mit enabled, priority und context_tokens |
 | DELETE /api/system/model-sockets/bindings/{binding_id} | configuration_version im JSON-Body; entfernt nur die Bindung, das Agentenprofil bleibt erhalten |
 
-Die BACH-Referenz liegt im geprüften Quellstand 9984a14c5364caae873e57f137ae57393d2056a3
+Die mile200-Referenz liegt im geprüften Quellstand 9984a14c5364caae873e57f137ae57393d2056a3
 von PR #297. Der Konsument muss diesen Adapter installieren und native Konfiguration
 und Caller gesondert prüfen. Die GUI zeigt fehlende Adapter als nicht verfügbar.
-Ocean benötigt einen eigenen kompatiblen Adapter und seine eigene Hostidentität.
+mile201 benötigt einen eigenen kompatiblen Adapter und seine eigene Hostidentität.
 
 GET schreibt keine Konfiguration. source=legacy_projection und
 migration_required=true kennzeichnen die Vorschau vorhandener Profile. Die GUI
@@ -182,7 +182,7 @@ Eine erfolgreiche HTTP-Antwort allein ergibt keinen Speichererfolg.
 Die Katalogfelder local_metadata_verified, capabilities, chat_eligible und
 native_tools_capable stammen aus den nativen Anbieter-Metadaten. Nur bestätigte
 Chatmodelle aus einem höchstens fünf Minuten alten Katalog sind neu auswählbar;
-Embeddingmodelle sind keine Chatoption. Die BACH-Referenz liest Ollama-Metadaten,
+Embeddingmodelle sind keine Chatoption. Die mile200-Referenz liest Ollama-Metadaten,
 führt keine Inferenz und keinen Modell-Pull aus. LM Studio bleibt bis zu einem
 Fähigkeitenadapter unbekannt. Gewichtedateigröße, Residenz und RAM-Verbrauch sind
 verschiedene Größen; die GUI erfindet daraus keine Kapazität oder Fackelanteile.
@@ -192,7 +192,7 @@ bleiben eigene Laufzeitverträge und sind durch diesen Konfigurationseditor nich
 ## Native Staffeln
 Der Designer erwartet GET /api/marblerun/catalog mit schema=bach.native-sequences.v1, service_instance, configuration_version (SHA-256), runtime_available, chains, agents, skills und runs.
 Eine Definition enthält name, title, description, mode=agents|skills, agent_slot und steps mit label, agent_slot, skill_ids und instructions. Anlage: POST /api/marblerun/chains; Änderung: PUT /api/marblerun/chains/{id} mit version und definition. Antworten müssen ok=true und chain mit bestätigter ID, Kennung und neuer Version enthalten. DELETE /api/marblerun/chains/{id}?version=... bestätigt deleted=true und chain_id.
-POST /api/marblerun/chains/{id}/run benötigt request_id, version, configuration_version, expected_service_instance und input. Der Start wird ausschließlich nach ausdrücklicher Nutzeraktion gesendet. accepted=true und der korrelierte run bestätigen Zulassung; eine Laufphase allein bestätigt kein fachliches Ergebnis. Bei unbestätigter Antwort bleibt dieselbe Startkennung gebunden. GET /api/marblerun/runs/{id} und POST /api/marblerun/runs/{id}/stop gehören dem Controller. Ocean muss diese Fähigkeit explizit anbinden oder nicht verfügbar melden.
+POST /api/marblerun/chains/{id}/run benötigt request_id, version, configuration_version, expected_service_instance und input. Der Start wird ausschließlich nach ausdrücklicher Nutzeraktion gesendet. accepted=true und der korrelierte run bestätigen Zulassung; eine Laufphase allein bestätigt kein fachliches Ergebnis. Bei unbestätigter Antwort bleibt dieselbe Startkennung gebunden. GET /api/marblerun/runs/{id} und POST /api/marblerun/runs/{id}/stop gehören dem Controller. mile201 muss diese Fähigkeit explizit anbinden oder nicht verfügbar melden.
 
 ## Domänen-Pins (GUI 0.2.8)
 GET /api/domains/pins liefert schema bach.domain-pins.v1, eine 64-stellige SHA256-Version, persisted, total und pins mit stabiler id, name, icon, workbench_url.
@@ -206,7 +206,7 @@ GET /api/agent-history/sessions liefert schema bach.chat-sessions.v1, source=ses
 GET /api/agent-history/sessions/{id} liefert schema bach.chat-session.v1, source=session_snapshots und sichtbare Nachrichten des gewählten gespeicherten Ausschnitts. Ein Profiltranskript benötigt agent_id und eine weiterhin verifizierte native Profilbindung. Nicht verifizierte Bindungen ergeben HTTP 409. Geräteauth ist erforderlich.
 available_excerpt=true beschreibt den vorhandenen Speicherstand: regulär höchstens 40 Nachrichten und 24000 Zeichen pro Nachricht. Frühere abgeschnittene Nachrichten sind nicht wiederherstellbar. Das ist kein vollständiges Nachrichtenjournal. Systemnachrichten und private Reasoning-Felder werden nicht angezeigt.
 GET /api/agent-history/tasks liefert schema bach.task-history.v1, source=task_history, events, total, offset, limit und has_more. task_id und status sind kombinierbar; status bezeichnet den aktuellen Aufgabenstatus. Übertragen werden Metadaten und Statusänderungen, keine Akteure oder Inhalte geänderter Beschreibungen.
-HTTP 503 bedeutet eine nicht verfügbare Speicherquelle, nicht einen leeren Verlauf. Alle History-Anfragen sind GET; Lesen startet weder Provider noch Worker. Gedächtnisnotizen aus /api/memory/sessions bleiben als eigener Tab erkennbar. Ein Ocean-Konsument benötigt entsprechende verifizierte Adapter.
+HTTP 503 bedeutet eine nicht verfügbare Speicherquelle, nicht einen leeren Verlauf. Alle History-Anfragen sind GET; Lesen startet weder Provider noch Worker. Gedächtnisnotizen aus /api/memory/sessions bleiben als eigener Tab erkennbar. Ein mile201-Konsument benötigt entsprechende verifizierte Adapter.
 
 ## Dynamische Worker als Aufgabenziele (GUI 0.2.15)
 
@@ -224,7 +224,7 @@ Unbestätigte, fehlerhafte und private Staffelprofile sind nicht auswählbar.
 Der Konsument prüft den globalen Konfigurationsstand nach der Statusabfrage
 und unter seinem Konfigurationslock bis zum Task-Commit. HTTP 409 verlangt
 eine neue Auswahl; HTTP 422 meldet ein inzwischen ungeeignetes Profil.
-Task-Leases bleiben für die tatsächliche Übernahme erforderlich. Ocean muss
+Task-Leases bleiben für die tatsächliche Übernahme erforderlich. mile201 muss
 diesen Zieltyp aus seinem eigenen Controller anbinden oder nicht anbieten.
 
 ## Hintergrundworker: Dienst und tatsächliche Arbeit
@@ -240,7 +240,7 @@ Worker bleibt Living und besitzt Pause/Stop; ein weiterer Start ist gesperrt.
 has_task_prompt meldet ausschließlich das Vorhandensein eines gespeicherten
 Zusatzauftrags. Promptinhalte gehören nicht in die allgemeine Statusprojektion.
 current_activity zeigt auch Fehler und Wartegründe. Fehlende Laufzeitfelder
-werden als unbestätigt dargestellt; Ocean muss die Werte aus seinem eigenen
+werden als unbestätigt dargestellt; mile201 muss die Werte aus seinem eigenen
 Controller liefern.
 
 ## Subscription Agents: Promptvorschau ohne Start
@@ -250,7 +250,7 @@ Skillquellen und `GET /api/gui/capabilities`. Sie sendet die Vorschau nur, wenn
 der verbundene Adapter `POST /api/agent-studio/subscription-agents/compose`
 ausdrücklich als verfügbar deklariert. Eine fehlende oder unklare Deklaration
 bleibt unbekannt beziehungsweise nicht verfügbar; die Seite behauptet daraus
-keine Open-Ocean-Fähigkeit.
+keine mile201-Fähigkeit.
 
 Der Vorschauvertrag `bach.subscription-agent-onboarding.request.v1` bindet die
 positive ganzzahlige Blueprint-ID und Revision aus dem Backend sowie
@@ -275,6 +275,6 @@ abgewiesen; leere Eingaben bleiben aus dem Request heraus. Das Backend spiegelt 
 Vorschau mit „Zugriff nicht geprüft“. Er verleiht weder Lesezugriff noch ein
 geprüftes Arbeitsverzeichnis.
 
-Ocean muss seine eigene Geräte-/Sessiongrenze, Capability-Deklaration und
-Composerroute bereitstellen. Ohne diese Anbindung bleibt die Seite für Ocean
+mile201 muss seine eigene Geräte-/Sessiongrenze, Capability-Deklaration und
+Composerroute bereitstellen. Ohne diese Anbindung bleibt die Seite für mile201
 nicht verfügbar.
