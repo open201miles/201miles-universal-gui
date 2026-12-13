@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
     "src/pages/sensation.astro": "170ec96af05044f38f2931201fbf7d9e3bdaec54e1177982f38886769646f395",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "68adcb6dc324ac907de839ea1c7b51f9c2451ee016c3651251ade81473e31760",
+    "src/pages/settings.astro": "fb05b89ba2fbaafc65d58998308e2cd8f04ca918731f18489090002ad13510b4",
     "src/pages/skills.astro": "9dad3c3ea7479febaf265c7ac023103e20d216bea70e7ffbbfef7968b339b3bc",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -8700,6 +8700,12 @@
           "sha256": "e79eac8837f1150a7d236693d7c22b7b81f519758cc6beebfa99c417c80612fd"
         }
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "scope": "mile201 GUI stage 2: visible product names",
+      "summary": "Name the open201miles ecosystem instead of the private org in the architecture card text and add a guard test that keeps Ocean, BACH and ellmos out of visible page text (technical identifiers exempt). Hashes of touched files listed in files_sha256 were refreshed.",
+      "files": []
     }
   ],
   "readme_banner": {
