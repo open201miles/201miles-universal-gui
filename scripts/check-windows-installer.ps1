@@ -79,27 +79,60 @@ function Wait-RestartedProcess($Executable, $RequestedAfter) {
     throw 'The NSIS updater did not restart the installed application.'
 }
 
-function Close-TestDesktop($Process) {
-    # Closing the backend returns to the connection window. Closing that window exits Tauri.
+function Confirm-RestoredWebView([int]$Port, [int]$RemainingMs) {
+    if ($RemainingMs -le 0) { throw 'No time left to verify the reset form.' }
+    $node = Get-Command node.exe -CommandType Application | Select-Object -First 1
+    $start = [Diagnostics.ProcessStartInfo]::new($node.Source)
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $start.ArgumentList.Add((Join-Path $PSScriptRoot 'check-windows-webview.mjs'))
+    $start.ArgumentList.Add([string]$Port)
+    $start.ArgumentList.Add('--restored')
+    $probe = [Diagnostics.Process]::Start($start)
+    try {
+        if (-not $probe.WaitForExit($RemainingMs)) {
+            if (-not $probe.HasExited) { $probe.Kill() }
+            if (-not $probe.WaitForExit(1000)) { throw 'The failed WebView2 restore probe did not stop.' }
+            throw 'Timed out waiting for the bundled connection form to reset.'
+        }
+        if ($probe.ExitCode -ne 0) { throw "WebView2 restore probe failed (exit $($probe.ExitCode))." }
+    } finally {
+        $probe.Dispose()
+    }
+}
+
+function Close-TestDesktop($Process, $Mode, $Port) {
+    # WM_CLOSE first returns to the connection document. Its HWND can be visible
+    # while the old page is still connected and Tauri is reloading the form.
     $Process.Refresh()
     $first = $Process.MainWindowHandle
     if ($first -eq [IntPtr]::Zero -or -not $Process.CloseMainWindow()) {
-        throw 'The native smoke test could not request window close.'
+        throw "[$Mode] Could not request backend window close."
     }
     $deadline = [Diagnostics.Stopwatch]::StartNew()
     do {
-        if ($Process.HasExited) { break }
         $Process.Refresh()
+        if ($Process.HasExited) { throw "[$Mode] App stopped before connection restore (exit $($Process.ExitCode))." }
         $active = $Process.MainWindowHandle
-        if ($active -ne [IntPtr]::Zero -and $active -ne $first) {
-            if (-not $Process.CloseMainWindow()) { throw 'Could not close the restored connection window.' }
-            break
-        }
-        Start-Sleep -Milliseconds 250
+        if ($active -ne [IntPtr]::Zero -and $active -ne $first) { break }
+        Start-Sleep -Milliseconds 100
     } while ($deadline.ElapsedMilliseconds -lt 10000)
-    if (-not $Process.WaitForExit(10000) -or $Process.ExitCode -ne 0) {
-        throw 'The native desktop did not exit cleanly after its windows were closed.'
+    if ($active -eq [IntPtr]::Zero -or $active -eq $first) {
+        throw "[$Mode] Timed out waiting for the connection window handle."
     }
+    try { Confirm-RestoredWebView $Port (10000 - $deadline.ElapsedMilliseconds) }
+    catch {
+        if ($Process.HasExited) { throw "[$Mode] App stopped before the form was ready (exit $($Process.ExitCode))." }
+        throw "[$Mode] Connection restore failed. $($_.Exception.Message)"
+    }
+    $Process.Refresh()
+    if ($Process.HasExited) { throw "[$Mode] App stopped before connection close (exit $($Process.ExitCode))." }
+    if ($Process.MainWindowHandle -ne $active -or -not $Process.CloseMainWindow()) {
+        throw "[$Mode] Could not close the verified connection window."
+    }
+    if (-not $Process.WaitForExit(10000)) { throw "[$Mode] Timed out waiting for desktop exit after connection close." }
+    if ($Process.ExitCode -ne 0) { throw "[$Mode] Desktop stopped abnormally (exit $($Process.ExitCode))." }
+    return [ordered]@{ connection_restored_after_backend_close = $true; exit_code = $Process.ExitCode }
 }
 
 function Test-SignedNsisUpdate($Installer, $InstallerHash, $PayloadHash, $Version, $RegistrationKey, $ProfileSamples) {
@@ -306,6 +339,7 @@ try {
     }
     $ownsTestPolicy = $true
     $bachPages = $null
+    $windowClose = [ordered]@{}
     $modes = @('fixture')
     if ($env:BACH_SMOKE_ARCHIVE) { $modes += 'bach' }
     foreach ($mode in $modes) {
@@ -366,7 +400,7 @@ try {
                     throw 'The native page smoke did not return its expected receipt.'
                 }
             }
-            Close-TestDesktop $app
+            $windowClose[$mode] = Close-TestDesktop $app $mode $webviewPort
         } finally {
             if (-not $app.HasExited) {
                 $app.Kill()
@@ -430,6 +464,7 @@ $evidence = [ordered]@{
         runtime_child_started = $true
         isolated_profile_created = $true
         clean_window_exit = $true
+        window_close = $windowClose
         connection = $connection
         bach_native_pages = $bachPages
     }
