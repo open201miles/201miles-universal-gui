@@ -1,0 +1,321 @@
+.mile-chat {
+  margin-block: 0.75rem 2rem;
+}
+
+.mile-chat [hidden] {
+  display: none !important;
+}
+
+.mile-chat-head,
+.mile-chat-conversation-head,
+.mile-chat-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+}
+
+.mile-chat-head {
+  margin-block-end: 1.25rem;
+}
+
+.mile-chat h1,
+.mile-chat h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mile-chat h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.mile-chat-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.31fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.mile-chat-history {
+  min-width: 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.mile-chat-history summary,
+.mile-chat-recovery summary {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.375rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.mile-chat-history-list,
+.mile-chat-log {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.mile-chat-history-list {
+  max-height: 23rem;
+  overflow: auto;
+  margin-block: 0.25rem 0.5rem;
+  padding-inline: 0.25rem;
+}
+
+.mile-chat-history-list li {
+  border-block-end: 1px solid var(--border);
+}
+
+.mile-chat-history-list button {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.mile-chat-history-list button:hover,
+.mile-chat-history-list button[aria-current="true"] {
+  background: var(--bg-panel);
+}
+
+.mile-chat-history-list button[aria-current="true"] {
+  border-inline-start-color: var(--accent-blue-text);
+}
+
+.mile-chat-history-list button strong {
+  font-weight: 600;
+}
+
+.mile-chat-history-list button span,
+.mile-chat-feedback {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.mile-chat-main {
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.mile-chat-conversation-head {
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.mile-chat-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--success-text);
+  font-size: 0.875rem;
+}
+
+.mile-chat-scroll {
+  min-height: 0;
+  max-height: min(60vh, 36rem);
+  margin-block: 0.75rem;
+  overflow-y: auto;
+}
+
+.mile-chat-scroll:not(:has([data-message], [data-transcript-status]:not(:empty), [data-older]:not([hidden]))) {
+  display: none;
+}
+.mile-chat-main:not(:has([data-message], [data-transcript-status]:not(:empty))) .mile-chat-form {
+  border-block-start: 0;
+}
+.mile-chat-log {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.mile-chat-log li {
+  display: grid;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: min(100%, 70ch);
+  padding: 0.625rem 0.75rem;
+  border-inline-start: 2px solid var(--border-hover);
+  color: var(--text);
+}
+
+.mile-chat-log li[data-role="user"] {
+  justify-self: end;
+  border-inline-start-color: var(--accent-blue-text);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+}
+
+.mile-chat-log li > span,
+.mile-chat-form label {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.mile-chat-log li > p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.mile-chat-form {
+  display: grid;
+  gap: 0.375rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.mile-chat-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.mile-chat-controls textarea {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 3.25rem;
+  max-height: 12rem;
+  resize: vertical;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+}
+
+.mile-chat .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.mile-chat button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.mile-chat :is(button, summary, textarea, input, a):focus-visible {
+  outline: 2px solid var(--accent-blue-text);
+  outline-offset: 2px;
+}
+
+.mile-chat-history-list button:focus-visible {
+  outline-offset: -2px;
+}
+
+.mile-chat-feedback,
+.mile-chat-status {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.mile-chat-filter {
+  display: grid;
+  gap: .35rem;
+  padding: .375rem;
+  font-size: .875rem;
+  color: var(--text-muted);
+}
+.mile-chat-filter input {
+  min-height: 2.75rem;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  padding-inline: .65rem;
+  color: var(--text);
+  background: var(--bg-card);
+  font: inherit;
+}
+.mile-chat-recovery a { color: var(--accent-blue-text); text-decoration: underline; }
+.mile-chat-history > .mile-chat-feedback:not(:empty) {
+  padding: 0.375rem;
+}
+
+.mile-chat-scroll > :is(button, .mile-chat-feedback:not(:empty)) {
+  margin-block-end: 0.625rem;
+}
+
+.mile-chat-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.mile-chat-status:not(:has([data-status-text]:empty)) {
+  margin-block-start: 0.5rem;
+}
+
+.mile-chat-status[data-error="true"] {
+  color: var(--error-text);
+}
+
+.mile-chat-recovery {
+  justify-content: flex-start;
+  align-items: flex-start;
+  margin-block-start: 0.75rem;
+}
+
+.mile-chat-recovery details p {
+  max-width: 60ch;
+  margin: 0.25rem 0;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .mile-chat-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .mile-chat-history-list {
+    max-height: 12rem;
+  }
+
+  .mile-chat-main {
+    padding: 0.75rem;
+  }
+
+  .mile-chat-scroll {
+    max-height: 46vh;
+  }
+}
+
+@media (max-width: 32rem) {
+  .mile-chat-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mile-chat-controls textarea {
+    flex: auto;
+  }
+
+  .mile-chat-controls button {
+    align-self: flex-end;
+  }
+}

@@ -7,7 +7,7 @@ import {mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {basename, join, resolve} from 'node:path';
 import {promisify} from 'node:util';
-import {openVerifiedGui, smokeSamples} from './check-native-gui-pages.mjs';
+import {desktopProbe, openVerifiedGui, smokeSamples} from './check-native-gui-pages.mjs';
 
 assert.ok(process.platform === 'darwin' && process.env.GITHUB_ACTIONS === 'true'
   && process.env.RUNNER_ENVIRONMENT === 'github-hosted' && process.env.RUNNER_OS === 'macOS',
@@ -27,19 +27,15 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 assert.equal(hash(normal), receipt.files[executable].sha256);
 assert.equal(normal.includes('OCEAN_MAC_SMOKE_INPUTS'), false, 'Test runner is present in the release executable');
 
-let capabilityReads = 0;
+const probe = desktopProbe();
 const errors = [];
 const fixture = createServer((request, response) => {
-  if (request.method === 'GET' && request.url === '/api/gui/capabilities') {
-    capabilityReads++;
-    response.writeHead(401, {'Content-Type':'application/json'}).end('{"detail":"fixture login required"}');
-  } else {
-    void gui.respond(request, response).catch(error => {
-      errors.push(error.message);
-      if (!response.headersSent) response.writeHead(500);
-      response.end();
-    });
-  }
+  if (probe.handle(request, response)) return;
+  void gui.respond(request, response).catch(error => {
+    errors.push(error.message);
+    if (!response.headersSent) response.writeHead(500);
+    response.end();
+  });
 });
 const temp = await realpath(process.env.RUNNER_TEMP);
 const home = await mkdtemp(join(temp, 'ocean-macos-webview-'));
@@ -88,7 +84,7 @@ try {
   assert.equal(proof.tasks_filter_verified, true);
   assert.equal(proof.running_search_verified, true);
   assert.deepEqual(proof.routes, ['/', '/tasks', '/agenten/running']);
-  assert.equal(capabilityReads, 1, 'Expected one capability read after loopback consent');
+  probe.verify();
   assert.deepEqual(errors, []);
   const record = {
     ...proof, source_commit:commit, run_id:receipt.build.run_id,

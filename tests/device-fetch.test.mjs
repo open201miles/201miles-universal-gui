@@ -58,3 +58,16 @@ test('a session permission denial does not falsely request a device login',async
   const h=harness({status:403,authMode:'session'});await h.window.fetch('/api/agent-triggers');
   assert.equal(h.notices.length,0);
 });
+
+test('the first authentication challenge is reachable in the workspace notice area', async () => {
+  const h = harness({status:401,authMode:'device'});
+  const region = [];
+  h.context.document.getElementById = id => id === 'workspace-notices'
+    ? {prepend(item) {region.push(item);}} : region[0] || null;
+  await Promise.all([h.window.fetch('/api/gui/brand'),h.window.fetch('/api/gui/capabilities')]);
+  assert.equal(region.length, 1);
+  assert.equal(h.notices.length, 0);
+  assert.equal(region[0].children[1].href, '/token-dashboard');
+  assert.equal(region[0].children[1].textContent, 'Gerät anmelden');
+  assert.doesNotMatch(JSON.stringify(region), /synthetic-device-fixture/);
+});

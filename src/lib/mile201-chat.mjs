@@ -1,0 +1,132 @@
+import {newChatId} from './chat-client.mjs';
+
+export const MILE201_CHAT_LIMIT = 16000;
+export const MILE201_CHAT_HISTORY_PAGE = 30;
+
+const chatIdPattern = /^slot:buddha_chat:[a-f0-9]{32}$/;
+const validChatId = id => typeof id === 'string' && (id === 'gui-web' || chatIdPattern.test(id));
+
+export function newMile201ChatId() {
+  return newChatId('buddha_chat');
+}
+
+export function mile201ChatHasHistory(capabilities) {
+  return Array.isArray(capabilities?.endpoints) && capabilities.endpoints.some(entry => entry?.method === 'GET'
+    && entry.path === '/api/chat-control/history' && entry.available === true);
+}
+
+class Mile201ChatError extends Error {
+  constructor(code, status = 0, uncertain = false) {
+    super(code);
+    this.code = code;
+    this.status = status;
+    this.uncertain = uncertain;
+  }
+}
+
+async function chatResponse(response, {write = false} = {}) {
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    // Invalid success responses cannot confirm a write.
+  }
+  if (!response.ok) {
+    const code = typeof payload?.detail === 'string' ? payload.detail : 'invalid_response';
+    const rejectedBeforeSave = code === 'gui_chat_model_failed' || code === 'gui_chat_model_requested_tools'
+      || code === 'gui_chat_provider_not_configured' || code === 'gui_chat_library_unavailable';
+    throw new Mile201ChatError(code, response.status, write && response.status >= 500 && !rejectedBeforeSave);
+  }
+  if (!payload || typeof payload !== 'object') throw new Mile201ChatError('invalid_response', response.status, write);
+  return payload;
+}
+
+export async function checkMile201Chat(chatId, {fetchImpl = fetch, signal} = {}) {
+  if (!validChatId(chatId)) throw new Mile201ChatError('gui_chat_invalid_id');
+  const query = new URLSearchParams({chat_id: chatId});
+  const response = await fetchImpl('/api/chat-control/readiness?' + query, {
+    cache: 'no-store', redirect: 'error', signal,
+  });
+  const result = await chatResponse(response);
+  if (result.chat_id !== chatId || result.load_required !== false) {
+    throw new Mile201ChatError('invalid_response');
+  }
+  if (result.ok === true && result.readiness_state === 'ready') return {ready: true};
+  if (result.ok === false && result.readiness_state === 'unavailable') {
+    return {ready: false, code: result.reason_code};
+  }
+  throw new Mile201ChatError('invalid_response');
+}
+
+export async function sendMile201Chat(chatId, prompt, {fetchImpl = fetch, onSending} = {}) {
+  if (typeof prompt !== 'string' || !prompt.trim() || Array.from(prompt).length > MILE201_CHAT_LIMIT) {
+    throw new Mile201ChatError('gui_chat_empty_prompt');
+  }
+  const readiness = await checkMile201Chat(chatId, {fetchImpl});
+  if (!readiness.ready) return readiness;
+  onSending?.();
+  let response;
+  try {
+    response = await fetchImpl('/api/chat-control/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({chat_id: chatId, prompt}),
+      cache: 'no-store',
+      redirect: 'error',
+    });
+  } catch {
+    throw new Mile201ChatError('network_error', 0, true);
+  }
+  const result = await chatResponse(response, {write: true});
+  if (result.ok !== true || result.chat_id !== chatId || typeof result.answer !== 'string' || !result.answer.trim()) {
+    throw new Mile201ChatError('invalid_response', response.status, true);
+  }
+  return {ready: true, answer: result.answer};
+}
+
+export async function readMile201ChatHistory({chatId, offset = 0, signal} = {}, fetchImpl = fetch) {
+  const query = new URLSearchParams({limit: String(MILE201_CHAT_HISTORY_PAGE), offset: String(offset)});
+  if (chatId) {
+    if (!validChatId(chatId)) throw new Mile201ChatError('gui_chat_invalid_id');
+    query.set('chat_id', chatId);
+  }
+  const response = await fetchImpl('/api/chat-control/history?' + query, {cache: 'no-store', redirect: 'error', signal});
+  const result = await chatResponse(response);
+  if (result.ok !== true || typeof result.has_more !== 'boolean') throw new Mile201ChatError('invalid_response');
+  if (chatId) {
+    if (result.chat_id !== chatId || !Array.isArray(result.turns) || !result.turns.every((turn, index) =>
+      Number.isSafeInteger(turn?.sequence) && turn.sequence > (result.turns[index - 1]?.sequence ?? 0)
+      && typeof turn.prompt === 'string' && typeof turn.answer === 'string')) {
+      throw new Mile201ChatError('invalid_response');
+    }
+    return {turns: result.turns, hasMore: result.has_more};
+  }
+  if (!Array.isArray(result.sessions) || !result.sessions.every(session =>
+    validChatId(session?.chat_id) && typeof session.title === 'string'
+    && Number.isSafeInteger(session.turn_count) && session.turn_count >= 0)) {
+    throw new Mile201ChatError('invalid_response');
+  }
+  return {sessions: result.sessions, hasMore: result.has_more};
+}
+
+const reasonMessages = Object.freeze({
+  gui_chat_binding_changed: 'Die Konfiguration dieses Gesprächs hat sich geändert. Öffne einen neuen Chat.',
+  gui_chat_concurrent_turn: 'Der Verlauf wurde inzwischen geändert. Prüfe den aktuellen Chatverlauf vor einem erneuten Senden.',
+  gui_chat_empty_prompt: 'Gib eine Nachricht mit höchstens 16.000 Zeichen ein.',
+  gui_chat_library_unavailable: 'Die lokale Chat-Komponente ist nicht verfügbar.',
+  gui_chat_local_auth_not_configured: 'Die lokale Chat-Anmeldung ist nicht eingerichtet.',
+  gui_chat_loopback_only: 'Dieser Chat ist nur am lokalen Host verfügbar.',
+  gui_chat_model_failed: 'Das lokale Modell konnte nicht antworten.',
+  gui_chat_model_requested_tools: 'Das lokale Modell hat keinen verwendbaren Antworttext geliefert.',
+  gui_chat_model_unavailable: 'Das konfigurierte lokale Modell ist gerade nicht erreichbar.',
+  gui_chat_provider_not_configured: 'Für diesen Host ist kein lokales Chat-Modell eingerichtet.',
+  gui_chat_store_unavailable: 'Der lokale Gesprächsspeicher ist gerade nicht erreichbar.',
+});
+
+export function mile201ChatMessage(value) {
+  if (value?.status === 401 || value?.code === 'device_credential_required') return 'Prüfe deine Geräteanmeldung.';
+  const code = value?.code;
+  if (Object.hasOwn(reasonMessages, code)) return reasonMessages[code];
+  if (value?.status === 403) return 'Diese Geräteanmeldung hat keinen Zugriff auf den Chat.';
+  return 'Der lokale Chat konnte nicht erreicht oder geprüft werden.';
+}

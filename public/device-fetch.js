@@ -24,10 +24,11 @@
             notice.setAttribute('role', 'alert');
             const link = document.createElement('a');
             link.href = sessionAuth ? '/login' : '/token-dashboard';
-            link.textContent = sessionAuth ? 'Anmelden' : 'Geräteanmeldung prüfen';
-            notice.append(sessionAuth ? 'Für diesen Zugriff ist eine gültige Anmeldung erforderlich. '
-                : 'Für diesen Zugriff ist eine gültige Geräteanmeldung erforderlich. ', link);
-            document.body.prepend(notice);
+            link.textContent = sessionAuth ? 'Anmelden' : 'Gerät anmelden';
+            notice.append(sessionAuth ? 'Melde dich an, um auf deinen Arbeitsbereich zuzugreifen. '
+                : 'Melde dieses Gerät an, um deinen Arbeitsbereich zu öffnen. ', link);
+            const region = document.getElementById('workspace-notices') || document.body;
+            region.prepend(notice);
         }
         return response;
     };

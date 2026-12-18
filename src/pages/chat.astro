@@ -4,14 +4,17 @@
 import BachLayout from "../layouts/BachLayout.astro";
 import Icon from "../components/Icon.astro";
 import UiIcon from "../components/UiIcon.astro";
+import Mile201Chat from "../components/Mile201Chat.astro";
 ---
 
-<BachLayout title="Chat & Voice-IO" currentPath="/chat">
-  <div class="chat-page">
+<BachLayout title="Chat" currentPath="/chat">
+  <p class="muted" data-chat-workspace-message role="status">Verbindung zum Chat wird geprüft …</p>
+  <Mile201Chat />
+  <div class="chat-page" data-shared-chat hidden>
     <header class="card-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
       <div>
         <span class="badge"><Icon name="message" size={14} /> mile201 Native Chat &amp; voice-io</span>
-        <h1 style="margin:0.35rem 0 0.2rem;font-size:1.5rem;" data-i18n="chat.title">mile201 Live-Chat &amp; Voice-IO</h1>
+        <h1 id="mile-chat-title" style="margin:0.35rem 0 0.2rem;font-size:1.5rem;" data-i18n="chat.title">mile201 Live-Chat &amp; Voice-IO</h1>
         <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
           Chat mit Buddha, gespeicherte Verläufe aller Agenten und Spracheingabe (<code>ellmos-voice-io</code>).
         </p>
@@ -148,5 +151,31 @@ import UiIcon from "../components/UiIcon.astro";
     }
   </style>
 
-  <script>import '../scripts/chat-page.mjs';</script>
+  <script>
+    import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+
+    async function mountChatPage() {
+      const {host, capabilities} = await getWorkspace();
+      const message = document.querySelector('[data-chat-workspace-message]');
+      if (host === 'signed-out') {
+        message.textContent = 'Melde dich an, um den Chat zu öffnen.';
+        placeWorkspaceHeading('mile-chat-title', message.parentElement, 'Chat');
+        return;
+      }
+      if (host === 'mile201') {
+        const {mountMile201Chat} = await import('../scripts/mile201-chat-page.mjs');
+        const nativeChat = document.querySelector('[data-mile201-chat]');
+        placeWorkspaceHeading('mile-chat-title', nativeChat.querySelector('.mile-chat-head'), 'Chat');
+        mountMile201Chat(nativeChat, capabilities);
+      } else {
+        document.querySelector('[data-shared-chat]').hidden = false;
+        await import('../scripts/chat-page.mjs');
+      }
+      message.hidden = true;
+    }
+
+    mountChatPage().catch(() => {
+      document.querySelector('[data-chat-workspace-message]').textContent = 'Der Chat konnte nicht geöffnet werden.';
+    });
+  </script>
 </BachLayout>

@@ -9,10 +9,39 @@ const route = legacyFallbackRoutes.find((entry) => entry.path === "/help");
 if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
 ---
 <BachLayout title={route.label} currentPath={route.path}>
+  <h1 id="workspace-help-title">Hilfe</h1>
+  <article class="workspace-guide" id="workspace-help" aria-labelledby="workspace-help-title" hidden>
+    <dl>
+      <div>
+        <dt>Seiten finden</dt>
+        <dd>Häufige Seiten stehen in der linken Leiste, weitere unter „Mehr“. „Seite suchen“ öffnet die Seitensuche auch mit <kbd>Strg</kbd>+<kbd>K</kbd> oder <kbd>⌘</kbd>+<kbd>K</kbd>. Wähle mit den Pfeiltasten und öffne den Treffer mit Enter.</dd>
+      </div>
+      <div>
+        <dt><a href="/token-dashboard">Gerätezugang</a></dt>
+        <dd>Melde dieses Gerät an oder prüfe bestehende Zugänge.</dd>
+      </div>
+      <div>
+        <dt><a href="/chat">Chat</a></dt>
+        <dd>Öffne unter „Verläufe“ ein früheres Gespräch oder beginne einen neuen Chat. Die Chatseite zeigt, ob das lokale Modell bereit ist.</dd>
+      </div>
+      <div>
+        <dt><a href="/tasks">Aufgaben</a></dt>
+        <dd>Suche nach Titel, ID oder Zuständigkeit. Öffne eine Aufgabe für ihre Beschreibung und ihren Status.</dd>
+      </div>
+      <div>
+        <dt><a href="/settings?tab=appearance">Darstellung</a></dt>
+        <dd>Ändere Farbschema, Dichte und die Direktziele der Seitenleiste. Die Auswahl gilt in diesem Browser.</dd>
+      </div>
+      <div>
+        <dt><a href="/modules">Module</a></dt>
+        <dd>Sieh nach, welche Module der Host meldet und welchen Status er für sie kennt.</dd>
+      </div>
+    </dl>
+  </article>
+  <div id="shared-help">
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
     <div>
-      <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Hilfe · Architektur · Dokumentation</p>
-      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="help-circle" size={24} /> Hilfe &amp; Architektur-Dokumentation (#2455, #2459, #2480)</h1>
+      <h2 style="margin:0 0 0.35rem;font-size:1.2rem;">Architektur und Dokumentation</h2>
       <p style="margin:0;opacity:0.85;font-size:0.9rem;">
         Kognitives System, Memory-Karte, mile201-Modulschaltplan und mile201-Dokusystem (doc-keeper &amp; help_projection).
       </p>
@@ -45,7 +74,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
   </section>
 
   <!-- Reiter-Leiste Hilfe › Architektur & Memory / Modulschaltplan / Dokusystem & Bedienungsanleitung -->
-  <nav aria-label="Hilfe-Bereiche" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem;padding:0.65rem 0.9rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
+  <nav aria-label="Hilfe-Bereiche" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem;padding:0.65rem 0.9rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-panel);">
     <button type="button" class="btn btn-primary btn-sm help-tab-btn" data-help-tab="architecture"><Icon name="crane" size={15} /> Architektur &amp; Kognitiver Schaltplan</button>
     <button type="button" class="btn btn-secondary btn-sm help-tab-btn" data-help-tab="modules"><Icon name="ripple" size={15} /> mile201-Modulschaltplan &amp; Schnittplan</button>
     <button type="button" class="btn btn-secondary btn-sm help-tab-btn" data-help-tab="manual"><Icon name="book" size={15} /> mile201-Dokusystem &amp; Moduldoku</button>
@@ -54,7 +83,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
   <!-- REITER 1: ARCHITEKTUR & KOGNITIVER SCHALTPLAN + MEMORY-KARTE (PB-25 Punkt 10) -->
   <section id="help-panel-architecture" class="help-tab-panel" data-section-role="documentation" style="display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:1.5rem;margin-bottom:1.5rem;">
     <!-- Kognitiver Memory-Schaltplan -->
-    <div style="min-width:0;padding:1.25rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
+    <div style="min-width:0;padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-panel);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
         <h2 style="margin:0;font-size:1.15rem;"><Icon name="brain" size={18} /> Kognitiver Memory-Schaltplan (Prozess-Topologie)</h2>
         <a href="/memory" class="btn btn-secondary btn-sm">Langzeitgedächtnis öffnen <Icon name="arrow-up-right" size={14} /></a>
@@ -64,19 +93,19 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       </p>
       <MemoryModelDiagram />
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;">
-        <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
+        <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="message" size={16} /> 1. Aktives Kontextfenster</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;">Phonologische Schleife nach Baddeley, CoT-Planung und innerer Monolog. Nimmt Systemkontext, Nutzereingaben, Werkzeugresultate und geprüfte Hook-Injektionen auf.</p>
         </article>
-        <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
+        <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="crown" size={16} /> 2. Zentrale Exekutive (SAS &amp; TOTE)</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;">Supervisory Attentional System (Norman &amp; Shallice) für Policies P-001 bis P-007, Circuit Breaker und kybernetischer TOTE-Regelkreis (<code>/goal</code> Checkliste &rarr; Dekomposition &rarr; Kriterienprüfung).</p>
         </article>
-        <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
+        <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="broadcast" size={16} /> 3. Sensoren &amp; Messtechnik</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;">Context-Reader Tool, Token- &amp; Health-Monitor (Frühwarnung &gt;80%) sowie CoT-Loop- &amp; Drift-Detektor beobachten das Modell lesend und liefern Rohbefunde an die Guards.</p>
         </article>
-        <article style="padding:0.95rem;border-radius:10px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.4);">
+        <article style="padding:0.95rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <h3 style="margin:0 0 0.35rem;font-size:0.98rem;"><Icon name="rocket" size={16} /> 6. Startprompt-Synthese (Boot-Bus)</h3>
           <p style="margin:0;font-size:0.83rem;opacity:0.85;"><code>Startprompt = Agent (Rolle + Persona + Skills + Governance) + Systemprompt + Aufgabenprompt</code>. Einmaliger Boot-Bus vor Session-Start.</p>
         </article>
@@ -88,7 +117,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       id="kognitives-system-memory"
       data-help-cognitive-memory="true"
       data-section-role="documentation"
-      style="min-width:0;padding:1.4rem;border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.6);"
+      style="min-width:0;padding:1.4rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-panel);"
     >
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
         <div>
@@ -104,7 +133,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       <!-- Die 5 Gedächtnisschichten -->
       <h3 style="font-size:1.05rem;margin:1.2rem 0 0.6rem 0;color:var(--text);">Die 5 Gedächtnisschichten im Überblick</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0.9rem;margin-bottom:1.5rem;">
-        <article style="padding:1rem;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.45);">
+        <article style="padding:1rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
             <span class="badge" style="background:rgba(59,130,246,0.25);color:var(--text);">1. Schicht</span>
             <strong style="font-size:0.95rem;">Arbeitsgedächtnis (Working Memory)</strong>
@@ -114,7 +143,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           </p>
         </article>
 
-        <article style="padding:1rem;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.45);">
+        <article style="padding:1rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
             <span class="badge" style="background:rgba(16,185,129,0.25);color:var(--text);">2. Schicht</span>
             <strong style="font-size:0.95rem;">Episodisches Gedächtnis (Session Snapshots)</strong>
@@ -124,7 +153,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           </p>
         </article>
 
-        <article style="padding:1rem;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.45);">
+        <article style="padding:1rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
             <span class="badge" style="background:rgba(234,179,8,0.25);color:var(--text);">3. Schicht</span>
             <strong style="font-size:0.95rem;">Semantisches Gedächtnis (Memory Facts)</strong>
@@ -134,7 +163,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           </p>
         </article>
 
-        <article style="padding:1rem;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.45);">
+        <article style="padding:1rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);">
           <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
             <span class="badge" style="background:rgba(168,85,247,0.25);color:var(--text);">4. Schicht</span>
             <strong style="font-size:0.95rem;">Notiz- &amp; Ideenspeicher (llm-note)</strong>
@@ -144,7 +173,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           </p>
         </article>
 
-        <article style="padding:1rem;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.45);grid-column:1/-1;">
+        <article style="padding:1rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);grid-column:1/-1;">
           <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
             <span class="badge" style="background:rgba(236,72,153,0.25);color:var(--text);">5. Schicht</span>
             <strong style="font-size:0.95rem;">Konsolidierung (Sleep / Gardener &amp; memoryhooker)</strong>
@@ -162,9 +191,9 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       </p>
 
       <div class="memory-map-container" data-memory-map="topology" style="width:100%;min-width:0;max-width:100%;overflow-x:auto;">
-        <table class="memory-map-table" style="width:100%;border-collapse:collapse;font-size:0.83rem;border:1px solid rgba(148,163,184,0.22);border-radius:8px;overflow:hidden;">
+        <table class="memory-map-table" style="width:100%;border-collapse:collapse;font-size:0.83rem;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
           <thead>
-            <tr style="background:rgba(15,23,42,0.8);text-align:left;border-bottom:1px solid rgba(148,163,184,0.22);">
+            <tr style="background:var(--bg-panel);text-align:left;border-bottom:1px solid var(--border);">
               <th style="padding:0.65rem 0.85rem;color:var(--text);">Schicht &amp; Komponente</th>
               <th style="padding:0.65rem 0.85rem;color:var(--text);">Kognitive Rolle</th>
               <th style="padding:0.65rem 0.85rem;color:var(--text);">Speicherort / Persistenz</th>
@@ -173,35 +202,35 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
             </tr>
           </thead>
           <tbody>
-            <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.3);">
+            <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
               <td style="padding:0.6rem 0.85rem;"><strong>1. Arbeitsgedächtnis</strong><br/><small style="color:var(--text-muted);">Working Memory</small></td>
               <td style="padding:0.6rem 0.85rem;">Aktives Kontextfenster, CoT, Tool-Loop</td>
               <td style="padding:0.6rem 0.85rem;">RAM / Inferenz-Tokenpuffer (flüchtig)</td>
               <td style="padding:0.6rem 0.85rem;">&lt; 50 ms &middot; 1 Inferenzlauf</td>
               <td style="padding:0.6rem 0.85rem;">Startprompt-Bus, Hooker-Injektion</td>
             </tr>
-            <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.15);">
+            <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
               <td style="padding:0.6rem 0.85rem;"><strong>2. Episodisches Gedächtnis</strong><br/><small style="color:var(--text-muted);">Session Snapshots</small></td>
               <td style="padding:0.6rem 0.85rem;">Dialogchronik, Session-Transkripte</td>
               <td style="padding:0.6rem 0.85rem;">Dateisystem / <code>session_transcripts</code></td>
               <td style="padding:0.6rem 0.85rem;">~ 100 ms &middot; Wochen bis Monate</td>
               <td style="padding:0.6rem 0.85rem;"><code>/api/memory/sessions</code>, History-Reader</td>
             </tr>
-            <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.3);">
+            <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
               <td style="padding:0.6rem 0.85rem;"><strong>3. Semantisches Gedächtnis</strong><br/><small style="color:var(--text-muted);">Memory Facts</small></td>
               <td style="padding:0.6rem 0.85rem;">Faktenwissen, Lessons, Regeln, Profile</td>
               <td style="padding:0.6rem 0.85rem;">SQLite (<code>bach.db</code>, <code>memory_facts</code>)</td>
               <td style="padding:0.6rem 0.85rem;">&lt; 5 ms &middot; Permanent</td>
               <td style="padding:0.6rem 0.85rem;"><code>/api/memory/facts</code>, <code>/api/memory/lessons</code></td>
             </tr>
-            <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.15);">
+            <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
               <td style="padding:0.6rem 0.85rem;"><strong>4. Notizspeicher</strong><br/><small style="color:var(--text-muted);">llm-note / Denkarium</small></td>
               <td style="padding:0.6rem 0.85rem;">Ideenentwürfe, temporäre Merkzettel</td>
               <td style="padding:0.6rem 0.85rem;">JSON/Markdown (<code>notizen</code>)</td>
               <td style="padding:0.6rem 0.85rem;">&lt; 10 ms &middot; Bis zur Archivierung</td>
               <td style="padding:0.6rem 0.85rem;"><code>/api/notizen</code>, <code>llm-note</code> Tool</td>
             </tr>
-            <tr style="background:rgba(15,23,42,0.3);">
+            <tr style="background:var(--bg-panel);">
               <td style="padding:0.6rem 0.85rem;"><strong>5. Konsolidierung</strong><br/><small style="color:var(--text-muted);">Sleep / Gardener &amp; Hooks</small></td>
               <td style="padding:0.6rem 0.85rem;">Rauschfilterung (~76%), Destillation</td>
               <td style="padding:0.6rem 0.85rem;">Hintergrundprozess &amp; Cron-Jobs</td>
@@ -211,7 +240,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           </tbody>
         </table>
       </div>
-      <details id="memory-process-notes" style="margin-top:1.25rem;padding:1rem;border:1px solid rgba(148,163,184,0.22);border-radius:10px;background:rgba(15,23,42,0.35);">
+      <details id="memory-process-notes" style="margin-top:1.25rem;padding:1rem;border:1px solid var(--border);border-radius:10px;background:var(--bg-panel);">
         <summary style="cursor:pointer;font-weight:700;">Prozessdetails aus der früheren Memory-Ansicht (Soll-Modell)</summary>
         <p style="margin:.75rem 0;color:var(--text-muted);font-size:.84rem;line-height:1.5;">Die Prozesskarte beschreibt mögliche Teilaufgaben. Grenzen der Darstellung sind keine Modulgrenzen; mehrere Schritte können in demselben Hooker liegen. Ob ein Schritt im laufenden System ausgeführt oder durchgesetzt wird, muss am jeweiligen Anschluss belegt werden. Die frühere Memory-Seite zeigte außerdem drei gedachte Abrufwege; auch sie sind kein Nachweis einer aktiven Integration.</p>
         <ol style="display:grid;gap:.65rem;padding-left:1.35rem;font-size:.84rem;line-height:1.5;">
@@ -230,21 +259,21 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
 
   <!-- REITER 2: OCEAN-MODULSCHALTPLAN & SCHNITTPLAN (#2458) -->
   <section id="help-panel-modules" class="help-tab-panel" data-section-role="documentation" style="display:grid;gap:1rem;margin-bottom:1.5rem;">
-    <div style="padding:1.25rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.5);">
+    <div style="padding:1.25rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-panel);">
       <h2 style="margin:0 0 0.5rem 0;font-size:1.15rem;"><Icon name="ripple" size={18} /> mile201-Modulschaltplan &amp; Remodularisierungs-Schnittplan (#2458)</h2>
       <p style="margin:0 0 0.85rem 0;font-size:0.86rem;opacity:0.85;">
         Kanonische Kompositionsmatrix (<code>bach-composition-matrix.v1.json</code>): Jede Fähigkeit ist eindeutig <code>core</code> (mile201-Kern), <code>module</code> (eigenständiges mile201-Fachmodul) oder <code>external</code> zugeordnet.
       </p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.75rem;font-size:0.84rem;">
-        <div style="padding:0.85rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);">
+        <div style="padding:0.85rem;border-radius:8px;border:1px solid var(--border);">
           <strong><Icon name="settings" size={15} /> mile201-Kern (Core)</strong>
           <p style="margin:0.35rem 0 0;opacity:0.85;">Chat &amp; Buddha, Tasks &amp; Leases, Memory (<code>bach.db</code>), Governance &amp; Approvals, Geräte-ID Auth, Basis-Werkzeuge (<code>json_R</code>, <code>encoding_fixer</code>, <code>markdown_service</code>).</p>
         </div>
-        <div style="padding:0.85rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);">
+        <div style="padding:0.85rem;border-radius:8px;border:1px solid var(--border);">
           <strong><Icon name="package" size={15} /> mile201-Fachmodule (<code>ellmos.module.v2</code>)</strong>
           <p style="margin:0.35rem 0 0;opacity:0.85;">Steuer-Assistent, Förderplaner (ICF), ATI-Entwickler, Anonymizer, Law Checker, Clip Storyboard Director, Media Studio, Doc-Services, Finanzen &amp; Versicherung.</p>
         </div>
-        <div style="padding:0.85rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);">
+        <div style="padding:0.85rem;border-radius:8px;border:1px solid var(--border);">
           <strong><Icon name="plug" size={15} /> MCP- &amp; Bridge-Schicht</strong>
           <p style="margin:0.35rem 0 0;opacity:0.85;"><code>ellmos-controlcenter-mcp</code> (bündelt alle), <code>ellmos-filecommander-mcp</code>, <code>ellmos-codecommander-mcp</code>, <code>ellmos-homebase-mcp</code>, <code>open-compute</code>.</p>
         </div>
@@ -260,7 +289,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     data-help-ocean-docs="true"
     data-doc-keeper="true"
     data-help-projection="true"
-    style="margin-bottom:1.5rem;padding:1.4rem;border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.6);"
+    style="margin-bottom:1.5rem;padding:1.4rem;border-radius:12px;border:1px solid var(--border);background:var(--bg-panel);"
   >
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
       <div>
@@ -274,7 +303,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     </div>
 
     <!-- Verbindliche Rangfolge -->
-    <div style="padding:0.75rem 1rem;border-radius:8px;background:rgba(15,23,42,0.4);border:1px solid rgba(148,163,184,0.18);margin-bottom:1.2rem;font-size:0.83rem;">
+    <div style="padding:0.75rem 1rem;border-radius:8px;background:var(--bg-panel);border:1px solid var(--border);margin-bottom:1.2rem;font-size:0.83rem;">
       <strong>Verbindliche Dokumentations-Rangfolge bei Abweichungen:</strong><br/>
       1. Jüngere Nutzerentscheidung &rarr; 2. Aktueller Umbauplan &rarr; 3. Moduldoku (Manifest <code>ellmos.module.v2</code>) &rarr; 4. Kerndoku des installierten Kerns (<code>docs/CORE.md</code> / <code>SKILL.md</code>).
     </div>
@@ -282,42 +311,42 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <!-- Themen-Katalog -->
     <h3 style="font-size:1.05rem;margin:1.2rem 0 0.6rem 0;color:var(--text);">Themen-Katalog der Dokumentation</h3>
     <div class="doc-topic-catalog" data-topic-catalog="true" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.85rem;margin-bottom:1.4rem;">
-      <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
+      <article style="padding:0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);">
         <strong style="color:var(--text);font-size:0.92rem;"><Icon name="building-bank" size={15} /> Kern &amp; Architektur (<code>core</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Systemarchitektur, Sicherheit, Governance-Policies (P-001 bis P-007), Agenten-Protokolle, Rollen und Lebenszyklus. Einstieg: <code>docs/CORE.md</code>.
         </p>
       </article>
 
-      <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
+      <article style="padding:0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);">
         <strong style="color:var(--text);font-size:0.92rem;"><Icon name="package" size={15} /> Fachmodule (<code>modules</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Spezialisierte Fachdomänen: Steuer, Förderplaner (ICF), Media Studio, Anonymizer, Clip Storyboard Director und Doc-Services.
         </p>
       </article>
 
-      <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
+      <article style="padding:0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);">
         <strong style="color:var(--text);font-size:0.92rem;"><Icon name="compass" size={15} /> Fähigkeiten &amp; Skills (<code>skills</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Skill-Bibliothek, SKILL.md-Konventionen, Werkzeug-Bindungen, Prompt-Injektionen und Skill-Gärtner-Destillation.
         </p>
       </article>
 
-      <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
+      <article style="padding:0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);">
         <strong style="color:var(--text);font-size:0.92rem;"><Icon name="plug" size={15} /> Schnittstellen &amp; MCP (<code>mcp</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Meta-Server <code>ellmos-controlcenter-mcp</code>, FileCommander, CodeCommander, ServerCommander und Homebase-Verbindungen.
         </p>
       </article>
 
-      <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
+      <article style="padding:0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);">
         <strong style="color:var(--text);font-size:0.92rem;"><Icon name="ruler-2" size={15} /> Schnittstellenverträge (<code>api</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           REST-API-Endpunkte, Event-Streams, JSON-Schemas (<code>ellmos.*</code>), CAS-Versionierung und Fehlerklassifikation.
         </p>
       </article>
 
-      <article style="padding:0.9rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);background:rgba(15,23,42,0.35);">
+      <article style="padding:0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);">
         <strong style="color:var(--text);font-size:0.92rem;"><Icon name="tool" size={15} /> Betrieb &amp; Wartung (<code>operations</code>)</strong>
         <p style="margin:0.35rem 0 0;font-size:0.81rem;color:var(--text-muted);">
           Installation, Komponenten-Updates, Daemon-Verwaltung, Log-Audit und Integritätsprüfungen (<code>/maintenance</code>).
@@ -332,9 +361,9 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     </p>
 
     <div class="doc-language-parity" data-language-parity="true" style="overflow-x:auto;">
-      <table style="width:100%;border-collapse:collapse;font-size:0.83rem;border:1px solid rgba(148,163,184,0.22);border-radius:8px;overflow:hidden;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.83rem;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
         <thead>
-          <tr style="background:rgba(15,23,42,0.8);text-align:left;border-bottom:1px solid rgba(148,163,184,0.22);">
+          <tr style="background:var(--bg-panel);text-align:left;border-bottom:1px solid var(--border);">
             <th style="padding:0.6rem 0.85rem;color:var(--text);">Sprachcode</th>
             <th style="padding:0.6rem 0.85rem;color:var(--text);">Sprache</th>
             <th style="padding:0.6rem 0.85rem;color:var(--text);">Status</th>
@@ -343,42 +372,42 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           </tr>
         </thead>
         <tbody>
-          <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.3);">
+          <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
             <td style="padding:0.55rem 0.85rem;"><code>de</code></td>
             <td style="padding:0.55rem 0.85rem;">Deutsch (Standardsprache)</td>
             <td style="padding:0.55rem 0.85rem;"><span class="badge" style="background:rgba(16,185,129,0.2);color:var(--text);">100% Kanonisch</span></td>
             <td style="padding:0.55rem 0.85rem;"><code>README.md</code>, <code>SKILL.md</code></td>
             <td style="padding:0.55rem 0.85rem;">doc-keeper Referenzstand</td>
           </tr>
-          <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.15);">
+          <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
             <td style="padding:0.55rem 0.85rem;"><code>en</code></td>
             <td style="padding:0.55rem 0.85rem;">English</td>
             <td style="padding:0.55rem 0.85rem;"><span class="badge" style="background:rgba(16,185,129,0.2);color:var(--text);">Vollständig</span></td>
             <td style="padding:0.55rem 0.85rem;"><code>README.en.md</code>, <code>SKILL.en.md</code></td>
             <td style="padding:0.55rem 0.85rem;">Paritätsprüfung (0 Drift)</td>
           </tr>
-          <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.3);">
+          <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
             <td style="padding:0.55rem 0.85rem;"><code>es</code></td>
             <td style="padding:0.55rem 0.85rem;">Español</td>
             <td style="padding:0.55rem 0.85rem;"><span class="badge" style="background:rgba(16,185,129,0.2);color:var(--text);">Parität aktiv</span></td>
             <td style="padding:0.55rem 0.85rem;"><code>README.es.md</code>, <code>SKILL.es.md</code></td>
             <td style="padding:0.55rem 0.85rem;">help_projection Sync</td>
           </tr>
-          <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.15);">
+          <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
             <td style="padding:0.55rem 0.85rem;"><code>ja</code></td>
             <td style="padding:0.55rem 0.85rem;">日本語</td>
             <td style="padding:0.55rem 0.85rem;"><span class="badge" style="background:rgba(16,185,129,0.2);color:var(--text);">Parität aktiv</span></td>
             <td style="padding:0.55rem 0.85rem;"><code>README.ja.md</code>, <code>SKILL.ja.md</code></td>
             <td style="padding:0.55rem 0.85rem;">help_projection Sync</td>
           </tr>
-          <tr style="border-bottom:1px solid rgba(148,163,184,0.15);background:rgba(15,23,42,0.3);">
+          <tr style="border-bottom:1px solid var(--border);background:var(--bg-panel);">
             <td style="padding:0.55rem 0.85rem;"><code>ru</code></td>
             <td style="padding:0.55rem 0.85rem;">Русский</td>
             <td style="padding:0.55rem 0.85rem;"><span class="badge" style="background:rgba(16,185,129,0.2);color:var(--text);">Parität aktiv</span></td>
             <td style="padding:0.55rem 0.85rem;"><code>README.ru.md</code>, <code>SKILL.ru.md</code></td>
             <td style="padding:0.55rem 0.85rem;">help_projection Sync</td>
           </tr>
-          <tr style="background:rgba(15,23,42,0.15);">
+          <tr style="background:var(--bg-panel);">
             <td style="padding:0.55rem 0.85rem;"><code>zh</code></td>
             <td style="padding:0.55rem 0.85rem;">中文</td>
             <td style="padding:0.55rem 0.85rem;"><span class="badge" style="background:rgba(16,185,129,0.2);color:var(--text);">Parität aktiv</span></td>
@@ -393,7 +422,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <div id="help-doc-keeper-audit-card" data-schema="ellmos.doc-keeper-audit-report.v1" style="margin-top:1.4rem;padding:0.95rem;border-radius:10px;border:1px solid rgba(16,185,129,0.35);background:rgba(6,78,59,0.22);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
         <strong><Icon name="search" size={16} /> 3-Ursachen-Dokumentationsmaschine (<code>doc-keeper-machine</code> · SOLL vs. IST)</strong>
-        <span id="help-doc-audit-badge" role="status" style="font-size:0.78rem;padding:0.2rem 0.55rem;border-radius:6px;background:rgba(148,163,184,0.18);">Prüfstatus wird abgerufen …</span>
+        <span id="help-doc-audit-badge" role="status" style="font-size:0.78rem;padding:0.2rem 0.55rem;border-radius:6px;background:var(--bg-elevated);">Prüfstatus wird abgerufen …</span>
       </div>
       <p style="margin:0.35rem 0 0.5rem;font-size:0.83rem;opacity:0.9;">
         Der Bericht kann Abweichungen zwischen Hilfe, README-Dateien und <code>SKILL.md</code> und dem Code dokumentieren. Der Kurzcheck erfasst erwartete CLI-Einträge und vorhandene Sprachdateien. Der Bericht unterscheidet:
@@ -408,7 +437,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <div style="margin-top:1.2rem;">
       <h4 style="margin:0 0 0.5rem;font-size:0.95rem;color:var(--text);">Modul-Manifeste &amp; Doku-Projektion (help_projection.py)</h4>
       <div id="help-module-manifest-list" data-schema="ellmos.open-ocean.help-projection.v1" style="display:grid;gap:0.65rem;">
-        <div class="help-core-card" style="padding:0.75rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);">
+        <div class="help-core-card" style="padding:0.75rem;border-radius:8px;border:1px solid var(--border);">
           <strong>Kerndokumentation (mile201 &amp; mile200)</strong>
           <div style="font-size:0.9rem;opacity:0.85;">Einstieg: <code>docs/CORE.md</code>, <code>SKILL.md</code> &middot; Sprachen: <code>de, en, es, ja, ru, zh</code></div>
         </div>
@@ -416,13 +445,13 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     </div>
 
     <!-- Live mile201-Hilfebrowser (PB-17) -->
-    <div id="help-live-topics-browser" style="margin-top:1.4rem;padding:1.1rem;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:rgba(15,23,42,0.55);">
+    <div id="help-live-topics-browser" style="margin-top:1.4rem;padding:1.1rem;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:var(--bg-panel);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.65rem;">
         <div>
           <strong style="font-size:1rem;"><Icon name="books" size={16} /> mile201-Hilfebrowser (Live-Hilfetexte)</strong>
           <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--text-muted);">Durchsuche die lokalen mile201-Hilfetexte (<code>system/docs/help/*.txt</code>) direkt nach Thema und Sprache.</p>
         </div>
-        <span id="help-topic-status" role="status" style="font-size:0.78rem;padding:0.2rem 0.55rem;border-radius:6px;background:rgba(148,163,184,0.18);">Lade Themen …</span>
+        <span id="help-topic-status" role="status" style="font-size:0.78rem;padding:0.2rem 0.55rem;border-radius:6px;background:var(--bg-elevated);">Lade Themen …</span>
       </div>
       <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-bottom:0.75rem;">
         <input id="help-topic-search" type="search" placeholder="Thema oder Begriff suchen (z. B. memory, backup, ollama)…" style="flex:1;min-width:220px;padding:0.45rem 0.7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:0.85rem;" />
@@ -438,7 +467,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       </div>
       <div style="display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:0.85rem;align-items:start;">
         <div id="help-topic-list" style="display:flex;flex-direction:column;gap:0.35rem;max-height:360px;overflow-y:auto;padding-right:0.25rem;"></div>
-        <div id="help-topic-preview-wrap" style="padding:0.85rem;border-radius:8px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.75);min-height:180px;max-height:360px;overflow:auto;">
+        <div id="help-topic-preview-wrap" style="padding:0.85rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);min-height:180px;max-height:360px;overflow:auto;">
           <div id="help-topic-preview-title" style="font-weight:700;font-size:0.9rem;margin-bottom:0.45rem;color:var(--accent-text);">Kein Hilfethema ausgewählt</div>
           <pre id="help-topic-preview-body" style="margin:0;white-space:pre-wrap;font-size:0.8rem;line-height:1.45;color:var(--text-muted);">Wähle links ein Hilfethema aus, um den vollständigen Text anzuzeigen.</pre>
         </div>
@@ -450,8 +479,26 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     <LegacyRouteFallback route={route.path} label={route.label} reason={route.reason} nextHref={route.nextHref} nextLabel={route.nextLabel} />
   </div>
 
-  <script is:inline>
-    (function initHelpTabs() {
+  </div>
+  <script>
+    import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+
+    async function initializeHelp() {
+      const host = await getWorkspaceHost();
+      const localHelp = host === 'mile201' || host === 'signed-out';
+      document.getElementById('workspace-help').hidden = !localHelp;
+      document.getElementById('shared-help').hidden = localHelp;
+      if (!localHelp) await initializeSharedHelp();
+    }
+
+    async function initializeSharedHelp() {
+      initializeHelpTabs();
+      loadManifestHelpProjection();
+      const auditRead = loadDocumentationAudit();
+      initHelpTopicsBrowser();
+      await auditRead;
+    }
+    function initializeHelpTabs() {
       const buttons = Array.from(document.querySelectorAll('.help-tab-btn'));
       const map = {
         architecture: document.getElementById('help-panel-architecture'),
@@ -474,9 +521,9 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       });
       const requested = new URLSearchParams(window.location.search).get('tab');
       if (requested && map[requested]) selectTab(requested);
-    })();
+    }
 
-    (async function loadManifestHelpProjection() {
+    async function loadManifestHelpProjection() {
       const container = document.getElementById("help-module-manifest-list");
       if (!container) return;
       try {
@@ -490,7 +537,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
             const langs = Array.isArray(docs.languages) && docs.languages.length ? docs.languages.join(", ") : "de, en";
             const card = document.createElement("div");
             card.className = "help-module-card";
-            card.style.cssText = "padding:0.75rem;border-radius:8px;border:1px solid rgba(148,163,184,0.18);";
+            card.style.cssText = "padding:0.75rem;border-radius:8px;border:1px solid var(--border);";
             card.innerHTML = `<strong>${mod.id || mod.name || "Modul"}</strong> <span style="opacity:0.75;">v${mod.version || "0.0.0"}</span><div style="font-size:0.9rem;opacity:0.85;">Doku-Einstieg: <code>${entry}</code> &middot; Sprachen: <code>${langs}</code></div>`;
             container.appendChild(card);
           }
@@ -498,8 +545,8 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       } catch (_err) {
         // Honest readback: keep static core documentation and language parity card if live endpoints are offline.
       }
-    })();
-    (async function loadDocumentationAudit() {
+    }
+    async function loadDocumentationAudit() {
       const badge = document.getElementById("help-doc-audit-badge");
       const findings = document.getElementById("help-doc-audit-findings");
       if (!badge || !findings) return;
@@ -527,7 +574,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
         for (const finding of audit.findings) {
           if (typeof finding?.claim_statement !== "string") continue;
           const row = document.createElement("div");
-          row.style.cssText = "padding:0.45rem 0.65rem;border-radius:6px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.18);";
+          row.style.cssText = "padding:0.45rem 0.65rem;border-radius:6px;background:var(--bg-panel);border:1px solid var(--border);";
           const cause = document.createElement("strong");
           cause.textContent = finding.cause ?? "";
           const source = document.createElement("code");
@@ -540,11 +587,9 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       } catch (_err) {
         badge.textContent = "Prüfstatus nicht verfügbar";
       }
-    })();
-  </script>
+    }
 
-  <script is:inline>
-    (function initHelpTopicsBrowser() {
+    function initHelpTopicsBrowser() {
       const listEl = document.getElementById("help-topic-list");
       const statusEl = document.getElementById("help-topic-status");
       const searchEl = document.getElementById("help-topic-search");
@@ -594,7 +639,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
           for (const item of items) {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.style.cssText = "text-align:left;padding:0.45rem 0.65rem;border-radius:7px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.55);color:var(--text);cursor:pointer;font-size:0.82rem;";
+            btn.style.cssText = "text-align:left;padding:0.45rem 0.65rem;border-radius:7px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text);cursor:pointer;font-size:0.82rem;";
             const strong = document.createElement("strong");
             strong.textContent = String(item.topic || "");
             const meta = document.createElement("div");
@@ -615,6 +660,48 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
         if (ev.key === "Enter") { ev.preventDefault(); loadHelpTopics(); }
       });
       loadHelpTopics();
-    })();
+    }
+
+    initializeHelp();
   </script>
 </BachLayout>
+
+<style>
+  .workspace-guide {
+    max-width: 68ch;
+  }
+  #workspace-help-title {
+    margin-bottom: 0.9rem;
+  }
+  .workspace-guide dl {
+    margin: 0;
+    border-block-start: 1px solid var(--border);
+  }
+  .workspace-guide dl div {
+    padding: 0.7rem 0;
+    border-block-end: 1px solid var(--border);
+  }
+  .workspace-guide dt {
+    font-weight: 600;
+  }
+  .workspace-guide dd {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .workspace-guide a {
+    color: var(--accent-text);
+    text-underline-offset: 0.2em;
+  }
+  .workspace-guide a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .workspace-guide kbd {
+    padding: 0 0.28rem;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    color: var(--text);
+    font-size: 0.85em;
+  }
+</style>

@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const header = readFileSync(new URL('../src/components/Header.astro', import.meta.url), 'utf8');
+const navigation = readFileSync(new URL('../src/components/WorkspaceNavigation.astro', import.meta.url), 'utf8');
+const workspace = readFileSync(new URL('../src/lib/workspace-navigation.mjs', import.meta.url), 'utf8');
 const layout = readFileSync(new URL('../src/layouts/BachLayout.astro', import.meta.url), 'utf8');
 const settings = readFileSync(new URL('../src/pages/settings.astro', import.meta.url), 'utf8');
 const dashboard = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
@@ -34,11 +36,12 @@ test('the shared matcher keeps exact path and exact query selections for pinned 
   }
 });
 
-test('the sidebar marks one entry per preset through the shared resolver, on the server and in the browser', () => {
-  assert.match(header, /resolveSidebarActive\(/);
-  assert.match(header, /activeIds\[presetId\] === item\.id/);
-  assert.match(header, /document\.addEventListener\('bach:nav-refresh', refreshActiveNavigation\)/);
-  assert.doesNotMatch(header, /matchesCurrentNavigationRoute|matchesNavigationHref/);
+test('the sidebar shares its active-link model between static rendering and browser navigation', () => {
+  assert.match(navigation, /activeWorkspaceLink\(/);
+  assert.match(workspace, /workspacePreset\(config, presetId, document\.documentElement\.dataset\.workspaceHost\)/);
+  assert.match(workspace, /activeWorkspaceLink\(preset, config, pins, location\.pathname, location\.search\)/);
+  assert.match(workspace, /window\.addEventListener\('popstate', refreshActiveNavigation\)/);
+  assert.match(workspace, /document\.addEventListener\('bach:nav-refresh', refreshActiveNavigation\)/);
   const items = [{id: 'tasks', href: '/tasks'}, {id: 'assigned', href: '/tasks?assigned_to=user'}];
   assert.equal(resolveActiveItem(items, '/tasks', '?assigned_to=user'), 'assigned');
   assert.equal(resolveActiveItem(items, '/tasks', '?create=1'), 'tasks');
@@ -61,10 +64,10 @@ test('both approved navigation presets expose their complete templates', () => {
     ...preset.sections.flatMap((section) => flattenLinks(section.items)),
   ]);
   assert.ok(configuredLinks.length >= 50);
-  assert.match(header, /item\.children\.map\(\(child: any\)/);
-  assert.doesNotMatch(header, /children\.filter\(/);
-  assert.match(header, /data-nav-link/);
-  assert.match(header, /id="domain-pins-menu"/);
+  assert.match(navigation, /item\.children\.map\(\(child\)/);
+  assert.doesNotMatch(navigation, /children\.filter\(/);
+  assert.match(navigation, /data-nav-link/);
+  assert.match(navigation, /id="domain-pins-menu"/);
   assert.match(header, /initializeDomainMenu\(\)/);
   assert.match(header, /window\.bachUiPreset/);
   assert.match(header, /localStorage\.getItem\(uiPresetKey\)/);
@@ -84,8 +87,8 @@ test('mobile navigation exposes keyboard controls and returns focus when dismiss
   assert.match(header, /trapMobileNavigationTab\(event\)/);
   assert.match(header, /id="sidebar-close"/);
   assert.match(header, /sidebar-backdrop/);
-  assert.match(header, /<summary class="sidebar-group-title">/);
-  assert.match(header, /aria-current=\{isActive\(presetId, child\) \? "page" : undefined\}/);
+  assert.match(navigation, /<summary class="sidebar-group-title">/);
+  assert.match(navigation, /aria-current=\{presetId === defaultPreset && activeId === child\.id \? "page" : undefined\}/);
 });
 
 test('mobile drawer makes background controls inert and restores them on close', () => {
@@ -149,6 +152,7 @@ test('mobile drawer traps Tab and Shift+Tab and keeps its close control reachabl
     closest() { return null; },
     focus() { document.activeElement = this; },
     matches() { return false; },
+    getClientRects() { return [{}]; },
   });
   const sidebarClose = makeFocusElement();
   const firstLink = makeFocusElement();

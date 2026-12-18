@@ -1,366 +1,326 @@
 ---
-// index.astro - Das moderne, modulare BACH Dashboard
 import BachLayout from "../layouts/BachLayout.astro";
 import Icon from "../components/Icon.astro";
-import portraitAtlas from '../assets/agent-portraits.png';
-import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
+import portraitAtlas from "../assets/agent-portraits.png";
+import { TICKET_SYMBOL_URLS } from "../lib/ticket-symbol-assets.mjs";
+import "../styles/workspace-start.css";
 ---
 
-<BachLayout title="Dashboard" currentPath="/">
-  <!-- Top Welcome & Cluster Banner -->
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
-    <div>
-      <h1 style="font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.25rem;">
-        Willkommen in der <span style="color:var(--accent-text);" data-gui-brand-product>mile201</span>
-      </h1>
-      <p style="color:var(--text-muted);font-size:0.875rem;">
-        Zentrale Multi-Agenten-Workstation • Systemstatus unter Einstellungen
+<BachLayout title="Start" currentPath="/">
+  <div class="workspace-start">
+    <header class="workspace-start-intro">
+      <h1>Was möchtest du erledigen?</h1>
+      <div class="workspace-start-actions">
+        <a href="/chat" class="btn workspace-start-chat">
+          <Icon name="message-circle" /> Chat öffnen
+        </a>
+        <a href="/tasks?new=1" class="btn workspace-start-new-task">
+          <Icon name="plus" /> Neue Aufgabe
+        </a>
+      </div>
+    </header>
+
+    <section class="workspace-start-section" aria-labelledby="workspace-tasks-title">
+      <div class="workspace-start-section-header">
+        <div class="workspace-start-heading">
+          <h2 id="workspace-tasks-title"><Icon name="checklist" size={20} /> Aktuelle Aufgaben</h2>
+          <p id="workspace-task-total-label" class="workspace-start-total" hidden><span id="stat-tasks"></span> offen</p>
+        </div>
+        <div class="workspace-start-section-actions">
+          <button type="button" class="workspace-start-action" id="tasks-retry" aria-disabled="true" hidden>
+            <Icon name="refresh" /> <span>Aktualisieren</span>
+          </button>
+          <a href="/tasks" class="workspace-start-action">Alle Aufgaben <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+
+      <p class="workspace-start-state" id="workspace-task-status" role="status">
+        <Icon name="clock" /> <span>Aufgaben werden geladen …</span>
       </p>
-    </div>
+      <div id="tasks-container" aria-busy="true">
+        <div id="workspace-task-columns" class="workspace-task-columns" aria-hidden="true" hidden>
+          <span>Aufgabe</span><span>Zuständig</span><span>Priorität</span><span></span>
+        </div>
+        <ul id="workspace-task-list" class="workspace-task-list" aria-label="Aktuelle Aufgaben"></ul>
+      </div>
+    </section>
 
-  </div>
+    <section class="workspace-start-section dashboard-agent-overview" id="workspace-agent-section" aria-labelledby="dashboard-agent-overview-title" data-portrait-atlas={portraitAtlas.src} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)}>
+      <div class="workspace-start-section-header">
+        <h2 id="dashboard-agent-overview-title" tabindex="-1"><Icon name="activity" size={20} /> Aktive Agenten</h2>
+        <a href="/agenten/running" class="workspace-start-action" id="workspace-running-link">
+          Läufe ansehen <Icon name="arrow-right" />
+        </a>
+      </div>
 
-  <!-- Primary Stat Cards Grid -->
-  <div class="grid grid-cols-3" style="margin-bottom:1.5rem;">
-    <!-- System Status -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title"><Icon name="chart-bar" size={18} /> System Status</h2>
-        <span class="badge badge-accent">API-Daten</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1rem;text-align:center;">
-        <div>
-          <span style="display:block;font-size:2rem;font-weight:800;color:var(--accent-text);" id="stat-tasks">-</span>
-          <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Offene Tasks</span>
-        </div>
-        <div>
-          <span style="display:block;font-size:2rem;font-weight:800;color:var(--accent-blue-text);" id="stat-messages">–</span>
-          <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Ungelesene</span>
-        </div>
-        <div>
-          <span style="display:block;font-size:2rem;font-weight:800;color:var(--warning-text);" id="stat-deadlines">–</span>
-          <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Fristen</span>
-        </div>
-      </div>
-    </div>
+      <p class="workspace-start-state" id="dashboard-agent-overview-summary" role="status">
+        <Icon name="clock" /> <span>Laufstatus wird geladen …</span>
+      </p>
+      <button type="button" class="workspace-start-action workspace-agent-retry" id="workspace-agent-retry" hidden>
+        <Icon name="refresh" /> Erneut laden
+      </button>
 
-    <!-- Aktive Agenten -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title"><Icon name="robot" size={18} /> Aktive Agenten</h2>
-        <a href="/agenten/running" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Verwalten →</a>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:1rem;text-align:center;">
-        <div>
-          <span style="display:block;font-size:2rem;font-weight:800;color:var(--success-text);" id="stat-agents-active">–</span>
-          <span id="stat-agents-active-label" style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Laufstatus unbekannt</span>
-        </div>
-        <div>
-          <span style="display:block;font-size:2rem;font-weight:800;color:var(--accent-blue-text);" id="stat-agents-total">–</span>
-          <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Vorlagen</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Cluster & Daemons -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title"><Icon name="bolt" size={18} /> Dienste & Daemons</h2>
-        <span class="badge" id="stat-overall-status">Status unbekannt</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
-        <div style="display:flex;justify-content:space-between;padding:0.25rem 0;border-bottom:1px solid rgba(255,255,255,0.04);">
-          <span style="color:var(--text-muted);">mile201 GUI Server:</span>
-          <span style="color:var(--text-muted);font-weight:600;">Diese Oberfläche geladen</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:0.25rem 0;border-bottom:1px solid rgba(255,255,255,0.04);">
-          <span style="color:var(--text-muted);">Chat Tray & Bridge:</span>
-          <span style="color:var(--text-muted);font-weight:600;">Status unbekannt</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:0.25rem 0;">
-          <span style="color:var(--text-muted);">Ollama Worker Node:</span>
-          <span style="color:var(--text-muted);font-weight:600;">Status unbekannt</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <section class="card dashboard-agent-overview" aria-labelledby="dashboard-agent-overview-title" data-portrait-atlas={portraitAtlas.src} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)}>
-    <div class="card-header">
-      <div>
-        <h2 id="dashboard-agent-overview-title" class="card-title"><Icon name="activity" size={18} /> Aktuelle Running-Läufe (Kompaktansicht)</h2>
-        <p id="dashboard-agent-overview-summary" role="status" aria-live="polite" style="margin:.35rem 0 0;color:var(--text-muted);font-size:.8rem;">Laufstatus unbekannt · Daten werden geprüft.</p>
-      </div>
-      <a href="/agenten/running" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Deine Agenten · Running →</a>
-    </div>
-    <div class="agent-overview-controls" aria-label="Running-Läufe filtern und sortieren">
-      <label class="agent-overview-search">Suchen<input id="dashboard-agent-overview-query" data-agent-overview-control="query" type="search" maxlength="120" placeholder="Name, Anbieter oder Modell" /></label>
-      <label>Zugang<select id="dashboard-agent-overview-access" data-agent-overview-control="access"><option value="all">Alle Zugänge</option><option value="local">Lokal</option><option value="cloud">Cloud / API</option><option value="prompt">Prompt / CLI</option><option value="unknown">Unbekannt</option></select></label>
-      <label>Funktion<select id="dashboard-agent-overview-function" data-agent-overview-control="function"><option value="all">Alle Funktionen</option></select></label>
-      <label>Tatsächliche Startart<select id="dashboard-agent-overview-start" data-agent-overview-control="start"><option value="all">Alle Startarten</option><option value="unknown">Unbekannt</option></select></label>
-      <label>Sortierung<select id="dashboard-agent-overview-sort" data-agent-overview-control="sort"><option value="status" selected>Status</option><option value="name">Name</option><option value="access">Zugang</option><option value="function">Funktion</option><option value="start">Startart</option></select></label>
-      <label>Gruppierung<select id="dashboard-agent-overview-group" data-agent-overview-control="group"><option value="none">Aus</option><option value="status">Status</option><option value="access">Zugang</option><option value="function">Funktion</option><option value="start">Startart</option></select></label>
-      <label>Darstellung<select id="dashboard-agent-overview-view" data-agent-overview-control="view"><option value="list" selected>Kompakte Liste</option><option value="cards">Karten</option></select></label>
-    </div>
-    <div id="dashboard-running-agents" class="agent-overview-container dashboard-running-agents agent-overview-list" data-agent-overview-lane="running" aria-live="polite">
-      <p class="dashboard-agent-overview-note">Laufstatus unbekannt · Daten werden geprüft.</p>
-    </div>
-  </section>
-
-  <!-- Main Content Split: Recent Tasks & Deadlines / Systems -->
-  <div class="grid grid-cols-2">
-    <!-- Aktuelle Tasks -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title"><Icon name="checklist" size={18} /> Aktuelle Tasks</h2>
-        <a href="/tasks" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">Alle anzeigen →</a>
-      </div>
-      <div id="tasks-container" style="display:flex;flex-direction:column;gap:0.75rem;">
-        <p style="color:var(--text-muted);text-align:center;padding:2rem;">Lade Tasks vom Backend...</p>
-      </div>
-    </div>
-
-    <!-- Governance & Active Locks Snapshot -->
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title"><Icon name="shield" size={18} /> Governance & Lock-Status</h2>
-        <a href="/governance" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;">CONTROL Room →</a>
-      </div>
-      <div id="governance-container" style="display:flex;flex-direction:column;gap:0.75rem;">
-        <div style="padding:0.75rem;background:var(--bg-card);border-radius:var(--radius-sm);border-left:3px solid var(--success);">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="color:var(--text);font-size:0.875rem;">Policy P-001 (Fail-Closed)</strong>
-            <span class="badge">Nicht geprüft</span>
+      <div id="workspace-agent-controls" class="workspace-agent-controls" hidden>
+        <label class="workspace-agent-search">
+          <span class="workspace-start-visually-hidden">Agenten suchen</span>
+          <Icon name="search" />
+          <input id="dashboard-agent-overview-query" data-agent-overview-control="query" type="search" maxlength="120" placeholder="Name, Anbieter oder Modell" />
+        </label>
+        <details class="workspace-agent-filter">
+          <summary><Icon name="settings" /> Filter und Ansicht <Icon name="chevron-right" size={14} /></summary>
+          <div class="workspace-agent-filter-settings">
+            <label>Zugang<select id="dashboard-agent-overview-access" data-agent-overview-control="access"><option value="all">Alle Zugänge</option><option value="local">Lokal</option><option value="cloud">Cloud / API</option><option value="prompt">Prompt / CLI</option><option value="unknown">Unbekannt</option></select></label>
+            <label>Funktion<select id="dashboard-agent-overview-function" data-agent-overview-control="function"><option value="all">Alle Funktionen</option></select></label>
+            <label>Tatsächliche Startart<select id="dashboard-agent-overview-start" data-agent-overview-control="start"><option value="all">Alle Startarten</option><option value="unknown">Unbekannt</option></select></label>
+            <label>Sortierung<select id="dashboard-agent-overview-sort" data-agent-overview-control="sort"><option value="status" selected>Status</option><option value="name">Name</option><option value="access">Zugang</option><option value="function">Funktion</option><option value="start">Startart</option></select></label>
+            <label>Gruppierung<select id="dashboard-agent-overview-group" data-agent-overview-control="group"><option value="none">Aus</option><option value="status">Status</option><option value="access">Zugang</option><option value="function">Funktion</option><option value="start">Startart</option></select></label>
+            <label>Darstellung<select id="dashboard-agent-overview-view" data-agent-overview-control="view"><option value="list" selected>Kompakte Liste</option><option value="cards">Karten</option></select></label>
           </div>
-          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.25rem;">
-            Kein unautorisierter Git-Push; absolute Sicherheit auf gesperrten Pfaden.
-          </p>
-        </div>
-
-        <div style="padding:0.75rem;background:var(--bg-card);border-radius:var(--radius-sm);border-left:3px solid var(--accent-blue);">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="color:var(--text);font-size:0.875rem;">Policy P-007 (Proof-Note Freigabe)</strong>
-            <span class="badge">Nicht geprüft</span>
-          </div>
-          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.25rem;">
-            Forschungs-Freigaben gemaess 4-Kriterien-Gate abgesichert.
-          </p>
-        </div>
-
-        <div style="padding:0.75rem;background:var(--bg-card);border-radius:var(--radius-sm);border-left:3px solid var(--success);">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="color:var(--text);font-size:0.875rem;">Lock-Master Haltefristen</strong>
-            <span class="badge">Status unbekannt</span>
-          </div>
-          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.25rem;">
-            Sperren vor jeder Aktion über den autoritativen Lock-Check prüfen.
-          </p>
-        </div>
+        </details>
       </div>
-    </div>
+      <div id="dashboard-running-agents" class="dashboard-running-agents agent-overview-list" data-agent-overview-lane="running"></div>
+    </section>
+    <p id="workspace-agent-unavailable" class="workspace-agent-unavailable" hidden>
+      <Icon name="robot" /> <a href="/agenten/running">Agentenplätze ansehen</a>
+      <span>Der aktuelle Laufstatus ist hier nicht verfügbar.</span>
+    </p>
   </div>
 </BachLayout>
 
-<style is:global>
-  .dashboard-agent-overview {margin-bottom:1.5rem}
-  .dashboard-agent-overview .agent-overview-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.65rem;margin:.75rem 0 1rem}
-  .dashboard-agent-overview .agent-overview-controls label {display:flex;flex-direction:column;gap:.25rem;color:var(--text-muted);font-size:.75rem}
-  .dashboard-agent-overview .agent-overview-controls input,.dashboard-agent-overview .agent-overview-controls select {min-width:0;width:100%;padding:.45rem .55rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text);font:inherit}
-  .dashboard-agent-overview .agent-overview-controls .agent-overview-search {grid-column:span 2}
-  .dashboard-running-agents {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem}
-  .dashboard-agent-overview-card {display:flex;flex-direction:column;gap:.4rem;min-width:0}
-  .dashboard-agent-overview-card h3 {margin:0;font-size:1rem;overflow-wrap:anywhere}
-  .dashboard-agent-overview-card p {margin:0;color:var(--text-muted);font-size:.8rem;overflow-wrap:anywhere}
-  .dashboard-agent-overview-note {grid-column:1/-1;color:var(--text-muted);font-size:.85rem}
-  .dashboard-running-agents.agent-overview-list {display:flex!important;flex-direction:column;gap:.4rem}
-  .dashboard-running-agents.agent-overview-list [data-agent-overview-card]:not([hidden]) {display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;padding:.4rem .65rem!important;gap:.45rem .7rem!important}
-  .agent-overview-runtime-content {display:flex;flex-direction:column;gap:.45rem;min-width:0;flex:1}
-  .agent-overview-runtime-identity {display:flex;align-items:center;gap:.65rem;min-width:0;flex-wrap:wrap}
-  .agent-overview-runtime-avatar {width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
-  span.agent-overview-runtime-avatar {display:inline-block;width:44px;height:44px;background-size:cover;background-position:center;flex:none}
-  .agent-overview-runtime-symbol {width:22px;height:22px;object-fit:contain;flex:none}
-  .agent-overview-runtime-title {margin:0!important;font-size:1rem!important;overflow-wrap:anywhere}
-  .agent-overview-runtime-status {white-space:nowrap}
-  .agent-overview-runtime-meta {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.25rem .75rem;min-width:0}
-  .agent-overview-runtime-meta-item {margin:0;color:var(--text-muted);font-size:.78rem;overflow-wrap:anywhere}
-  .dashboard-running-agents.agent-overview-list .agent-overview-runtime-content {display:flex;flex-direction:row;align-items:center;flex:1 1 12rem}
-  .dashboard-running-agents.agent-overview-list .agent-overview-runtime-avatar,
-  .dashboard-running-agents.agent-overview-list .agent-overview-runtime-symbol,
-  .dashboard-running-agents.agent-overview-list .agent-overview-runtime-meta {display:none!important}
-  .dashboard-running-agents.agent-overview-list .agent-overview-runtime-identity {flex:1;flex-wrap:nowrap;gap:.5rem}
-  .dashboard-running-agents.agent-overview-list .agent-overview-runtime-title {min-width:5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88rem!important}
-  .dashboard-running-agents.agent-overview-list .agent-overview-runtime-status {font-size:.68rem;padding:.15rem .35rem}
-  .dashboard-running-agents.agent-overview-list .agent-overview-actions {display:flex;align-items:center;gap:.3rem;margin:0!important;padding:0!important;border:0!important}
-  .dashboard-running-agents.agent-overview-list .agent-overview-actions .btn {padding:.25rem .4rem;font-size:.7rem}
-  .agent-overview-group-heading {grid-column:1/-1;margin:.6rem 0 0;padding:.4rem 0;border-bottom:1px solid var(--border);color:var(--text-muted);font-size:.86rem}
-  [data-agent-overview-card][hidden] {display:none!important}
-  @media(max-width:680px){.dashboard-agent-overview .agent-overview-controls .agent-overview-search{grid-column:span 1}}
-</style>
-
 <script>
-  import { loadTaskSummary, taskPresentation, escapeHtml } from "../lib/task-summary.js";
+  import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
+  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+  import { createIconElement } from "../lib/icons.mjs";
   import "../lib/agent-avatar-browser.mjs";
   import "../lib/ticket-symbol.mjs";
   import * as AgentOverview from "../lib/agent-overview.mjs";
 
-  let dashboardOverviewSummaryState = {available:false, uncertain:false};
-  function updateDashboardOverviewSummary(projection) {
-    const summary = document.getElementById('dashboard-agent-overview-summary');
-    if (!summary || !dashboardOverviewSummaryState.available) return;
-    const uncertainty = dashboardOverviewSummaryState.uncertain ? ' · weitere Laufzustände unbekannt' : '';
-    summary.textContent = `${projection.visible} von ${projection.total} bestätigten aktiven Läufen sichtbar${uncertainty} · tatsächliche Startart unbekannt.`;
+  const taskStatus = document.getElementById("workspace-task-status");
+  const taskTotal = document.getElementById("stat-tasks");
+  const taskTotalLabel = document.getElementById("workspace-task-total-label");
+  const taskContainer = document.getElementById("tasks-container");
+  const taskColumns = document.getElementById("workspace-task-columns");
+  const taskList = document.getElementById("workspace-task-list");
+  const taskRetry = document.querySelector<HTMLButtonElement>("#tasks-retry");
+  const taskRetryLabel = taskRetry?.querySelector("span");
+  let taskRequestPending = false;
+
+  function setStatus(element: HTMLElement | null, icon: string, message: string, tone = "") {
+    if (!element) return;
+    element.hidden = !message;
+    element.classList.remove("workspace-start-visually-hidden");
+    element.dataset.tone = tone;
+    const label = document.createElement("span");
+    label.textContent = message;
+    const graphic = createIconElement(document, icon);
+    element.replaceChildren(...(graphic ? [graphic, label] : [label]));
+  }
+
+  function labeledIcon(name: string, label: string, className: string) {
+    const element = document.createElement("span");
+    element.className = className;
+    const icon = createIconElement(document, name, { size: 14 });
+    if (icon) element.append(icon);
+    element.append(label);
+    return element;
+  }
+
+  function renderTask(task: Parameters<typeof taskPresentation>[0]) {
+    const { assignee, highPriority, priority, status } = taskPresentation(task);
+    const item = document.createElement("li");
+    const link = taskDetailsHref(task.id);
+    const anchor = document.createElement("a");
+    const row = link ? anchor : document.createElement("div");
+    if (link) anchor.href = link;
+    row.className = "workspace-task-row";
+
+    const main = document.createElement("span");
+    main.className = "workspace-task-main";
+    const title = document.createElement("strong");
+    title.textContent = task.title || task.name || "Unbenannte Aufgabe";
+    main.append(title, labeledIcon(status === "In Arbeit" ? "activity" : "clock", status, "workspace-task-status"));
+
+    const owner = document.createElement("span");
+    owner.className = "workspace-task-owner";
+    const ownerLabel = document.createElement("span");
+    ownerLabel.className = "workspace-task-owner-label";
+    ownerLabel.textContent = "Zuständig";
+    owner.append(ownerLabel, assignee);
+
+    const priorityText = "Priorität " + priority.toLowerCase();
+    const priorityLabel = "workspace-task-priority" + (highPriority ? " is-high" : "");
+    const priorityNode = highPriority
+      ? labeledIcon("alert-circle", priorityText, priorityLabel)
+      : labeledIcon("", priorityText, priorityLabel);
+    const arrow = link ? createIconElement(document, "chevron-right", { size: 16 }) : null;
+    arrow?.setAttribute("class", "workspace-task-arrow");
+    row.append(main, owner, priorityNode);
+    if (arrow) row.append(arrow);
+    item.append(row);
+    return item;
+  }
+
+  async function loadDashboardTasks() {
+    if (!taskContainer || !taskList || !taskTotal || !taskTotalLabel || !taskRetry || !taskRetryLabel ||
+        !taskColumns || taskRequestPending) return;
+
+    taskRequestPending = true;
+    taskRetry.setAttribute("aria-disabled", "true");
+    taskContainer.setAttribute("aria-busy", "true");
+    setStatus(taskStatus, "clock", "Aufgaben werden geladen …");
+    try {
+      const host = await getWorkspaceHost();
+      if (host === "signed-out") {
+        taskList.replaceChildren();
+        taskColumns.hidden = true;
+        taskTotalLabel.hidden = true;
+        taskRetry.hidden = true;
+        setStatus(taskStatus, "lock", "Melde dieses Gerät an, um Aufgaben zu sehen.");
+        return;
+      }
+
+      taskRetry.hidden = false;
+      const { tasks, total } = await loadTaskSummary(undefined, host);
+      taskList.replaceChildren(...tasks.map(renderTask));
+      taskColumns.hidden = tasks.length === 0;
+      taskTotal.textContent = total === null ? "" : String(total);
+      taskTotalLabel.hidden = total === null;
+      taskRetryLabel.textContent = "Aktualisieren";
+      if (tasks.length) {
+        setStatus(taskStatus, "", tasks.length === 1 ? "Eine Aufgabe geladen." : tasks.length + " Aufgaben geladen.");
+        taskStatus?.classList.add("workspace-start-visually-hidden");
+      } else {
+        const message = total && total > 0
+          ? "Die Liste enthält derzeit keine Aufgaben. Aktualisiere sie erneut."
+          : "Keine offenen Aufgaben vorhanden.";
+        setStatus(taskStatus, "checklist", message);
+      }
+    } catch {
+      taskList.replaceChildren();
+      taskColumns.hidden = true;
+      taskTotalLabel.hidden = true;
+      taskRetry.hidden = false;
+      taskRetryLabel.textContent = "Erneut laden";
+      setStatus(taskStatus, "alert-circle", "Aufgaben konnten nicht geladen werden.", "warning");
+    } finally {
+      taskRequestPending = false;
+      taskRetry.removeAttribute("aria-disabled");
+      taskContainer.setAttribute("aria-busy", "false");
+    }
+  }
+
+  const agentStatus = document.getElementById("dashboard-agent-overview-summary");
+  const agentContainer = document.getElementById("dashboard-running-agents");
+  const agentControls = document.getElementById("workspace-agent-controls");
+  const agentRetry = document.querySelector<HTMLButtonElement>("#workspace-agent-retry");
+  const agentOverviewTitle = document.getElementById("dashboard-agent-overview-title");
+  const agentSection = document.getElementById("workspace-agent-section");
+  const agentUnavailable = document.getElementById("workspace-agent-unavailable");
+  let confirmedActivity: { complete: boolean } | null = null;
+  let agentRequestPending = false;
+
+  function updateDashboardOverviewSummary(projection: { total: number; visible: number }) {
+    if (!confirmedActivity) return;
+    const { total, visible } = projection;
+    if (!total) {
+      if (confirmedActivity.complete) {
+        setStatus(agentStatus, "activity", "Derzeit sind keine Agenten aktiv.");
+      } else {
+        setStatus(agentStatus, "alert-circle", "Einige Laufzustände sind unbekannt.", "warning");
+      }
+      return;
+    }
+
+    const count = total === 1 ? "1 bestätigter Lauf" : total + " bestätigte Läufe";
+    const visibleLabel = visible === total ? count + "." : visible + " von " + total + " bestätigten Läufen sichtbar.";
+    const incompleteLabel = confirmedActivity.complete ? "" : " Weitere Laufzustände sind unbekannt.";
+    setStatus(agentStatus, confirmedActivity.complete ? "activity" : "alert-circle",
+      visibleLabel + incompleteLabel, confirmedActivity.complete ? "" : "warning");
   }
 
   const dashboardOverviewController = AgentOverview.createAgentOverviewController(document, {onRefresh:updateDashboardOverviewSummary});
   dashboardOverviewController.bind();
 
-  function dashboardAgentCard(agent, source) {
-    const card = document.createElement('article');
-    card.className = 'card dashboard-agent-overview-card';
-    const overview = document.querySelector('.dashboard-agent-overview');
-    const avatar = window.BachAvatars?.createAvatar(document, agent.avatar, agent, overview?.dataset.portraitAtlas, 'agent-overview-runtime-avatar');
-    const symbolUrls = JSON.parse(overview?.dataset.ticketSymbols || '{}');
-    const symbol = source === 'core' ? window.BachSymbols?.createSymbol(document, agent.symbol, symbolUrls) : null;
-    card.append(AgentOverview.createAgentOverviewContent(document, agent, {
-      source, statusLabel:'Running · bestätigt', avatarNode:avatar, symbolNode:symbol,
-    }));
-    const actions = document.createElement('div');
-    actions.className = 'agent-overview-actions';
-    const open = document.createElement('a');
-    open.href = '/agenten/running';
-    open.className = 'btn btn-sm';
-    open.textContent = 'Aktionen in Deine Agenten';
-    actions.append(open);
-    card.append(actions);
+  const overview = document.querySelector<HTMLElement>(".dashboard-agent-overview");
+  const symbolUrls = JSON.parse(overview?.dataset.ticketSymbols || "{}");
+
+  function dashboardAgentCard(agent: Parameters<typeof AgentOverview.createAgentOverviewContent>[1], source: string) {
+    const card = document.createElement("article");
+    card.className = "workspace-agent-card";
+    const avatar = window.BachAvatars?.createAvatar(document, agent.avatar, agent, overview?.dataset.portraitAtlas, "agent-overview-runtime-avatar");
+    const symbol = source === "core" ? window.BachSymbols?.createSymbol(document, agent.symbol, symbolUrls) : null;
+    const content = AgentOverview.createAgentOverviewContent(document, agent, {
+      source, statusLabel: "Läuft", avatarNode: avatar, symbolNode: symbol,
+    });
+    const status = content.querySelector(".agent-overview-runtime-status");
+    const activity = createIconElement(document, "activity", { size: 14 });
+    if (activity) status?.prepend(activity);
+    card.append(content);
     return card;
   }
 
   async function loadDashboardRunningOverview() {
-    const count = document.getElementById('stat-agents-active');
-    const countLabel = document.getElementById('stat-agents-active-label');
-    const summary = document.getElementById('dashboard-agent-overview-summary');
-    const container = document.getElementById('dashboard-running-agents');
-    if (!container) return;
-    dashboardOverviewSummaryState = {available:false, uncertain:false};
-    if (summary) summary.textContent = 'Laufstatus wird aktualisiert...';
-    dashboardOverviewController.beginContainer(container);
-    container.replaceChildren();
+    if (!agentContainer || !agentControls || !agentRetry || agentRequestPending) return;
+
+    agentRequestPending = true;
+    agentRetry.setAttribute("aria-disabled", "true");
+    agentContainer.setAttribute("aria-busy", "true");
+    confirmedActivity = null;
+    setStatus(agentStatus, "clock", "Laufstatus wird geladen …");
+
     try {
+      const host = await getWorkspaceHost();
+      if (host === "mile201" || host === "signed-out") {
+        dashboardOverviewController.beginContainer(agentContainer);
+        agentContainer.replaceChildren();
+        agentControls.hidden = true;
+        if (document.activeElement === agentRetry) agentOverviewTitle?.focus();
+        agentRetry.hidden = true;
+        if (agentSection) agentSection.hidden = true;
+        if (agentUnavailable) agentUnavailable.hidden = host === "signed-out";
+        return;
+      }
+
       const [workersResponse, coreResponse] = await Promise.all([
-        fetch('/api/system/workers'),
-        fetch('/api/system/core-agents'),
+        fetch("/api/system/workers"),
+        fetch("/api/system/core-agents"),
       ]);
-      if (!workersResponse.ok || !coreResponse.ok) throw new Error('Laufdaten nicht verfügbar');
+      if (!workersResponse.ok || !coreResponse.ok) throw new Error("Laufdaten nicht verfügbar");
       const [workersData, coreData] = await Promise.all([workersResponse.json(), coreResponse.json()]);
-      if (workersData?.schema !== 'bach.workers.status.v1' || workersData.availability !== 'available' || !Array.isArray(workersData.workers)
-          || coreData?.schema !== 'bach.core-system-agents.v1' || !Array.isArray(coreData.agents)) throw new Error('Laufdaten entsprechen nicht dem bekannten Vertrag');
+      if (workersData?.schema !== "bach.workers.status.v1" || workersData.availability !== "available" ||
+          !Array.isArray(workersData.workers) || coreData?.schema !== "bach.core-system-agents.v1" ||
+          !Array.isArray(coreData.agents)) throw new Error("Unbekannter Laufdatenvertrag");
 
       const activity = AgentOverview.summarizeAgentActivity(workersData, coreData);
-      if (!activity.available) throw new Error('Laufdaten entsprechen nicht dem bekannten Vertrag');
-      const uncertain = !activity.complete;
-      dashboardOverviewSummaryState = {available:true, uncertain};
-      const active = activity.active;
-      const observed = activity.complete;
-      if (count) {
-        count.textContent = observed ? String(active.length) : '–';
-        count.title = observed ? 'Anzahl vollständig bestätigter aktiver Laufzeiten' : 'Laufstatus ist nicht vollständig bestätigt';
+      if (!activity.available) throw new Error("Unbekannter Laufdatenvertrag");
+
+      dashboardOverviewController.beginContainer(agentContainer);
+      agentContainer.replaceChildren();
+      confirmedActivity = { complete: activity.complete };
+      for (const { agent, source } of activity.active) {
+        dashboardOverviewController.register(agentContainer, dashboardAgentCard(agent, source), agent, { source, lane: "running" });
       }
-      if (countLabel) countLabel.textContent = observed ? 'bestätigt aktiv' : 'Laufstatus unbekannt';
-      for (const {agent, source} of active) {
-        const card = dashboardAgentCard(agent, source);
-        dashboardOverviewController.register(container, card, agent, {source, lane:'running'});
-      }
-      if (active.length === 0) {
-        const note = document.createElement('p');
-        note.className = 'dashboard-agent-overview-note';
-        note.textContent = observed ? 'Keine bestätigten aktiven Läufe.' : 'Es liegen keine bestätigten aktiven Karten vor; weitere Laufzustände sind unbekannt.';
-        container.append(note);
-      }
+      agentControls.hidden = activity.active.length === 0;
+      if (document.activeElement === agentRetry) agentOverviewTitle?.focus();
+      agentRetry.hidden = true;
+      if (agentSection) agentSection.hidden = false;
+      if (agentUnavailable) agentUnavailable.hidden = true;
       dashboardOverviewController.refresh();
-    } catch (error) {
-      dashboardOverviewSummaryState = {available:false, uncertain:true};
-      if (count) {count.textContent = '–'; count.title = 'Laufstatus nicht verfügbar';}
-      if (countLabel) countLabel.textContent = 'Laufstatus unbekannt';
-      const note = document.createElement('p');
-      note.className = 'dashboard-agent-overview-note';
-      note.textContent = 'Laufstatus unbekannt · aktuelle Laufdaten konnten nicht bestätigt werden.';
-      container.replaceChildren(note);
-      dashboardOverviewController.refresh();
-      if (summary) summary.textContent = note.textContent;
-      console.warn('Running-Übersicht nicht verfügbar:', error);
+    } catch {
+      agentContainer.replaceChildren();
+      dashboardOverviewController.beginContainer(agentContainer);
+      agentControls.hidden = true;
+      agentRetry.hidden = false;
+      setStatus(agentStatus, "alert-circle", "Laufdaten konnten nicht geladen werden.", "warning");
+    } finally {
+      agentRequestPending = false;
+      agentRetry.removeAttribute("aria-disabled");
+      agentContainer.setAttribute("aria-busy", "false");
     }
   }
 
-  // Live Dashboard Data Fetcher
-  async function loadDashboardData() {
-    loadDashboardRunningOverview();
-    try {
-      // 1. Fetch Tasks
-      const { tasks: openTasks, total } = await loadTaskSummary();
-      const counter = document.getElementById("stat-tasks");
-      if (counter) {
-        counter.textContent = total === null ? "–" : String(total);
-        counter.title = total === null ? "Gesamtzahl nicht verfügbar" : "Offene Tasks";
-      }
-
-      // Render Recent Tasks (up to 5)
-      const container = document.getElementById("tasks-container");
-      if (!container) return;
-      if (openTasks.length === 0) {
-        container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:1.5rem;">Keine offenen Tasks vorhanden.</p>';
-      } else {
-        container.innerHTML = openTasks.slice(0, 5).map(t => {
-          const { assignee, highPriority } = taskPresentation(t);
-          const prioBadge = highPriority
-            ? '<span class="badge badge-error">Prio: Hoch</span>'
-            : '<span class="badge badge-accent">Normal</span>';
-          return `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem;background:var(--bg-card);border-radius:var(--radius-sm);border-left:3px solid var(--accent);">
-              <div>
-                <div style="font-weight:600;font-size:0.875rem;color:var(--text);">#${escapeHtml(t.id)}: ${escapeHtml(t.title || t.name || 'Unbenannt')}</div>
-                <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">
-                  Zuständig: <strong>${escapeHtml(assignee)}</strong> • Status: ${escapeHtml(t.status || 'open')}
-                </div>
-              </div>
-              <div>${prioBadge}</div>
-            </div>
-          `;
-        }).join("");
-      }
-    } catch (e) {
-      console.warn("Tasks API nicht verfügbar:", e);
-      const counter = document.getElementById("stat-tasks");
-      if (counter) {
-        counter.textContent = "!";
-        counter.title = "Tasks konnten nicht geladen werden";
-      }
-      const container = document.getElementById("tasks-container");
-      if (container) {
-        container.innerHTML = '<p role="status" style="color:var(--text-muted);text-align:center;padding:1.5rem;">Tasks konnten nicht geladen werden.</p><button type="button" class="btn btn-secondary" id="tasks-retry">Erneut laden</button>';
-        document.getElementById("tasks-retry")?.addEventListener("click", loadDashboardData);
-      }
-    }
-
-    try {
-      // 2. Fetch Blueprints & Living Agents
-      const bpRes = await fetch("/api/agent-studio/blueprints");
-      if (bpRes.ok) {
-        const bpData = await bpRes.json();
-        const blueprints = bpData.blueprints || [];
-        const counter = document.getElementById("stat-agents-total");
-        if (counter) counter.textContent = String(blueprints.length);
-      }
-
-      // Blueprint-Präsenz ist kein Nachweis eines gestarteten Workers.
-    } catch (e) {
-      console.warn("Agent Studio API Fehler:", e);
-    }
-
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", loadDashboardData, { once: true });
-  } else {
-    loadDashboardData();
-  }
+  taskRetry?.addEventListener("click", loadDashboardTasks);
+  agentRetry?.addEventListener("click", loadDashboardRunningOverview);
+  loadDashboardTasks();
+  loadDashboardRunningOverview();
 </script>

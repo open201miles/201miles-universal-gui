@@ -1,0 +1,134 @@
+---
+import Icon from "./Icon.astro";
+import "../styles/native-agent-slots.css";
+---
+
+<section class="native-agent-slots" data-native-agent-slots aria-labelledby="native-agent-slots-title" hidden>
+  <header class="native-agent-slots-intro">
+    <div>
+      <p>Hier siehst du die Agentenplätze dieses Hosts. Ob ein Agent gerade läuft, ist auf diesem Host nicht abrufbar.</p>
+    </div>
+    <div class="native-agent-slots-links">
+      <a href="/chat" class="btn"><Icon name="message-circle" /> Chat öffnen</a>
+      <a href="/modules" class="btn"><Icon name="package" /> Verfügbare Module</a>
+    </div>
+  </header>
+
+  <section class="native-agent-slots-panel" aria-labelledby="native-agent-slots-list-title">
+    <header>
+      <h2 id="native-agent-slots-list-title"><Icon name="robot" size={20} /> Agentenplätze</h2>
+      <button class="native-agent-slots-refresh" type="button" data-slots-retry aria-disabled="true">
+        <Icon name="refresh" /> <span>Aktualisieren</span>
+      </button>
+    </header>
+    <p class="native-agent-slots-status" data-slots-status role="status"><Icon name="clock" /> <span>Agentenplätze werden geladen …</span></p>
+    <div class="native-agent-slots-columns" data-slots-columns aria-hidden="true" hidden>
+      <span>Platz</span><span>Backend und Modell</span><span>Konfiguration</span>
+    </div>
+    <ul class="native-agent-slots-list" data-slots-list aria-busy="true" aria-label="Agentenplätze"></ul>
+  </section>
+</section>
+
+<script>
+  import { getWorkspaceHost, placeWorkspaceHeading } from "../lib/workspace-host.mjs";
+  import { parseNativeAgentSlots } from "../lib/native-agent-slots.mjs";
+  import { createIconElement } from "../lib/icons.mjs";
+
+  const view = document.querySelector<HTMLElement>("[data-native-agent-slots]")!;
+  const list = view.querySelector<HTMLElement>("[data-slots-list]")!;
+  const columns = view.querySelector<HTMLElement>("[data-slots-columns]")!;
+  const status = view.querySelector<HTMLElement>("[data-slots-status]")!;
+  const retry = view.querySelector<HTMLButtonElement>("[data-slots-retry]")!;
+  const retryLabel = retry.querySelector("span")!;
+  let pending = false;
+
+  function message(icon: string, text: string) {
+    const graphic = createIconElement(document, icon, { size: 16 });
+    const label = document.createElement("span");
+    label.textContent = text;
+    status.replaceChildren(...(graphic ? [graphic, label] : [label]));
+  }
+
+  function slotRow(slot: ReturnType<typeof parseNativeAgentSlots>[number]) {
+    const row = document.createElement("li");
+    const identity = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = slot.name;
+    identity.append(name);
+    if (slot.name !== slot.id) {
+      const identifier = document.createElement("code");
+      identifier.textContent = slot.id;
+      identity.append(identifier);
+    }
+
+    const binding = document.createElement("div");
+    const backend = document.createElement("span");
+    backend.textContent = slot.backend || "Backend nicht angegeben";
+    const model = document.createElement("code");
+    model.textContent = slot.model || "Modell nicht angegeben";
+    binding.append(backend, model);
+
+    const configuration = document.createElement("div");
+    const enabled = document.createElement("span");
+    const icon = createIconElement(document, slot.enabled === null ? "help-circle" : "settings", { size: 14 });
+    if (icon) enabled.append(icon);
+    enabled.append(slot.enabled === true ? "Aktiviert" : slot.enabled === false ? "Deaktiviert" : "Unbekannt");
+    const mode = document.createElement("span");
+    mode.textContent = slot.mode ? "Modus " + slot.mode : "Modus nicht angegeben";
+    configuration.append(enabled, mode);
+
+    row.append(identity, binding, configuration);
+    return row;
+  }
+
+  async function loadSlots() {
+    if (pending) return;
+    pending = true;
+    retry.setAttribute("aria-disabled", "true");
+    list.setAttribute("aria-busy", "true");
+    message("clock", "Agentenplätze werden geladen …");
+    try {
+      const response = await fetch("/api/slots", {cache: "no-store", redirect: "error"});
+      if (!response.ok) {
+        const unavailable = response.status === 404 || response.status === 501;
+        const signedOut = response.status === 401 || response.status === 403;
+        const text = signedOut ? "Für die Agentenplätze ist eine Anmeldung erforderlich."
+          : unavailable ? "Dieser Host stellt keine Agentenplätze bereit."
+          : "Agentenplätze konnten nicht geladen werden.";
+        showLoadFailure(text);
+        return;
+      }
+
+      const slots = parseNativeAgentSlots(await response.json());
+      list.replaceChildren(...slots.map(slotRow));
+      columns.hidden = slots.length === 0;
+      retryLabel.textContent = "Aktualisieren";
+      const text = slots.length === 0 ? "Dieser Host hat keine Agentenplätze gemeldet."
+        : slots.length === 1 ? "1 gemeldeter Agentenplatz" : slots.length + " gemeldete Agentenplätze";
+      message("robot", text);
+    } catch {
+      showLoadFailure("Agentenplätze konnten nicht geladen werden.");
+    } finally {
+      pending = false;
+      retry.removeAttribute("aria-disabled");
+      list.setAttribute("aria-busy", "false");
+    }
+  }
+
+  function showLoadFailure(text: string) {
+    list.replaceChildren();
+    columns.hidden = true;
+    retryLabel.textContent = "Erneut laden";
+    message("alert-circle", text);
+  }
+
+  async function openNativeAgentSlots() {
+    if (await getWorkspaceHost() !== "mile201") return;
+    placeWorkspaceHeading("native-agent-slots-title", view.querySelector(".native-agent-slots-intro > div"), "Deine Agenten");
+    view.hidden = false;
+    retry.addEventListener("click", loadSlots);
+    await loadSlots();
+  }
+
+  void openNativeAgentSlots();
+</script>

@@ -25,7 +25,15 @@ const {id = 'return-timeline', taskId = null, heading = 'Rückgaben und Abbrüch
 
 <script>
   import {mountReturnTimeline} from '../lib/task-returns.mjs';
-  for (const root of document.querySelectorAll('[data-return-timeline]')) mountReturnTimeline(root);
+  import {getWorkspaceHost} from '../lib/workspace-host.mjs';
+  async function mountReturnTimelines() {
+    if (document.querySelector('[data-shared-task-board]')) {
+      const host = await getWorkspaceHost();
+      if (host === 'mile201' || host === 'signed-out') return;
+    }
+    for (const root of document.querySelectorAll('[data-return-timeline]')) mountReturnTimeline(root);
+  }
+  void mountReturnTimelines();
 </script>
 
 <style is:global>

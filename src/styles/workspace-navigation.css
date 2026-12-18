@@ -1,0 +1,332 @@
+/* Keep the search and settings in view while the page links and domain pins scroll. */
+.app-sidebar:has(> .workspace-navigation) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0.65rem;
+}
+
+.workspace-navigation {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-height: 0;
+}
+
+.workspace-navigation-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 3px;
+}
+
+.workspace-navigation [hidden],
+.page-search [hidden] {
+    display: none !important;
+}
+
+.app-sidebar .workspace-search-trigger {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    border: 1px solid var(--shell-border);
+    border-radius: var(--radius-sm);
+    color: var(--shell-text);
+    background: var(--shell-sidebar-hover);
+    text-align: left;
+}
+
+.workspace-search-trigger kbd {
+    margin-inline-start: auto;
+    padding-inline: 0.3rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.2rem;
+    font: 0.75rem/1.5 "IBM Plex Mono", monospace;
+    white-space: nowrap;
+    color: var(--shell-text);
+}
+
+.workspace-direct,
+.workspace-more-text {
+    min-width: 0;
+}
+
+.workspace-direct:not(:empty) {
+    display: grid;
+    gap: 0.15rem;
+    margin-bottom: 0.32rem;
+}
+
+.workspace-more-summary {
+    color: var(--shell-text);
+    gap: 0.55rem;
+}
+
+.workspace-more-text {
+    display: grid;
+    flex: 1;
+    gap: 0.12rem;
+}
+
+.workspace-current {
+    color: var(--shell-accent);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.workspace-current:empty {
+    display: none;
+}
+
+.workspace-more.active:not([open]) > .workspace-more-summary {
+    background: var(--shell-sidebar-active);
+    box-shadow: inset 2px 0 var(--shell-accent);
+}
+
+.workspace-more[open] > .workspace-more-summary .workspace-current {
+    display: none;
+}
+
+.workspace-chevron {
+    margin-inline-start: auto;
+}
+
+.workspace-more[open] > .workspace-more-summary .workspace-chevron {
+    transform: rotate(180deg);
+}
+
+.workspace-more-all > .workspace-more-summary {
+    display: none;
+}
+
+.workspace-sections {
+    padding-top: 0.45rem;
+}
+
+.app-sidebar .workspace-customize {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .5rem .75rem;
+    min-height: 2.5rem;
+    border-radius: var(--radius-sm);
+    font-size: .85rem;
+    color: var(--shell-accent);
+    text-decoration: none;
+}
+.app-sidebar .workspace-customize:hover { background: var(--shell-sidebar-hover); }
+
+/* In the smaller profile these sections contain just one remaining link. */
+html[data-workspace-host="mile201"] [data-workspace-scope="compact"] .nav-section-title {
+    display: none;
+}
+html[data-workspace-host="mile201"] [data-workspace-scope="compact"] .workspace-sections {
+    margin-inline-start: .95rem;
+    padding: .2rem 0 .2rem .48rem;
+    border-inline-start: 1px solid var(--shell-border);
+    gap: .15rem;
+}
+html[data-workspace-host="mile201"] [data-workspace-scope="compact"] .nav-section {
+    margin-top: 0;
+}
+
+.workspace-settings {
+    border-top: 1px solid var(--shell-border);
+    padding-top: 0.55rem;
+}
+
+.app-sidebar .workspace-navigation :is(a, button, summary):focus-visible,
+.page-search :is(input, button, a):focus-visible {
+    outline: 2px solid var(--shell-accent);
+    outline-offset: -2px;
+}
+
+.page-search {
+    position: fixed;
+    inset: min(12dvh, 7rem) 0 auto;
+    width: min(36rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - min(12dvh, 7rem) - 0.75rem);
+    margin: 0 auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #52758f;
+    border-radius: var(--radius-md, 0.75rem);
+    background: var(--shell-sidebar);
+    color: var(--shell-text);
+    box-shadow: 0 1.25rem 3rem #04111b80;
+    color-scheme: dark;
+}
+
+.page-search::backdrop {
+    background: #04111ba8;
+}
+
+.page-search-heading,
+.page-search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding-inline: 1rem;
+}
+
+.page-search-heading {
+    justify-content: space-between;
+    padding-block: 0.65rem 0.4rem;
+}
+
+.page-search-heading h2 {
+    margin: 0;
+    color: var(--shell-text);
+    font-size: 1rem;
+}
+
+.page-search-close {
+    display: grid;
+    place-items: center;
+    min-width: 2rem;
+    min-height: 2rem;
+    border: 1px solid var(--shell-border);
+    border-radius: var(--radius-sm);
+    color: var(--shell-text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.page-search-input-row {
+    padding-bottom: 0.8rem;
+}
+
+.page-search-input-row svg {
+    flex-shrink: 0;
+    color: var(--shell-accent);
+}
+
+.page-search-input-row input[type="search"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.45rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #52758f;
+    border-radius: var(--radius-sm);
+    color: var(--shell-text);
+    background: #0c2032;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.page-search-input-row input::placeholder {
+    color: #b6cadd;
+}
+
+.page-search-results {
+    max-height: min(52dvh, 25rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.38rem 0.55rem;
+    border-top: 1px solid var(--shell-border);
+    scrollbar-width: thin;
+}
+
+.page-search-results a {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 1.1rem;
+    min-height: 2.35rem;
+    padding: 0.43rem 0.6rem;
+    border-radius: var(--radius-sm);
+    color: var(--shell-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.page-search-results a:hover,
+.page-search-results a[aria-selected="true"] {
+    background: var(--shell-sidebar-active);
+    box-shadow: inset 2px 0 var(--shell-accent);
+}
+
+.page-search-results small {
+    color: #b6cadd;
+    font-size: 0.75rem;
+}
+
+.page-search-status {
+    padding: 0.7rem 1rem 1rem;
+    margin: 0;
+    color: var(--shell-text);
+}
+
+.workspace-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    margin: -1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.workspace-preferences {
+    margin: .75rem 0;
+    padding: .7rem .85rem;
+    border-block: 1px solid var(--border);
+}
+.workspace-preferences summary { font-weight: 600; }
+.workspace-preferences p {
+    color: var(--text-muted);
+    font-size: .875rem;
+    margin: .55rem 0;
+}
+.workspace-preferences [data-shortcut-status] { color: var(--text); }
+.workspace-preferences legend { font-weight: 600; }
+.workspace-preferences fieldset { margin-block: .75rem; min-width: 0; }
+.workspace-preferences label:has(input:enabled) { cursor: pointer; }
+.workspace-preferences label:has(input:disabled) { color: var(--text-muted); }
+.workspace-preferences input { accent-color: var(--accent-blue-text); width: 1rem; height: 1rem; }
+
+.workspace-preferences summary {
+    cursor: pointer;
+}
+
+.workspace-preferences fieldset {
+    padding: 0;
+    border: 0;
+}
+
+.workspace-preferences fieldset > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.25rem 1.1rem;
+}
+
+.workspace-preferences label[hidden] {
+    display: none;
+}
+
+.workspace-preferences label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    overflow-wrap: anywhere;
+}
+
+.workspace-preferences :is(summary, button, input):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .workspace-navigation *, .page-search * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}

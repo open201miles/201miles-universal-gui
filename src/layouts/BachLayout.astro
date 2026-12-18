@@ -12,6 +12,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "../styles/main.css";
+import "../styles/workspace.css";
 
 interface Props {
   title: string;
@@ -35,20 +36,24 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
     <!-- Pre-load Theme before body render to avoid FOUC -->
     <script is:inline>
       (function() {
-        const theme = localStorage.getItem("bach-theme") || "dark";
-        if (theme !== "dark") {
-          document.documentElement.setAttribute("data-theme", theme);
+        try {
+          const theme = localStorage.getItem("bach-theme") || "dark";
+          if (theme !== "dark") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+          const preset = localStorage.getItem("bach-ui-preset");
+          if (preset === "standard" || preset === "classic" || preset === "ocean-bach-classic") {
+            document.documentElement.setAttribute("data-ui-preset", preset === "ocean-bach-classic" ? "classic" : preset);
+          }
+          const iconStyle = localStorage.getItem("bach-ui-icon-style");
+          document.documentElement.setAttribute("data-ui-icon-style", iconStyle === "emoji" ? "emoji" : "line");
+          const navScope = localStorage.getItem("bach-ui-nav-scope");
+          document.documentElement.setAttribute("data-ui-nav-scope", ["compact", "all", "custom"].includes(navScope) ? navScope : "compact");
+          const density = localStorage.getItem("bach-ui-density");
+          document.documentElement.setAttribute("data-ui-density", ["compact", "standard", "spacious"].includes(density) ? density : "standard");
+        } catch {
+          document.documentElement.dataset.uiStorage = "blocked";
         }
-        const preset = localStorage.getItem("bach-ui-preset");
-        if (preset === "standard" || preset === "classic" || preset === "ocean-bach-classic") {
-          document.documentElement.setAttribute("data-ui-preset", preset === "ocean-bach-classic" ? "classic" : preset);
-        }
-        const iconStyle = localStorage.getItem("bach-ui-icon-style");
-        document.documentElement.setAttribute("data-ui-icon-style", iconStyle === "emoji" ? "emoji" : "line");
-        const navScope = localStorage.getItem("bach-ui-nav-scope");
-        document.documentElement.setAttribute("data-ui-nav-scope", ["compact", "all", "custom"].includes(navScope) ? navScope : "compact");
-        const density = localStorage.getItem("bach-ui-density");
-        document.documentElement.setAttribute("data-ui-density", ["compact", "standard", "spacious"].includes(density) ? density : "standard");
       })();
     </script>
 
@@ -63,6 +68,7 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
     <Header currentPath={currentPath} currentSearch={Astro.url.search} />
 
     <main class="container" id="main-content" tabindex="-1">
+      <div id="workspace-notices"></div>
       <nav class="origin-crumb" data-breadcrumb data-areas={JSON.stringify(navConfig.area_navs.map((entry) => ({ id: entry.id, label: entry.label, home: entry.home })))} aria-label="Herkunft" hidden><a href="/">← zurück</a></nav>
       {area && <AreaNav area={area} currentPath={currentPath} currentSearch={Astro.url.search} />}
       <slot />
@@ -70,13 +76,17 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
 
     <footer style="margin-top:auto;border-top:1px solid var(--border);padding:1.25rem 1rem;text-align:center;font-size:0.75rem;color:var(--text-muted);background:var(--bg-panel);">
       <div style="display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto;">
-        <span><strong data-gui-brand-product>mile201</strong> · <span data-gui-brand-label>unverbunden</span></span>
-        <span>Modulare Oberfläche · Backendstatus nach Live-Prüfung</span>
+        <span><strong data-gui-brand-product>mile201</strong><span data-gui-brand-detail> · <span data-gui-brand-label>unverbunden</span></span></span>
+        <span><a class="workspace-help-link" href="/help">Hilfe</a></span>
       </div>
     </footer>
     <script>
-      // B-11: a link into another area may carry ?from=<area>; the way back is built from the configured area home only.
       import { breadcrumbFor } from "../lib/area-nav.mjs";
+      // The inline header can receive a challenge before the main region exists.
+      const login = document.getElementById('bach-device-login-needed');
+      if (login) document.getElementById('workspace-notices')?.prepend(login);
+
+      // B-11: a link into another area may carry ?from=<area>; the way back is built from the configured area home only.
       const crumb = document.querySelector<HTMLElement>("[data-breadcrumb]");
       const back = crumb ? breadcrumbFor(JSON.parse(crumb.dataset.areas || "[]"), new URLSearchParams(location.search).get("from")) : null;
       if (crumb && back) {

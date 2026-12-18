@@ -1,0 +1,93 @@
+---
+import navConfig from "../config/nav_config.json";
+import { shortcutOptions, shortcutLimit, workspaceSettings } from "../lib/workspace-navigation.mjs";
+const settings = workspaceSettings(navConfig);
+---
+
+<details class="workspace-preferences" data-workspace-preferences hidden>
+  <summary>Direktziele bearbeiten</summary>
+  <p>Wähle bis zu {shortcutLimit} Seiten. Start und Einstellungen bleiben immer erreichbar.</p>
+  <p data-shortcut-status role="status"></p>
+  {Object.entries(navConfig.presets).map(([id, preset]) => (
+    <fieldset data-shortcut-preset={id} hidden>
+      <legend>{preset.label}</legend>
+      <div>
+        {shortcutOptions(preset, settings).map((link) => (
+          <label>
+            <input type="checkbox" value={link.id} />
+            <span>{link.compact_label ?? link.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+  <button type="button" class="btn btn-secondary" data-shortcut-reset>Standard-Direktziele laden</button>
+</details>
+
+<script>
+  import navConfig from "../config/nav_config.json";
+  import { readShortcuts, shortcutStorage as storage, shortcutLimit, shortcutOptions, workspacePreset, workspaceSettings, writeShortcuts } from "../lib/workspace-navigation.mjs";
+
+  const editor = document.querySelector<HTMLDetailsElement>('[data-workspace-preferences]');
+  if (editor) {
+    const settings = workspaceSettings(navConfig);
+    const status = editor.querySelector('[data-shortcut-status]')!;
+    const fieldsets = [...editor.querySelectorAll<HTMLFieldSetElement>('fieldset')];
+    const currentPreset = () => document.documentElement.dataset.uiPreset === 'classic' ? 'classic' : 'standard';
+    const presetFor = (id: 'standard' | 'classic') =>
+      workspacePreset(navConfig, id, document.documentElement.dataset.workspaceHost);
+
+    function sync(message = '') {
+      const presetId = currentPreset();
+      const selected = readShortcuts(storage(), presetId, presetFor(presetId), settings);
+      const options = new Map(shortcutOptions(presetFor(presetId), settings).map((item) => [item.id, item]));
+      editor!.hidden = document.documentElement.dataset.uiNavScope !== 'custom';
+      const full = selected.length === shortcutLimit;
+      const count = `${selected.length} von ${shortcutLimit} Direktzielen ausgewählt.`;
+      status.textContent = (message || count) + (full ? ' Wähle erst eine Seite ab, um eine andere hinzuzufügen.' : '');
+      for (const fieldset of fieldsets) {
+        fieldset.hidden = fieldset.dataset.shortcutPreset !== presetId;
+        if (fieldset.hidden) continue;
+        fieldset.querySelectorAll('input').forEach((input) => {
+          const label = input.closest('label')!;
+          const link = options.get(input.value);
+          label.hidden = !link;
+          if (link) label.querySelector('span')!.textContent = link.compact_label ?? link.label;
+          input.checked = selected.includes(input.value);
+          input.disabled = !link || (selected.length >= shortcutLimit && !input.checked);
+        });
+      }
+    }
+
+    function save(ids: string[]) {
+      const presetId = currentPreset();
+      if (writeShortcuts(storage(), presetId, presetFor(presetId), settings, ids)) {
+        window.dispatchEvent(new Event('bach-ui-shortcuts-change'));
+        sync(`${ids.length} von ${shortcutLimit} Direktzielen in diesem Browser gespeichert.`);
+      } else {
+        sync('Direktziele konnten nicht gespeichert werden. Die gespeicherte Auswahl bleibt aktiv.');
+      }
+    }
+
+    editor.addEventListener('change', (event) => {
+      const changed = event.target;
+      if (!(changed instanceof HTMLInputElement)) return;
+      const presetId = currentPreset();
+      const selected = readShortcuts(storage(), presetId, presetFor(presetId), settings);
+      const next = changed.checked
+        ? [...selected, changed.value]
+        : selected.filter((id) => id !== changed.value);
+      save(next);
+    });
+    editor.querySelector('[data-shortcut-reset]')?.addEventListener('click', () => {
+      save(presetFor(currentPreset()).compact_order);
+    });
+    document.addEventListener('bach:workspace-host-ready', () => sync());
+    window.addEventListener('bach-ui-preset-change', () => sync());
+    window.addEventListener('bach-ui-nav-scope-change', () => sync());
+    window.addEventListener('storage', (event) => {
+      if (!event.key || event.key.startsWith('bach-ui-shortcuts-v1:')) sync();
+    });
+    sync();
+  }
+</script>

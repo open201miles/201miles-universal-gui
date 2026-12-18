@@ -26,7 +26,8 @@ test('compute pill: one statement per state, the action stays in the tooltip', (
   assert.deepEqual([active.text, active.tone], ['Modell aktiv · qwen3.8:27b-mlx', 'busy']);
   const loaded = computePillModel(cockpit());
   assert.deepEqual([loaded.text, loaded.tone], ['1 Modell geladen · 27,2 GiB', 'idle']);
-  assert.match(loaded.title, /Klicken, um .*freizugeben/);
+  assert.match(loaded.title, /Modelle und Ressourcen öffnen/);
+  assert.doesNotMatch(loaded.title, /freigeben/);
   const two = computePillModel(cockpit({capacity: {loaded_model_count: 2, used_gib: 31, loaded_models: ['a', 'b']}}));
   assert.equal(two.text, '2 Modelle geladen · 31,0 GiB');
   const empty = computePillModel(cockpit({capacity: {loaded_model_count: 0, loaded_models: []}}));
@@ -34,7 +35,8 @@ test('compute pill: one statement per state, the action stays in the tooltip', (
   const free = computePillModel(cockpit({capacity: {loaded_model_count: 0, loaded_models: []}, priority: {value: 'compute'}}));
   assert.deepEqual([free.text, free.tone], ['RAM frei für Compute', 'ok']);
   const none = computePillModel({});
-  assert.equal(none.text, 'Kein Modell im RAM');
+  assert.deepEqual(none, computePillError());
+  assert.deepEqual(computePillModel({fackel: {capacity: {loaded_model_count: -1}}}), computePillError());
   const broken = computePillError();
   assert.deepEqual([broken.text, broken.tone], ['RAM-Status nicht verfügbar', 'unknown']);
 });
@@ -61,4 +63,9 @@ test('the header uses the pill models and no longer writes emoji, inline colors 
   assert.doesNotMatch(header, /getElementById\("header-ram-claim-dot"\)/, 'indicator colors come from data-tone, not from script');
   assert.match(header, /Backend unbekannt/);
   assert.match(header, /fetch\('\/api\/gui\/backend-origin'/);
+});
+
+test('the header navigates to the shared resource controls without changing a slot or the RAM priority', () => {
+  assert.match(header, /href="\/settings\?tab=core"\s+id="header-ram-claim-btn"/);
+  assert.doesNotMatch(header, /\/api\/(?:fackel|slots)\b|buddha_always_on|RAM sofort freizugeben/);
 });

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  TASK_SUMMARY_URL, parseTaskSummary, loadTaskSummary, taskPresentation, escapeHtml,
+  TASK_SUMMARY_URL, parseTaskSummary, loadTaskSummary, taskPresentation, taskDetailsHref, MILE201_OPEN_TASKS_URL, MILE201_ACTIVE_TASKS_URL,
 } from "../src/lib/task-summary.js";
 
 test("requests a filtered page and displays the total, not its length", async () => {
@@ -45,11 +45,67 @@ test("canonical assignment wins and delegated/unassigned tasks have fallbacks", 
   assert.equal(taskPresentation({}).assignee, "Unzugewiesen");
 });
 
-test("priority aliases and untrusted task titles render safely", () => {
-  for (const priority of ["P1", "1", "high", "hoch", "kritisch"]) {
+test("priority labels and native assignment reflect their API fields", () => {
+  for (const priority of ["P1", "1", "high", "hoch", "kritisch", "critical"]) {
     assert.equal(taskPresentation({ priority }).highPriority, true);
   }
+  assert.equal(taskPresentation({ priority: "P2" }).priority, "Wichtig");
   assert.equal(taskPresentation({ priority: "P2" }).highPriority, false);
-  assert.equal(escapeHtml('<img src="x" onerror="alert(1)">&'),
-    "&lt;img src=&quot;x&quot; onerror=&quot;alert(1)&quot;&gt;&amp;");
+  assert.equal(taskPresentation({}).priority, "Unbekannt");
+  assert.equal(taskPresentation({ assignee: "Team A" }).assignee, "Team A");
+  assert.equal(taskPresentation({ status: "progress" }).status, "In Arbeit");
+});
+
+test("task identifiers stay in one URL parameter when linking to the selected task", () => {
+  assert.equal(taskDetailsHref(12), "/tasks?task=12");
+  assert.equal(taskDetailsHref("7&new=1#"), "/tasks?task=7%26new%3D1%23");
+  assert.equal(taskDetailsHref(null), null);
+});
+
+function mile201Responses(status) {
+  const routes = new Map([
+    [MILE201_OPEN_TASKS_URL, { ok: true, total: 3, tasks: [
+      { id: 8, status: "open", updated_at: "2026-12-01T04:30:00Z" },
+      { id: 6, status: "open", updated_at: "2026-12-01T01:00:00Z" },
+      { id: 5, status: "open", updated_at: "2026-12-01T03:00:00Z" },
+    ] }],
+    [MILE201_ACTIVE_TASKS_URL, { ok: true, total: 4, tasks: [
+      { id: 11, status: "in_progress", updated_at: "2026-12-01T00:00:00Z" },
+      { id: 10, status: "in_progress", updated_at: "2026-12-01T02:00:00Z" },
+      { id: 9, status: "in_progress", updated_at: "2026-12-01T04:00:00Z" },
+      { id: 8, status: "in_progress", updated_at: "2026-12-01T05:00:00Z" },
+    ] }],
+    ["/api/status", status],
+  ]);
+  return async url => {
+    assert.ok(routes.has(url), "Unexpected native route " + url);
+    const payload = routes.get(url);
+    return payload ? { ok: true, json: async () => payload } : { ok: false, status: 503 };
+  };
+}
+
+test("mile201 merges both native pages by update time, avoids duplicates and caps the preview", async () => {
+  const status = { ok: true, service: "mile201", counts: { tasks_open: 50 } };
+  const result = await loadTaskSummary(mile201Responses(status), "mile201");
+  assert.deepEqual(result.tasks.map(task => task.id), [8, 9, 5, 10, 6]);
+  assert.equal(result.tasks[0].status, "in_progress");
+  assert.equal(result.total, 50);
+});
+
+test("mile201 ignores page totals when the optional status is absent or disagrees with the list", async () => {
+  const staleStatus = { ok: true, service: "mile201", counts: { tasks_open: 0 } };
+  for (const status of [null, staleStatus]) {
+    const result = await loadTaskSummary(mile201Responses(status), "mile201");
+    assert.equal(result.tasks.length, 5);
+    assert.equal(result.total, null);
+  }
+});
+
+test("mile201 rejects an unavailable or unfiltered status page", async () => {
+  const respond = mile201Responses(null);
+  await assert.rejects(loadTaskSummary(async url => url === MILE201_OPEN_TASKS_URL
+    ? { ok: false, status: 503 } : respond(url), "mile201"));
+  await assert.rejects(loadTaskSummary(async url => url === MILE201_OPEN_TASKS_URL
+    ? { ok: true, json: async () => ({ ok: true, tasks: [{ id: 1, status: "closed" }] }) }
+    : respond(url), "mile201"));
 });

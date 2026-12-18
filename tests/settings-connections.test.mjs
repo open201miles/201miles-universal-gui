@@ -30,10 +30,12 @@ test('unknown identities do not reuse a supplied instance label and missing time
   assert.doesNotMatch(unknown.instance, /Test backend/);
   assert.match(describeBackendOrigin({ ...verified, observed_at: 'invalid' }).observed, /Noch kein/);
   assert.match(describeBackendOrigin({ ...verified, instance_label: 'a'.repeat(41) }).instance, /noch nicht/);
-  assert.match(describeBackendOrigin(verified).observed, /2026-10-21/);
+  assert.equal(describeBackendOrigin(verified).observedAt, verified.observed_at);
+  assert.match(describeBackendOrigin(verified).observed, /^Geprüft am .+2026.+ Uhr$/);
+  assert.equal(describeBackendOrigin({ ...verified, observed_at: 'invalid' }).observedAt, null);
 });
 
-function harness(href = 'https://gui.invalid/settings') {
+function harness(href = 'https://gui.invalid/settings', options) {
   const keys = ['connections', 'appearance', 'worker-policy', 'ocean-map', 'installer', 'learning', 'core'];
   let focused = null;
   function element(id, key) {
@@ -51,14 +53,17 @@ function harness(href = 'https://gui.invalid/settings') {
   const history = [];
   const win = {
     location: { href }, listeners: {},
-    history: { pushState(_state, _title, url) { history.push(String(url)); win.location.href = String(url); } },
+    history: {
+      pushState(_state, _title, url) { history.push(String(url)); win.location.href = String(url); },
+      replaceState(_state, _title, url) { win.location.href = String(url); },
+    },
     addEventListener(name, fn) { this.listeners[name] = fn; },
   };
   const doc = {
     querySelectorAll(selector) { return selector === '.tab-btn' ? buttons : panes; },
     getElementById(id) { return [...buttons, ...panes].find(el => el.id === id); },
   };
-  setupSettingsTabs(doc, win);
+  setupSettingsTabs(doc, win, options);
   return { buttons, panes, win, history, focus: () => focused };
 }
 
@@ -120,4 +125,33 @@ test('settings keeps its existing routes and places one origin status in the con
   assert.match(page, /href="\/token-dashboard"/);
   assert.match(page, /Betriebssystemzugriffe sind hier nicht geprüft/);
   assert.match(page, /outline: 2px solid var\(--accent\)/);
+});
+
+test('the native observation is recognized only for a confirmed native host and keeps every verification flag', () => {
+  const {schema, ...legacyFields} = verified;
+  const native = {...legacyFields, declared_mode: 'local', mode: 'local', instance_label: 'mile201'};
+  assert.equal(describeBackendOrigin(native).verified, false);
+  assert.equal(describeBackendOrigin(native, 'shared').verified, false);
+  assert.equal(describeBackendOrigin(native, 'mile201').verified, true);
+  assert.equal(describeBackendOrigin({...native, instance_label: 'Other'}, 'mile201').verified, false);
+  assert.equal(describeBackendOrigin({...native, instance_verified: false}, 'mile201').verified, false);
+  assert.equal(describeBackendOrigin({...native, mode: 'unknown'}, 'mile201').verified, false);
+});
+
+test('native tabs skip unavailable entries, normalize unsupported URLs and keep other context', () => {
+  let unavailable;
+  const h = harness('https://gui.invalid/settings?tab=core&from=governance#details', {
+    allowed: ['connections', 'appearance'],
+    onUnavailable: (value) => { unavailable = value; },
+  });
+  assertSelected(h, 'connections');
+  assert.equal(unavailable, 'core');
+  assert.deepEqual(h.buttons.filter((button) => !button.hidden).map((button) => button.dataset.tab),
+    ['connections', 'appearance']);
+  assert.equal(h.win.location.href, 'https://gui.invalid/settings?tab=connections&from=governance#details');
+  assert.deepEqual(h.history, []);
+  h.buttons[0].listeners.keydown({ key: 'End', preventDefault() {} });
+  assertSelected(h, 'appearance');
+  assert.equal(unavailable, null);
+  assert.equal(h.focus(), 'settings-tab-appearance');
 });

@@ -80,7 +80,8 @@ test('header and page subscribe to the same native pin state',()=>{
   const header=readFileSync(new URL('../src/components/Header.astro',import.meta.url),'utf8');
   const page=readFileSync(new URL('../src/pages/domains.astro',import.meta.url),'utf8');
   const studio=readFileSync(new URL('../src/scripts/domain-studio.mjs',import.meta.url),'utf8');
-  assert.match(header,/domain-pins-menu/);assert.match(header,/initializeDomainMenu/);
+  const navigation = readFileSync(new URL('../src/components/WorkspaceNavigation.astro', import.meta.url), 'utf8');
+  assert.match(navigation,/domain-pins-menu/);assert.match(header,/initializeDomainMenu/);
   assert.match(page,/domain-studio.mjs/);assert.match(studio,/subscribePins/);assert.match(studio,/setDomainPin/);
   assert.doesNotMatch(studio,/innerHTML/);
 });

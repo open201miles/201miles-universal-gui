@@ -134,7 +134,7 @@ fn walk(app: &AppHandle, connection: &WebviewWindow, inputs: Inputs) -> Result<(
         .ok_or("Backend window disappeared")?;
     let open_dashboard = contains_text("#tasks-container", &inputs.open_task);
     wait_dom(&backend, "the dashboard test task", &open_dashboard)?;
-    record_page(&backend, &inputs.origin, "/", "Willkommen")?;
+    record_page(&backend, &inputs.origin, "/", "Was möchtest du erledigen?")?;
     action(
         &backend,
         r#"(() => {document.querySelector('#main-content a[href="/tasks"]').click(); return true;})()"#,
@@ -157,7 +157,7 @@ fn walk(app: &AppHandle, connection: &WebviewWindow, inputs: Inputs) -> Result<(
     wait_dom(&backend, "the dashboard after going back", &open_dashboard)?;
     action(
         &backend,
-        r#"(() => {document.querySelector('#main-content a[href="/agenten/running"]').click(); return true;})()"#,
+        r#"(() => {document.querySelector('#workspace-running-link').click(); return true;})()"#,
     )?;
     wait_dom(
         &backend,

@@ -1,9 +1,26 @@
 {
   "schema": "ellmos.gui.navigation.v2",
   "default_preset": "standard",
+  "native_links": {
+    "chat": { "description": "Gespräche mit dem eingerichteten Chat-Modell" },
+    "assistant": { "href": "/chat", "label": "Chat", "description": "Gespräche mit dem eingerichteten Chat-Modell" },
+    "tasks": { "description": "Aufgaben bearbeiten und ihren Status ändern" },
+    "living-running": { "label": "Deine Agenten", "description": "Agentenplätze, Backend und Modell" },
+    "module-catalogue": { "description": "Verfügbarkeit und Versionen der Module" },
+    "messages": { "description": "Zugänge zu Chatverläufen und Aufgaben" },
+    "connections": { "label": "Verbindung & Gerät", "description": "Verbindung prüfen und Geräteanmeldung verwalten" },
+    "help": { "description": "Kurzanleitung" }
+  },
+  "workspace_search_links": [
+    { "href": "/life?tab=kalender", "label": "Kalender", "context": "Life" },
+    { "href": "/kontakte", "label": "Kontakte", "context": "Life" },
+    { "href": "/settings?tab=appearance", "label": "Darstellung", "context": "Einstellungen", "keywords": "Menü anpassen Direktziele Seitenleiste Farbschema" }
+  ],
   "presets": {
     "standard": {
       "label": "Standard bewährt",
+      "compact_order": ["chat", "tasks", "messages", "living-running"],
+      "native_compact_order": ["chat", "tasks", "living-running", "module-catalogue"],
       "description": "Die kompakte Arbeitsnavigation mit vier klaren Bereichen.",
       "home": {
         "id": "start",
@@ -45,6 +62,7 @@
                 {
                   "id": "living-running",
                   "label": "Living & Running",
+                  "compact_label": "Deine Agenten",
                   "icon": "activity",
                   "href": "/agenten/running",
                   "description": "Living & Running, Läufe und Fortsetzung"
@@ -90,6 +108,13 @@
                   "icon": "compass",
                   "href": "/skills",
                   "description": "Skills und Fähigkeiten verwalten"
+                },
+                {
+                  "id": "module-catalogue",
+                  "label": "Module",
+                  "icon": "package",
+                  "href": "/modules",
+                  "description": "mile201-Modulkatalog und Transferverträge"
                 },
                 {
                   "id": "ocean-modules",
@@ -306,6 +331,8 @@
     },
     "classic": {
       "label": "mile201-Klassik",
+      "compact_order": ["assistant", "tasks", "messages", "living-running"],
+      "native_compact_order": ["tasks", "assistant", "living-running", "module-catalogue"],
       "description": "Die vertraute Navigation mit zehn Bereichen unter drei Überschriften.",
       "home": {
         "id": "dashboard",
@@ -446,6 +473,13 @@
                   "icon": "cpu",
                   "href": "/settings?tab=core",
                   "description": "Modelle und Ressourcenstatus"
+                },
+                {
+                  "id": "module-catalogue",
+                  "label": "Module",
+                  "icon": "package",
+                  "href": "/modules",
+                  "description": "mile201-Modulkatalog und Transferverträge"
                 },
                 {
                   "id": "installation-updates",

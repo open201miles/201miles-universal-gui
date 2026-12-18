@@ -14,9 +14,15 @@
 
 <script>
   import {loadTaskLeaseRows, leaseCountdown, sortTaskLeaseRows} from '../lib/task-lease-panel.mjs';
+  import {getWorkspaceHost} from '../lib/workspace-host.mjs';
+  async function mountTaskLeasePanel() {
+  const panel = document.getElementById('task-lease-list');
+  if (panel?.closest('[data-shared-task-board]')) {
+    const host = await getWorkspaceHost();
+    if (host === 'mile201' || host === 'signed-out') return;
+  }
   const key = 'bach.tasks.lease-display.v1';
   const oldKey = 'bach.running.lease-display.v1';
-  const panel = document.getElementById('task-lease-list');
   const status = document.getElementById('task-lease-status');
   const show = document.getElementById('task-lease-show');
   const sort = document.getElementById('task-lease-sort');
@@ -86,6 +92,8 @@
   refresh();
   window.setInterval(() => { if (!document.hidden) render(); }, 5000);
   window.setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+  }
+  void mountTaskLeasePanel();
 </script>
 
 <style>

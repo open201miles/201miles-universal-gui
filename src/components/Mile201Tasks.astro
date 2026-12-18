@@ -1,0 +1,377 @@
+---
+import Icon from './Icon.astro';
+import {mile201TaskPriorities, mile201TaskStatuses} from '../lib/mile201-tasks.mjs';
+import '../styles/mile201-tasks.css';
+const statuses = Object.entries(mile201TaskStatuses);
+---
+<section class="mile-tasks" data-mile201-tasks aria-labelledby="mile-tasks-title" hidden>
+  <header class="mile-tasks-head">
+    <div class="mile-tasks-actions">
+      <button class="btn" type="button" data-refresh><Icon name="refresh" /> Aktualisieren</button>
+      <button class="btn btn-primary" type="button" data-new><Icon name="plus" /> Neue Aufgabe</button>
+    </div>
+  </header>
+
+  <div class="mile-tasks-filters">
+    <label>Status
+      <select data-status-filter>
+        <option value="">Alle Status</option>
+        {statuses.map(([value, {label}]) => <option value={value}>{label}</option>)}
+      </select>
+    </label>
+    <label>Diese Seite durchsuchen
+      <input type="search" data-search placeholder="Titel, ID oder Zuständigkeit" />
+    </label>
+  </div>
+
+  <p class="mile-task-error" data-invalid-link role="alert" hidden>
+    <Icon name="alert-circle" /> Der Aufgabenlink enthält keine gültige ID.
+  </p>
+  <p class="mile-tasks-feedback" data-list-feedback role="status" tabindex="-1">
+    <span data-list-error-icon hidden><Icon name="alert-circle" /></span>
+    <span data-list-message>Aufgaben werden geladen …</span>
+  </p>
+  <ul class="mile-tasks-list" aria-label="Aufgaben" data-list aria-busy="true"></ul>
+  <nav class="mile-tasks-pagination" aria-label="Aufgabenseiten">
+    <button class="btn" type="button" data-previous disabled><Icon name="chevron-left" /> Zurück</button>
+    <span data-page>Seite 1</span>
+    <button class="btn" type="button" data-next disabled>Weiter <Icon name="chevron-right" /></button>
+  </nav>
+
+  <template data-row>
+    <li>
+      <a class="mile-task-row">
+        <span class="mile-task-name"><span class="mile-task-id" data-id></span><strong data-title></strong></span>
+        <span class="mile-task-status" data-status></span>
+        <span class="mile-task-priority" data-priority></span>
+        <span class="mile-task-assignee" data-assignee></span>
+      </a>
+    </li>
+  </template>
+
+  <dialog class="mile-task-dialog" aria-labelledby="mile-task-dialog-title" data-dialog>
+    <header class="mile-task-dialog-head">
+      <h2 id="mile-task-dialog-title" tabindex="-1">Neue Aufgabe</h2>
+      <button class="btn" type="button" data-close aria-label="Dialog schließen"><Icon name="x" /></button>
+    </header>
+    <form method="dialog" data-form>
+      <fieldset class="mile-task-fields" data-fields>
+        <label class="mile-task-wide">Titel
+          <input name="title" maxlength="500" required />
+        </label>
+        <label>Status
+          <select name="status">
+            {statuses.map(([value, {label}]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Priorität
+          <select name="priority">
+            {Object.entries(mile201TaskPriorities).map(([value, label]) => <option value={value} selected={value === 'normal'}>{label}</option>)}
+          </select>
+        </label>
+        <label class="mile-task-wide">Zuständigkeit
+          <input name="assignee" maxlength="200" placeholder="Nicht zugewiesen" />
+        </label>
+        <label class="mile-task-wide">Beschreibung
+          <textarea name="description" rows="5" maxlength="20000"></textarea>
+        </label>
+      </fieldset>
+      <p class="mile-task-confirmation" data-confirmation role="status"></p>
+      <p class="mile-task-error" data-detail-error role="alert" tabindex="-1" hidden>
+        <Icon name="alert-circle" /><span data-detail-message></span>
+      </p>
+      <footer class="mile-task-dialog-actions">
+        <button class="btn" type="button" data-reload hidden><Icon name="refresh" /> Aktuellen Stand laden</button>
+        <button class="btn" type="button" data-toggle hidden>
+          <span data-finish><Icon name="check" /> Abschließen</span>
+          <span data-reopen hidden><Icon name="arrow-back-up" /> Wieder öffnen</span>
+        </button>
+        <button class="btn btn-primary" type="submit" data-save><Icon name="device-floppy" /> <span>Aufgabe erstellen</span></button>
+      </footer>
+    </form>
+  </dialog>
+</section>
+<script>
+  import {prependIcon} from '../lib/icons.mjs';
+  import {getWorkspaceHost, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+  import {
+    createMile201Task, getMile201Task, listMile201Tasks, mile201TaskChanges, mile201TaskErrorMessage,
+    mile201TaskNeedsReadback, mile201TaskPageSearch, mile201TaskPriorities, mile201TaskStatuses,
+    readMile201TaskLink, updateMile201Task,
+  } from '../lib/mile201-tasks.mjs';
+
+  async function mountMile201Tasks() {
+    if (await getWorkspaceHost() !== 'mile201') return;
+    const root = document.querySelector('[data-mile201-tasks]');
+    const element = (name) => root.querySelector('[data-' + name + ']');
+    const pageLink = readMile201TaskLink(location.search);
+    const statusFilter = element('status-filter');
+    const search = element('search');
+    const list = element('list');
+    const feedback = element('list-feedback');
+    const previous = element('previous');
+    const next = element('next');
+    const dialog = element('dialog');
+    const title = dialog.querySelector('h2');
+    const form = element('form');
+    const fields = element('fields');
+    const save = element('save');
+    const toggle = element('toggle');
+    const reload = element('reload');
+    const close = element('close');
+    const confirmation = element('confirmation');
+    const fieldNames = ['title', 'status', 'priority', 'assignee', 'description'];
+    const isClosedTask = (task) => task.status === 'done' || task.status === 'cancelled';
+    let page = pageLink.page;
+    let tasks = [];
+    let listRequest = null;
+    let activeTask = null;
+    let detailId = null;
+    let detailRequest = 0;
+    let detailLoading = false;
+    let writing = false;
+    let readbackRequired = false;
+    let returnFocus = null;
+
+    function linkTo(id) {
+      const url = new URL(location.href);
+      for (const key of ['id', 'new', 'create']) url.searchParams.delete(key);
+      if (id) url.searchParams.set('task', String(id));
+      else url.searchParams.delete('task');
+      if (statusFilter.value) url.searchParams.set('status', statusFilter.value);
+      else url.searchParams.delete('status');
+      if (page > 1) url.searchParams.set('page', String(page));
+      else url.searchParams.delete('page');
+      return url;
+    }
+
+    function listMessage(message, error = false) {
+      element('list-message').textContent = message;
+      element('list-error-icon').hidden = !error;
+      feedback.dataset.error = String(error);
+    }
+
+    function renderList() {
+      const filtered = mile201TaskPageSearch(tasks, search.value);
+      const rows = document.createDocumentFragment();
+      for (const task of filtered) {
+        const row = element('row').content.firstElementChild.cloneNode(true);
+        const link = row.querySelector('a');
+        link.href = linkTo(task.id).href;
+        link.dataset.taskLink = String(task.id);
+        row.querySelector('[data-id]').textContent = '#' + task.id;
+        row.querySelector('[data-title]').textContent = task.title;
+        const status = row.querySelector('[data-status]');
+        status.textContent = mile201TaskStatuses[task.status].label;
+        status.dataset.state = task.status;
+        prependIcon(status, mile201TaskStatuses[task.status].icon);
+        row.querySelector('[data-priority]').textContent = 'Priorität ' + mile201TaskPriorities[task.priority].toLocaleLowerCase('de-DE');
+        row.querySelector('[data-assignee]').textContent = task.assignee || 'Nicht zugewiesen';
+        rows.append(row);
+      }
+      list.replaceChildren(rows);
+      if (!tasks.length) {
+        listMessage('Auf dieser Seite gibt es keine Aufgaben für den gewählten Status.');
+      } else if (search.value.trim()) {
+        listMessage(filtered.length + ' von ' + tasks.length + ' Aufgaben auf dieser Seite');
+      } else {
+        listMessage(tasks.length === 1 ? '1 Aufgabe auf dieser Seite' : tasks.length + ' Aufgaben auf dieser Seite');
+      }
+    }
+
+    async function loadList({focus = false} = {}) {
+      listRequest?.abort();
+      const request = new AbortController();
+      listRequest = request;
+      list.setAttribute('aria-busy', 'true');
+      list.replaceChildren();
+      tasks = [];
+      previous.disabled = true;
+      next.disabled = true;
+      element('page').textContent = 'Seite ' + page;
+      listMessage('Aufgaben werden geladen …');
+      const status = statusFilter.value;
+      try {
+        const result = await listMile201Tasks({status, page, signal: request.signal});
+        if (listRequest !== request) return;
+        tasks = result.tasks;
+        next.disabled = !result.hasMore;
+        renderList();
+      } catch (error) {
+        if (listRequest !== request) return;
+        listMessage(mile201TaskErrorMessage(error, 'read'), true);
+      } finally {
+        if (listRequest === request) {
+          listRequest = null;
+          previous.disabled = page <= 1;
+          list.setAttribute('aria-busy', 'false');
+          if (focus) feedback.focus();
+        }
+      }
+    }
+
+    function setPage(value) {
+      page = value;
+      history.replaceState(null, '', linkTo(detailId));
+      void loadList({focus: true});
+    }
+
+    function detailError(message) {
+      element('detail-message').textContent = message;
+      element('detail-error').hidden = !message;
+    }
+
+    function draft() {
+      return Object.fromEntries(fieldNames.map(name => [name, form.elements.namedItem(name).value]));
+    }
+
+    function syncDialogActions() {
+      const editing = activeTask !== null;
+      const dirty = editing && Object.keys(mile201TaskChanges(activeTask, draft())).length > 0;
+      const blocked = detailLoading || writing || readbackRequired || (detailId !== null && !editing);
+      const closed = editing && isClosedTask(activeTask);
+      fields.disabled = detailLoading || writing || (detailId !== null && !editing);
+      close.disabled = writing;
+      save.disabled = blocked || (editing && !dirty);
+      save.querySelector('span').textContent = detailId === null ? 'Aufgabe erstellen' : 'Änderungen speichern';
+      toggle.hidden = !editing;
+      toggle.disabled = blocked || dirty;
+      element('finish').hidden = closed;
+      element('reopen').hidden = !closed;
+      reload.hidden = detailId === null || !readbackRequired;
+      reload.disabled = detailLoading || writing;
+    }
+
+    function fillForm(task) {
+      form.reset();
+      if (task) {
+        for (const name of fieldNames) form.elements.namedItem(name).value = task[name];
+      }
+    }
+
+    async function openTask(id, trigger = document.activeElement) {
+      const generation = ++detailRequest;
+      const retrying = dialog.open && id === detailId && readbackRequired;
+      if (!dialog.open) returnFocus = trigger;
+      element('invalid-link').hidden = true;
+      activeTask = null;
+      detailId = id;
+      detailLoading = id !== null;
+      readbackRequired = false;
+      title.textContent = id === null ? 'Neue Aufgabe' : 'Aufgabe #' + id;
+      confirmation.textContent = '';
+      detailError('');
+      if (!retrying) fillForm(null);
+      syncDialogActions();
+      history.replaceState(null, '', linkTo(id));
+      if (!dialog.open) dialog.showModal();
+      if (id === null) {
+        form.elements.namedItem('title').focus();
+        return;
+      }
+      title.focus();
+      confirmation.textContent = 'Aufgabe wird geladen …';
+      try {
+        const task = await getMile201Task(id);
+        if (generation !== detailRequest) return;
+        activeTask = task;
+        fillForm(task);
+      } catch (error) {
+        if (generation !== detailRequest) return;
+        detailError(mile201TaskErrorMessage(error, 'read'));
+        readbackRequired = true;
+      } finally {
+        if (generation === detailRequest) {
+          detailLoading = false;
+          confirmation.textContent = '';
+          syncDialogActions();
+        }
+      }
+    }
+
+    async function saveTask(changes) {
+      if (writing || detailLoading || readbackRequired || (detailId !== null && !activeTask)) return;
+      const creating = activeTask === null;
+      if (!creating && !Object.keys(changes).length) return;
+      writing = true;
+      detailError('');
+      confirmation.textContent = 'Aufgabe wird gespeichert …';
+      syncDialogActions();
+      try {
+        const stored = creating ? await createMile201Task(changes) : await updateMile201Task(activeTask, changes);
+        activeTask = stored;
+        detailId = stored.id;
+        title.textContent = 'Aufgabe #' + stored.id;
+        fillForm(stored);
+        history.replaceState(null, '', linkTo(stored.id));
+        confirmation.textContent = creating ? 'Aufgabe erstellt.' : 'Aufgabe gespeichert.';
+        title.focus();
+        void loadList();
+      } catch (error) {
+        confirmation.textContent = '';
+        readbackRequired = mile201TaskNeedsReadback(error);
+        detailError(mile201TaskErrorMessage(error, creating ? 'create' : 'update'));
+        element('detail-error').focus();
+        if (creating && readbackRequired) void loadList();
+      } finally {
+        writing = false;
+        syncDialogActions();
+      }
+    }
+
+    statusFilter.value = pageLink.status;
+    statusFilter.addEventListener('change', () => setPage(1));
+    search.addEventListener('input', () => { if (!listRequest && feedback.dataset.error !== 'true') renderList(); });
+    previous.addEventListener('click', () => setPage(page - 1));
+    next.addEventListener('click', () => setPage(page + 1));
+    element('refresh').addEventListener('click', () => void loadList());
+    list.addEventListener('click', event => {
+      const link = event.target.closest('[data-task-link]');
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      void openTask(Number(link.dataset.taskLink), link);
+    });
+    element('new').addEventListener('click', () => void openTask(null, element('new')));
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('cancel', event => { if (writing) event.preventDefault(); });
+    dialog.addEventListener('close', () => {
+      ++detailRequest;
+      detailId = null;
+      history.replaceState(null, '', linkTo(null));
+      const replacement = returnFocus?.dataset.taskLink
+        ? list.querySelector('[data-task-link="' + returnFocus.dataset.taskLink + '"]')
+        : null;
+      const target = returnFocus?.isConnected ? returnFocus : replacement || search;
+      target.focus();
+    });
+    form.addEventListener('input', () => {
+      form.elements.namedItem('title').setCustomValidity('');
+      syncDialogActions();
+    });
+    reload.addEventListener('click', () => void openTask(detailId));
+    toggle.addEventListener('click', () => void saveTask({status: isClosedTask(activeTask) ? 'open' : 'done'}));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const values = draft();
+      if (!values.title.trim()) {
+        const titleInput = form.elements.namedItem('title');
+        titleInput.setCustomValidity('Gib einen Titel ein.');
+        titleInput.reportValidity();
+        return;
+      }
+      void saveTask(mile201TaskChanges(activeTask, values));
+    });
+
+    placeWorkspaceHeading('mile-tasks-title', root.querySelector('.mile-tasks-head'), 'Aufgaben');
+    root.hidden = false;
+    void loadList();
+    if (pageLink.create) void openTask(null, element('new'));
+    else if (pageLink.id) void openTask(pageLink.id, search);
+    else if (pageLink.invalidId) {
+      history.replaceState(null, '', linkTo(null));
+      element('invalid-link').hidden = false;
+    }
+  }
+
+  void mountMile201Tasks();
+</script>

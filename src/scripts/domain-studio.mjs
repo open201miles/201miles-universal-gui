@@ -1,11 +1,16 @@
 import {domainWorkbenchRoute,domainAnonymizationRoute} from '../lib/domain-routes.mjs';
 import {prependIcon} from '../lib/icons.mjs';
+import {getWorkspaceHost} from '../lib/workspace-host.mjs';
 import {createDomainIconElement,loadDomainPins,setDomainPin,subscribePins,pinReadbackMatches} from '../lib/domain-pins.mjs';
 
 const node=(tag,className,text)=>{const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=String(text??'');return n;};
 const iconNode=(tag,className,text,icon)=>prependIcon(node(tag,className,text),icon,{size:13});
-function initialize(){
+async function initialize(){
   const grid=document.getElementById('domains-grid');if(!grid)return;
+  const host=await getWorkspaceHost().catch(()=> 'unknown');
+  const pinSupported=!['mile201','signed-out'].includes(host);
+  const pinCount=document.getElementById('stat-count-pins');
+  if(!pinSupported)pinCount.closest('.stat-card').hidden=true;
   const status=document.getElementById('domains-pin-status'),orphans=document.getElementById('domains-orphan-pins');
   let inventory=[],sourceAvailable=false,snapshot=null,busy=false,loading=false;
   const feedback=(text,error=false)=>{status.textContent=text;status.dataset.error=String(error);};
@@ -30,7 +35,8 @@ function initialize(){
     });return b;
   }
   function updatePins(){
-    const count=document.getElementById('stat-count-pins');count.textContent=snapshot?String(snapshot.total):'?';
+    if(!pinSupported)return;
+    pinCount.textContent=snapshot?String(snapshot.total):'?';
     for(const b of document.querySelectorAll('[data-pin-id]')){
       const pinned=!!snapshot?.pins.some(pin=>pin.id===b.dataset.pinId);
       b.disabled=busy||!snapshot;b.setAttribute('aria-pressed',String(pinned));
@@ -47,7 +53,7 @@ function initialize(){
       }
     }
   }
-  subscribePins((data,pending)=>{snapshot=data;busy=pending;updatePins();});
+  if(pinSupported)subscribePins((data,pending)=>{snapshot=data;busy=pending;updatePins();});
   function render(data){
     sourceAvailable=data?.source_available===true;
     inventory=sourceAvailable&&Array.isArray(data.domains)?data.domains:[];
@@ -77,7 +83,8 @@ function initialize(){
       card.append(badges);
       const anonymizationRoute=domainAnonymizationRoute(domain.id);
       if(anonymizationRoute)card.append(node('p','domain-desc','Anonymisierungs-Job im vorhandenen Reiter: Klienten-ID, echter Name, manuelle Begriffe, Upload und aktive Anonymisierungen.'));
-      const footer=node('div','domain-footer');footer.append(makePinButton(domain.id));
+      const footer=node('div','domain-footer');
+      if(pinSupported)footer.append(makePinButton(domain.id));
       const declared=domain.workbench_url||domain.fachseite_url,workbench=domainWorkbenchRoute(declared);
       if(workbench){const a=node('a','btn btn-primary btn-sm','Fachseite ↗');a.href=workbench;footer.append(a);}
       else if(!anonymizationRoute){const hint=node('span','text-muted',declared?'Fachseite noch nicht angebunden':'Keine Fachseite angebunden');hint.setAttribute('aria-disabled','true');footer.append(hint);}
@@ -91,13 +98,15 @@ function initialize(){
       card.append(footer);grid.append(card);
       if(domain.id===selected){selectionFound=true;card.tabIndex=-1;card.classList.add('selected-domain');requestAnimationFrame(()=>{card.scrollIntoView({block:'center'});card.focus({preventScroll:true});});}
     }
-    if(selected&&!selectionFound)feedback('Die gewählte Domäne ist im aktuellen Katalog nicht vorhanden. Gespeicherte Pins bleiben erhalten und können unten entfernt werden.',true);
+    if(selected&&!selectionFound)feedback(pinSupported
+      ? 'Die gewählte Domäne ist im aktuellen Katalog nicht vorhanden. Gespeicherte Pins bleiben erhalten und können unten entfernt werden.'
+      : 'Die gewählte Domäne ist im aktuellen Katalog nicht vorhanden.',true);
     updatePins();
   }
   async function load(){
     if(loading||busy)return;loading=true;
     grid.replaceChildren(node('p','loading-state','Lade Fachmodule…'));
-    const pins=loadDomainPins().catch(error=>feedback(error.message,true));
+    const pins=pinSupported ? loadDomainPins().catch(error=>feedback(error.message,true)) : null;
     try{
       const response=await fetch('/api/domains/installed?scope=all&probe=true',{cache:'no-store'});
       if(!response.ok)throw new Error('Domänenkatalog nicht bestätigt');
