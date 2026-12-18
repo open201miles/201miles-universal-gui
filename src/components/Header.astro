@@ -709,7 +709,8 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     if (open) {
       // Let the visibility transition start before moving focus into the drawer.
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (mobileNavigationOpen && usesDrawer())
+        // Fast keyboard navigation may already have moved focus into the drawer.
+        if (mobileNavigationOpen && usesDrawer() && !sidebar?.contains(document.activeElement))
           sidebarClose?.focus({ preventScroll: true });
       }));
     } else if (returnFocus && navToggle) {

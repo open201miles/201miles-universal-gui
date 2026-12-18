@@ -205,6 +205,28 @@ test('drawer follows the rendered toggle when a scrollbar separates CSS and matc
   assert.equal(await main.evaluate((element) => element.inert), false);
 });
 
+test('opening a drawer preserves an early Shift+Tab destination', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 390, height: 844});
+  const result = await page.evaluate(async () => {
+    const toggle = document.getElementById('nav-toggle');
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    toggle.focus();
+    toggle.click();
+    // Tab can reach the last link before the drawer finishes setting initial focus.
+    await frame();
+    const back = new KeyboardEvent('keydown', {key: 'Tab', shiftKey: true, bubbles: true, cancelable: true});
+    document.activeElement.dispatchEvent(back);
+    const target = document.activeElement;
+    await frame();
+    await frame();
+    return {handled: back.defaultPrevented, href: target.getAttribute('href'), retained: document.activeElement === target};
+  });
+  assert.deepEqual(result, {handled: true, href: '/settings', retained: true});
+  await page.keyboard.press('Escape');
+  await page.locator('#nav-toggle:focus').waitFor();
+});
+
 test('closing a drawer retries lost focus once without overriding a new keyboard target', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/', {width: 390, height: 844});
