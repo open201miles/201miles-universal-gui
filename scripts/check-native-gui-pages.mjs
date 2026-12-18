@@ -51,6 +51,38 @@ export function desktopProbe() {
   };
 }
 
+// An automated WebKit session can reset the connection view to about:blank.
+// Its title may then be absent until the bundled page has been restored.
+export async function linuxConnectionWindow({waitFor, call, evaluate, x11Window, trace = () => {}}) {
+  let restored = false;
+  let previousState;
+  function report(state) {
+    if (previousState !== state) trace('WebKitGTK smoke: ' + state);
+    previousState = state;
+  }
+  const connection = await waitFor(async () => {
+    const url = await call('/url');
+    if (url == null || url === '' || url === 'about:blank' || url === 'tauri://localhost') {
+      report('waiting for the bundled connection document');
+      if (!restored) {
+        restored = true;
+        await call('/url', 'POST', {url:'tauri://localhost/index.html'});
+      }
+      return null;
+    }
+    assert.ok(typeof url === 'string' && /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)\/(?:index\.html)?$/.test(url),
+      'unexpected connection document');
+    report('bundled connection document loaded, checking the form');
+    if (!await evaluate(`return document.readyState !== 'loading'
+        && !!document.querySelector('#connection-form #backend-url')
+        && !!document.querySelector('#connection-form #connect')`)) return null;
+    report('connection form ready, checking the native X11 window and executable');
+    return x11Window('^mile201$');
+  }, 'the native connection window with its bundled form');
+  report('native connection window visible');
+  return connection;
+}
+
 export async function openVerifiedGui(dist, commit) {
   const manifest = JSON.parse(await readFile(join(dist, 'dist-manifest.json'), 'utf8'));
   assert.match(commit, /^[0-9a-f]{40}$/);

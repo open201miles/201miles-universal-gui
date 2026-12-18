@@ -9,7 +9,7 @@ import {createServer as createSocket} from 'node:net';
 import {join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {promisify} from 'node:util';
-import {desktopProbe, openVerifiedGui, pinnedBachGui, smokeSamples} from './check-native-gui-pages.mjs';
+import {desktopProbe, linuxConnectionWindow, openVerifiedGui, pinnedBachGui, smokeSamples} from './check-native-gui-pages.mjs';
 
 assert.ok(process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true'
   && process.env.RUNNER_ENVIRONMENT === 'github-hosted' && process.env.DISPLAY,
@@ -116,19 +116,7 @@ try {
   console.error('WebKitGTK smoke: native session opened');
   const call = (path, method, body) => request(session + path, method, body);
   const evaluate = (script, ...args) => call('/execute/sync', 'POST', {script,args});
-  const connection = await waitFor(() => x11Window('^mile201$'), 'the native connection window');
-  console.error('WebKitGTK smoke: native connection window visible');
-  const bundledUrl = /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)(?:\/|$)/;
-  const startupUrl = await call('/url');
-  console.error('WebKitGTK smoke: initial WebDriver URL ' + JSON.stringify(startupUrl));
-  // Creating an automation session can reset the reused native view to about:blank.
-  // Restore only the bundled connection document, then use the app's real attach UI.
-  if (!startupUrl || startupUrl === 'about:blank' || startupUrl === 'tauri://localhost') {
-    await call('/url', 'POST', {url:'tauri://localhost/index.html'});
-  }
-  await waitFor(async () => bundledUrl.test(await call('/url')), 'the bundled connection page');
-  console.error('WebKitGTK smoke: bundled connection document loaded');
-  await waitFor(() => evaluate("return !!document.querySelector('#backend-url')"), 'the connection form');
+  const connection = await linuxConnectionWindow({waitFor, call, evaluate, x11Window, trace: console.error});
   await evaluate(`
     document.querySelector('#backend-url').value = arguments[0];
     document.querySelector('#connect').click();
