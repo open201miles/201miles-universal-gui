@@ -88,6 +88,30 @@ test('search supports keyboard navigation, empty results, editable controls and 
   await page.waitForURL(origin + '/agenten/marblerun');
 });
 
+test('page headings are readable immediately with ordinary motion settings', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {host: 'mile201'});
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  for (const route of ['/', '/tasks', '/agenten/running']) {
+    await page.goto(origin + route);
+    const heading = page.locator('#main-content h1').first();
+    await heading.waitFor();
+    // Inspect the start of the actual animations even on a slow test runner.
+    const opacity = await heading.evaluate((element) => {
+      let value = 1;
+      for (let node = element; node && node.id !== 'main-content'; node = node.parentElement) {
+        for (const animation of node.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+        value *= Number(getComputedStyle(node).opacity);
+      }
+      return value;
+    });
+    assert.equal(opacity, 1, route + ' should not fade in from a blank page');
+  }
+});
+
 test('forced colors keep the current page and keyboard search selection visible', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/tasks', {host: 'mile201'});
