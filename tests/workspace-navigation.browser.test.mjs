@@ -110,6 +110,100 @@ test('mobile drawer and search share focus correctly at a narrow viewport', asyn
   assert.equal(await toggle.evaluate((element) => element === document.activeElement), true);
 });
 
+test('a pointer opening search without focusing the button still returns to that button', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 390, height: 844});
+  await page.locator('#nav-toggle').click();
+  await page.locator('#sidebar-close:focus').waitFor();
+  // WebKit can dispatch a click without moving focus to its button.
+  const button = sidebar(page).locator('[data-page-search-open]');
+  await button.evaluate((element) => element.click());
+  const input = page.locator('#page-search-input');
+  await input.press('Escape');
+  await page.locator('#page-search').waitFor({state: 'hidden'});
+  assert.equal(await button.evaluate((element) => document.activeElement === element), true);
+  assert.equal(await sidebar(page).getAttribute('aria-modal'), 'true');
+});
+
+test('a closed search cannot run a stale result or swallow Escape from the drawer', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 320, height: 640});
+  const toggle = page.locator('#nav-toggle');
+  await toggle.click();
+  const button = sidebar(page).locator('[data-page-search-open]');
+  await button.click();
+  const input = page.locator('#page-search-input');
+  await input.fill('Aufgaben');
+  await page.locator('#page-search-results a').first().waitFor();
+  // Model the short interval before WebKit blurs the hidden input.
+  const result = await input.evaluate((field) => {
+    let choices = 0;
+    document.getElementById('page-search-results').addEventListener('click', (event) => {
+      event.preventDefault();
+      choices++;
+    }, {capture: true});
+    const key = (key) => field.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+    key('Escape');
+    const closed = !document.getElementById('page-search').open;
+    const drawerOpen = document.getElementById('app-sidebar').getAttribute('aria-modal');
+    key('Enter');
+    key('Escape');
+    return {closed, drawerOpen, choices, expanded: document.getElementById('nav-toggle').getAttribute('aria-expanded')};
+  });
+  assert.deepEqual(result, {closed: true, drawerOpen: 'true', choices: 0, expanded: 'false'});
+  assert.equal(await toggle.evaluate((element) => document.activeElement === element), true);
+});
+
+test('drawer follows the rendered toggle when a scrollbar separates CSS and matchMedia', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 860, height: 780});
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (query) => original(query === '(max-width: 860px)' ? 'not all' : query);
+  });
+  await page.reload();
+  const toggle = page.locator('#nav-toggle');
+  const main = page.locator('#main-content');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await sidebar(page).getAttribute('aria-modal'), 'true');
+  assert.equal(await main.evaluate((element) => element.inert), true);
+  await page.setViewportSize({width: 980, height: 780});
+  await page.waitForFunction(() => !document.getElementById('main-content').inert);
+  assert.equal(await sidebar(page).getAttribute('aria-modal'), null);
+  assert.equal(await sidebar(page).isVisible(), true);
+  await page.setViewportSize({width: 860, height: 780});
+  await page.waitForFunction(() => document.getElementById('app-sidebar').inert);
+  await toggle.click();
+  await page.locator('#sidebar-close').click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await main.evaluate((element) => element.inert), false);
+});
+
+test('closing a drawer retries lost focus once without overriding a new keyboard target', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 390, height: 844});
+  const toggle = page.locator('#nav-toggle');
+  for (const moveFocus of [false, true]) {
+    await toggle.click();
+    await page.locator('#sidebar-close:focus').waitFor();
+    const [target, attempts] = await page.evaluate(async (move) => {
+      const button = document.getElementById('nav-toggle');
+      const focus = button.focus.bind(button);
+      let calls = 0;
+      // The toggle may be re-laid out while the drawer releases background controls.
+      button.focus = (options) => { if (++calls > 1) focus(options); };
+      document.getElementById('sidebar-close').click();
+      if (move) document.getElementById('main-content').focus();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      delete button.focus;
+      return [document.activeElement?.id, calls];
+    }, moveFocus);
+    assert.equal(target, moveFocus ? 'main-content' : 'nav-toggle');
+    assert.equal(attempts, moveFocus ? 1 : 2);
+  }
+});
+
 test('custom shortcuts survive a reload and preserve a separate selection for each preset', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help');

@@ -655,7 +655,11 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
   const sidebar = document.getElementById('app-sidebar');
   const sidebarClose = document.getElementById('sidebar-close');
   const backdrop = document.getElementById('sidebar-backdrop');
+  // A scrollbar can put CSS and matchMedia on opposite sides of the breakpoint.
+  // Follow the rendered toggle, including changes while a drawer is open.
   const mobileNavigation = window.matchMedia('(max-width: 860px)');
+  const observeToggle = navToggle && typeof ResizeObserver === 'function';
+  const usesDrawer = () => observeToggle ? navToggle.getClientRects().length > 0 : mobileNavigation.matches;
   let mobileNavigationOpen = false;
 
   function syncSidebarMode() {
@@ -667,8 +671,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       document.getElementById('main-content'),
       document.querySelector('body > footer'),
     ].filter(Boolean);
-    const mobile = mobileNavigation.matches;
-    if (!mobile) {
+    if (!usesDrawer()) {
       mobileNavigationOpen = false;
       sidebar.classList.remove('is-open');
       sidebar.inert = false;
@@ -700,23 +703,34 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
   }
 
   function setMobileNavigationOpen(open, returnFocus = false) {
-    if (!mobileNavigation.matches) return;
+    if (!usesDrawer()) return;
     mobileNavigationOpen = open;
     syncSidebarMode();
     if (open) {
       // Let the visibility transition start before moving focus into the drawer.
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (mobileNavigationOpen && mobileNavigation.matches)
+        if (mobileNavigationOpen && usesDrawer())
           sidebarClose?.focus({ preventScroll: true });
       }));
+    } else if (returnFocus && navToggle) {
+      navToggle.focus({ preventScroll: true });
+      // WebKit can drop this focus while the scrollbar and header are laid out.
+      // Retry once, only if the page still has no focused control.
+      if (document.activeElement !== navToggle) {
+        requestAnimationFrame(() => {
+          if (mobileNavigationOpen || !usesDrawer()) return;
+          const active = document.activeElement;
+          if (active === document.body || (sidebar?.inert && sidebar.contains(active)))
+            navToggle.focus({ preventScroll: true });
+        });
+      }
     }
-    else if (returnFocus) navToggle?.focus({ preventScroll: true });
   }
 
   navToggle?.addEventListener('click', () => setMobileNavigationOpen(!mobileNavigationOpen));
   backdrop?.addEventListener('click', () => setMobileNavigationOpen(false, true));
   sidebar?.addEventListener('click', (event) => {
-    if (!mobileNavigation.matches) return;
+    if (!usesDrawer()) return;
     if (event.target.closest('#sidebar-close')) setMobileNavigationOpen(false, true);
     else if (event.target.closest('a[href]')) setMobileNavigationOpen(false, true);
   });
@@ -753,7 +767,8 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     }
     trapMobileNavigationTab(event);
   });
-  mobileNavigation.addEventListener('change', syncSidebarMode);
+  if (observeToggle) new ResizeObserver(syncSidebarMode).observe(navToggle);
+  else mobileNavigation.addEventListener('change', syncSidebarMode);
   syncSidebarMode();
 
 

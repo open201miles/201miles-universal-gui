@@ -119,10 +119,10 @@ test('mobile drawer makes background controls inert and restores them on close',
       getElementById(id) {return backgroundShell[id === 'main-header' ? 1 : 2];},
     };
     const sync = new Function(
-      'navToggle', 'sidebar', 'sidebarClose', 'backdrop', 'mobileNavigation', 'mobileNavigationOpen', 'document', 'backgroundShell',
+      'navToggle', 'sidebar', 'sidebarClose', 'backdrop', 'usesDrawer', 'mobileNavigationOpen', 'document', 'backgroundShell',
       `${sidebarSyncSource[0]}\nsyncSidebarMode();`,
     );
-    sync(navToggle, sidebar, sidebarClose, backdrop, { matches: mobile }, open, document, backgroundShell);
+    sync(navToggle, sidebar, sidebarClose, backdrop, () => mobile, open, document, backgroundShell);
     return { navToggle, sidebar, sidebarClose, backdrop, backgroundShell };
   }
 

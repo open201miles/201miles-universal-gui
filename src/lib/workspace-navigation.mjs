@@ -342,7 +342,12 @@ export function initializeWorkspaceNavigation(config) {
 
   trigger.hidden = false;
   if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent = '⌘ K';
-  trigger.addEventListener('click', openSearch);
+  trigger.addEventListener('click', () => {
+    // WebKit can leave focus on the document when a button is clicked.
+    // Give the native dialog a concrete element to restore on close.
+    trigger.focus({preventScroll: true});
+    openSearch();
+  });
   dialog.addEventListener('close', () => {
     // close is queued. A new keyboard target may already own focus by then.
     if (!dialog.open && document.activeElement === document.body && returnFocus instanceof HTMLElement && returnFocus.isConnected) {
@@ -350,7 +355,8 @@ export function initializeWorkspaceNavigation(config) {
     }
   });
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.isComposing) return;
+    // A closing dialog can still be the target of the next key in WebKit.
+    if (!dialog.open || event.key !== 'Escape' || event.isComposing) return;
     event.preventDefault();
     event.stopPropagation();
     dialog.close();
@@ -360,7 +366,7 @@ export function initializeWorkspaceNavigation(config) {
   });
   input.addEventListener('input', () => renderSearch());
   input.addEventListener('keydown', (event) => {
-    if (event.isComposing || !results.length) return;
+    if (!dialog.open || event.isComposing || !results.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       selectResult((activeIndex + (event.key === 'ArrowDown' ? 1 : results.length - 1)) % results.length, true);

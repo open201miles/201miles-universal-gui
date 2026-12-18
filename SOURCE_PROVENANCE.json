@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "e5ff68f09657aae4e713e1abe4870bb617ecffb0dbbfdf74bef763ed15f4bdf9",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "295bb2209726e0e262ada8b6b55c86733b5d076798c08f4db9205da2fc888116",
+    "src/components/Header.astro": "ab25dec644ff9b4133ddb9c8a9ee3d3a97d14e5ce9cb5a6df89cf2a1e793bb8b",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "a03daf1672dce5155ab9b80b8392ee7bb74d610cf837bcde12b02263ab148bcc",
@@ -346,7 +346,7 @@
     "tests/fabrika.test.mjs": "177850bbdc998bde9e88d9625382a783fee279606c12a6c7f556db7088b5a263",
     "tests/fixtures/dompurify-regressions.html": "1d8528be769ca371863fba21acf73fd9376c6b941e1bd8e36613a9f2af6a6c2c",
     "tests/frontend-parity.test.mjs": "bd2f9a85268544c90e5b2400392bd97a46580f93b9268c4d950f657383affc01",
-    "tests/gui-shell-navigation.test.mjs": "cdce6f0d5844c21bc3f5c41e5213f7c6409fe2171735f2049566323390bae79a",
+    "tests/gui-shell-navigation.test.mjs": "7206b9b3b83a4e2c8bdba9da79258a1490c75c3b2406abcb563169df5f76a6c3",
     "tests/gui100-regressions.test.mjs": "47d495dfbc46e4587c8ada937ca7df8a57908bf25d2d2dbdc5bc461b0b035a1e",
     "tests/installation-updates-model.test.mjs": "c8509643c399b7a8f4006983383963f8027d35050362e59bba5ac0b7262a34dd",
     "tests/legacy-route-fallback.test.mjs": "aa2ff2c6ee8812888cf5c8766be0d83de868a941ab2d6d44fcd5c12312a6d74e",
@@ -8901,6 +8901,23 @@
           "path": "package-lock.json",
           "previous_sha256": "e2602197ea3128d0937019a1c691e3adcae8dc1688e9cb89663dfd9064a66694",
           "sha256": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "scope": "Sidebar keyboard and breakpoint handling",
+      "summary": "Track the rendered drawer trigger across scrollbar and viewport changes. Restore search focus and ignore stale keys in a closed dialog.",
+      "files": [
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "295bb2209726e0e262ada8b6b55c86733b5d076798c08f4db9205da2fc888116",
+          "sha256": "ab25dec644ff9b4133ddb9c8a9ee3d3a97d14e5ce9cb5a6df89cf2a1e793bb8b"
+        },
+        {
+          "path": "tests/gui-shell-navigation.test.mjs",
+          "previous_sha256": "cdce6f0d5844c21bc3f5c41e5213f7c6409fe2171735f2049566323390bae79a",
+          "sha256": "7206b9b3b83a4e2c8bdba9da79258a1490c75c3b2406abcb563169df5f76a6c3"
         }
       ]
     }
