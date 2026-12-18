@@ -1028,29 +1028,6 @@ pre {
    Design Enhancements — Animations & Micro-Interactions
    ══════════════════════════════════════ */
 
-/* Staggered page-load reveal for dashboard cards */
-@keyframes fadeSlideUp {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-main > div,
-main > section,
-.tab-content.active > * {
-    animation: fadeSlideUp 400ms var(--ease) both;
-}
-
-main > div:nth-child(2) { animation-delay: 60ms; }
-main > div:nth-child(3) { animation-delay: 120ms; }
-main > div:nth-child(4) { animation-delay: 180ms; }
-main > div:nth-child(5) { animation-delay: 240ms; }
-
 /* Card hover — subtle lift + border glow */
 [class*="bg-"][class*="border"][class*="rounded"] {
     transition: transform var(--duration) var(--ease),
