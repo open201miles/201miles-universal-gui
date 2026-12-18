@@ -154,3 +154,49 @@ html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"]) #ma
   }
   #main-header *, #app-sidebar *, #main-content .btn { transition: none; }
 }
+
+/* WebKitGTK may paint a light native menu over a dark select background.
+   Match the popup to the page and draw the closed filters in the page colors. */
+#main-content select {
+  color-scheme: dark;
+}
+:is([data-theme="light"], [data-theme="warm"]) #main-content select {
+  color-scheme: light;
+}
+#main-content :is(.task-filter-controls, .agent-overview-controls, .mile-tasks-filters)
+  select:not([multiple], [size]) {
+  appearance: none;
+  padding-inline-end: 1.875rem;
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text-muted) 85%, var(--bg-card));
+  background-color: var(--bg-card);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-size: .3125rem .3125rem;
+  background-position: right 1rem center, right .6875rem center;
+}
+#main-content :is(.task-filter-controls, .agent-overview-controls, .mile-tasks-filters)
+  select:not([multiple], [size]):dir(rtl) {
+  background-position: left .6875rem center, left 1rem center;
+}
+#main-content :is(.task-filter-controls, .agent-overview-controls, .mile-tasks-filters)
+  select:not([multiple], [size]):disabled {
+  opacity: 1;
+  color: var(--text-muted);
+  -webkit-text-fill-color: currentColor;
+  background-color: var(--bg-elevated);
+}
+#main-content select:focus-visible {
+  outline: 2px solid var(--accent-blue-text);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  #main-content :is(.task-filter-controls, .agent-overview-controls, .mile-tasks-filters)
+    select:not([multiple], [size]) {
+    appearance: auto;
+    color-scheme: normal;
+    background-image: none;
+  }
+}
