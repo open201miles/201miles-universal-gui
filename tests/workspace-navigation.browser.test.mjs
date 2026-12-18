@@ -88,6 +88,31 @@ test('search supports keyboard navigation, empty results, editable controls and 
   await page.waitForURL(origin + '/agenten/marblerun');
 });
 
+test('forced colors keep the current page and keyboard search selection visible', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/tasks', {host: 'mile201'});
+  await page.emulateMedia({forcedColors: 'active'});
+  assert.equal(await page.evaluate(() => matchMedia('(forced-colors: active)').matches), true);
+  await page.keyboard.press('Control+k');
+  const input = page.getByRole('combobox', {name: 'Seitenname eingeben'});
+  await input.waitFor();
+  const markedOptions = () => page.getByRole('option').evaluateAll((items) => items.filter((item) => {
+    const style = getComputedStyle(item);
+    return style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2 && style.outlineColor === style.color;
+  }).map((item) => item.id));
+  const first = await input.getAttribute('aria-activedescendant');
+  assert.ok(first);
+  assert.deepEqual(await markedOptions(), [first]);
+  await input.press('ArrowDown');
+  const next = await input.getAttribute('aria-activedescendant');
+  assert.ok(next && next !== first);
+  assert.deepEqual(await markedOptions(), [next]);
+  await input.press('Escape');
+  const currentLabel = current(page).locator('.nav-label');
+  await currentLabel.waitFor();
+  assert.equal(await currentLabel.evaluate((el) => getComputedStyle(el).textDecorationLine), 'underline');
+});
+
 test('mobile drawer and search share focus correctly at a narrow viewport', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/settings?tab=core', {width: 320, height: 640, theme: 'light'});
