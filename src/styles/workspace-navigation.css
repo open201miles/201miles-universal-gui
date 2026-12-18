@@ -252,6 +252,20 @@ html[data-workspace-host="mile201"] [data-workspace-scope="compact"] .nav-sectio
     box-shadow: inset 2px 0 var(--shell-accent);
 }
 
+/* Forced colors suppress the backgrounds and inset shadows used for selection. */
+@media (forced-colors: active) {
+    .page-search-results a[aria-selected="true"] {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+    }
+
+    .workspace-navigation [aria-current="page"] .nav-label,
+    .workspace-more.active:not([open]) .workspace-current {
+        text-decoration: underline;
+        text-underline-offset: .2em;
+    }
+}
+
 .page-search-results small {
     color: #b6cadd;
     font-size: 0.75rem;

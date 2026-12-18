@@ -88,6 +88,31 @@ test('search supports keyboard navigation, empty results, editable controls and 
   await page.waitForURL(origin + '/agenten/marblerun');
 });
 
+test('forced colors keep the current page and keyboard search selection visible', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/tasks', {host: 'mile201'});
+  await page.emulateMedia({forcedColors: 'active'});
+  assert.equal(await page.evaluate(() => matchMedia('(forced-colors: active)').matches), true);
+  await page.keyboard.press('Control+k');
+  const input = page.getByRole('combobox', {name: 'Seitenname eingeben'});
+  await input.waitFor();
+  const markedOptions = () => page.getByRole('option').evaluateAll((items) => items.filter((item) => {
+    const style = getComputedStyle(item);
+    return style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2 && style.outlineColor === style.color;
+  }).map((item) => item.id));
+  const first = await input.getAttribute('aria-activedescendant');
+  assert.ok(first);
+  assert.deepEqual(await markedOptions(), [first]);
+  await input.press('ArrowDown');
+  const next = await input.getAttribute('aria-activedescendant');
+  assert.ok(next && next !== first);
+  assert.deepEqual(await markedOptions(), [next]);
+  await input.press('Escape');
+  const currentLabel = current(page).locator('.nav-label');
+  await currentLabel.waitFor();
+  assert.equal(await currentLabel.evaluate((el) => getComputedStyle(el).textDecorationLine), 'underline');
+});
+
 test('mobile drawer and search share focus correctly at a narrow viewport', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/settings?tab=core', {width: 320, height: 640, theme: 'light'});
@@ -108,6 +133,100 @@ test('mobile drawer and search share focus correctly at a narrow viewport', asyn
   await page.keyboard.press('Escape');
   await toggle.waitFor();
   assert.equal(await toggle.evaluate((element) => element === document.activeElement), true);
+});
+
+test('a pointer opening search without focusing the button still returns to that button', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 390, height: 844});
+  await page.locator('#nav-toggle').click();
+  await page.locator('#sidebar-close:focus').waitFor();
+  // WebKit can dispatch a click without moving focus to its button.
+  const button = sidebar(page).locator('[data-page-search-open]');
+  await button.evaluate((element) => element.click());
+  const input = page.locator('#page-search-input');
+  await input.press('Escape');
+  await page.locator('#page-search').waitFor({state: 'hidden'});
+  assert.equal(await button.evaluate((element) => document.activeElement === element), true);
+  assert.equal(await sidebar(page).getAttribute('aria-modal'), 'true');
+});
+
+test('a closed search cannot run a stale result or swallow Escape from the drawer', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 320, height: 640});
+  const toggle = page.locator('#nav-toggle');
+  await toggle.click();
+  const button = sidebar(page).locator('[data-page-search-open]');
+  await button.click();
+  const input = page.locator('#page-search-input');
+  await input.fill('Aufgaben');
+  await page.locator('#page-search-results a').first().waitFor();
+  // Model the short interval before WebKit blurs the hidden input.
+  const result = await input.evaluate((field) => {
+    let choices = 0;
+    document.getElementById('page-search-results').addEventListener('click', (event) => {
+      event.preventDefault();
+      choices++;
+    }, {capture: true});
+    const key = (key) => field.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+    key('Escape');
+    const closed = !document.getElementById('page-search').open;
+    const drawerOpen = document.getElementById('app-sidebar').getAttribute('aria-modal');
+    key('Enter');
+    key('Escape');
+    return {closed, drawerOpen, choices, expanded: document.getElementById('nav-toggle').getAttribute('aria-expanded')};
+  });
+  assert.deepEqual(result, {closed: true, drawerOpen: 'true', choices: 0, expanded: 'false'});
+  assert.equal(await toggle.evaluate((element) => document.activeElement === element), true);
+});
+
+test('drawer follows the rendered toggle when a scrollbar separates CSS and matchMedia', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 860, height: 780});
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (query) => original(query === '(max-width: 860px)' ? 'not all' : query);
+  });
+  await page.reload();
+  const toggle = page.locator('#nav-toggle');
+  const main = page.locator('#main-content');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await sidebar(page).getAttribute('aria-modal'), 'true');
+  assert.equal(await main.evaluate((element) => element.inert), true);
+  await page.setViewportSize({width: 980, height: 780});
+  await page.waitForFunction(() => !document.getElementById('main-content').inert);
+  assert.equal(await sidebar(page).getAttribute('aria-modal'), null);
+  assert.equal(await sidebar(page).isVisible(), true);
+  await page.setViewportSize({width: 860, height: 780});
+  await page.waitForFunction(() => document.getElementById('app-sidebar').inert);
+  await toggle.click();
+  await page.locator('#sidebar-close').click();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await main.evaluate((element) => element.inert), false);
+});
+
+test('closing a drawer retries lost focus once without overriding a new keyboard target', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 390, height: 844});
+  const toggle = page.locator('#nav-toggle');
+  for (const moveFocus of [false, true]) {
+    await toggle.click();
+    await page.locator('#sidebar-close:focus').waitFor();
+    const [target, attempts] = await page.evaluate(async (move) => {
+      const button = document.getElementById('nav-toggle');
+      const focus = button.focus.bind(button);
+      let calls = 0;
+      // The toggle may be re-laid out while the drawer releases background controls.
+      button.focus = (options) => { if (++calls > 1) focus(options); };
+      document.getElementById('sidebar-close').click();
+      if (move) document.getElementById('main-content').focus();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      delete button.focus;
+      return [document.activeElement?.id, calls];
+    }, moveFocus);
+    assert.equal(target, moveFocus ? 'main-content' : 'nav-toggle');
+    assert.equal(attempts, moveFocus ? 1 : 2);
+  }
 });
 
 test('custom shortcuts survive a reload and preserve a separate selection for each preset', async (t) => {
@@ -286,9 +405,11 @@ test('shared header fits narrow viewports with all quick actions and opens resou
       const elements = [...header.querySelectorAll('.quick-action-btn, .theme-btn, #lang-switcher, #header-ram-claim-btn')];
       const rects = elements.map(element => element.getBoundingClientRect());
       const buoy = header.querySelector('.header-paper-boat-hull').getBoundingClientRect();
+      // innerWidth can include the scrollbar. Only excess content needs horizontal scrolling.
+      const available = document.documentElement.clientWidth;
       return {
-        scroll: document.documentElement.scrollWidth - innerWidth,
-        clipped: rects.some(r => !r.width || r.right > innerWidth + 1 || r.left < -1),
+        scroll: Math.max(0, document.documentElement.scrollWidth - available),
+        clipped: rects.some(r => !r.width || r.right > available + 1 || r.left < -1),
         overlap: buoy.width > 0 && rects.some(r => r.left < buoy.right && r.right > buoy.left &&
           r.top < buoy.bottom && r.bottom > buoy.top),
       };
@@ -351,6 +472,31 @@ test('voice enhancement keeps the active field, selection and keyboard focus int
     await page.evaluate(() => document.activeElement.blur());
     await page.waitForFunction((count) => document.querySelectorAll('body > .ellmos-voice-field > textarea').length === count, fallback ? 2 : 1);
   }
+});
+
+test('voice controls wait through immediate refocus and wrap an idle editor only once', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {host: 'shared'});
+  const state = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const main = document.getElementById('main-content');
+    const field = document.createElement('textarea');
+    main.prepend(field);
+    field.focus();
+    window.bachEnhanceVoiceMicInputs(document);
+    const untouched = field.parentElement === main;
+    field.blur();
+    field.focus();
+    await frame();
+    const editing = field.parentElement === main && document.activeElement === field;
+    field.blur();
+    await frame();
+    window.bachEnhanceVoiceMicInputs(document);
+    const wrapper = field.closest('.ellmos-voice-field');
+    return {untouched, editing, atHome: wrapper?.parentElement === main,
+      microphones: wrapper?.querySelectorAll('[data-voice-mic-btn]').length};
+  });
+  assert.deepEqual(state, {untouched: true, editing: true, atHome: true, microphones: 1});
 });
 
 test('late updates to the menu keep the selected search destination', async (t) => {
