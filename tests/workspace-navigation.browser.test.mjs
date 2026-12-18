@@ -380,9 +380,11 @@ test('shared header fits narrow viewports with all quick actions and opens resou
       const elements = [...header.querySelectorAll('.quick-action-btn, .theme-btn, #lang-switcher, #header-ram-claim-btn')];
       const rects = elements.map(element => element.getBoundingClientRect());
       const buoy = header.querySelector('.header-paper-boat-hull').getBoundingClientRect();
+      // innerWidth can include the scrollbar. Only excess content needs horizontal scrolling.
+      const available = document.documentElement.clientWidth;
       return {
-        scroll: document.documentElement.scrollWidth - innerWidth,
-        clipped: rects.some(r => !r.width || r.right > innerWidth + 1 || r.left < -1),
+        scroll: Math.max(0, document.documentElement.scrollWidth - available),
+        clipped: rects.some(r => !r.width || r.right > available + 1 || r.left < -1),
         overlap: buoy.width > 0 && rects.some(r => r.left < buoy.right && r.right > buoy.left &&
           r.top < buoy.bottom && r.bottom > buoy.top),
       };
@@ -445,6 +447,31 @@ test('voice enhancement keeps the active field, selection and keyboard focus int
     await page.evaluate(() => document.activeElement.blur());
     await page.waitForFunction((count) => document.querySelectorAll('body > .ellmos-voice-field > textarea').length === count, fallback ? 2 : 1);
   }
+});
+
+test('voice controls wait through immediate refocus and wrap an idle editor only once', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {host: 'shared'});
+  const state = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const main = document.getElementById('main-content');
+    const field = document.createElement('textarea');
+    main.prepend(field);
+    field.focus();
+    window.bachEnhanceVoiceMicInputs(document);
+    const untouched = field.parentElement === main;
+    field.blur();
+    field.focus();
+    await frame();
+    const editing = field.parentElement === main && document.activeElement === field;
+    field.blur();
+    await frame();
+    window.bachEnhanceVoiceMicInputs(document);
+    const wrapper = field.closest('.ellmos-voice-field');
+    return {untouched, editing, atHome: wrapper?.parentElement === main,
+      microphones: wrapper?.querySelectorAll('[data-voice-mic-btn]').length};
+  });
+  assert.deepEqual(state, {untouched: true, editing: true, atHome: true, microphones: 1});
 });
 
 test('late updates to the menu keep the selected search destination', async (t) => {

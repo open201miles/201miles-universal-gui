@@ -1434,9 +1434,17 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       const nodes = root.querySelectorAll(TARGET_SELECTOR);
       nodes.forEach((el) => {
         if (el.dataset.ellmosVoiceEnhanced === "1") return;
-        // Reparenting with append() blurs a live editor. On older WebViews
-        // wait for its own blur, so typing, IME composition and shortcuts stay local.
-        if (el === document.activeElement && typeof Element.prototype.moveBefore !== "function") {
+        if (el.id === "chat-input" && document.getElementById("voice-dictate-btn")) {
+          el.dataset.ellmosVoiceEnhanced = "1";
+          const existingChatBtn = document.getElementById("voice-dictate-btn");
+          existingChatBtn.classList.add("ellmos-voice-mic-btn");
+          existingChatBtn.dataset.voiceMicTarget = "chat-input";
+          count++;
+          return;
+        }
+        // Moving an active editor can silently lose focus even with moveBefore().
+        // Let it keep keyboard and IME input until it really loses focus.
+        if (el === document.activeElement) {
           if (!pendingVoiceFields.has(el)) {
             pendingVoiceFields.add(el);
             el.addEventListener("blur", () => {
@@ -1446,16 +1454,9 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
           }
           return;
         }
-        el.dataset.ellmosVoiceEnhanced = "1";
-        if (el.id === "chat-input" && document.getElementById("voice-dictate-btn")) {
-          const existingChatBtn = document.getElementById("voice-dictate-btn");
-          existingChatBtn.classList.add("ellmos-voice-mic-btn");
-          existingChatBtn.dataset.voiceMicTarget = "chat-input";
-          count++;
-          return;
-        }
         const parent = el.parentElement;
         if (!parent) return;
+        el.dataset.ellmosVoiceEnhanced = "1";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ellmos-voice-mic-btn";
@@ -1480,12 +1481,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
           "display:flex;align-items:" + (el.tagName === "TEXTAREA" ? "flex-start" : "center") +
           ";gap:0.35rem;flex:1 1 auto;min-width:0;max-width:100%;";
         parent.insertBefore(wrap, el);
-        if (el === document.activeElement) {
-          wrap.moveBefore(el, null);
-          wrap.append(btn);
-        } else {
-          wrap.append(el, btn);
-        }
+        wrap.append(el, btn);
         count++;
       });
       return count;
