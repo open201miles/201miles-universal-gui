@@ -21,7 +21,7 @@
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
     "ellmos-module.v2.json": "d69ca289bdec5a42c4ebeead19159f8095a6d53ee614df72595fc299b9ab04e9",
-    "package-lock.json": "e2602197ea3128d0937019a1c691e3adcae8dc1688e9cb89663dfd9064a66694",
+    "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
     "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
     "public/page-reads.v1.json": "f7e817e2b189e089bcfaa2ba4b8200e93ae1030c1466c0cf7dc8718f6c0267ce",
@@ -8889,6 +8889,18 @@
           "path": "tests/voice-mic-layout.test.mjs",
           "previous_sha256": "3f89ea7ff49ff62cb4e454a732af9eb67efafbc109582a2aa8e4656fa75d9780",
           "sha256": "3e6ad56cafdd8be67971c123a9ea13a1819fd5e3b5eae3be0c32e35c2060dc3e"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "scope": "GUI build dependency",
+      "summary": "Update the transitive semver used by sharp to 7.8.6 for GHSA-rfgr-cjwv-66j6. No direct or desktop dependencies changed.",
+      "files": [
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "e2602197ea3128d0937019a1c691e3adcae8dc1688e9cb89663dfd9064a66694",
+          "sha256": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809"
         }
       ]
     }
