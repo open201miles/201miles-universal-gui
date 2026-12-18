@@ -166,9 +166,15 @@ und des Deinstallationseintrags. Der Abschnitt `installed_webview` in
 WebView2-Prozess und sein temporäres Profil. Playwright prüft im installierten
 Verbindungsdialog die HTTP-Loopback-Bestätigung und das Öffnen einer isolierten
 Testseite mit erforderlicher Anmeldung. Dafür öffnet die CI vorübergehend einen
-Loopback-Debug-Port für diese EXE. Der Test entfernt den Richtlinienwert vor
-der Deinstallation. Die Anmeldung an einem echten Backend, die Geräteabnahme,
-automatische Updates und die Signierung benötigen eigene Nachweise.
+Loopback-Debug-Port für diese EXE. Beim Schließen der Testseite muss das
+Verbindungsfenster wieder erscheinen. WebView2 muss das zurückgesetzte
+Formular mit aktivem Adressfeld und aktiver Schaltfläche anzeigen. Dann
+schließt der Test dieses Fenster und prüft das Prozessende mit Exitcode 0.
+`installed_webview.window_close` dokumentiert beide Schritte je Testlauf
+(`fixture` und bei eingebundenem mile200 auch `bach`). Der Test entfernt den
+Richtlinienwert vor der Deinstallation. Die Anmeldung an einem echten Backend,
+die Geräteabnahme, automatische Updates und die Signierung benötigen eigene
+Nachweise.
 
 Der heruntergeladene Beleg und die Binary müssen zum selben vollständig
 erfolgreichen CI-Lauf und exakten Quellcommit gehören; der Dateihash muss passen.

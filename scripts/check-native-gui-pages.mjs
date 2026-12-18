@@ -51,6 +51,23 @@ export function desktopProbe() {
   };
 }
 
+// A restored HWND alone says nothing about the asynchronous reload of the
+// hidden connection document. Read only the app's own, freshly reset form.
+export async function windowsConnectionReady(page, timeout = 10000) {
+  const local = /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)\/(?:index\.html)?$/;
+  assert.ok(local.test(page.url()), 'unexpected connection document');
+  await page.waitForFunction(() => {
+    const input = document.querySelector('#connection-form #backend-url');
+    const button = document.querySelector('#connection-form #connect');
+    const usable = el => el && !el.disabled && el.getClientRects().length > 0
+      && getComputedStyle(el).visibility === 'visible';
+    return document.readyState === 'complete' && document.visibilityState === 'visible'
+      && !!document.querySelector('#connection-status:not([data-state])')
+      && usable(input) && usable(button);
+  }, undefined, {timeout, polling:50});
+  assert.ok(local.test(page.url()), 'unexpected connection document');
+}
+
 // An automated WebKit session can reset the connection view to about:blank.
 // Its title may then be absent until the bundled page has been restored.
 export async function linuxConnectionWindow({waitFor, call, evaluate, x11Window, trace = () => {}}) {

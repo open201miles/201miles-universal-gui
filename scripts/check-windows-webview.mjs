@@ -7,7 +7,7 @@ import {once} from 'node:events';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright-core';
-import {openVerifiedGui, walkGuiPages} from './check-native-gui-pages.mjs';
+import {openVerifiedGui, walkGuiPages, windowsConnectionReady} from './check-native-gui-pages.mjs';
 
 if (process.platform !== 'win32' || process.env.GITHUB_ACTIONS !== 'true'
     || process.env.RUNNER_ENVIRONMENT !== 'github-hosted') {
@@ -16,9 +16,10 @@ if (process.platform !== 'win32' || process.env.GITHUB_ACTIONS !== 'true'
 const port = Number(process.argv[2]);
 assert.ok(Number.isInteger(port) && port > 0 && port <= 65535, 'Invalid WebView debug port');
 const debuggerOrigins = ['http://127.0.0.1:', 'http://[::1]:'].map(host => host + port);
-const real = process.env.BACH_NATIVE_CHECK === '1' ? JSON.parse(readFileSync(0, 'utf8')) : null;
+const restoreOnly = process.argv[3] === '--restored';
+const real = !restoreOnly && process.env.BACH_NATIVE_CHECK === '1' ? JSON.parse(readFileSync(0, 'utf8')) : null;
 const marker = randomUUID();
-const gui = await openVerifiedGui(real?.dist ?? resolve('dist'), real?.guiCommit ?? process.env.DESKTOP_SOURCE_COMMIT);
+const gui = restoreOnly ? null : await openVerifiedGui(real?.dist ?? resolve('dist'), real?.guiCommit ?? process.env.DESKTOP_SOURCE_COMMIT);
 const guiErrors = [];
 let capabilityReads = 0;
 let serveRealGui = false;
@@ -55,13 +56,13 @@ async function waitFor(check, label) {
 let browser;
 try {
   let origin = real?.origin;
-  if (!origin) {
+  if (!restoreOnly && !origin) {
     const listening = once(fixture, 'listening');
     fixture.listen(0, '127.0.0.1');
     await listening;
     origin = 'http://127.0.0.1:' + fixture.address().port;
   }
-  assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+  if (!restoreOnly) assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
   const debuggerOrigin = await waitFor(async () => {
     for (const address of debuggerOrigins) {
       try {
@@ -77,6 +78,17 @@ try {
   const pages = () => browser.contexts().flatMap(context => context.pages());
   const connection = await waitFor(() => pages().find(page =>
     /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)(?:\/|$)/.test(page.url())), 'the bundled connection page');
+  if (restoreOnly) await windowsConnectionReady(connection);
+  else await checkBackend(connection, pages, origin);
+} finally {
+  if (browser) await browser.close();
+  if (fixture.listening) {
+    fixture.closeAllConnections();
+    await new Promise(resolve => fixture.close(resolve));
+  }
+}
+
+async function checkBackend(connection, pages, origin) {
   await connection.getByText('Desktop-App aktualisieren', { exact: true }).click({timeout: 10000});
   await connection.locator('#check-desktop-update').click({timeout: 10000});
   await connection.locator('#desktop-update-status').filter({hasText: 'kein signierter Update-Kanal'}).waitFor({timeout: 10000});
@@ -142,10 +154,4 @@ try {
     remote_update_denied:true,
     native_pages:nativePages,
   }));
-} finally {
-  if (browser) await browser.close();
-  if (fixture.listening) {
-    fixture.closeAllConnections();
-    await new Promise(resolve => fixture.close(resolve));
-  }
 }
