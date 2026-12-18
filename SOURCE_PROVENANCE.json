@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "e5ff68f09657aae4e713e1abe4870bb617ecffb0dbbfdf74bef763ed15f4bdf9",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "4d5b4f3b4b64791c188bdb2f9091647cc86b69dabcea112866d7dd1269714041",
+    "src/components/Header.astro": "5ebbc9ea2fbd6d84fb9197d6b498cfd4746fd1103199995df6038f90269ef0dd",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "a03daf1672dce5155ab9b80b8392ee7bb74d610cf837bcde12b02263ab148bcc",
