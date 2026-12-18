@@ -323,3 +323,48 @@ test('blocked storage keeps navigation and current-page choices usable without c
   await sidebar(page).getByRole('button', {name: 'Seite suchen'}).click();
   await page.locator('#page-search').getByRole('combobox').waitFor();
 });
+
+test('voice enhancement keeps the active field, selection and keyboard focus intact', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/');
+  for (const fallback of [false, true]) {
+    const field = await page.evaluate((fallback) => {
+      const field = document.createElement('textarea');
+      field.value = 'Entwurf zur Prüfung';
+      document.body.prepend(field);
+      field.focus();
+      field.setSelectionRange(2, 6, 'backward');
+      let lostFocus = false;
+      field.addEventListener('blur', () => { lostFocus = true; });
+      const moveBefore = Element.prototype.moveBefore;
+      if (fallback) Element.prototype.moveBefore = undefined;
+      try {
+        window.bachEnhanceVoiceMicInputs(document);
+      } finally {
+        if (fallback) Element.prototype.moveBefore = moveBefore;
+      }
+      return [document.activeElement === field, lostFocus, field.selectionStart, field.selectionEnd, field.selectionDirection];
+    }, fallback);
+    assert.deepEqual(field, [true, false, 2, 6, 'backward']);
+    await page.keyboard.press('Control+k');
+    assert.equal(await page.getByRole('dialog', {name: 'Seite suchen'}).isVisible(), false);
+    await page.evaluate(() => document.activeElement.blur());
+    await page.waitForFunction((count) => document.querySelectorAll('body > .ellmos-voice-field > textarea').length === count, fallback ? 2 : 1);
+  }
+});
+
+test('late updates to the menu keep the selected search destination', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/');
+  await sidebar(page).getByRole('button', {name: 'Seite suchen'}).click();
+  const dialog = page.getByRole('dialog', {name: 'Seite suchen'});
+  const input = dialog.getByRole('combobox');
+  await input.fill('governance');
+  await input.press('ArrowDown');
+  const selected = dialog.locator('[aria-selected="true"]');
+  const href = await selected.getAttribute('href');
+  await sidebar(page).locator('#domain-pins-menu').evaluate((menu) => menu.append(document.createComment('late pin refresh')));
+  assert.equal(await selected.getAttribute('href'), href);
+  await page.evaluate(() => document.dispatchEvent(new Event('bach:workspace-host-ready')));
+  assert.equal(await selected.getAttribute('href'), href);
+});

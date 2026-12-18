@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "e5ff68f09657aae4e713e1abe4870bb617ecffb0dbbfdf74bef763ed15f4bdf9",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "254d1e6c4cfb9867d93ff31d05999af69b9c40a91b2e9b874628b72f0de38f6d",
+    "src/components/Header.astro": "295bb2209726e0e262ada8b6b55c86733b5d076798c08f4db9205da2fc888116",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "a03daf1672dce5155ab9b80b8392ee7bb74d610cf837bcde12b02263ab148bcc",
@@ -8753,7 +8753,7 @@
         {
           "path": "src/components/Header.astro",
           "previous_sha256": "f3fe346acde906ebcb4e06914d3242721946aa33aa84527396730266e95a8ff0",
-          "sha256": "254d1e6c4cfb9867d93ff31d05999af69b9c40a91b2e9b874628b72f0de38f6d"
+          "sha256": "295bb2209726e0e262ada8b6b55c86733b5d076798c08f4db9205da2fc888116"
         },
         {
           "path": "src/components/SystemClusterStatus.astro",

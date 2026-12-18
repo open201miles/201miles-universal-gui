@@ -1411,12 +1411,26 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       dictateViaBackendStt(el, btn, statusEl);
     }
 
+    const pendingVoiceFields = new WeakSet();
+
     function enhanceVoiceMicInputs(root = document) {
       if (!root || typeof root.querySelectorAll !== "function") return 0;
       let count = 0;
       const nodes = root.querySelectorAll(TARGET_SELECTOR);
       nodes.forEach((el) => {
         if (el.dataset.ellmosVoiceEnhanced === "1") return;
+        // Reparenting with append() blurs a live editor. On older WebViews
+        // wait for its own blur, so typing, IME composition and shortcuts stay local.
+        if (el === document.activeElement && typeof Element.prototype.moveBefore !== "function") {
+          if (!pendingVoiceFields.has(el)) {
+            pendingVoiceFields.add(el);
+            el.addEventListener("blur", () => {
+              pendingVoiceFields.delete(el);
+              requestAnimationFrame(() => { if (el.isConnected) enhanceVoiceMicInputs(document); });
+            }, { once: true });
+          }
+          return;
+        }
         el.dataset.ellmosVoiceEnhanced = "1";
         if (el.id === "chat-input" && document.getElementById("voice-dictate-btn")) {
           const existingChatBtn = document.getElementById("voice-dictate-btn");
@@ -1451,7 +1465,12 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
           "display:flex;align-items:" + (el.tagName === "TEXTAREA" ? "flex-start" : "center") +
           ";gap:0.35rem;flex:1 1 auto;min-width:0;max-width:100%;";
         parent.insertBefore(wrap, el);
-        wrap.append(el, btn);
+        if (el === document.activeElement) {
+          wrap.moveBefore(el, null);
+          wrap.append(btn);
+        } else {
+          wrap.append(el, btn);
+        }
         count++;
       });
       return count;

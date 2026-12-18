@@ -291,7 +291,10 @@ export function initializeWorkspaceNavigation(config) {
     }
   }
 
-  function renderSearch() {
+  function renderSearch(preserveSelection = false) {
+    // Background updates may reorder results between an arrow key and Enter.
+    const selectedHref = preserveSelection ? results[activeIndex]?.getAttribute('href') : null;
+    const previousScroll = resultList.scrollTop;
     const matches = searchWorkspace(workspaceSearchEntries(config, currentPreset(), pinEntries(), document.documentElement.dataset.workspaceHost), input.value);
     const list = document.createDocumentFragment();
     results = matches.map((entry, index) => {
@@ -323,8 +326,9 @@ export function initializeWorkspaceNavigation(config) {
       results.length === 1 ? '1 Seite gefunden.' : `${results.length} Seiten gefunden.`;
     searchStatus.classList.toggle('workspace-visually-hidden', results.length > 0);
     activeIndex = -1;
-    selectResult(results.length ? 0 : -1);
-    resultList.scrollTop = 0;
+    const retained = selectedHref ? results.findIndex((link) => link.getAttribute('href') === selectedHref) : -1;
+    resultList.scrollTop = retained >= 0 ? previousScroll : 0;
+    selectResult(retained >= 0 ? retained : (results.length ? 0 : -1), retained >= 0);
   }
 
   function openSearch() {
@@ -354,7 +358,7 @@ export function initializeWorkspaceNavigation(config) {
   resultList.addEventListener('click', (event) => {
     if (event.target.closest('a[href]')) dialog.close();
   });
-  input.addEventListener('input', renderSearch);
+  input.addEventListener('input', () => renderSearch());
   input.addEventListener('keydown', (event) => {
     if (event.isComposing || !results.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -377,7 +381,7 @@ export function initializeWorkspaceNavigation(config) {
   });
   document.addEventListener('bach:workspace-host-ready', () => {
     refreshWorkspaceLayout();
-    if (dialog.open) renderSearch();
+    if (dialog.open) renderSearch(true);
   });
   window.addEventListener('bach-locale-change', refreshActiveNavigation);
   window.addEventListener('bach-ui-nav-scope-change', refreshWorkspaceLayout);
@@ -392,7 +396,7 @@ export function initializeWorkspaceNavigation(config) {
   document.addEventListener('bach:nav-refresh', refreshActiveNavigation);
   new MutationObserver(() => {
     refreshActiveNavigation();
-    if (dialog.open) renderSearch();
+    if (dialog.open) renderSearch(true);
   }).observe(pinMenu, {childList: true, subtree: true});
   refreshWorkspaceLayout();
 }
