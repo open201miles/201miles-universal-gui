@@ -126,7 +126,8 @@
 
 .mile-chat-scroll {
   min-height: 0;
-  max-height: min(60vh, 36rem);
+  max-height: min(52vh, 36rem);
+  max-height: clamp(8rem, 100dvh - 26rem, 36rem);
   margin-block: 0.75rem;
   overflow-y: auto;
 }
@@ -171,6 +172,16 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.55;
+}
+
+.mile-chat-log code {
+  padding: .08em .25em;
+  border-radius: .25rem;
+  background: var(--bg-card);
+  color: inherit;
+  font-size: .94em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .mile-chat-form {
@@ -301,21 +312,40 @@
   }
 
   .mile-chat-scroll {
-    max-height: 46vh;
+    max-height: 38vh;
+    max-height: clamp(6.5rem, 100dvh - 33rem, 46dvh);
   }
 }
 
 @media (max-width: 32rem) {
   .mile-chat-controls {
-    flex-direction: column;
-    align-items: stretch;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mile-chat-controls textarea {
-    flex: auto;
+    min-height: 4rem;
+    width: 100%;
+    padding-inline-end: 4rem;
+    resize: none;
   }
 
-  .mile-chat-controls button {
-    align-self: flex-end;
+  .mile-chat-controls .btn {
+    position: absolute;
+    inset-inline-end: .625rem;
+    inset-block-end: .625rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    padding: 0;
+  }
+
+  .mile-chat-controls .btn span {
+    display: none;
+  }
+
+  .mile-chat-controls .btn svg {
+    transform: rotate(-90deg);
   }
 }

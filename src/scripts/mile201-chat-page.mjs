@@ -3,6 +3,42 @@ import {
   newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
 } from '../lib/mile201-chat.mjs';
 
+// Support simple emphasis and inline code in model replies. Never parse markup
+// as HTML, create links or reinterpret user input and fenced code examples.
+function showAnswer(target, text) {
+  if (text.length > 64000 || (!text.includes('**') && !text.includes('`'))) {
+    target.textContent = text;
+    return;
+  }
+  const tokens = /(?<![\\`])`([^`\r\n]+)`(?!`)|(?<![\\*\p{L}\p{N}])\*\*([^*`\r\n]+)\*\*(?![\p{L}\p{N}*])/gu;
+  const nodes = document.createDocumentFragment();
+  let fence = '', offset = 0, cursor = 0, count = 0;
+  for (const line of text.split('\n')) {
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (marker) {
+      if (!fence) fence = marker;
+      else if (marker.startsWith(fence) && !line.trim().slice(marker.length)) fence = '';
+    } else if (!fence && !line.includes('``')) {
+      for (const match of line.matchAll(tokens)) {
+        const value = match[1] ?? match[2];
+        if (!value.trim() || (match[2] && value.trim() !== value)) continue;
+        if (++count > 256) {
+          target.textContent = text;
+          return;
+        }
+        const start = offset + match.index;
+        const segment = document.createElement(match[1] ? 'code' : 'strong');
+        segment.textContent = value;
+        nodes.append(text.slice(cursor, start), segment);
+        cursor = start + match[0].length;
+      }
+    }
+    offset += line.length + 1;
+  }
+  nodes.append(text.slice(cursor));
+  target.replaceChildren(nodes);
+}
+
 export function mountMile201Chat(root, capabilities) {
   const hasArchive = mile201ChatHasHistory(capabilities);
   const el = (name) => root.querySelector('[data-' + name + ']');
@@ -100,11 +136,26 @@ export function mountMile201Chat(root, capabilities) {
     const item = el('message-template').content.firstElementChild.cloneNode(true);
     item.dataset.role = role;
     item.querySelector('[data-author]').textContent = role === 'user' ? 'Du' : 'Lokales Modell';
-    item.querySelector('[data-message]').textContent = content;
+    const message = item.querySelector('[data-message]');
+    if (role === 'assistant') showAnswer(message, content);
+    else message.textContent = content;
     target.append(item);
   }
 
+  // Keep the last reply in view as the transcript reflows. Leave the scroll
+  // position alone when the reader has moved up to earlier messages.
+  let followLatest = true;
+  scroll.addEventListener('scroll', () => {
+    followLatest = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2;
+  });
+  const resize = new ResizeObserver(() => {
+    if (followLatest) scroll.scrollTop = scroll.scrollHeight;
+  });
+  resize.observe(scroll);
+  resize.observe(log);
+
   function renderTranscript({preserveScroll = false} = {}) {
+    followLatest = !preserveScroll;
     const position = scroll.scrollHeight - scroll.scrollTop;
     const rows = document.createDocumentFragment();
     for (const turn of active.turns) {

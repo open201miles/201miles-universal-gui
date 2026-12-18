@@ -318,3 +318,68 @@ test('changing the paired device in another tab removes the prior chat and canno
   assert.equal(posts, 0);
   assert.doesNotMatch(await page.locator('body').innerText(), /synthetic-|Persönlicher Entwurf/);
 });
+
+async function reopenModelReply(t, turns, viewport = {}) {
+  const history = '/api/chat-control/history';
+  const page = await nativePage(t, {...viewport, endpoints: [{method: 'GET', path: history, available: true}]});
+  const id = 'slot:buddha_chat:' + 'e'.repeat(32);
+  await page.route(origin + '/api/chat-control/**', route => {
+    const {pathname, searchParams} = new URL(route.request().url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === history) {
+      return route.fulfill({json: chat_id
+        ? {ok: true, chat_id, has_more: false, turns}
+        : {ok: true, has_more: false, sessions: [{chat_id: id, title: turns[0].prompt, turn_count: turns.length}]}});
+    }
+    if (pathname !== '/api/chat-control/readiness') return route.abort();
+    return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+  });
+  await page.goto(origin + '/chat');
+  const chat = page.locator('[data-mile201-chat]');
+  await chat.locator('[data-ready-state]').waitFor();
+  if (!await chat.locator('[data-history]').evaluate(e => e.open)) await chat.locator('[data-history] summary').click();
+  await chat.locator('[data-sessions] button').first().click();
+  await chat.locator('[data-message]').nth(turns.length * 2 - 1).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  return {page, chat};
+}
+
+test('model emphasis stays inert and user text, code and unfinished markers stay literal', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const prompt = '**Wortlaut** <b>mit Zeichen</b>';
+  const answer = 'Es ist **Dienstag**. **<img src=x>** sowie 2**3**4 und `**Wortlaut**`.\n```md\n**Beispiel**\n```\n**unvollständig';
+  const {chat} = await reopenModelReply(t, [{sequence: 1, prompt, answer}]);
+  const user = chat.locator('[data-role=user] [data-message]');
+  const reply = chat.locator('[data-role=assistant] [data-message]');
+  assert.equal(await user.textContent(), prompt);
+  assert.equal(await user.locator('*').count(), 0);
+  assert.deepEqual(await reply.locator('strong').allTextContents(), ['Dienstag', '<img src=x>']);
+  assert.equal(await reply.locator('img, a, script').count(), 0);
+  assert.equal(await reply.locator('code').textContent(), '**Wortlaut**');
+  assert.equal(await reply.textContent(), 'Es ist Dienstag. <img src=x> sowie 2**3**4 und **Wortlaut**.\n```md\n**Beispiel**\n```\n**unvollständig');
+});
+
+test('a resumed conversation keeps Send and the latest answer in view on a phone', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const turns = [
+    {sequence: 1, prompt: 'Was folgt auf Montag? Nur den Wochentag.', answer: 'Die Antwort ist **Dienstag**.'},
+    {sequence: 2, prompt: 'Und danach? Nur den Wochentag.', answer: 'Die Antwort ist **Mittwoch**.'},
+  ];
+  const {page, chat} = await reopenModelReply(t, turns, {width: 390, height: 844});
+  const input = chat.locator('[data-input]');
+  const send = chat.getByRole('button', {name: 'Senden', exact: true});
+  for (const [width, height] of [[390,844], [320,640], [1440,900]]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => {
+      const area = document.querySelector('[data-mile201-chat] [data-scroll]');
+      return area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
+    });
+    const box = await send.boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44);
+    assert.ok(await send.locator('svg').isVisible());
+    assert.ok(box.y >= 0 && box.y + box.height <= height, 'Send outside ' + width + 'px at ' + (box.y + box.height));
+    assert.ok(await input.evaluate(n => n.clientWidth - parseFloat(getComputedStyle(n).paddingRight) >= 160));
+    await checkPage(page, 'Chat');
+  }
+});
