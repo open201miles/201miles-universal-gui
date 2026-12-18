@@ -304,8 +304,17 @@ test('changing the paired device in another tab removes the prior chat and canno
   await page.waitForFunction(() => document.documentElement.dataset.switchObserved === 'yes');
   assert.equal(await chat.count(), 0);
   assert.equal(await page.getByText('Bisherige Antwort').count(), 0);
-  await page.getByRole('link', {name:'Zur Startseite'}).waitFor();
-  await page.keyboard.press('Enter');
+  const restart = page.getByRole('link', {name: 'Zur Startseite'});
+  await restart.waitFor();
+  assert.equal(await restart.evaluate(link => document.activeElement === link), true);
+  assert.equal(await page.evaluate(async () => {
+    try {
+      await fetch('/api/chat-control/chat', {method: 'POST', body: '{}'});
+      return false;
+    } catch (error) {
+      return error.message === 'device_session_changed';
+    }
+  }), true);
   assert.equal(posts, 0);
   assert.doesNotMatch(await page.locator('body').innerText(), /synthetic-|Persönlicher Entwurf/);
 });

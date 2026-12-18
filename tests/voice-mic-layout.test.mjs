@@ -1,28 +1,24 @@
 // SPDX-License-Identifier: MIT
 // PB-3 B-03 (#3987): Mikrofonknopf steht in derselben Zeile wie sein Feld (<= 44 px), auch in Spalten-<label>.
-// Echter DOM-Test gegen `astro dev` mit dem lokalen Edge/Chromium; ohne Browser wird uebersprungen.
+// Echter DOM-Test gegen `astro dev` mit dem lokalen Edge/Chromium. Ohne Browser wird der Test übersprungen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {dev} from 'astro';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 
-const candidates = [process.env.EDGE_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+const candidates = [process.env.EDGE_PATH, process.env.CHROMIUM_EXECUTABLE, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/usr/bin/chromium', '/usr/bin/google-chrome'].filter(Boolean);
+  '/usr/bin/chromium', '/usr/bin/google-chrome', chromium.executablePath()].filter(Boolean);
 const executablePath = candidates.find(p => existsSync(p));
-const PORT = 43981;
-const base = `http://127.0.0.1:${PORT}`;
 const cases = [['/tasks', '#tasks-search'], ['/notizen', '#notes-search-input']];
 
 test('Mikrofonknopf teilt die Zeile mit dem Feld (1440 und 390 px)', {skip: !executablePath && 'kein Chromium/Edge gefunden', timeout: 240000}, async () => {
-  const server = spawn(process.execPath, ['node_modules/astro/bin/astro.mjs', 'dev', '--host', '127.0.0.1', '--port', String(PORT)], {stdio: 'ignore'});
+  // Bind an ephemeral loopback port per worktree. Never probe another runner's server.
+  const server = await dev({server: {host: '127.0.0.1', port: 0, open: false}, logLevel: 'error'});
+  const base = `http://127.0.0.1:${server.address.port}`;
   let browser;
   try {
-    for (let i = 0; i < 120; i++) {
-      try { if ((await fetch(base + '/tasks')).status < 500) break; } catch (_) {}
-      await new Promise(r => setTimeout(r, 1000));
-    }
     browser = await chromium.launch({executablePath, headless: true});
     for (const width of [1440, 390]) {
       const page = await browser.newPage({viewport: {width, height: 900}});
@@ -43,7 +39,6 @@ test('Mikrofonknopf teilt die Zeile mit dem Feld (1440 und 390 px)', {skip: !exe
       await page.close();
     }
   } finally {
-    await browser?.close();
-    server.kill();
+    try { await browser?.close(); } finally { await server.stop(); }
   }
 });

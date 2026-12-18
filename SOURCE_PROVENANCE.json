@@ -386,7 +386,7 @@
     "src/lib/role-socket-preview.mjs": "02c23327b24b7e4e3caed920a176dc708384f0e9e03231993d1ced9ac7cadee3",
     "tests/role-socket-preview.test.mjs": "4a7173119b02137cdd2ce84b99484402e0d1bfd1fde83a99453cd05f5d9cab0c",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
-    "tests/voice-mic-layout.test.mjs": "3f89ea7ff49ff62cb4e454a732af9eb67efafbc109582a2aa8e4656fa75d9780",
+    "tests/voice-mic-layout.test.mjs": "3e6ad56cafdd8be67971c123a9ea13a1819fd5e3b5eae3be0c32e35c2060dc3e",
     "tests/no-legacy-device-token.test.mjs": "60d51e2891e6f7386eb54baec000b54105d8cf6aeefa51fcc3186512a1b52255",
     "src/lib/chat-client.mjs": "3e6b8c621180a7370eed8b818c38cd298e4d47acdf0277c4b73cac7add6f0cf4",
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
@@ -8884,6 +8884,11 @@
           "path": "tests/task-summary.test.mjs",
           "previous_sha256": "d2481b2dc978b4a1a689171aebabf12b3d9be093dc0fea5e8a6bea02da42aa46",
           "sha256": "ca1ce956b29e345dff99b3138d150cd21788642b3cac88c92ddb9138829229d2"
+        },
+        {
+          "path": "tests/voice-mic-layout.test.mjs",
+          "previous_sha256": "3f89ea7ff49ff62cb4e454a732af9eb67efafbc109582a2aa8e4656fa75d9780",
+          "sha256": "3e6ad56cafdd8be67971c123a9ea13a1819fd5e3b5eae3be0c32e35c2060dc3e"
         }
       ]
     }
