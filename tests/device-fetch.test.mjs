@@ -6,8 +6,8 @@ const script=readFileSync(new URL('../public/device-fetch.js',import.meta.url),'
 function harness({credential='synthetic-device-fixture',blocked=false,status=200,authMode=null}={}) {
   const calls=[], notices=[];
   const location={origin:'https://gui.example.test',href:'https://gui.example.test/tasks'};
-  const document={body:{prepend(node){notices.push(node);}},getElementById(){return notices[0]||null;},
-    createElement(tag){return {tag,children:[],setAttribute(){},append(...items){this.children.push(...items);}};}};
+  const document={body:{prepend(node){notices.push(node);},replaceChildren(node){notices.splice(0,notices.length,node.children[0]);}},getElementById(){return notices[0]||null;},
+    createElement(tag){return {tag,children:[],setAttribute(){},focus(){},append(...items){this.children.push(...items);}};}};
   const window={fetch:async(input,options)=>{calls.push({input,options});return {status,
     headers:new Headers(authMode ? {'X-GUI-Auth-Mode':authMode} : {})};}};
   const context=vm.createContext({window,location,document,URL,Request,Headers,
@@ -60,7 +60,7 @@ test('a session permission denial does not falsely request a device login',async
 });
 
 test('the first authentication challenge is reachable in the workspace notice area', async () => {
-  const h = harness({status:401,authMode:'device'});
+  const h = harness({credential:'',status:401,authMode:'device'});
   const region = [];
   h.context.document.getElementById = id => id === 'workspace-notices'
     ? {prepend(item) {region.push(item);}} : region[0] || null;
@@ -70,4 +70,31 @@ test('the first authentication challenge is reachable in the workspace notice ar
   assert.equal(region[0].children[1].href, '/token-dashboard');
   assert.equal(region[0].children[1].textContent, 'Gerät anmelden');
   assert.doesNotMatch(JSON.stringify(region), /synthetic-device-fixture/);
+});
+
+test('a different device blocks writes even before the other tab storage event arrives', async () => {
+  const h = harness();
+  h.context.localStorage.getItem = () => 'synthetic-replacement';
+  await assert.rejects(h.window.fetch('/api/chat-control/chat', {method: 'POST'}), /device_session_changed/);
+  assert.equal(h.calls.length, 0);
+});
+
+test('a result received after a device switch cannot reach the original page', async () => {
+  const h = harness();
+  const response = h.window.fetch('/api/chat-control/history');
+  h.context.localStorage.getItem = () => null;
+  await assert.rejects(response, /device_session_changed/);
+  assert.equal(h.calls.length, 1);
+});
+
+test('a revoked device closes the old workspace without turning a permission denial into a logout', async () => {
+  const h = harness({status:401,authMode:'device'});
+  await h.window.fetch('/api/modules');
+  assert.match(h.notices[0].children[0], /abgelaufen/);
+  assert.equal(h.notices[0].children[1].href, '/token-dashboard');
+  await assert.rejects(h.window.fetch('/api/tasks'), /device_session_changed/);
+  const allowed = harness({status:403,authMode:'device'});
+  await allowed.window.fetch('/api/modules');
+  await allowed.window.fetch('/api/tasks');
+  assert.equal(allowed.calls.length, 2);
 });

@@ -23,7 +23,7 @@
     "ellmos-module.v2.json": "d69ca289bdec5a42c4ebeead19159f8095a6d53ee614df72595fc299b9ab04e9",
     "package-lock.json": "e2602197ea3128d0937019a1c691e3adcae8dc1688e9cb89663dfd9064a66694",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
-    "public/device-fetch.js": "9f4e297083c3dcc41fb64110e0b492c6d9e93a337e7dcf55c6441092f6e045d6",
+    "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
     "public/page-reads.v1.json": "f7e817e2b189e089bcfaa2ba4b8200e93ae1030c1466c0cf7dc8718f6c0267ce",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
@@ -339,7 +339,7 @@
     "tests/agent-overview.test.mjs": "b019c7e128e0c4c88113d6e1b0b61c549e3f1b439e4576b609c4d27c4ee297b6",
     "tests/blueprint-studio.test.mjs": "0af8b4efaee918a6ef5a89ee3bccc2ba742ced5b7ef80e3a3b9070899be47839",
     "tests/capability-board.test.mjs": "872f1edddd179a590aae093d2ec424767ae4edd91c61f5f0eda7f9b999c6c180",
-    "tests/device-fetch.test.mjs": "e1c735fbe0dad68c007fbbf0088560e2cb5f18e28a0d91948ec54656e76625c4",
+    "tests/device-fetch.test.mjs": "341e76917a0d0dac2192e58521b8474f1dd7c04f5481f5d38dde81d613b40b4f",
     "tests/domain-pins.test.mjs": "0258e308d0f51e2d36a9f6dcf3dd425aac3a3758968997149ed0269455faa0f0",
     "tests/domain-routes.test.mjs": "1608708300425eb6ddb1fb13f4c5cf21f3d9cfdcbe671b0ac37df313c8a24ab3",
     "tests/dompurify-compatibility.test.mjs": "0d37d3d97db02758fc286c632c583f79ed9a56dd677d9de64ba39b455a651ded",
@@ -8738,7 +8738,7 @@
         {
           "path": "public/device-fetch.js",
           "previous_sha256": "fceb6d5058c10e5fa765a9f5cf06650f301a1699918f7e524ce9ea92a24bf169",
-          "sha256": "9f4e297083c3dcc41fb64110e0b492c6d9e93a337e7dcf55c6441092f6e045d6"
+          "sha256": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c"
         },
         {
           "path": "public/page-reads.v1.json",
@@ -8848,7 +8848,7 @@
         {
           "path": "tests/device-fetch.test.mjs",
           "previous_sha256": "3aee2dd85808cd6bcd5d721567f19af7a8308e497dd129c7bab06051dc92d4c2",
-          "sha256": "e1c735fbe0dad68c007fbbf0088560e2cb5f18e28a0d91948ec54656e76625c4"
+          "sha256": "341e76917a0d0dac2192e58521b8474f1dd7c04f5481f5d38dde81d613b40b4f"
         },
         {
           "path": "tests/domain-pins.test.mjs",

@@ -242,3 +242,70 @@ test('the mobile composer uses the full width and title filtering stays on the d
   await search.fill('');
   assert.equal(await chat.locator('[data-session-title]:visible').count(), 9);
 });
+
+test('module refresh clears protected rows on an auth error and keeps a last good response during an outage', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t);
+  let status = 200;
+  await page.route(origin + '/api/modules**', route => route.fulfill({
+    status, json: status === 200 ? {ok: true, modules: [{id: 'usmc', status: 'available'}]} : {},
+  }));
+  const rows = page.locator('#module-list > li');
+  const refresh = page.locator('#module-reload');
+  for (const denied of [401, 403]) {
+    status = 200;
+    await page.goto(origin + '/modules');
+    await rows.first().waitFor();
+    status = 503;
+    await refresh.click();
+    await page.getByText(/Die letzte Übersicht bleibt sichtbar/).waitFor();
+    assert.equal(await rows.count(), 1);
+    status = denied;
+    await refresh.click();
+    await page.getByText('Für diesen Zugriff ist eine Anmeldung erforderlich.').waitFor();
+    assert.equal(await rows.count(), 0);
+    assert.equal(await page.locator('#module-query').isVisible(), false);
+    assert.match(await refresh.innerText(), /Erneut laden/);
+  }
+});
+
+test('changing the paired device in another tab removes the prior chat and cannot send an old draft', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const history = '/api/chat-control/history';
+  const page = await nativePage(t, {endpoints: [{method: 'GET', path: history, available: true}]});
+  await page.context().route(origin + '/session-change', route =>
+    route.fulfill({contentType: 'text/html', body: '<!doctype html>'}));
+  const [peer] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.evaluate(() => { window.open('/session-change', '_blank'); }),
+  ]);
+  await peer.waitForLoadState();
+  await page.addInitScript(() => localStorage.setItem('bach_device_token', 'synthetic-first'));
+  const chatId = 'slot:buddha_chat:' + 'e'.repeat(32);
+  let posts = 0;
+  await page.route(origin + '/api/chat-control/**', route => {
+    const {pathname, searchParams} = new URL(route.request().url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === history) return route.fulfill({json: chat_id
+      ? {ok: true, chat_id, has_more: false, turns: [{sequence: 1, prompt: 'Frage', answer: 'Bisherige Antwort'}]}
+      : {ok: true, has_more: false, sessions: [{chat_id: chatId, title: 'Mein Gespräch', turn_count: 1, updated_at: null}]}});
+    if (route.request().method() === 'POST') posts++;
+    return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+  });
+  await page.goto(origin + '/chat');
+  const chat = page.locator('[data-mile201-chat]');
+  await chat.locator('[data-sessions]').getByText('Mein Gespräch', {exact: true}).click();
+  await chat.locator('[data-log]').getByText('Bisherige Antwort').waitFor();
+  await chat.locator('[data-input]').fill('Persönlicher Entwurf');
+  await page.evaluate(() => window.addEventListener('storage', event => {
+    if (event.key === 'bach_device_token') document.documentElement.dataset.switchObserved = 'yes';
+  }));
+  await peer.evaluate(() => localStorage.setItem('bach_device_token', 'synthetic-second'));
+  await page.waitForFunction(() => document.documentElement.dataset.switchObserved === 'yes');
+  assert.equal(await chat.count(), 0);
+  assert.equal(await page.getByText('Bisherige Antwort').count(), 0);
+  await page.getByRole('link', {name:'Zur Startseite'}).waitFor();
+  await page.keyboard.press('Enter');
+  assert.equal(posts, 0);
+  assert.doesNotMatch(await page.locator('body').innerText(), /synthetic-|Persönlicher Entwurf/);
+});

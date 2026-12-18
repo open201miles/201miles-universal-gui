@@ -291,13 +291,22 @@ import "../styles/workspace-modules.css";
       renderModules();
     } catch (error) {
       moduleMessage = moduleError(error, refresh);
-      if (refresh && modules) {
+      const accessDenied = error instanceof ModuleRequestError && [401, 403].includes(error.status);
+      if (refresh && modules && !accessDenied) {
         renderModules();
       } else {
         modules = null;
         moduleList.replaceChildren();
         modulesColumns.hidden = true;
         moduleSearchLabel.hidden = true;
+        if (accessDenied) {
+          moduleSearch.value = "";
+          contractSearch.value = "";
+          catalog = null;
+          contractList.replaceChildren();
+          contractsSection.hidden = true;
+          sharedLinks.hidden = true;
+        }
         moduleReloadLabel.textContent = "Erneut laden";
         setStatus(moduleStatus, "alert-circle", moduleMessage.text, moduleMessage.tone);
       }

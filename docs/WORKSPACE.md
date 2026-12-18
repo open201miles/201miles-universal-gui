@@ -26,6 +26,8 @@ Mit **Strg+K** oder **⌘+K** gelangst du zur Seitensuche. Über die Pfeiltasten
 
 Der Host stellt seine Fähigkeiten über `GET /api/gui/capabilities` bereit. Die Oberfläche wählt das reduzierte Profil erst nach einer gültigen mile201-Antwort. Die bisherige Navigation und die Adapter von mile200 (BACH) bleiben für gemeinsame und ältere Hosts erhalten. Eine erforderliche Anmeldung erscheint im Inhaltsbereich.
 
+Speichere deine Änderungen vor einem Gerätewechsel. Wenn du das Gerät in einem anderen Tab abmeldest oder neu koppelst, schließt die Oberfläche die bisherige Ansicht. Ungespeicherte Eingaben werden verworfen. Über **Zur Startseite** öffnest du den Arbeitsbereich mit der aktuellen Anmeldung.
+
 Die Ressourcenauskunft in der Kopfzeile öffnet **Modelle & Ressourcen**. Der Klick ändert weder den Vorrang für Rechenleistung noch die Konfiguration eines Agenten.
 
 | Bereich | Eigenständige Schnittstelle von mile201 |
