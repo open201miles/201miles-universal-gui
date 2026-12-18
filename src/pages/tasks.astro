@@ -234,6 +234,9 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
     @media(max-width:620px) {.task-filter-controls {width:100%}.task-filter-controls label {flex:1 1 150px}.task-filter-controls input[type=search] {min-width:0;width:100%;box-sizing:border-box}}
     .task-detail { margin-top:1.25rem; padding:1.25rem; }
     .task-table-scroll { overflow-x:auto; }
+    :global(#tasks-table-container .task-reason) {margin-top:.25rem;font-size:.8rem;color:var(--text-muted);overflow-wrap:anywhere;}
+    :global(#tasks-table-container .task-reason > summary) {cursor:pointer;padding-block:.2rem;}
+    :global(#tasks-table-container .task-reason > summary:focus-visible) {outline:2px solid var(--accent-blue-text);outline-offset:2px;}
     .task-detail-head,.task-detail-actions { display:flex; justify-content:space-between; align-items:flex-start; gap:.7rem; flex-wrap:wrap; }
     .task-detail-head h2 { margin:.2rem 0 1rem; overflow-wrap:anywhere; }
     :global(#tasks-table-container .task-row-actions) {display:flex;flex-direction:column;gap:.25rem;width:100%;max-width:7.5rem;margin-left:auto;}
@@ -476,20 +479,24 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
               const created = taskCreatedDate(t.created_at);
               const isDone = isDoneStatus(t.status);
               const isTerminal = isTerminalStatus(t.status);
-              const prioColor = (t.priority === 'P1' || t.priority === 'hoch' || t.priority === 'kritisch') ? 'var(--error)' : 'var(--text-muted)';
+              const prioColor = (t.priority === 'P1' || t.priority === 'hoch' || t.priority === 'kritisch') ? 'var(--error-text)' : 'var(--text-muted)';
               const rawAssignee = t.assigned_to || t.assignee || 'Unzugewiesen';
               const isUser = rawAssignee.toLowerCase() === 'user';
               const badgeClass = isUser ? 'badge-accent' : 'badge-success';
               const rationale = taskRationale(t, tasksById);
-              const rationaleText = rationale ? escapeHtml(rationale.action + ' – ' + rationale.reason) : 'Erklärung nicht verfügbar.';
+              const missing = rationale.unavailable.length;
+              const notice = missing === 1 ? ' · Eine Angabe fehlt' : missing ? ` · ${missing} Angaben fehlen` : '';
 
               return `
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.03);opacity:${isDone ? '0.55' : '1'};">
+                <tr style="border-bottom:1px solid var(--border);">
                   <td style="padding:0.75rem 0.5rem;font-family:monospace;color:var(--text-muted);">#${escapeHtml(t.id)}</td>
                   <td style="padding:0.75rem 0.5rem;">
-                    <div style="font-weight:600;color:var(--text);${isDone ? 'text-decoration:line-through;' : ''}">${escapeHtml(t.title || t.name || 'Unbenannt')}</div>
+                    <div style="font-weight:600;color:${isDone ? 'var(--text-muted)' : 'var(--text)'};">${escapeHtml(t.title || t.name || 'Unbenannt')}</div>
                     ${t.description ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">${escapeHtml(t.description.slice(0, 100))}</div>` : ''}
-                    <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.15rem;">Nächste Handlung: ${rationaleText}</div>
+                    <details class="task-reason">
+                      <summary>${escapeHtml(rationale.action)}${notice}</summary>
+                      ${escapeHtml(rationale.reason)}
+                    </details>
                   </td>
                   <td style="padding:0.75rem 0.5rem;white-space:nowrap;color:var(--text-muted);">
                     ${created ? `<time datetime="${escapeHtml(created.raw)}" title="${escapeHtml(created.raw)}">${escapeHtml(created.label)}</time>` : '<span title="Kein gültiges Erstelldatum vorhanden">Unbekannt</span>'}

@@ -383,3 +383,74 @@ test('a resumed conversation keeps Send and the latest answer in view on a phone
     await checkPage(page, 'Chat');
   }
 });
+
+test('workspace filters keep their text, arrow and focus visible across themes', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  for (const [host, path, selector] of [
+    ['shared', '/tasks', '#tasks-status-filter'],
+    ['shared', '/agenten/running', '#agent-overview-access'],
+    ['mile201', '/tasks', '.mile-tasks-filters select'],
+  ]) {
+    const page = await open(t, path, {host});
+    const control = page.locator(selector);
+    await control.waitFor();
+    for (const theme of ['dark', 'light', 'ocean', 'warm']) {
+      const expected = theme === 'light' || theme === 'warm' ? 'light' : 'dark';
+      await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+      await page.keyboard.press('Tab');
+      await control.focus();
+      const info = await control.evaluate(el => {
+        const s = getComputedStyle(el);
+        return {
+          appearance: s.appearance, scheme: s.colorScheme,
+          arrow: s.backgroundImage !== 'none',
+          ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2,
+          painted: s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.color !== s.backgroundColor,
+        };
+      });
+      assert.deepEqual(info, {
+        appearance: 'none', scheme: expected, arrow: true, ring: true, painted: true,
+      }, selector + ' in ' + theme);
+      assert.equal(await page.locator('#lang-switcher').evaluate(el => getComputedStyle(el).appearance), 'auto');
+    }
+    if (browser.browserType().name() === 'chromium') {
+      await page.emulateMedia({forcedColors: 'active'});
+      assert.deepEqual(await control.evaluate(el => {
+        const s = getComputedStyle(el);
+        return [s.appearance, s.backgroundImage];
+      }), ['auto', 'none']);
+    }
+  }
+});
+
+test('completed shared tasks retain readable actions and expose the full reason on demand', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'shared'});
+  await page.route(origin + '/api/tasks?**', route => {
+    const q = new URL(route.request().url()).searchParams;
+    const status = q.get('status');
+    const tasks = status === 'done'
+      ? [{id: 918, status: 'done', priority: 'P1', title: 'Rückfragen <prüfen>'}]
+      : [];
+    return route.fulfill({json: {
+      success: true, tasks, total: tasks.length, has_more: false,
+      applied_filters: {status, assignment_group: 'all', sort: q.get('sort') || 'priority'},
+    }});
+  });
+  await page.goto(origin + '/tasks');
+  await page.locator('#tasks-status-filter').selectOption('done');
+  const row = page.locator('#tasks-table-container tr').filter({hasText: 'Rückfragen <prüfen>'});
+  await row.waitFor();
+  assert.equal(await row.evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.equal(await row.locator('[data-task-status].badge').textContent(), 'Erledigt');
+  assert.ok(await row.getByRole('button', {name: 'Aufgabe #918 öffnen'}).isEnabled());
+  const summary = row.locator('details > summary');
+  assert.match(await summary.innerText(), /Abgeschlossen/);
+  assert.match(await summary.innerText(), /Angaben fehlen/);
+  assert.doesNotMatch(await row.innerText(), /require_user_review/);
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  assert.match(await row.innerText(), /Backend liefert require_user_review nicht/);
+  await page.keyboard.press('Enter');
+  assert.doesNotMatch(await row.innerText(), /require_user_review/);
+});

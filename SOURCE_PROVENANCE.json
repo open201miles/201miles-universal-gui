@@ -320,7 +320,7 @@
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
     "src/pages/system/installation-updates.astro": "321562def14d7b3e2dc6eb834037647a0c4679f4648c9cc693c6cee80dfdca2f",
     "src/pages/talk.astro": "1461779501bf623ebe7773a75ba7af1b16dfc627694c1b3c0e6bca701a1da626",
-    "src/pages/tasks.astro": "150e46d25bbd967e5023c20aff173877d15a374a71d1757d632b4e0f0b3b53a9",
+    "src/pages/tasks.astro": "406d13969f38067b9a9c8c1cb37b075730277959c71657285042aa4e9ab22d38",
     "src/pages/tools.astro": "372d080e7f5ef146a3173f1516170e37bfdc93e5da3cc6132b4e4b6220d047fd",
     "src/pages/user-inbox.astro": "8b84e152610a46add47c73ea7bf3c6e17053b26287ac8d9a0947977599e4931a",
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
@@ -8930,6 +8930,28 @@
           "path": "src/components/Header.astro",
           "previous_sha256": "ab25dec644ff9b4133ddb9c8a9ee3d3a97d14e5ce9cb5a6df89cf2a1e793bb8b",
           "sha256": "4d5b4f3b4b64791c188bdb2f9091647cc86b69dabcea112866d7dd1269714041"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "scope": "Readable task and agent filters in native WebViews",
+      "summary": "Match single-selection filters to the active theme and keep native controls in forced colors. Keep completed rows legible and show the full task reasoning on demand.",
+      "files": [
+        {
+          "path": "src/pages/tasks.astro",
+          "previous_sha256": "150e46d25bbd967e5023c20aff173877d15a374a71d1757d632b4e0f0b3b53a9",
+          "sha256": "406d13969f38067b9a9c8c1cb37b075730277959c71657285042aa4e9ab22d38"
+        },
+        {
+          "path": "src/styles/workspace.css",
+          "previous_sha256": "49843d3785b5008c232a4ea4a29d49530131d34f0b07018bf7c9e1cf9c010bc7",
+          "sha256": "97282995b3dd236f21a3f96988c42f5fb8ae8a7dabc70c53e9a4f4378b4f8fc8"
+        },
+        {
+          "path": "tests/workspace-pages.browser.test.mjs",
+          "previous_sha256": "b505679161140d6031f71e97d08b20aed39f9f2201c1f7b21c8e7acfed3e1440",
+          "sha256": "7b7b1eb9959d9dc11be16f267a96c1e68f1660ed26b4303354b5c4f043544393"
         }
       ]
     }
