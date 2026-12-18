@@ -1,0 +1,131 @@
+---
+import navConfig from "../config/nav_config.json";
+import { activeWorkspaceLink, workspaceSettings } from "../lib/workspace-navigation.mjs";
+import Icon from "./Icon.astro";
+import "../styles/workspace-navigation.css";
+
+interface Props {
+  currentPath: string;
+  currentSearch: string;
+}
+const { currentPath, currentSearch } = Astro.props;
+const defaultPreset = navConfig.default_preset;
+const settings = workspaceSettings(navConfig);
+const activeId = activeWorkspaceLink(navConfig.presets.standard, navConfig, [], currentPath, currentSearch)?.id;
+---
+
+<div class="workspace-navigation">
+  <button class="workspace-search-trigger nav-item" data-page-search-open type="button" aria-haspopup="dialog" aria-controls="page-search" aria-keyshortcuts="Control+K Meta+K" hidden>
+    <Icon name="search" />
+    <span>Seite suchen</span>
+    <kbd aria-hidden="true">Strg K</kbd>
+  </button>
+
+  <div class="workspace-navigation-scroll">
+    <nav aria-label="Arbeitsbereiche">
+      {Object.entries(navConfig.presets).map(([presetId, preset]) => (
+        <div class="nav-preset" data-ui-preset={presetId} aria-hidden={presetId !== defaultPreset ? "true" : "false"} hidden={presetId !== defaultPreset}>
+          <a
+            href={preset.home.href}
+            class:list={["nav-item", "sidebar-link", "sidebar-home", {active: presetId === defaultPreset && activeId === preset.home.id}]}
+            data-nav-link
+            data-nav-id={preset.home.id}
+            aria-current={presetId === defaultPreset && activeId === preset.home.id ? "page" : undefined}
+          >
+            <span class="nav-icon"><Icon name={preset.home.icon} /></span>
+            <span class="nav-label">{preset.home.label}</span>
+          </a>
+          <div class="workspace-direct" data-workspace-direct></div>
+          <details class="workspace-more" data-workspace-more open>
+            <summary class="workspace-more-summary sidebar-group-title">
+              <span class="sidebar-group-icon"><Icon name="dots" /></span>
+              <span class="workspace-more-text">
+                <span>Mehr</span>
+                <span class="workspace-current" data-workspace-current></span>
+              </span>
+              <span class="workspace-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <a class="workspace-customize" href="/settings?tab=appearance">
+              <Icon name="adjustments-horizontal" size={16} /> Menü anpassen
+            </a>
+            <div class="main-nav workspace-sections">
+              {preset.sections.map((section) => (
+                <section class="nav-section" data-nav-section={section.id} aria-labelledby={`nav-section-${presetId}-${section.id}`}>
+                  <h2 class="nav-section-title" id={`nav-section-${presetId}-${section.id}`}>{section.label}</h2>
+                  <div class="nav-section-links">
+                    {section.items.filter((item) => item.id !== settings.id).map((item) => (
+                      "children" in item && item.children ? (
+                        <details class="sidebar-group sidebar-nested" data-nav-group={item.id} open={presetId === defaultPreset && item.children.some((child) => child.id === activeId)}>
+                          <summary class="sidebar-group-title">
+                            <span class="sidebar-group-icon"><Icon name={item.icon} /></span>
+                            <span>{item.label}</span>
+                            <span class="sidebar-group-chevron" aria-hidden="true">⌄</span>
+                          </summary>
+                          <div class="sidebar-group-links">
+                            {item.children.map((child) => (
+                              <a
+                                href={child.href}
+                                target={"target" in child ? String(child.target) : undefined}
+                                rel={"target" in child && child.target === "_blank" ? "noopener noreferrer" : undefined}
+                                class:list={["nav-item", "sidebar-link", {active: presetId === defaultPreset && activeId === child.id}]}
+                                data-nav-link
+                                data-nav-id={child.id}
+                                aria-current={presetId === defaultPreset && activeId === child.id ? "page" : undefined}
+                                title={child.description || undefined}
+                              >
+                                <span class="nav-icon"><Icon name={child.icon} /></span>
+                                <span class="nav-label">{child.label}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </details>
+                      ) : "href" in item && (
+                        <a
+                          href={item.href}
+                          target={"target" in item ? String(item.target) : undefined}
+                          rel={"target" in item && item.target === "_blank" ? "noopener noreferrer" : undefined}
+                          class:list={["nav-item", "sidebar-link", {active: presetId === defaultPreset && activeId === item.id}]}
+                          data-nav-link
+                          data-nav-id={item.id}
+                          aria-current={presetId === defaultPreset && activeId === item.id ? "page" : undefined}
+                          title={item.description || undefined}
+                        >
+                          <span class="nav-icon"><Icon name={item.icon} /></span>
+                          <span class="nav-label">{item.label}</span>
+                        </a>
+                      )
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </details>
+        </div>
+      ))}
+    </nav>
+    <div class="sidebar-domain-pins" hidden>
+      <div class="sidebar-domain-pins-label">Angepinnte Domänen</div>
+      <div id="domain-pins-menu" aria-live="polite"><span class="dropdown-item">Pins werden geprüft …</span></div>
+    </div>
+  </div>
+
+  <div class="workspace-settings">
+    <a
+      href={settings.href}
+      class:list={["nav-item", "sidebar-link", {active: activeId === settings.id}]}
+      data-nav-link
+      data-workspace-settings
+      data-nav-id={settings.id}
+      aria-current={activeId === settings.id ? "page" : undefined}
+    >
+      <span class="nav-icon"><Icon name={settings.icon} /></span>
+      <span class="nav-label">{settings.label}</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  import navConfig from "../config/nav_config.json";
+  import { initializeWorkspaceNavigation } from "../lib/workspace-navigation.mjs";
+  initializeWorkspaceNavigation(navConfig);
+</script>

@@ -1,0 +1,385 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {browser, open, origin} from './fixtures/workspace-browser.mjs';
+
+// Start on a local page so the following handlers apply before the first
+// request from the page under test. Exercise the built UI, including dialogs.
+async function nativePage(t, options = {}) {
+  const calls = [], errors = [];
+  const page = await open(t, '/help', {host: 'mile201', calls, ...options});
+  page.on('pageerror', error => errors.push(error.message));
+  t.after(() => {
+    assert.deepEqual(errors, []);
+    assert.deepEqual(calls.filter(path => path.startsWith('/api/') && !path.startsWith('/api/gui/')), []);
+  });
+  return page;
+}
+
+async function checkPage(page, title) {
+  await page.getByRole('heading', {name: title, level: 1, exact: true}).waitFor();
+  assert.equal(await page.locator('main h1').count(), 1);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
+test('tasks handle edits, a version conflict and a readback at the sidebar cutoff', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t, {width: 861, height: 768});
+  const writes = [];
+  let row;
+  await page.route(origin + '/api/tasks**', async route => {
+    const req = route.request();
+    if (req.method() === 'GET') {
+      return route.fulfill({json: new URL(req.url()).pathname === '/api/tasks'
+        ? {ok: true, tasks: row ? [row] : []} : {ok: true, task: row}});
+    }
+    const values = req.postDataJSON();
+    writes.push({method: req.method(), values});
+    if (req.method() === 'POST') {
+      row = {id: 918, version: 1, ...values};
+    } else {
+      if (values.expected_version !== row.version) return route.fulfill({status: 409, json: {}});
+      const {expected_version, ...changes} = values;
+      row = {...row, ...changes, version: expected_version + 1};
+    }
+    return route.fulfill({json: {ok: true, task: row}});
+  });
+  await page.goto(origin + '/tasks?new=1');
+  const board = page.locator('[data-mile201-tasks]');
+  const dialog = board.locator('dialog[open]');
+  const title = dialog.locator('[name=title]');
+  await title.fill('Rückfragen <prüfen>');
+  await dialog.locator('[data-save]').click();
+  await dialog.locator('[data-confirmation]').filter({hasText: 'erstellt.'}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('task'), '918');
+  await dialog.locator('[data-toggle]').click();
+  await dialog.locator('[data-reopen]').waitFor();
+  assert.equal(row.status, 'done');
+  await dialog.locator('[data-toggle]').click();
+  await dialog.locator('[data-finish]').waitFor();
+  assert.equal(row.status, 'open');
+  await page.keyboard.press('Escape');
+  const link = board.locator('[data-task-link="918"]');
+  await link.waitFor();
+  assert.equal(await link.locator('strong').textContent(), 'Rückfragen <prüfen>');
+  await checkPage(page, 'Aufgaben');
+  assert.ok(await link.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await link.click();
+  await title.fill('Mein Entwurf');
+  row = {...row, title: 'Parallel bearbeitet', version: 4};
+  await dialog.locator('[data-save]').click();
+  await dialog.locator('[data-reload]').waitFor();
+  assert.equal(await title.inputValue(), 'Mein Entwurf');
+  assert.equal(row.title, 'Parallel bearbeitet');
+  assert.equal(writes.at(-1).values.expected_version, 3);
+  assert.deepEqual(writes.map(item => item.method), ['POST', 'PATCH', 'PATCH', 'PATCH']);
+  await dialog.locator('[data-reload]').click();
+  await page.waitForFunction(() => document.querySelector('[data-mile201-tasks] dialog [name=title]')?.value === 'Parallel bearbeitet');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({width: 320, height: 640});
+  await checkPage(page, 'Aufgaben');
+});
+
+test('native chat opens a stored conversation and continues it with the original id', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const history = '/api/chat-control/history';
+  const page = await nativePage(t, {endpoints: [{method: 'GET', path: history, available: true}]});
+  const chatId = 'slot:buddha_chat:' + 'c'.repeat(32);
+  const sent = [];
+  await page.route(origin + '/api/chat-control/**', route => {
+    const req = route.request();
+    const {pathname, searchParams} = new URL(req.url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === history) {
+      return route.fulfill({json: chat_id
+        ? {ok: true, chat_id, has_more: false, turns: [{sequence: 1, prompt: 'Frage', answer: 'Erste Antwort'}]}
+        : {ok: true, has_more: false, sessions: [{chat_id: chatId, title: 'Rückfragen', turn_count: 1, updated_at: null}]}});
+    }
+    if (pathname === '/api/chat-control/readiness') {
+      return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+    }
+    if (pathname !== '/api/chat-control/chat' || req.method() !== 'POST') return route.abort();
+    sent.push(req.postDataJSON());
+    return route.fulfill({json: {ok: true, chat_id: sent.at(-1).chat_id, answer: 'Zweite Antwort'}});
+  });
+  await page.goto(origin + '/chat');
+  await checkPage(page, 'Chat');
+  const chat = page.locator('[data-mile201-chat]');
+  await chat.locator('[data-sessions]').getByText('Rückfragen', {exact: true}).click();
+  await chat.locator('[data-log]').getByText('Erste Antwort').waitFor();
+  const input = chat.locator('[data-input]');
+  await input.fill('Nächster Schritt');
+  await input.press('Shift+Enter');
+  assert.equal(sent.length, 0);
+  assert.ok((await input.inputValue()).endsWith('\n'));
+  await input.fill('Wie weiter?');
+  await chat.locator('[data-send]').click();
+  await chat.locator('[data-log]').getByText('Zweite Antwort').waitFor();
+  assert.deepEqual(sent, [{chat_id: chatId, prompt: 'Wie weiter?'}]);
+  assert.equal(await chat.locator('[data-log] [data-message]').count(), 4);
+  assert.equal(await input.inputValue(), '');
+  assert.equal(await page.evaluate(() =>
+    [location.href, JSON.stringify(localStorage), JSON.stringify(sessionStorage)].some(value => value.includes('Wie weiter?'))), false);
+});
+
+test('slot errors clear stale data and module refresh only runs on request', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t, {width: 390, height: 844, theme: 'light'});
+  let ok = true;
+  await page.route(origin + '/api/slots', route => ok
+    ? route.fulfill({json: {ok, slots: {worker_background: {enabled: true, mode: 'safe', model: 'lokal'}}}})
+    : route.fulfill({status: 503, json: {}}));
+  await page.goto(origin + '/agenten/running');
+  await checkPage(page, 'Deine Agenten');
+  const slots = page.locator('[data-native-agent-slots]');
+  await slots.getByText('Hintergrund-Worker').waitFor();
+  assert.equal(await page.locator('[data-shared-agent-runtime]').isVisible(), false);
+  ok = false;
+  await slots.locator('[data-slots-retry]').click();
+  await slots.getByText('Erneut laden').waitFor();
+  assert.equal(await slots.locator('[data-slots-list] li').count(), 0);
+
+  const methods = [];
+  await page.route(origin + '/api/modules**', async route => {
+    const req = route.request();
+    methods.push([req.method(), new URL(req.url()).pathname]);
+    const modules = [{id: 'usmc', status: 'available'}, {id: 'ticket-master', status: 'unavailable'}];
+    return route.fulfill({json: {ok: true, modules}});
+  });
+  await page.goto(origin + '/modules');
+  await checkPage(page, 'Module');
+  await page.locator('#module-list > li').nth(1).waitFor();
+  await page.locator('#module-query').fill('usmc');
+  assert.equal(await page.locator('#module-list > li:visible').count(), 1);
+  assert.deepEqual(methods, [['GET', '/api/modules']]);
+  const refreshed = page.waitForResponse(origin + '/api/modules/refresh');
+  await page.locator('#module-reload').click();
+  assert.equal((await refreshed).status(), 200);
+  assert.deepEqual(methods[1], ['POST', '/api/modules/refresh']);
+});
+
+test('an uncertain chat stays blocked across a switch and a failed readback, retaining the draft', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const history = '/api/chat-control/history';
+  const page = await nativePage(t, {endpoints: [{method: 'GET', path: history, available: true}]});
+  let sent = 0, reads = 0;
+  let id;
+  await page.route(origin + '/api/chat-control/**', route => {
+    const req = route.request();
+    const {pathname, searchParams} = new URL(req.url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === history) {
+      if (!chat_id) return route.fulfill({json: {ok: true, has_more: false, sessions: []}});
+      assert.equal(chat_id, id);
+      reads++;
+      if (reads === 1) return route.fulfill({status: 503, json: {detail: 'gui_chat_store_unavailable'}});
+      return route.fulfill({json: {ok: true, chat_id, has_more: false,
+        turns: [{sequence: 1, prompt: 'Mein Entwurf', answer: 'Gespeicherte Antwort'}]}});
+    }
+    if (pathname === '/api/chat-control/readiness') {
+      return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+    }
+    if (pathname !== '/api/chat-control/chat' || req.method() !== 'POST') return route.abort();
+    id = req.postDataJSON().chat_id;
+    sent++;
+    return route.fulfill({status: 503, json: {detail: 'gui_chat_store_unavailable'}});
+  });
+  await page.goto(origin + '/chat');
+  const chat = page.locator('[data-mile201-chat]');
+  const input = chat.locator('[data-input]');
+  const send = chat.locator('[data-send]');
+  const retry = chat.locator('[data-retry]');
+  await input.fill('Mein Entwurf');
+  await send.click();
+  await retry.waitFor();
+  assert.equal(sent, 1);
+  await chat.locator('[data-new]').click();
+  await chat.locator('[data-session="' + id + '"]').click();
+  await chat.locator('[data-ready-state]').waitFor();
+  assert.equal(await send.isDisabled(), true);
+  assert.equal(await input.inputValue(), 'Mein Entwurf');
+  await retry.click();
+  await chat.locator('[data-transcript-status]').filter({hasText: 'nicht geladen'}).waitFor();
+  assert.equal(await send.isDisabled(), true);
+  await input.press('Enter');
+  await retry.click();
+  await chat.locator('[data-log]').getByText('Gespeicherte Antwort').waitFor();
+  await chat.locator('[data-status-text]').filter({hasText: 'Entwurf'}).waitFor();
+  assert.equal(await input.inputValue(), 'Mein Entwurf');
+  assert.equal(sent, 1);
+  assert.equal(reads, 2);
+});
+
+test('the mobile composer uses the full width and title filtering stays on the device', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const history = '/api/chat-control/history';
+  const page = await nativePage(t, {width: 390, height: 844, endpoints: [{method: 'GET', path: history, available: true}]});
+  const requests = [];
+  await page.route(origin + '/api/chat-control/**', route => {
+    const {pathname, searchParams} = new URL(route.request().url());
+    requests.push(route.request().url());
+    if (pathname === history) {
+      const sessions = Array.from({length: 9}, (_, i) => ({
+        chat_id: 'slot:buddha_chat:' + String(i).repeat(32),
+        title: i === 6 ? 'Rückfragen zur Übergabe' : 'Gespräch ' + i,
+        turn_count: 1,
+      }));
+      return route.fulfill({json: {ok: true, sessions, has_more: false}});
+    }
+    return route.fulfill({json: {ok: true, chat_id: searchParams.get('chat_id'), readiness_state: 'ready', load_required: false}});
+  });
+  await page.goto(origin + '/chat');
+  await checkPage(page, 'Chat');
+  const chat = page.locator('[data-mile201-chat]');
+  const width = await chat.locator('[data-input]').evaluate(n => n.getBoundingClientRect().width);
+  assert.ok(width >= 310, 'text input width ' + width);
+  await chat.locator('[data-history] summary').click();
+  const search = chat.getByRole('searchbox', {name: 'Geladene Verläufe filtern'});
+  await search.fill('ruckfragen');
+  assert.deepEqual(await chat.locator('[data-session-title]:visible').allTextContents(), ['Rückfragen zur Übergabe']);
+  assert.ok(requests.every(url => !url.includes('ruckfragen')));
+  await search.fill('kein Treffer');
+  await chat.getByText('Kein Treffer in den geladenen Verläufen.').waitFor();
+  await search.fill('');
+  assert.equal(await chat.locator('[data-session-title]:visible').count(), 9);
+});
+
+test('module refresh clears protected rows on an auth error and keeps a last good response during an outage', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t);
+  let status = 200;
+  await page.route(origin + '/api/modules**', route => route.fulfill({
+    status, json: status === 200 ? {ok: true, modules: [{id: 'usmc', status: 'available'}]} : {},
+  }));
+  const rows = page.locator('#module-list > li');
+  const refresh = page.locator('#module-reload');
+  for (const denied of [401, 403]) {
+    status = 200;
+    await page.goto(origin + '/modules');
+    await rows.first().waitFor();
+    status = 503;
+    await refresh.click();
+    await page.getByText(/Die letzte Übersicht bleibt sichtbar/).waitFor();
+    assert.equal(await rows.count(), 1);
+    status = denied;
+    await refresh.click();
+    await page.getByText('Für diesen Zugriff ist eine Anmeldung erforderlich.').waitFor();
+    assert.equal(await rows.count(), 0);
+    assert.equal(await page.locator('#module-query').isVisible(), false);
+    assert.match(await refresh.innerText(), /Erneut laden/);
+  }
+});
+
+test('changing the paired device in another tab removes the prior chat and cannot send an old draft', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const history = '/api/chat-control/history';
+  const page = await nativePage(t, {endpoints: [{method: 'GET', path: history, available: true}]});
+  await page.context().route(origin + '/session-change', route =>
+    route.fulfill({contentType: 'text/html', body: '<!doctype html>'}));
+  const [peer] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.evaluate(() => { window.open('/session-change', '_blank'); }),
+  ]);
+  await peer.waitForLoadState();
+  await page.addInitScript(() => localStorage.setItem('bach_device_token', 'synthetic-first'));
+  const chatId = 'slot:buddha_chat:' + 'e'.repeat(32);
+  let posts = 0;
+  await page.route(origin + '/api/chat-control/**', route => {
+    const {pathname, searchParams} = new URL(route.request().url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === history) return route.fulfill({json: chat_id
+      ? {ok: true, chat_id, has_more: false, turns: [{sequence: 1, prompt: 'Frage', answer: 'Bisherige Antwort'}]}
+      : {ok: true, has_more: false, sessions: [{chat_id: chatId, title: 'Mein Gespräch', turn_count: 1, updated_at: null}]}});
+    if (route.request().method() === 'POST') posts++;
+    return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+  });
+  await page.goto(origin + '/chat');
+  const chat = page.locator('[data-mile201-chat]');
+  await chat.locator('[data-sessions]').getByText('Mein Gespräch', {exact: true}).click();
+  await chat.locator('[data-log]').getByText('Bisherige Antwort').waitFor();
+  await chat.locator('[data-input]').fill('Persönlicher Entwurf');
+  await page.evaluate(() => window.addEventListener('storage', event => {
+    if (event.key === 'bach_device_token') document.documentElement.dataset.switchObserved = 'yes';
+  }));
+  await peer.evaluate(() => localStorage.setItem('bach_device_token', 'synthetic-second'));
+  await page.waitForFunction(() => document.documentElement.dataset.switchObserved === 'yes');
+  assert.equal(await chat.count(), 0);
+  assert.equal(await page.getByText('Bisherige Antwort').count(), 0);
+  const restart = page.getByRole('link', {name: 'Zur Startseite'});
+  await restart.waitFor();
+  assert.equal(await restart.evaluate(link => document.activeElement === link), true);
+  assert.equal(await page.evaluate(async () => {
+    try {
+      await fetch('/api/chat-control/chat', {method: 'POST', body: '{}'});
+      return false;
+    } catch (error) {
+      return error.message === 'device_session_changed';
+    }
+  }), true);
+  assert.equal(posts, 0);
+  assert.doesNotMatch(await page.locator('body').innerText(), /synthetic-|Persönlicher Entwurf/);
+});
+
+async function reopenModelReply(t, turns, viewport = {}) {
+  const history = '/api/chat-control/history';
+  const page = await nativePage(t, {...viewport, endpoints: [{method: 'GET', path: history, available: true}]});
+  const id = 'slot:buddha_chat:' + 'e'.repeat(32);
+  await page.route(origin + '/api/chat-control/**', route => {
+    const {pathname, searchParams} = new URL(route.request().url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === history) {
+      return route.fulfill({json: chat_id
+        ? {ok: true, chat_id, has_more: false, turns}
+        : {ok: true, has_more: false, sessions: [{chat_id: id, title: turns[0].prompt, turn_count: turns.length}]}});
+    }
+    if (pathname !== '/api/chat-control/readiness') return route.abort();
+    return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+  });
+  await page.goto(origin + '/chat');
+  const chat = page.locator('[data-mile201-chat]');
+  await chat.locator('[data-ready-state]').waitFor();
+  if (!await chat.locator('[data-history]').evaluate(e => e.open)) await chat.locator('[data-history] summary').click();
+  await chat.locator('[data-sessions] button').first().click();
+  await chat.locator('[data-message]').nth(turns.length * 2 - 1).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  return {page, chat};
+}
+
+test('model emphasis stays inert and user text, code and unfinished markers stay literal', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const prompt = '**Wortlaut** <b>mit Zeichen</b>';
+  const answer = 'Es ist **Dienstag**. **<img src=x>** sowie 2**3**4 und `**Wortlaut**`.\n```md\n**Beispiel**\n```\n**unvollständig';
+  const {chat} = await reopenModelReply(t, [{sequence: 1, prompt, answer}]);
+  const user = chat.locator('[data-role=user] [data-message]');
+  const reply = chat.locator('[data-role=assistant] [data-message]');
+  assert.equal(await user.textContent(), prompt);
+  assert.equal(await user.locator('*').count(), 0);
+  assert.deepEqual(await reply.locator('strong').allTextContents(), ['Dienstag', '<img src=x>']);
+  assert.equal(await reply.locator('img, a, script').count(), 0);
+  assert.equal(await reply.locator('code').textContent(), '**Wortlaut**');
+  assert.equal(await reply.textContent(), 'Es ist Dienstag. <img src=x> sowie 2**3**4 und **Wortlaut**.\n```md\n**Beispiel**\n```\n**unvollständig');
+});
+
+test('a resumed conversation keeps Send and the latest answer in view on a phone', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const turns = [
+    {sequence: 1, prompt: 'Was folgt auf Montag? Nur den Wochentag.', answer: 'Die Antwort ist **Dienstag**.'},
+    {sequence: 2, prompt: 'Und danach? Nur den Wochentag.', answer: 'Die Antwort ist **Mittwoch**.'},
+  ];
+  const {page, chat} = await reopenModelReply(t, turns, {width: 390, height: 844});
+  const input = chat.locator('[data-input]');
+  const send = chat.getByRole('button', {name: 'Senden', exact: true});
+  for (const [width, height] of [[390,844], [320,640], [1440,900]]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => {
+      const area = document.querySelector('[data-mile201-chat] [data-scroll]');
+      return area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
+    });
+    const box = await send.boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44);
+    assert.ok(await send.locator('svg').isVisible());
+    assert.ok(box.y >= 0 && box.y + box.height <= height, 'Send outside ' + width + 'px at ' + (box.y + box.height));
+    assert.ok(await input.evaluate(n => n.clientWidth - parseFloat(getComputedStyle(n).paddingRight) >= 160));
+    await checkPage(page, 'Chat');
+  }
+});

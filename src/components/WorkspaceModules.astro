@@ -1,0 +1,330 @@
+---
+import Icon from "./Icon.astro";
+import "../styles/workspace-modules.css";
+---
+
+<div class="workspace-modules">
+  <header class="workspace-modules-intro">
+    <h1>Module</h1>
+    <nav id="module-shared-links" aria-label="Verwandte Ansichten" hidden>
+      <a href="/skills/ocean">Funktionen</a>
+      <a href="/system/ocean">Schaltplan</a>
+      <a href="/system/installation-updates">Installation &amp; Updates</a>
+    </nav>
+  </header>
+
+  <section class="workspace-modules-section" aria-labelledby="workspace-module-heading">
+    <div class="workspace-modules-heading">
+      <h2 id="workspace-module-heading"><Icon name="package" size={20} /> <span>Modulübersicht</span></h2>
+      <button id="module-reload" class="workspace-modules-action" type="button" aria-disabled="true" hidden>
+        <Icon name="refresh" /> <span>Aktualisieren</span>
+      </button>
+    </div>
+    <div class="workspace-modules-toolbar">
+      <label id="module-search-label" class="workspace-modules-search" hidden>
+        <span class="workspace-modules-visually-hidden">Module suchen</span>
+        <Icon name="search" />
+        <input id="module-query" type="search" placeholder="Name, Modul-ID oder Funktion" />
+      </label>
+      <p class="workspace-modules-status" id="module-status" role="status">
+        <Icon name="clock" /> <span>Module werden geladen …</span>
+      </p>
+    </div>
+    <div class="workspace-modules-columns" id="module-columns" aria-hidden="true" hidden>
+      <span>Modul</span><span>Status</span><span>Version</span><span></span>
+    </div>
+    <ul class="workspace-modules-list" id="module-list" aria-label="Module" aria-busy="true"></ul>
+  </section>
+
+  <section class="workspace-modules-section" id="module-transfer-section" aria-labelledby="module-transfer-title" hidden>
+    <div class="workspace-modules-heading">
+      <h2 id="module-transfer-title"><Icon name="file-certificate" size={20} /> Transferverträge</h2>
+      <button id="module-contract-reload" class="workspace-modules-action" type="button" hidden>
+        <Icon name="refresh" /> Erneut laden
+      </button>
+    </div>
+    <div class="workspace-modules-toolbar">
+      <label id="module-contract-search-label" class="workspace-modules-search" hidden>
+        <span class="workspace-modules-visually-hidden">Transferverträge suchen</span>
+        <Icon name="search" />
+        <input id="contract-filter" type="search" placeholder="Modul oder Aufgaben-ID" />
+      </label>
+      <p class="workspace-modules-status" id="module-contract-status" role="status"></p>
+    </div>
+    <ul class="workspace-modules-list" id="transfer-contracts-list" aria-label="Transferverträge"></ul>
+  </section>
+</div>
+
+<script>
+  import { createIconElement } from "../lib/icons.mjs";
+  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+  import { filterContracts, filterModules, parseNativeModules, parseStackBindings, parseTransferContracts } from "../lib/workspace-modules.mjs";
+
+  const heading = document.querySelector<HTMLElement>("#workspace-module-heading span")!;
+  const moduleList = document.getElementById("module-list")!;
+  const moduleSearch = document.querySelector<HTMLInputElement>("#module-query")!;
+  const moduleSearchLabel = document.getElementById("module-search-label")!;
+  const modulesColumns = document.getElementById("module-columns")!;
+  const moduleStatus = document.getElementById("module-status")!;
+  const moduleReload = document.querySelector<HTMLButtonElement>("#module-reload")!;
+  const moduleReloadLabel = moduleReload.querySelector("span")!;
+
+  const sharedLinks = document.getElementById("module-shared-links")!;
+  const contractsSection = document.getElementById("module-transfer-section")!;
+  const contractList = document.getElementById("transfer-contracts-list")!;
+  const contractSearch = document.querySelector<HTMLInputElement>("#contract-filter")!;
+  const contractSearchLabel = document.getElementById("module-contract-search-label")!;
+  const contractStatus = document.getElementById("module-contract-status")!;
+  const contractReload = document.querySelector<HTMLButtonElement>("#module-contract-reload")!;
+
+  let host: string = "unknown";
+  let modules: ReturnType<typeof parseNativeModules> | ReturnType<typeof parseStackBindings> | null = null;
+  let catalog: ReturnType<typeof parseTransferContracts> | null = null;
+  let pendingModules = false;
+  let pendingContracts = false;
+  let moduleMessage: { text: string; tone: string } | null = null;
+
+  class ModuleRequestError extends Error {
+    constructor(readonly status: number) {
+      super("Module HTTP " + status);
+    }
+  }
+
+  async function responseData(response: Response) {
+    if (!response.ok) throw new ModuleRequestError(response.status);
+    return response.json();
+  }
+
+  function element(tag: string, value: string, className = "") {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function statusNode(icon: string, text: string, tone = "muted") {
+    const node = element("span", text, "workspace-modules-indicator");
+    node.dataset.tone = tone;
+    const graphic = createIconElement(document, icon, { size: 15 });
+    if (graphic) node.prepend(graphic);
+    return node;
+  }
+
+  function setStatus(target: HTMLElement, icon: string, text: string, tone?: string) {
+    target.replaceChildren(statusNode(icon, text, tone));
+  }
+
+  function appendDetail(list: HTMLDListElement, name: string, value: string | string[]) {
+    if (!value.length) return;
+    const field = document.createElement("div");
+    const detail = document.createElement("dd");
+    if (Array.isArray(value)) {
+      const items = document.createElement("ul");
+      items.className = "workspace-modules-capabilities";
+      items.append(...value.map(item => element("li", item)));
+      detail.append(items);
+    } else {
+      detail.textContent = value;
+    }
+    field.append(element("dt", name), detail);
+    list.append(field);
+  }
+
+  function overviewRow(name: string, identifier: string, status: { icon: string; label: string; tone: string }, metadata: string) {
+    const item = document.createElement("li");
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const identity = element("span", "", "workspace-modules-identity");
+    identity.append(element("strong", name));
+    if (identifier) identity.append(element("code", identifier));
+    summary.append(identity, statusNode(status.icon, status.label, status.tone),
+      element("span", metadata, "workspace-modules-metadata"));
+    const arrow = createIconElement(document, "chevron-right", { size: 16 });
+    if (arrow) summary.append(arrow);
+    const facts = document.createElement("dl");
+    facts.className = "workspace-modules-details";
+    details.append(summary, facts);
+    item.append(details);
+    return { item, facts };
+  }
+
+  function renderModules() {
+    if (!modules) return;
+    const matching = filterModules(modules, moduleSearch.value);
+    const fragment = document.createDocumentFragment();
+    for (const module of matching) {
+      const { item, facts } = overviewRow(module.name, module.id === module.name ? "" : module.id,
+        module.status, module.version || "Unbekannt");
+      appendDetail(facts, "Modul-ID", module.id);
+      if ("group" in module) appendDetail(facts, "Typ", module.group);
+      if ("role" in module) appendDetail(facts, "Rolle", module.role);
+      if (module.packageName) appendDetail(facts, "Paket", module.packageName);
+      if (host === "mile201") appendDetail(facts, "Gemeldete Funktionen",
+        module.capabilities.length ? module.capabilities : "Keine Angaben");
+      if ("reason" in module) appendDetail(facts, "Prüfgrund", module.reason);
+      fragment.append(item);
+    }
+    moduleList.replaceChildren(fragment);
+    modulesColumns.hidden = matching.length === 0;
+    moduleSearchLabel.hidden = modules.length === 0;
+
+    if (moduleMessage) {
+      setStatus(moduleStatus, "alert-circle", moduleMessage.text, moduleMessage.tone);
+    } else if (!modules.length) {
+      setStatus(moduleStatus, "package", "Dieser Host hat keine Module gemeldet.");
+    } else if (!matching.length) {
+      setStatus(moduleStatus, "search", "Keine Module passen zur Suche.");
+    } else {
+      const count = modules.length === 1 ? "1 Modul" : modules.length + " Module";
+      setStatus(moduleStatus, "package", matching.length === modules.length ? count : matching.length + " von " + count);
+    }
+  }
+
+  function renderContracts() {
+    if (!catalog) return;
+    const { contracts, summary } = catalog;
+    const matching = filterContracts(contracts, contractSearch.value);
+    contractSearchLabel.hidden = contracts.length === 0;
+    const rows = matching.map(contract => {
+      const stepLabel = contract.completeSteps === null ? ""
+        : contract.completeSteps + " von " + contract.requiredSteps + " Schritten abgeschlossen";
+      const { item, facts } = overviewRow(contract.moduleId, "#" + contract.taskId, contract.status, stepLabel);
+      appendDetail(facts, "Aufgaben-ID", "#" + contract.taskId);
+      appendDetail(facts, "Adapterpfad", contract.adapterPath);
+      appendDetail(facts, "Entfernung", contract.removalStatus);
+      return item;
+    });
+    contractList.replaceChildren(...rows);
+    if (!contracts.length) {
+      setStatus(contractStatus, "file-certificate", "Keine Transferverträge gemeldet.");
+    } else if (!matching.length) {
+      setStatus(contractStatus, "search", "Keine Transferverträge passen zur Suche.");
+    } else {
+      const shown = matching.length === contracts.length ? contracts.length + " Verträge"
+        : matching.length + " von " + contracts.length + " Verträgen";
+      const count = summary ? " · " + summary.valid + " von " + summary.total + " validiert" : "";
+      setStatus(contractStatus, "file-certificate", shown + count);
+    }
+  }
+
+  function moduleError(error: unknown, refresh: boolean) {
+    if (error instanceof ModuleRequestError) {
+      if ([401, 403].includes(error.status)) {
+        return { text: "Für diesen Zugriff ist eine Anmeldung erforderlich.", tone: "warning" };
+      }
+      if ([404, 405, 501].includes(error.status)) {
+        return { text: refresh ? "Dieser Host bietet keine erneute Modulprüfung an."
+          : "Dieser Host stellt keine Modulübersicht bereit.", tone: "muted" };
+      }
+    }
+    return { text: refresh ? "Die erneute Prüfung ist fehlgeschlagen. Die letzte Übersicht bleibt sichtbar."
+      : "Module konnten nicht geladen werden.", tone: "warning" };
+  }
+
+  async function loadContracts() {
+    if (pendingContracts) return;
+    pendingContracts = true;
+    contractList.setAttribute("aria-busy", "true");
+    contractReload.setAttribute("aria-disabled", "true");
+    setStatus(contractStatus, "clock", "Transferverträge werden geladen …");
+    try {
+      catalog = parseTransferContracts(await responseData(await fetch("/api/ocean/transfer-contracts")));
+      renderContracts();
+      if (document.activeElement === contractReload) {
+        if (catalog.contracts.length) contractSearch.focus();
+        else {
+          contractStatus.setAttribute("tabindex", "-1");
+          contractStatus.focus();
+        }
+      }
+      contractReload.hidden = true;
+    } catch (error) {
+      const text = error instanceof ModuleRequestError && [404, 501].includes(error.status)
+        ? "Dieser Host stellt keine Transferverträge bereit."
+        : "Transferverträge konnten nicht geladen werden.";
+      setStatus(contractStatus, "alert-circle", text, "warning");
+      contractReload.hidden = false;
+    } finally {
+      contractList.setAttribute("aria-busy", "false");
+      contractReload.removeAttribute("aria-disabled");
+      pendingContracts = false;
+    }
+  }
+
+  async function loadModules(recheckHost = false, refresh = false) {
+    if (pendingModules) return;
+    pendingModules = true;
+    moduleReload.setAttribute("aria-disabled", "true");
+    moduleList.setAttribute("aria-busy", "true");
+    moduleMessage = null;
+    setStatus(moduleStatus, "clock", refresh ? "Module werden erneut geprüft …" : "Module werden geladen …");
+
+    try {
+      host = await getWorkspaceHost({ refresh: recheckHost });
+      if (host === "signed-out") {
+        modules = null;
+        moduleList.replaceChildren();
+        modulesColumns.hidden = true;
+        moduleSearchLabel.hidden = true;
+        contractsSection.hidden = true;
+        sharedLinks.hidden = true;
+        setStatus(moduleStatus, "lock", "Melde dieses Gerät an, um die Module zu sehen.");
+        moduleReloadLabel.textContent = "Erneut laden";
+        return;
+      }
+
+      const isNative = host === "mile201";
+      contractsSection.hidden = isNative;
+      sharedLinks.hidden = isNative;
+      heading.textContent = isNative ? "Module dieses Hosts" : "Stack-Bindungen";
+      moduleSearch.placeholder = isNative ? "Name, Modul-ID oder Funktion" : "Name, Modul-ID oder Paket";
+      if (isNative) {
+        const response = refresh
+          ? await fetch("/api/modules/refresh", { method: "POST" })
+          : await fetch("/api/modules");
+        modules = parseNativeModules(await responseData(response));
+      } else {
+        if (!catalog) void loadContracts();
+        modules = parseStackBindings(await responseData(await fetch("/api/ocean/stack-bindings")));
+      }
+      moduleReloadLabel.textContent = isNative ? "Module erneut prüfen" : "Aktualisieren";
+      renderModules();
+    } catch (error) {
+      moduleMessage = moduleError(error, refresh);
+      const accessDenied = error instanceof ModuleRequestError && [401, 403].includes(error.status);
+      if (refresh && modules && !accessDenied) {
+        renderModules();
+      } else {
+        modules = null;
+        moduleList.replaceChildren();
+        modulesColumns.hidden = true;
+        moduleSearchLabel.hidden = true;
+        if (accessDenied) {
+          moduleSearch.value = "";
+          contractSearch.value = "";
+          catalog = null;
+          contractList.replaceChildren();
+          contractsSection.hidden = true;
+          sharedLinks.hidden = true;
+        }
+        moduleReloadLabel.textContent = "Erneut laden";
+        setStatus(moduleStatus, "alert-circle", moduleMessage.text, moduleMessage.tone);
+      }
+    } finally {
+      pendingModules = false;
+      moduleList.setAttribute("aria-busy", "false");
+      moduleReload.hidden = false;
+      moduleReload.removeAttribute("aria-disabled");
+    }
+  }
+
+  moduleSearch.addEventListener("input", renderModules);
+  contractSearch.addEventListener("input", renderContracts);
+  moduleReload.addEventListener("click", () => {
+    const refresh = host === "mile201" && modules !== null;
+    void loadModules(!refresh, refresh);
+  });
+  contractReload.addEventListener("click", loadContracts);
+
+  void loadModules();
+</script>

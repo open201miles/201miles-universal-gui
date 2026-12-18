@@ -1,8 +1,7 @@
 ---
 // Header.astro - Shared shell and route navigation for BACH & OCEAN
-import navConfig from "../config/nav_config.json";
+import WorkspaceNavigation from "./WorkspaceNavigation.astro";
 import talkHandmicImg from "../assets/talk-handmic-comic.jpg";
-import { resolveSidebarActive } from "../lib/area-nav.mjs";
 import Icon from "./Icon.astro";
 import UiIcon from "./UiIcon.astro";
 
@@ -12,31 +11,6 @@ interface Props {
 }
 
 const { currentPath = "/", currentSearch = "" } = Astro.props;
-const defaultPreset = navConfig.default_preset || "standard";
-const presetEntries = Object.entries(navConfig.presets || {});
-
-function flattenNavLinks(items: any[]): any[] {
-  return items.flatMap((item: any) => item.children ? flattenNavLinks(item.children) : item.href ? [{ id: item.id, href: item.href }] : []);
-}
-
-// One marked entry per preset: the best match by path and query, not only the exact URL (B-11).
-const activeIds: Record<string, string | null> = Object.fromEntries(presetEntries.map(([presetId, preset]: [string, any]) => [
-  presetId,
-  resolveSidebarActive(
-    [{ id: preset.home.id, href: preset.home.href }, ...preset.sections.flatMap((section: any) => flattenNavLinks(section.items))],
-    (navConfig as any).area_navs,
-    currentPath,
-    currentSearch,
-  ),
-]));
-
-function isActive(presetId: string, item: any) {
-  return Boolean(item.id) && activeIds[presetId] === item.id;
-}
-
-function hasActiveItem(presetId: string, item: any): boolean {
-  return isActive(presetId, item) || Boolean(item.children?.some((child: any) => hasActiveItem(presetId, child)));
-}
 ---
 
 <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
@@ -59,16 +33,16 @@ function hasActiveItem(presetId: string, item: any): boolean {
       <span class="logo-text" id="gui-brand-label">mile201</span>
     </a>
     <span id="backend-origin-badge" class="backend-origin-badge" data-tone="unknown" role="status" aria-live="polite">Backend unbekannt</span>
-    <button
-      type="button"
+    <a
+      href="/settings?tab=core"
       id="header-ram-claim-btn"
-      class="backend-origin-badge header-ram-claim-pill" data-tone="unknown"
-      title="RAM-Distributor & Modell-Claiming — Klicken, um geladene Modelle & RAM für andere Prozesse freizugeben"
-      aria-label="Modell- und RAM-Belegung prüfen oder freigeben"
+      class="backend-origin-badge header-ram-claim-pill" data-tone="unknown" hidden
+      title="Modelle und Ressourcen anzeigen"
     >
       <span id="header-ram-claim-dot" class="ram-claim-dot"></span>
       <span id="header-ram-claim-label">RAM wird geprüft …</span>
-    </button>
+      <span class="workspace-visually-hidden"> – Modelle und Ressourcen öffnen</span>
+    </a>
   </div>
 
   <!-- Animierte orange 201-Boje im freien Bereich auf der Trennlinie zum Body (Meeresoberfläche) -->
@@ -153,12 +127,12 @@ function hasActiveItem(presetId: string, item: any): boolean {
   </div>
 
   <div class="header-right">
-    <!-- Feste Schnellzugriffe (Kalender, Kontakte & Hilfe immer erreichbar) -->
+    <!-- Kalender und Kontakte benötigen die entsprechenden Dienste des gemeinsamen Hosts. -->
     <div class="quick-nav-actions">
-      <a href="/life?tab=kalender" class="quick-action-btn" title="Kalender (Termine, Routinen & Aufgaben)" aria-label="Kalender">
+      <a href="/life?tab=kalender" class="quick-action-btn" data-shared-shortcut title="Kalender (Termine, Routinen & Aufgaben)" aria-label="Kalender">
         <UiIcon name="calendar" />
       </a>
-      <a href="/kontakte" class="quick-action-btn" title="Kontakte & Netzwerk" aria-label="Kontakte">
+      <a href="/kontakte" class="quick-action-btn" data-shared-shortcut title="Kontakte & Netzwerk" aria-label="Kontakte">
         <UiIcon name="contacts" />
       </a>
       <a href="/help" class="quick-action-btn" title="Hilfe & Dokumentation" aria-label="Hilfe">
@@ -167,7 +141,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
     </div>
 
     <!-- ELLMOS Talk / Funkgerät-Sprechhandgerät Bildlink + Pop-over (Instrument / Transceiver Console) -->
-    <div class="header-talk-radio-wrap" id="header-talk-radio-wrap">
+    <div class="header-talk-radio-wrap" id="header-talk-radio-wrap" hidden>
       <button
         id="header-talk-radio-btn"
         type="button"
@@ -394,103 +368,50 @@ function hasActiveItem(presetId: string, item: any): boolean {
 
 <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true" hidden></div>
 
-<aside class="app-sidebar" id="app-sidebar" aria-label="Seitennavigation">
+<aside class="app-sidebar" id="app-sidebar" aria-label="Seitennavigation" data-open-groups-key="bach-ui-nav-open-groups">
   <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Navigation schließen">
     <span aria-hidden="true">×</span>
     <span>Schließen</span>
   </button>
-  <div class="nav-preset-summary" id="nav-preset-summary" role="status" aria-live="polite">
-    <span class="nav-preset-summary-label">Navigationsstil</span>
-    <strong data-nav-preset-label>{navConfig.presets[defaultPreset]?.label || "Standard bewährt"}</strong>
-  </div>
-  {presetEntries.map(([presetId, preset]: [string, any]) => (
-    <div
-      class="nav-preset"
-      data-ui-preset={presetId}
-      data-nav-preset-label-value={preset.label}
-      aria-hidden={presetId !== defaultPreset ? "true" : "false"}
-      hidden={presetId !== defaultPreset}
-    >
-      <a
-        href={preset.home.href}
-        class={`nav-item sidebar-link sidebar-home${isActive(presetId, preset.home) ? " active" : ""}`}
-        data-nav-link
-        data-nav-id={preset.home.id}
-        aria-current={isActive(presetId, preset.home) ? "page" : undefined}
-        title={preset.home.description || undefined}
-      >
-        <span class="nav-icon" aria-hidden="true"><Icon name={preset.home.icon} size={16} /></span>
-        <span class="nav-label">{preset.home.label}</span>
-      </a>
-      <nav class="main-nav" aria-label={`${preset.label} Hauptnavigation`}>
-        {preset.sections.map((section: any) => (
-          <section class="nav-section" data-nav-section={section.id} aria-labelledby={`nav-section-${presetId}-${section.id}`}>
-            <h2 class="nav-section-title" id={`nav-section-${presetId}-${section.id}`}>{section.label}</h2>
-            <div class="nav-section-links">
-              {section.items.map((item: any) => (
-                item.children ? (
-                  <details class="sidebar-group sidebar-nested" data-nav-group={item.id} open={hasActiveItem(presetId, item) ? true : undefined}>
-                    <summary class="sidebar-group-title">
-                      <span class="sidebar-group-icon" aria-hidden="true"><Icon name={item.icon} size={16} /></span>
-                      <span>{item.label}</span>
-                      <span class="sidebar-group-chevron" aria-hidden="true">⌄</span>
-                    </summary>
-                    <div class="sidebar-group-links">
-                      {item.children.map((child: any) => (
-                        <a
-                          href={child.href}
-                          target={child.target || undefined}
-                          rel={child.target === "_blank" ? "noopener noreferrer" : undefined}
-                          class={`nav-item sidebar-link${isActive(presetId, child) ? " active" : ""}`}
-                          data-nav-link
-                          data-nav-id={child.id}
-                          aria-current={isActive(presetId, child) ? "page" : undefined}
-                          title={child.description || undefined}
-                        >
-                          <span class="nav-icon" aria-hidden="true"><Icon name={child.icon} size={16} /></span>
-                          <span class="nav-label">{child.label}</span>
-                        </a>
-                      ))}
-                    </div>
-                  </details>
-                ) : (
-                  <a
-                    href={item.href}
-                    target={item.target || undefined}
-                    rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-                    class={`nav-item sidebar-link${isActive(presetId, item) ? " active" : ""}`}
-                    data-nav-link
-                    data-nav-id={item.id}
-                    aria-current={isActive(presetId, item) ? "page" : undefined}
-                    title={item.description || undefined}
-                  >
-                    <span class="nav-icon" aria-hidden="true"><Icon name={item.icon} size={16} /></span>
-                    <span class="nav-label">{item.label}</span>
-                  </a>
-                )
-              ))}
-            </div>
-          </section>
-        ))}
-      </nav>
-    </div>
-  ))}
-  <div class="sidebar-domain-pins">
-    <div class="sidebar-domain-pins-label">Angepinnte Domänen</div>
-    <div id="domain-pins-menu" aria-live="polite"><span class="dropdown-item">Pins werden geprüft…</span></div>
-  </div>
+  <WorkspaceNavigation {currentPath} {currentSearch} />
 </aside>
+
+<dialog id="page-search" class="page-search" aria-labelledby="page-search-title">
+  <div class="page-search-heading">
+    <h2 id="page-search-title">Seite suchen</h2>
+    <form method="dialog">
+      <button class="page-search-close" type="submit" aria-label="Seitensuche schließen"><Icon name="x" /></button>
+    </form>
+  </div>
+  <div class="page-search-input-row">
+    <Icon name="search" />
+    <label class="workspace-visually-hidden" for="page-search-input">Seitenname eingeben</label>
+    <input id="page-search-input" type="search" role="combobox" aria-controls="page-search-results" aria-expanded="false" aria-autocomplete="list" spellcheck="false" autocomplete="off" placeholder="Seitenname eingeben" />
+  </div>
+  <div id="page-search-results" class="page-search-results" role="listbox" aria-label="Passende Seiten" hidden></div>
+  <p class="page-search-status" data-search-status role="status"></p>
+</dialog>
 
 <template id="ellmos-voice-mic-icon"><UiIcon name="mic" size={16} /></template>
 
 
 <script is:inline>
+  const workspaceHostReady = new Promise((resolve) => {
+    document.addEventListener('bach:workspace-host-ready', (event) => resolve(event.detail), {once: true});
+  });
+  const legacyControlsReady = workspaceHostReady.then((host) => !['mile201', 'signed-out'].includes(host));
+
   async function refreshGuiBrand() {
     try {
-      const response = await fetch('/api/gui/brand', { cache: 'no-store' });
+      const response = await fetch('/api/gui/brand', { cache: 'no-store', redirect: 'error' });
       if (!response.ok) return;
       const state = await response.json();
-      if (state.schema !== 'ellmos-system-gui.brand.v1') return;
+      if (state.schema === 'mile201.gui.brand.v1') {
+        if (await workspaceHostReady !== 'mile201' || state.label !== 'mile201' || state.product !== 'mile201'
+            || state.logo_text !== '201' || state.logo_path !== null) return;
+      } else if (state.schema !== 'ellmos-system-gui.brand.v1') {
+        return;
+      }
       if (typeof state.label !== 'string' || typeof state.product !== 'string'
           || typeof state.logo_text !== 'string') return;
       const currentName = value => {
@@ -504,6 +425,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
       if (!label || !product || label.length > 48 || product.length > 48) return;
       document.getElementById('gui-brand-label').textContent = label;
       document.querySelectorAll('[data-gui-brand-label]').forEach(el => { el.textContent = label; });
+      document.querySelectorAll('[data-gui-brand-detail]').forEach(el => { el.hidden = product === label; });
       document.querySelectorAll('[data-gui-brand-product]').forEach(el => { el.textContent = product; });
       document.title = document.title === 'mile201'
         ? product : document.title.replace(/ \| mile201$/, '') + ' | ' + product;
@@ -512,8 +434,9 @@ function hasActiveItem(presetId: string, item: any): boolean {
       const img = document.getElementById('gui-brand-image');
       const renamed = label !== state.label.trim() || product !== state.product.trim() || logoText !== state.logo_text.trim();
       icon.textContent = renamed ? '◆' : logoText;
-      const logoPath = renamed ? '/favicon.png' : state.logo_path;
-      if (renamed || (typeof logoPath === 'string' && /^\/static\/branding\/[A-Za-z0-9._/-]+\.(png|webp)$/.test(logoPath)
+      const useGuiIcon = renamed || state.schema === 'mile201.gui.brand.v1';
+      const logoPath = useGuiIcon ? '/favicon.png' : state.logo_path;
+      if (useGuiIcon || (typeof logoPath === 'string' && /^\/static\/branding\/[A-Za-z0-9._/-]+\.(png|webp)$/.test(logoPath)
           && !logoPath.includes('..'))) {
         img.onerror = () => { img.hidden = true; icon.hidden = false; };
         img.src = logoPath;
@@ -542,6 +465,16 @@ function hasActiveItem(presetId: string, item: any): boolean {
     const timeout = setTimeout(() => controller.abort(), 5000);
     try {
       const response = await fetch('/api/gui/backend-origin', { cache: 'no-store', signal: controller.signal });
+      if (response.status === 401) {
+        const status = await headerStatusReady;
+        status.applyPill(badge, {
+          text: 'Anmeldung erforderlich',
+          tone: 'unknown',
+          title: 'Melde dich an, um die Backend-Herkunft zu prüfen.',
+        });
+        badge.dataset.verified = 'false';
+        return;
+      }
       if (!response.ok) throw new Error('Backend-Metadaten nicht erreichbar');
       const state = await response.json();
       const status = await headerStatusReady;
@@ -559,7 +492,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
   refreshBackendOriginBadge();
   setInterval(refreshBackendOriginBadge, 30000);
 
-  // Live RAM-Distributor & Model Claiming Status in Header + 1-Click Release
+  // The shared host exposes resource settings separately from the status read.
   async function refreshHeaderRamClaim() {
     const btn = document.getElementById("header-ram-claim-btn");
     const label = document.getElementById("header-ram-claim-label");
@@ -580,26 +513,24 @@ function hasActiveItem(presetId: string, item: any): boolean {
       show(status, status.computePillError());
     }
   }
-  refreshHeaderRamClaim();
-  setInterval(refreshHeaderRamClaim, 18000);
-  document.getElementById("header-ram-claim-btn")?.addEventListener("click", async () => {
-    const label = document.getElementById("header-ram-claim-label");
-    if (label) label.textContent = "Gebe RAM frei …";
-    document.getElementById("header-ram-claim-btn").dataset.tone = "busy";
-    try {
-      await fetch("/api/fackel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preference: "compute" }),
-      });
-      await fetch("/api/slots", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slot_id: "buddha_always_on", updates: { enabled: false } }),
-      });
-    } catch (_) {}
-    await refreshHeaderRamClaim();
+  legacyControlsReady.then((available) => {
+    const button = document.getElementById("header-ram-claim-btn");
+    if (!available || !button) return;
+    button.hidden = false;
+    refreshHeaderRamClaim();
+    setInterval(refreshHeaderRamClaim, 18000);
   });
+  // Privacy mode can also throw when accessing the storage object itself.
+  // Keep the current document usable even when its preferences are temporary.
+  function accessUiStorage(operation) {
+    try {
+      return operation();
+    } catch {
+      document.documentElement.dataset.uiStorage = 'blocked';
+      document.dispatchEvent(new Event('bach:ui-storage-blocked'));
+      return null;
+    }
+  }
 
   // Theme Manager
   function applyTheme(theme, persist = true) {
@@ -610,7 +541,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
       root.setAttribute('data-theme', theme);
     }
     if (persist) {
-      localStorage.setItem('bach-theme', theme);
+      accessUiStorage(() => localStorage.setItem('bach-theme', theme));
     }
 
     // Update button states
@@ -627,7 +558,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
   window.applyTheme = applyTheme;
 
   // Initialize Theme
-  const savedTheme = localStorage.getItem('bach-theme') || 'dark';
+  const savedTheme = accessUiStorage(() => localStorage.getItem('bach-theme')) || 'dark';
   applyTheme(savedTheme, false);
 
   // Wire Theme Buttons
@@ -649,22 +580,17 @@ function hasActiveItem(presetId: string, item: any): boolean {
   function applyUiPreset(value, persist = true) {
     const preset = normalizeUiPreset(value);
     document.documentElement.dataset.uiPreset = preset;
-    document.querySelectorAll('[data-ui-preset]').forEach(panel => {
+    document.querySelectorAll('.nav-preset[data-ui-preset]').forEach(panel => {
       const active = panel.dataset.uiPreset === preset;
       panel.hidden = !active;
       panel.setAttribute('aria-hidden', String(!active));
     });
-    const label = document.querySelector('[data-nav-preset-label]');
-    const activePanel = document.querySelector(`[data-ui-preset="${preset}"]`);
-    if (label && activePanel?.dataset.navPresetLabelValue) {
-      label.textContent = activePanel.dataset.navPresetLabelValue;
-    }
-    if (persist) localStorage.setItem(uiPresetKey, preset);
+    if (persist) accessUiStorage(() => localStorage.setItem(uiPresetKey, preset));
     window.dispatchEvent(new CustomEvent('bach-ui-preset-change', { detail: { preset } }));
     return preset;
   }
   window.bachUiPreset = {
-    get: () => normalizeUiPreset(localStorage.getItem(uiPresetKey) || document.documentElement.dataset.uiPreset),
+    get: () => normalizeUiPreset(accessUiStorage(() => localStorage.getItem(uiPresetKey)) || document.documentElement.dataset.uiPreset),
     set: (value, persist = true) => applyUiPreset(value, persist),
   };
   applyUiPreset(window.bachUiPreset.get(), false);
@@ -678,72 +604,30 @@ function hasActiveItem(presetId: string, item: any): boolean {
   function applyUiIconStyle(value, persist = true) {
     const iconStyle = normalizeUiIconStyle(value);
     document.documentElement.dataset.uiIconStyle = iconStyle;
-    if (persist) localStorage.setItem(uiIconStyleKey, iconStyle);
+    if (persist) accessUiStorage(() => localStorage.setItem(uiIconStyleKey, iconStyle));
     window.dispatchEvent(new CustomEvent('bach-ui-icon-style-change', { detail: { iconStyle } }));
     return iconStyle;
   }
   window.bachUiIconStyle = {
-    get: () => normalizeUiIconStyle(localStorage.getItem(uiIconStyleKey) || document.documentElement.dataset.uiIconStyle),
+    get: () => normalizeUiIconStyle(accessUiStorage(() => localStorage.getItem(uiIconStyleKey)) || document.documentElement.dataset.uiIconStyle),
     set: (value, persist = true) => applyUiIconStyle(value, persist),
   };
   applyUiIconStyle(window.bachUiIconStyle.get(), false);
 
   const validUiNavScopes = new Set(['compact', 'all', 'custom']);
   const uiNavScopeKey = 'bach-ui-nav-scope';
-  const uiNavOpenGroupsKey = 'bach-ui-nav-open-groups';
-  function readSavedOpenGroups() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(uiNavOpenGroupsKey) || '[]');
-      return new Set(Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : []);
-    } catch (_) {
-      return new Set();
-    }
-  }
-  function saveOpenGroups() {
-    try {
-      const openIds = [...new Set(
-        [...document.querySelectorAll('[data-nav-group]')].filter((group) => group.open).map((group) => group.dataset.navGroup).filter(Boolean),
-      )];
-      localStorage.setItem(uiNavOpenGroupsKey, JSON.stringify(openIds));
-    } catch (_) {}
-  }
   function normalizeUiNavScope(value) {
     return validUiNavScopes.has(value) ? value : 'compact';
   }
-  let applyingNavScope = false;
   function applyUiNavScope(value, persist = true) {
     const navScope = normalizeUiNavScope(value);
     document.documentElement.dataset.uiNavScope = navScope;
-    const savedOpen = navScope === 'custom' ? readSavedOpenGroups() : null;
-    applyingNavScope = true;
-    try {
-      document.querySelectorAll('[data-nav-group]').forEach((group) => {
-        if (navScope === 'all') {
-          group.open = true;
-        } else if (navScope === 'compact') {
-          group.open = Boolean(group.querySelector('a.active'));
-        } else if (navScope === 'custom') {
-          const groupId = group.dataset.navGroup || '';
-          group.open = Boolean(group.querySelector('a.active')) || Boolean(savedOpen?.has(groupId));
-        }
-      });
-    } finally {
-      applyingNavScope = false;
-    }
-    if (persist) localStorage.setItem(uiNavScopeKey, navScope);
+    if (persist) accessUiStorage(() => localStorage.setItem(uiNavScopeKey, navScope));
     window.dispatchEvent(new CustomEvent('bach-ui-nav-scope-change', { detail: { navScope } }));
     return navScope;
   }
-  document.querySelectorAll('[data-nav-group]').forEach((group) => {
-    group.addEventListener('toggle', () => {
-      if (applyingNavScope) return;
-      if (normalizeUiNavScope(localStorage.getItem(uiNavScopeKey) || document.documentElement.dataset.uiNavScope) === 'custom') {
-        saveOpenGroups();
-      }
-    });
-  });
   window.bachUiNavScope = {
-    get: () => normalizeUiNavScope(localStorage.getItem(uiNavScopeKey) || document.documentElement.dataset.uiNavScope),
+    get: () => normalizeUiNavScope(accessUiStorage(() => localStorage.getItem(uiNavScopeKey)) || document.documentElement.dataset.uiNavScope),
     set: (value, persist = true) => applyUiNavScope(value, persist),
   };
   applyUiNavScope(window.bachUiNavScope.get(), false);
@@ -756,12 +640,12 @@ function hasActiveItem(presetId: string, item: any): boolean {
   function applyUiDensity(value, persist = true) {
     const density = normalizeUiDensity(value);
     document.documentElement.dataset.uiDensity = density;
-    if (persist) localStorage.setItem(uiDensityKey, density);
+    if (persist) accessUiStorage(() => localStorage.setItem(uiDensityKey, density));
     window.dispatchEvent(new CustomEvent('bach-ui-density-change', { detail: { density } }));
     return density;
   }
   window.bachUiDensity = {
-    get: () => normalizeUiDensity(localStorage.getItem(uiDensityKey) || document.documentElement.dataset.uiDensity),
+    get: () => normalizeUiDensity(accessUiStorage(() => localStorage.getItem(uiDensityKey)) || document.documentElement.dataset.uiDensity),
     set: (value, persist = true) => applyUiDensity(value, persist),
   };
   applyUiDensity(window.bachUiDensity.get(), false);
@@ -841,7 +725,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
     if (event.key !== 'Tab' || !mobileNavigationOpen || !sidebar) return;
     const focusableElements = [...sidebar.querySelectorAll('button:not([disabled]), a[href], summary, [tabindex]:not([tabindex="-1"])')]
       .filter((element) => {
-        if (element.closest('[inert], [hidden]')) return false;
+        if (element.closest('[inert], [hidden]') || !element.getClientRects().length) return false;
         const closedDetails = element.closest('details:not([open])');
         return !closedDetails || element.matches('summary');
       });
@@ -862,6 +746,7 @@ function hasActiveItem(presetId: string, item: any): boolean {
   }
 
   document.addEventListener('keydown', (event) => {
+    if (document.getElementById('page-search')?.open) return;
     if (event.key === 'Escape' && mobileNavigationOpen) {
       setMobileNavigationOpen(false, true);
       return;
@@ -871,18 +756,13 @@ function hasActiveItem(presetId: string, item: any): boolean {
   mobileNavigation.addEventListener('change', syncSidebarMode);
   syncSidebarMode();
 
-  // The marking itself lives in the bundled script below (shared with the server rendering, src/lib/area-nav.mjs).
-  function refreshActiveNavigation() {
-    document.dispatchEvent(new CustomEvent('bach:nav-refresh'));
-  }
-
-  window.addEventListener('popstate', refreshActiveNavigation);
-  const domainPinsMenu = document.getElementById('domain-pins-menu');
-  if (domainPinsMenu) new MutationObserver(refreshActiveNavigation).observe(domainPinsMenu, { childList: true, subtree: true });
 
   // ── ELLMOS Talk / Funkgerät Header Integration (Instrument Console, PTT, Pop-out & Modell-Summon) ──
-  (function initHeaderTalkRadio() {
+  (async function initHeaderTalkRadio() {
+    if (!await legacyControlsReady) return;
     const wrap = document.getElementById('header-talk-radio-wrap');
+    if (!wrap) return;
+    wrap.hidden = false;
     const radioBtn = document.getElementById('header-talk-radio-btn');
     const popover = document.getElementById('header-talk-popover');
     const closeBtn = document.getElementById('header-talk-close-btn');
@@ -1406,7 +1286,8 @@ function hasActiveItem(presetId: string, item: any): boolean {
   })();
 
   // ── Universeller <VoiceMicButton /> (ellmos-voice-io Direkt-Diktat via /api/voice/stt) ──
-  (function initUniversalVoiceMicButtons() {
+  (async function initUniversalVoiceMicButtons() {
+    if (!await legacyControlsReady) return;
     if (window.__ellmosVoiceMicInstalled) return;
     window.__ellmosVoiceMicInstalled = true;
 
@@ -1530,12 +1411,26 @@ function hasActiveItem(presetId: string, item: any): boolean {
       dictateViaBackendStt(el, btn, statusEl);
     }
 
+    const pendingVoiceFields = new WeakSet();
+
     function enhanceVoiceMicInputs(root = document) {
       if (!root || typeof root.querySelectorAll !== "function") return 0;
       let count = 0;
       const nodes = root.querySelectorAll(TARGET_SELECTOR);
       nodes.forEach((el) => {
         if (el.dataset.ellmosVoiceEnhanced === "1") return;
+        // Reparenting with append() blurs a live editor. On older WebViews
+        // wait for its own blur, so typing, IME composition and shortcuts stay local.
+        if (el === document.activeElement && typeof Element.prototype.moveBefore !== "function") {
+          if (!pendingVoiceFields.has(el)) {
+            pendingVoiceFields.add(el);
+            el.addEventListener("blur", () => {
+              pendingVoiceFields.delete(el);
+              requestAnimationFrame(() => { if (el.isConnected) enhanceVoiceMicInputs(document); });
+            }, { once: true });
+          }
+          return;
+        }
         el.dataset.ellmosVoiceEnhanced = "1";
         if (el.id === "chat-input" && document.getElementById("voice-dictate-btn")) {
           const existingChatBtn = document.getElementById("voice-dictate-btn");
@@ -1570,7 +1465,12 @@ function hasActiveItem(presetId: string, item: any): boolean {
           "display:flex;align-items:" + (el.tagName === "TEXTAREA" ? "flex-start" : "center") +
           ";gap:0.35rem;flex:1 1 auto;min-width:0;max-width:100%;";
         parent.insertBefore(wrap, el);
-        wrap.append(el, btn);
+        if (el === document.activeElement) {
+          wrap.moveBefore(el, null);
+          wrap.append(btn);
+        } else {
+          wrap.append(el, btn);
+        }
         count++;
       });
       return count;
@@ -1602,38 +1502,24 @@ function hasActiveItem(presetId: string, item: any): boolean {
 </script>
 
 <script>
-  import {initializeDomainMenu} from "../lib/domain-pins.mjs";
-  import {resolveSidebarActive, matchesExact} from "../lib/area-nav.mjs";
-  import navConfig from "../config/nav_config.json";
-
-  // One marked entry per preset (best match by path and query); pinned domains are marked on an exact match only.
-  function refreshActiveNavigation() {
-    const mark = (link: Element, active: boolean) => {
-      link.classList.toggle('active', active);
-      if (active) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    };
-    document.querySelectorAll('.nav-preset').forEach((preset) => {
-      const links = [...preset.querySelectorAll('a[data-nav-id]')];
-      const items = links.map((link) => ({id: (link as HTMLElement).dataset.navId, href: link.getAttribute('href')}));
-      const activeId = resolveSidebarActive(items as any, navConfig.area_navs, location.pathname, location.search);
-      links.forEach((link) => mark(link, (link as HTMLElement).dataset.navId === activeId));
-    });
-    document.querySelectorAll('.sidebar-domain-pins a[href]').forEach((link) => mark(link, matchesExact(link.getAttribute('href') || '', location.pathname, location.search)));
-    document.querySelectorAll('[data-nav-group]').forEach((group) => {
-      const active = Boolean(group.querySelector('a.active'));
-      group.classList.toggle('active', active);
-      if (active) (group as HTMLDetailsElement).open = true;
-    });
-  }
-  document.addEventListener('bach:nav-refresh', refreshActiveNavigation);
-  refreshActiveNavigation();
+  import {enhancePageIconGlyphs, initializeDomainMenu} from "../lib/domain-pins.mjs";
+  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
   import {initializeWorldI18n} from "../lib/i18n.mjs";
   import * as HeaderStatus from "../lib/header-status.mjs";
   import { initializeHeaderBoat } from "../lib/header-boat.mjs";
   (window as any).BachHeaderStatus = HeaderStatus;
   document.dispatchEvent(new Event('bach:header-status-ready'));
-  initializeDomainMenu();
+  getWorkspaceHost().catch(() => 'unknown').then((host) => {
+    document.documentElement.dataset.workspaceHost = host;
+    document.dispatchEvent(new CustomEvent('bach:workspace-host-ready', {detail: host}));
+    const pins = document.querySelector<HTMLElement>('.sidebar-domain-pins');
+    if (!['mile201', 'signed-out'].includes(host)) {
+      if (pins) pins.hidden = false;
+      initializeDomainMenu();
+    } else {
+      enhancePageIconGlyphs();
+    }
+  });
   initializeWorldI18n();
   initializeHeaderBoat();
 </script>
@@ -1645,13 +1531,18 @@ function hasActiveItem(presetId: string, item: any): boolean {
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 2px rgb(239 68 68 / 0.18);
   }
+  .header-talk-radio-wrap[hidden], .header-ram-claim-pill[hidden] {
+    display: none;
+  }
+
   .header-talk-radio-wrap {
     position: relative;
     display: inline-flex;
     align-items: center;
   }
-  /* ── RAM Claim Pill in Header: one statement, a quiet indicator, the action only on hover/focus ── */
+  /* The status shortcut opens the model settings without changing resource ownership. */
   .header-ram-claim-pill {
+    text-decoration: none;
     cursor: pointer;
     font: inherit;
     font-size: 0.74rem;
@@ -1664,12 +1555,6 @@ function hasActiveItem(presetId: string, item: any): boolean {
     background: var(--shell-sidebar-hover);
   }
   .header-ram-claim-pill:focus-visible { outline: 2px solid var(--shell-accent); outline-offset: 2px; }
-  .header-ram-claim-pill:hover #header-ram-claim-label::after,
-  .header-ram-claim-pill:focus-visible #header-ram-claim-label::after {
-    content: " · freigeben";
-    color: var(--shell-muted);
-    font-weight: 500;
-  }
   .ram-claim-dot {
     width: 0.5rem;
     height: 0.5rem;

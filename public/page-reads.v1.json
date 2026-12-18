@@ -14,6 +14,11 @@
   },
   {
    "method": "GET",
+   "path": "/api/gui/capabilities",
+   "required": false
+  },
+  {
+   "method": "GET",
    "path": "/api/domains/pins",
    "required": false
   },
@@ -52,16 +57,6 @@
   {
    "method": "GET",
    "path": "/api/system/cluster-cockpit",
-   "required": false
-  },
-  {
-   "method": "POST",
-   "path": "/api/fackel",
-   "required": false
-  },
-  {
-   "method": "POST",
-   "path": "/api/slots",
    "required": false
   },
   {
@@ -148,6 +143,11 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/scripts/chat-page.mjs#initialize"
+   },
+   {
+    "method": "GET",
+    "path": "/api/chat-control/history",
+    "required": false
    }
   ],
   "/connectors": [],
@@ -275,6 +275,16 @@
     "method": "GET",
     "path": "/api/ocean/transfer-contracts",
     "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/modules",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/refresh",
+    "required": false
    }
   ],
   "/persoenlich": [
@@ -370,11 +380,6 @@
   "/": [
    {
     "method": "GET",
-    "path": "/api/agent-studio/blueprints",
-    "required": true
-   },
-   {
-    "method": "GET",
     "path": "/api/system/workers",
     "required": false
    },
@@ -388,6 +393,11 @@
     "path": "/api/tasks",
     "required": true,
     "query": "status=pending,in_progress&limit=5"
+   },
+   {
+    "method": "GET",
+    "path": "/api/status",
+    "required": false
    }
   ],
   "/tasks": [
@@ -525,6 +535,20 @@
     "path": "/api/task-returns/timeline",
     "required": false,
     "query": "hours,limit,task_id"
+   },
+   {
+    "method": "GET",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-tasks.mjs#getMile201Task"
+   },
+   {
+    "method": "PATCH",
+    "path": "/api/tasks/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-tasks.mjs#updateMile201Task"
    }
   ],
   "/life": [
@@ -1414,6 +1438,11 @@
    }
   ],
   "/agenten/running": [
+   {
+    "method": "GET",
+    "path": "/api/slots",
+    "required": false
+   },
    {
     "method": "POST",
     "path": "/api/talk/summon",

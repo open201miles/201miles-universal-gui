@@ -21,11 +21,13 @@ export function computePillModel(data = {}) {
   const fackel = data?.fackel || {};
   const capacity = fackel.capacity || {};
   const priority = fackel.priority?.value || 'ollama';
-  const count = Number.isSafeInteger(capacity.loaded_model_count) ? capacity.loaded_model_count : 0;
+  const count = capacity.loaded_model_count;
+  const measured = Number.isSafeInteger(count) && count >= 0;
+  if (!measured && fackel.compute_turn?.active !== true) return computePillError();
   const used = Number.isFinite(capacity.used_gib) ? capacity.used_gib.toFixed(1).replace('.', ',') : null;
   const names = Array.isArray(capacity.loaded_models) && capacity.loaded_models.length ? capacity.loaded_models.join(', ') : '';
-  const title = `RAM-Distributor (${String(priority).toUpperCase()}) · Geladene Modelle: ${names || 'keine'}. Klicken, um Modell und RAM sofort freizugeben.`;
-  if (fackel.compute_turn?.active) return {text: names ? `Modell aktiv · ${names}` : 'Modell aktiv', tone: 'busy', title};
+  const title = `RAM-Distributor (${String(priority).toUpperCase()}) · Geladene Modelle: ${names || 'keine'}. Modelle und Ressourcen öffnen.`;
+  if (fackel.compute_turn?.active === true) return {text: names ? `Modell aktiv · ${names}` : 'Modell aktiv', tone: 'busy', title};
   if (count > 0) return {text: `${count} Modell${count === 1 ? '' : 'e'} geladen${used ? ' · ' + used + ' GiB' : ''}`, tone: 'idle', title};
   return {text: priority === 'compute' ? 'RAM frei für Compute' : 'Kein Modell im RAM', tone: priority === 'compute' ? 'ok' : 'idle', title};
 }

@@ -10,6 +10,17 @@ import {scan} from '../scripts/page-reads-scan.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const snapshot = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/backend-routes.v1.json'), 'utf8'));
 const routes = new Set(snapshot.routes);
+const native = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/mile201-routes.v1.json'), 'utf8'));
+const nativeRoutes = new Set(native.routes);
+// A native handler never satisfies a missing call in a shared-only page.
+const nativeCallers = new Map([
+  ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
+  ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh'])],
+  ['src/lib/mile201-tasks.mjs', new Set(['GET /api/tasks', 'POST /api/tasks', 'GET /api/tasks/{}', 'PATCH /api/tasks/{}'])],
+]);
+function hasNativeRoute(key, file) {
+  return nativeCallers.get(file)?.has(key) === true && nativeRoutes.has(key);
+}
 // Optional task-scoped Ocean consumer route for reading confirmed BACH lease acquisitions.
 // Direct BACH uses the snapshot's /api/agent-history/tasks/{}/lease-events route.
 const OCEAN_ROUTES = new Set(['GET /api/tasks/{}/lease-events']);
@@ -17,8 +28,8 @@ const OCEAN_ROUTES = new Set(['GET /api/tasks/{}/lease-events']);
 // Findings that predate PB-2: calls without a backend route (or composed paths the scanner cannot resolve).
 // Each one is a bug or an optional feature of its own; the list may only shrink (a fixed entry must be removed).
 const KNOWN_MISSING = new Map([
-  ['POST /api/fackel', 'Header.astro: Fackel-Schalter, kein Backend-Pfad (Befund)'],
-  ['POST /api/slots', 'Header.astro: Slots anlegen, kein Backend-Pfad (Befund)'],
+  ['POST /api/fackel', 'Legacy actions on running and installation-updates, missing shared adapter'],
+  ['POST /api/slots', 'Legacy actions on running and installation-updates, missing shared adapter'],
   ['GET /api/agent-triggers', 'agent-triggers.mjs: Backend-Pfad fehlt (Befund)'],
   ['POST /api/system/workers/{}/{}', 'running.astro: Aktionspfad zusammengesetzt, vom Scanner nicht aufgelöst'],
   ['GET {}', 'zusammengesetzter Pfad ohne /api/-Kopf (blueprint-studio, daemon-chains): Scanner löst ihn nicht auf'],
@@ -28,21 +39,30 @@ const KNOWN_MISSING = new Map([
 ]);
 
 function calls() {
-  const found = scan(root), seen = new Map();
-  const add = c => { const key = `${c.method} ${c.pattern}`; if (!seen.has(key)) seen.set(key, `${c.file}:${c.line}`); };
-  found.calls.layout.forEach(add);
-  Object.values(found.calls.pages).forEach(list => list.forEach(add));
-  return seen;
+  const found = scan(root);
+  return [...found.calls.layout, ...Object.values(found.calls.pages).flat()]
+    .map(c => ({key: `${c.method} ${c.pattern}`, file: c.file, line: c.line}));
 }
 
-test('every API call in the pages exists in the backend route snapshot', () => {
-  const missing = [...calls()].filter(([key]) => !routes.has(key) && !OCEAN_ROUTES.has(key)
-    && !KNOWN_MISSING.has(key)).map(([key, where]) => `${key} (${where})`);
-  assert.deepEqual(missing, []);
+test('every API call in the pages exists in the relevant backend route snapshot', () => {
+  const missing = calls().filter(({key, file}) => !routes.has(key) && !OCEAN_ROUTES.has(key)
+    && !hasNativeRoute(key, file) && !KNOWN_MISSING.has(key))
+    .map(({key, file, line}) => `${key} (${file}:${line})`);
+  assert.deepEqual([...new Set(missing)], []);
+});
+
+test('native endpoints are bound to their consumers and do not mask shared route errors', () => {
+  for (const [file, keys] of nativeCallers) {
+    for (const key of keys) assert.equal(hasNativeRoute(key, file), true, key);
+  }
+  assert.equal(hasNativeRoute('PATCH /api/tasks/{}', 'src/pages/tasks.astro'), false);
+  assert.equal(hasNativeRoute('DELETE /api/tasks/{}', 'src/lib/mile201-tasks.mjs'), false);
+  assert.equal(nativeRoutes.has('GET /api/chat-control/history'), true);
+  assert.equal(nativeRoutes.has('POST /api/chat/send'), false);
 });
 
 test('the known-missing list holds no entry that is fixed or no longer called', () => {
-  const seen = calls();
+  const seen = new Set(calls().map(({key}) => key));
   const stale = [...KNOWN_MISSING.keys()].filter(key => !seen.has(key) || routes.has(key));
   assert.deepEqual(stale, []);
 });

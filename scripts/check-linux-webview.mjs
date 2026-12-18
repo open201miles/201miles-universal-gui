@@ -9,7 +9,7 @@ import {createServer as createSocket} from 'node:net';
 import {join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {promisify} from 'node:util';
-import {openVerifiedGui, smokeSamples} from './check-native-gui-pages.mjs';
+import {desktopProbe, linuxConnectionWindow, openVerifiedGui, pinnedBachGui, smokeSamples} from './check-native-gui-pages.mjs';
 
 assert.ok(process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true'
   && process.env.RUNNER_ENVIRONMENT === 'github-hosted' && process.env.DISPLAY,
@@ -22,18 +22,14 @@ const gui = await openVerifiedGui(real?.dist ?? resolve('dist'), real?.guiCommit
 const openTask = real?.openTask ?? smokeSamples.openTask.title;
 const doneTask = real?.doneTask ?? smokeSamples.doneTask.title;
 const errors = [];
-let capabilityReads = 0;
+const probe = desktopProbe();
 const fixture = createServer((request, response) => {
-  if (request.method === 'GET' && request.url === '/api/gui/capabilities') {
-    capabilityReads++;
-    response.writeHead(401, {'Content-Type':'application/json'}).end('{"detail":"fixture login required"}');
-  } else {
-    void gui.respond(request, response).catch(error => {
-      errors.push(error.message);
-      if (!response.headersSent) response.writeHead(500);
-      response.end();
-    });
-  }
+  if (probe.handle(request, response)) return;
+  void gui.respond(request, response).catch(error => {
+    errors.push(error.message);
+    if (!response.headersSent) response.writeHead(500);
+    response.end();
+  });
 });
 
 async function waitFor(check, label) {
@@ -120,25 +116,13 @@ try {
   console.error('WebKitGTK smoke: native session opened');
   const call = (path, method, body) => request(session + path, method, body);
   const evaluate = (script, ...args) => call('/execute/sync', 'POST', {script,args});
-  const connection = await waitFor(() => x11Window('^mile201$'), 'the native connection window');
-  console.error('WebKitGTK smoke: native connection window visible');
-  const bundledUrl = /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)(?:\/|$)/;
-  const startupUrl = await call('/url');
-  console.error('WebKitGTK smoke: initial WebDriver URL ' + JSON.stringify(startupUrl));
-  // Creating an automation session can reset the reused native view to about:blank.
-  // Restore only the bundled connection document, then use the app's real attach UI.
-  if (!startupUrl || startupUrl === 'about:blank' || startupUrl === 'tauri://localhost') {
-    await call('/url', 'POST', {url:'tauri://localhost/index.html'});
-  }
-  await waitFor(async () => bundledUrl.test(await call('/url')), 'the bundled connection page');
-  console.error('WebKitGTK smoke: bundled connection document loaded');
-  await waitFor(() => evaluate("return !!document.querySelector('#backend-url')"), 'the connection form');
+  const connection = await linuxConnectionWindow({waitFor, call, evaluate, x11Window, trace: console.error});
   await evaluate(`
     document.querySelector('#backend-url').value = arguments[0];
     document.querySelector('#connect').click();
   `, origin);
   await waitFor(() => evaluate("return document.querySelector('#connection-status')?.dataset.state === 'error'"), 'HTTP consent enforcement');
-  if (!real) assert.equal(capabilityReads, 0, 'The fixture was contacted before HTTP consent');
+  if (!real) assert.equal(probe.nativeReads, 0, 'The fixture was contacted before HTTP consent');
   await evaluate(`
     document.querySelector('#allow-loopback-http').click();
     document.querySelector('#connect').click();
@@ -169,7 +153,7 @@ try {
     assert.equal(authorized, 200, 'BACH did not authorize the native WebView session');
     await evaluate('location.reload()');
   } else {
-    assert.equal(capabilityReads, 1);
+    assert.equal(probe.nativeReads, 1);
   }
 
   await mkdir(output, {recursive:true});
@@ -192,7 +176,7 @@ try {
   }
 
   await waitText('#tasks-container', openTask);
-  await record('/', 'dashboard', 'Willkommen');
+  await record('/', 'dashboard', gui.sourceCommit === pinnedBachGui ? 'Willkommen' : 'Was möchtest du erledigen?');
   await evaluate("document.querySelector('#main-content a[href=\"/tasks\"]').click()");
   await waitText('#tasks-table-container', openTask);
   await evaluate(`
@@ -221,6 +205,7 @@ try {
     await waitText('#ready-agents-grid', smokeSamples.worker.name);
   }
   await record('/agenten/running', 'running', 'Living & Running');
+  if (!real) probe.verify();
   assert.deepEqual(errors, [], 'The verified static GUI fixture reported errors');
 
   // Ask the native window manager to close the two app windows in their normal order.

@@ -12,7 +12,8 @@ const markup = source('src/pages/chat.astro').split('---')[2]
   .replace(/<\/?BachLayout[^>]*>/g, '')
   .replace(/<UiIcon[^>]*\/>/g, '')
   .replace('<style is:global>', '<style>')
-  .replace(/<script>import[^<]+<\/script>/g, '<script type="module" src="/src/scripts/chat-page.mjs"></script>');
+  .replace('data-shared-chat hidden', 'data-shared-chat')
+  .replace(/<script>[\s\S]*?<\/script>/g, '<script type="module" src="/src/scripts/chat-page.mjs"></script>');
 const scripts = new Map([
   'src/scripts/chat-page.mjs', 'src/lib/chat-client.mjs',
   'src/lib/transcript-history.mjs', 'src/lib/prompt-library.mjs',

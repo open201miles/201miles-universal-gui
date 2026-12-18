@@ -9,12 +9,16 @@ import '../../styles/agent-tile.css';
 import UiIcon from '../../components/UiIcon.astro';
 import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
 import ReturnTimeline from '../../components/ReturnTimeline.astro';
+import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
 ---
 
-<BachLayout title="Deine Agenten · Living & Running" currentPath="/agenten/running">
+<BachLayout title="Deine Agenten" currentPath="/agenten/running">
+  <p class="muted" role="status" data-running-workspace-message>Verbindung zum Agentenbereich wird geprüft …</p>
+  <NativeAgentSlots />
+  <div data-shared-agent-runtime hidden inert>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
     <div>
-      <h1 style="font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.25rem;">
+      <h1 id="native-agent-slots-title" style="font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.25rem;">
         <Icon name="activity" size={24} /> Deine Agenten · Living & Running
       </h1>
       <p style="color:var(--text-muted);font-size:0.875rem;">
@@ -89,7 +93,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
   <!-- PB-4: zurückgegebene Aufgaben und Abbrüche sichtbar machen -->
   <details class="card" id="return-timeline-section">
     <summary class="card-header" style="cursor:pointer;"><span><Icon name="arrow-back-up" size={18} /> Rückgaben und Abbrüche</span> <span id="running-returns-alert" class="badge" style="text-transform:none;letter-spacing:0" hidden></span></summary>
-    <ReturnTimeline id="rt-running" />
+    <ReturnTimeline id="rt-running" lazy={true} />
   </details>
   </div>
 
@@ -657,7 +661,28 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
     import {installWorkerTaskInventoryBrowser} from '../../lib/worker-task-inventory.mjs';
     import {loadTaskLeaseEvents, taskTimelineView} from '../../lib/task-timeline.mjs';
     import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
-    installWorkerTaskInventoryBrowser();
+    import {getWorkspaceHost, placeWorkspaceHeading} from '../../lib/workspace-host.mjs';
+
+    async function openSharedAgentWorkspace() {
+      const host = await getWorkspaceHost();
+      const message = document.querySelector<HTMLElement>('[data-running-workspace-message]');
+      if (host === 'signed-out') {
+        if (message) message.textContent = 'Melde dieses Gerät an, um den Agentenbereich zu sehen.';
+        placeWorkspaceHeading('native-agent-slots-title', message?.parentElement, 'Deine Agenten');
+        return;
+      }
+      if (message) message.hidden = true;
+      if (host === 'mile201') return;
+
+      const shared = document.querySelector<HTMLElement>('[data-shared-agent-runtime]');
+      if (!shared) return;
+      installWorkerTaskInventoryBrowser();
+      shared.hidden = false;
+      shared.inert = false;
+      shared.dispatchEvent(new Event('agent-workspace:shared-ready'));
+    }
+
+    document.addEventListener('DOMContentLoaded', openSharedAgentWorkspace, { once: true });
     window.BachTaskTimelineView = taskTimelineView;
     window.BachLoadTaskLeaseEvents = loadTaskLeaseEvents;
     window.BachInspectTaskContinuation = inspectTaskContinuation;
@@ -2796,7 +2821,11 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('[data-shared-agent-runtime]')?.addEventListener('agent-workspace:shared-ready', () => {
+      // The timeline mounts lazily; its initial read belongs to the shared host only.
+      document.getElementById('rt-running-title')?.closest('[data-return-timeline]')?.dispatchEvent(
+        new CustomEvent('return-timeline:set', { detail: {} })
+      );
       if (location.hash === '#models-resources' || new URLSearchParams(location.search).get('tab') === 'resources') {
         const drawer = document.getElementById('running-models-resources-drawer');
         if (drawer) drawer.hidden = false;
@@ -2918,6 +2947,7 @@ import ReturnTimeline from '../../components/ReturnTimeline.astro';
       <footer><button id="template-agent-refresh" type="button" class="btn">Auswahl neu laden</button><button id="template-agent-save" type="submit" class="btn btn-primary" disabled>Als Agent übernehmen</button></footer>
     </form>
   </dialog>
+  </div>
 </BachLayout>
 
 <style>

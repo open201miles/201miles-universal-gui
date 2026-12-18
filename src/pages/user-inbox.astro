@@ -1,13 +1,65 @@
 ---
 import BachLayout from "../layouts/BachLayout.astro";
 ---
-<BachLayout title="Inbox" currentPath="/user-inbox">
-  <p>Die Nutzer-Inbox ist jetzt ein Tab unter <a id="inbox-redirect-link" href="/agenten/sessions?tab=inbox">Sessions &amp; Protokolle</a>.</p>
-  <p class="text-muted">Mit aktiviertem JavaScript wirst du automatisch weitergeleitet (Statusfilter und Suche werden dabei übernommen). Ohne JavaScript öffnet nur der Link den Tab; Filter werden dann nicht übernommen.</p>
+<BachLayout title="Nachrichten" currentPath="/user-inbox">
+  <section class="inbox-overview" aria-labelledby="workspace-inbox-title">
+    <h1 id="workspace-inbox-title">Nachrichten</h1>
+    <p id="workspace-inbox-pending" role="status" hidden>Posteingang wird geprüft …</p>
+    <div id="workspace-inbox" hidden>
+      <p id="workspace-inbox-notice">Auf diesem mile201-Host ist kein Posteingang angebunden.</p>
+      <ul class="inbox-links">
+        <li><a href="/chat">Chatverläufe öffnen</a> <span>Frühere Gespräche und ihre Nachrichten</span></li>
+        <li><a href="/tasks">Aufgaben öffnen</a> <span>Aufgaben suchen und ihren Status prüfen</span></li>
+        <li><a href="/modules">Module öffnen</a> <span>Den gemeldeten Modulstatus prüfen</span></li>
+      </ul>
+      <a id="workspace-inbox-device-link" href="/token-dashboard" hidden>Gerätezugang öffnen</a>
+    </div>
+    <noscript>
+      <p>Öffne den Posteingang unter <a href="/agenten/sessions?tab=inbox">Sessions &amp; Protokolle</a>. Für die automatische Weiterleitung mit Statusfilter und Suche ist JavaScript erforderlich.</p>
+    </noscript>
+  </section>
 </BachLayout>
+
+<style>
+  .inbox-overview {
+    max-width: 62ch;
+    margin: 0;
+  }
+  .inbox-overview h1 { margin-bottom: 0.45rem; }
+  .inbox-overview p, .inbox-links span { color: var(--text-muted); }
+  .inbox-links {
+    list-style: none;
+    padding: 0;
+    margin: 1.2rem 0;
+    border-block-start: 1px solid var(--border);
+  }
+  .inbox-links li {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.7rem 0;
+    border-block-end: 1px solid var(--border);
+  }
+  .inbox-overview a { color: var(--accent-text); text-underline-offset: 0.2em; }
+  .inbox-overview a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>
+
 <script>
-  import {redirectTarget} from '../lib/user-inbox.mjs';
-  const target = redirectTarget(location.search, location.hash);
-  document.getElementById('inbox-redirect-link').setAttribute('href', target);
-  location.replace(target);
+  import { redirectTarget } from "../lib/user-inbox.mjs";
+  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+
+  const pending = document.getElementById('workspace-inbox-pending');
+  pending.hidden = false;
+  const host = await getWorkspaceHost();
+  pending.hidden = true;
+  if (host === 'mile201' || host === 'signed-out') {
+    document.getElementById('workspace-inbox').hidden = false;
+    if (host === 'signed-out') {
+      document.getElementById('workspace-inbox-notice').textContent =
+        'Melde dieses Gerät an, um auf die Arbeitsdaten zuzugreifen.';
+      document.getElementById('workspace-inbox-device-link').hidden = false;
+    }
+  } else {
+    const target = redirectTarget(location.search, location.hash);
+    location.replace(target);
+  }
 </script>

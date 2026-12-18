@@ -100,8 +100,14 @@ const { id, label = "Neue Aufgabe", defaultAssignee = "user", fixedAssignee = fa
 <script>
   import {createAssignmentController, taskResponseError} from '../lib/task-assignment.mjs';
   import {resultMaxCharsCreateChange, supportsTaskResultMaxChars} from '../lib/task-result-contract.mjs';
-  (() => {
+  import {getWorkspaceHost} from '../lib/workspace-host.mjs';
+  (async () => {
     const forms = document.querySelectorAll('[data-task-create-form]');
+    const sharedTaskBoard = document.querySelector('[data-shared-task-board]');
+    if (sharedTaskBoard) {
+      const host = await getWorkspaceHost();
+      if (host === 'mile201' || host === 'signed-out') return;
+    }
     for (const form of forms) {
       if (form.dataset.bound === 'true') continue;
       form.dataset.bound = 'true';
@@ -158,10 +164,19 @@ const { id, label = "Neue Aufgabe", defaultAssignee = "user", fixedAssignee = fa
       }).catch(() => { showError('Weitere Zuweisungen sind nicht erreichbar. Aufgaben für den Benutzer bleiben möglich.'); });
 
       const params = new URLSearchParams(location.search);
-      if (!fixedAssignee && /^\/tasks(?:\.html)?\/?$/.test(location.pathname) && params.get('create') === '1' && dialog.id === 'task-create-dialog') {
+      if (!fixedAssignee && /^\/tasks(?:\.html)?\/?$/.test(location.pathname) && (params.get('create') === '1' || params.get('new') === '1') && dialog.id === 'task-create-dialog') {
         (async () => {
           unresolvedRequestedSlot = params.get('assign_slot');
-          dialog.showModal(); form.elements.title.focus();
+          dialog.showModal();
+          requestAnimationFrame(() => { if (dialog.open) form.elements.title.focus(); });
+          dialog.addEventListener('close', () => {
+            const url = new URL(location.href);
+            url.searchParams.delete('create');
+            url.searchParams.delete('new');
+            url.searchParams.delete('assign_slot');
+            history.replaceState(null, '', url);
+            document.querySelector('[data-task-create-open="task-create-dialog"]')?.focus();
+          }, {once: true});
           const submit = form.querySelector('button[type="submit"]');
           submit.disabled = true;
           try {

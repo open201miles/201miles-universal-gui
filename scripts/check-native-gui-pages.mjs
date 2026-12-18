@@ -17,6 +17,72 @@ const worker = {id:'ci-worker', name:'CI-Worker für die Desktop-Prüfung',
 
 export const smokeSamples = {openTask, doneTask, worker};
 
+// The installed-app check loads BACH's pinned 0.2.40 archive. The separate
+// WebView check loads this branch's build. Never accept a stale title there.
+export const pinnedBachGui = '49c05e3e982b91e9da93e482f236bf2696de22aa';
+
+// Before the first document, the native transport must probe exactly once
+// after consent. Once the GUI loads, each document does its own host read.
+// The synthetic 401 belongs only to the transport probe.
+export function desktopProbe() {
+  let opened = false;
+  let nativeReads = 0;
+  let pageReads = 0;
+  return {
+    get nativeReads() { return nativeReads; },
+    get pageReads() { return pageReads; },
+    handle(request, response) {
+      if (request.method !== 'GET') return false;
+      if (request.url === '/') opened = true;
+      if (request.url !== '/api/gui/capabilities') return false;
+      if (opened) {
+        pageReads++;
+        return false;
+      }
+      nativeReads++;
+      response.writeHead(401, {'Content-Type':'application/json', 'Cache-Control':'no-store'})
+        .end('{"detail":"fixture login required"}');
+      return true;
+    },
+    verify() {
+      assert.equal(nativeReads, 1, 'Expected exactly one native capability probe after consent');
+      assert.ok(pageReads > 0, 'No workspace capability read in the loaded document');
+    },
+  };
+}
+
+// An automated WebKit session can reset the connection view to about:blank.
+// Its title may then be absent until the bundled page has been restored.
+export async function linuxConnectionWindow({waitFor, call, evaluate, x11Window, trace = () => {}}) {
+  let restored = false;
+  let previousState;
+  function report(state) {
+    if (previousState !== state) trace('WebKitGTK smoke: ' + state);
+    previousState = state;
+  }
+  const connection = await waitFor(async () => {
+    const url = await call('/url');
+    if (url == null || url === '' || url === 'about:blank' || url === 'tauri://localhost') {
+      report('waiting for the bundled connection document');
+      if (!restored) {
+        restored = true;
+        await call('/url', 'POST', {url:'tauri://localhost/index.html'});
+      }
+      return null;
+    }
+    assert.ok(typeof url === 'string' && /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)\/(?:index\.html)?$/.test(url),
+      'unexpected connection document');
+    report('bundled connection document loaded, checking the form');
+    if (!await evaluate(`return document.readyState !== 'loading'
+        && !!document.querySelector('#connection-form #backend-url')
+        && !!document.querySelector('#connection-form #connect')`)) return null;
+    report('connection form ready, checking the native X11 window and executable');
+    return x11Window('^mile201$');
+  }, 'the native connection window with its bundled form');
+  report('native connection window visible');
+  return connection;
+}
+
 export async function openVerifiedGui(dist, commit) {
   const manifest = JSON.parse(await readFile(join(dist, 'dist-manifest.json'), 'utf8'));
   assert.match(commit, /^[0-9a-f]{40}$/);
@@ -44,6 +110,10 @@ export async function openVerifiedGui(dist, commit) {
     const url = new URL(request.url, 'http://127.0.0.1');
     if (request.method !== 'GET') {
       json(response, 405, {detail:'Read-only desktop fixture'});
+      return;
+    }
+    if (url.pathname === '/api/gui/capabilities') {
+      json(response, 200, {schema:'ellmos.gui.capabilities.v1'});
       return;
     }
     if (url.pathname === '/api/tasks') {
@@ -104,7 +174,7 @@ export async function walkGuiPages(page, gui, origin, output, {
   assert.equal(dashboard.status(), 200);
   await page.locator('#tasks-container').getByText(openTitle, {exact:false}).waitFor({timeout});
   assert.equal(await page.locator('#stat-tasks').textContent(), '1');
-  await record('/', 'dashboard', /Willkommen/);
+  await record('/', 'dashboard', gui.sourceCommit === pinnedBachGui ? /^Willkommen/ : /^Was möchtest du erledigen\?$/);
   await page.locator('#main-content a[href="/tasks"]').click({timeout});
   const taskTable = page.locator('#tasks-table-container');
   await taskTable.getByText(openTitle, {exact:true}).waitFor({timeout});
@@ -114,7 +184,10 @@ export async function walkGuiPages(page, gui, origin, output, {
   await record('/tasks', 'aufgaben', /^Aufgaben$/);
 
   await page.locator('a.logo[href="/"]').click({timeout});
-  await page.locator('#main-content a[href="/agenten/running"]').last().click({timeout});
+  const runningLink = gui.sourceCommit === pinnedBachGui
+    ? page.locator('#main-content a[href="/agenten/running"]:visible').last()
+    : page.locator('#workspace-running-link');
+  await runningLink.click({timeout});
   await page.locator('#worker-status-summary').filter({hasText:new RegExp('^' + workerCount + ' Worker registriert')}).waitFor({timeout});
   if (workerName !== null) {
     const readyWorker = page.locator('#ready-agents-grid').getByText(workerName, {exact:true});

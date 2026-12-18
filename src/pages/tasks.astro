@@ -7,12 +7,16 @@ import TaskWorkerPolicySettings from "../components/TaskWorkerPolicySettings.ast
 import TaskLeasePanel from "../components/TaskLeasePanel.astro";
 import ReturnTimeline from "../components/ReturnTimeline.astro";
 import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
+import Mile201Tasks from "../components/Mile201Tasks.astro";
 ---
 
 <BachLayout title="Aufgaben" currentPath="/tasks">
+  <p class="muted" data-task-workspace-message role="status">Verbindung zum Aufgabenbereich wird geprüft …</p>
+  <Mile201Tasks />
+  <div data-shared-task-board hidden>
   <div class="task-page-head">
     <div>
-      <h1>
+      <h1 id="mile-tasks-title">
         Aufgaben
       </h1>
       <p style="color:var(--text-muted);font-size:0.875rem;">
@@ -217,6 +221,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
     </form>
   </section>
   </div>
+  </div>
 
   <style>
     .hidden, [hidden] { display: none !important; }
@@ -320,6 +325,7 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
   </style>
 
   <script>
+    import {getWorkspaceHost, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
     import {readTaskHindrances, renderTaskHindrances} from '../lib/task-hindrances.mjs';
     import {renderIconSvg, prependIcon} from '../lib/icons.mjs';
     import {loadTaskReturns, returnBadge, renderBadge, renderReasonBlock} from '../lib/task-returns.mjs';
@@ -334,6 +340,17 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
       resultMaxCharsEditChange,
       resultOperatorCapabilities, resultSourceSummary, supportsTaskResultMaxChars, taskResultMaxCharsReadback,
       taskResultGateSummary, transitionCorrectionAttempt, validateResultHistoryPage} from '../lib/task-result-contract.mjs';
+    getWorkspaceHost().then(host => {
+    const workspaceMessage = document.querySelector('[data-task-workspace-message]');
+    if (host === 'signed-out') {
+      workspaceMessage.textContent = 'Melde dich an, um Aufgaben zu öffnen.';
+      placeWorkspaceHeading('mile-tasks-title', workspaceMessage.parentElement, 'Aufgaben');
+      return;
+    }
+    workspaceMessage.hidden = true;
+    if (host === 'mile201') return;
+    document.querySelector('[data-shared-task-board]').hidden = false;
+
     const runningTaskReadOnly = new URLSearchParams(location.search).get('from') === 'running';
     const runningTaskWorkerId = new URLSearchParams(location.search).get('worker') || '';
     const safeRunningWorkerId = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(runningTaskWorkerId) ? runningTaskWorkerId : '';
@@ -1335,13 +1352,14 @@ import GitHubReviewEvidence from "../components/GitHubReviewEvidence.astro";
       if (Number.isSafeInteger(event.detail?.id)) openTask(event.detail.id);
     });
     Object.assign(window, {loadTasks, openTask, completeTask});
-    window.addEventListener('DOMContentLoaded', () => {
-      setupTaskSplitResizer();
-      syncTaskFilterControls();
-      loadAgentOptions();
-      loadTasks();
-      const openId = parseInt(new URLSearchParams(location.search).get('task') || new URLSearchParams(location.search).get('id') || '', 10);
-      if (Number.isSafeInteger(openId) && openId > 0) openTask(openId);
+    setupTaskSplitResizer();
+    syncTaskFilterControls();
+    loadAgentOptions();
+    loadTasks();
+    const params = new URLSearchParams(location.search);
+    if (params.get('new') === '1' || params.get('create') === '1') return;
+    const openId = parseInt(params.get('task') || params.get('id') || '', 10);
+    if (Number.isSafeInteger(openId) && openId > 0) openTask(openId);
     });
   </script>
 </BachLayout>

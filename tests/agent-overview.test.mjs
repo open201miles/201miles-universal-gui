@@ -22,6 +22,7 @@ import {tileModelLines} from '../src/lib/agent-tile.mjs';
 
 const runningPage = readFileSync(new URL('../src/pages/agenten/running.astro', import.meta.url), 'utf8');
 const dashboardPage = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+const dashboardStyle = readFileSync(new URL('../src/styles/workspace-start.css', import.meta.url), 'utf8');
 
 test('access, function, and actual start are separate evidence facets', () => {
   assert.equal(classifyAgentAccess({backend:'ollama', model:'qwen'}), 'local');
@@ -272,10 +273,11 @@ test('the controls are wired to existing lanes and Core profiles are in the shar
   assert.match(runningPage, /registerAgentOverviewCard\(target, card, agent, 'core', 'ready'\)/);
   assert.ok(runningPage.indexOf('id="core-agent-cards"') < runningPage.indexOf('id="models-resources"'));
   for (const key of ['query','access','function','start','sort','group','view']) assert.match(dashboardPage, new RegExp(`data-agent-overview-control="${key}"`));
-  assert.match(dashboardPage, /fetch\('\/api\/system\/workers'\)/);
-  assert.match(dashboardPage, /fetch\('\/api\/system\/core-agents'\)/);
+  assert.match(dashboardPage, /fetch\("\/api\/system\/workers"\)/);
+  assert.match(dashboardPage, /fetch\("\/api\/system\/core-agents"\)/);
   assert.match(dashboardPage, /createAgentOverviewController\(document, \{onRefresh:updateDashboardOverviewSummary\}\)/);
-  assert.match(dashboardPage, /count\.textContent = observed \? String\(active\.length\) : '–'/);
+  assert.match(dashboardPage, /if \(confirmedActivity\.complete\) \{\s*setStatus\(agentStatus, "activity", "Derzeit sind keine Agenten aktiv\."/);
+  assert.match(dashboardPage, /if \(host === "mile201" \|\| host === "signed-out"\) \{[\s\S]*?return;[\s\S]*fetch\("\/api\/system\/workers"\)/);
 });
 
 function collectText(node) {
@@ -309,14 +311,16 @@ test('Dashboard and Running share the same complete read-only card content', () 
   assert.match(dashboardPage, /createAgentOverviewContent\(document, agent/);
 });
 
-test('compact list hides filtered cards, portraits, and secondary details, and search fits one mobile column', () => {
+test('compact list hides filtered cards and secondary details, with avatars visible on Start', () => {
   assert.match(runningPage, /\.agent-overview-list \[data-agent-overview-card\]:not\(\[hidden\]\)\)\s*\{display:flex!important/);
-  assert.match(dashboardPage, /\.dashboard-running-agents\.agent-overview-list \[data-agent-overview-card\]:not\(\[hidden\]\) \{display:flex!important/);
+  assert.match(dashboardStyle, /\.workspace-start \[hidden\]\s*\{\s*display: none !important/);
   assert.match(runningPage, /agent-overview-list \.agent-overview-runtime-avatar[^\n]*display:none!important/);
   assert.match(runningPage, /agent-overview-list \.agent-overview-runtime-meta[^\n]*display:none!important/);
-  assert.match(dashboardPage, /dashboard-running-agents\.agent-overview-list \.agent-overview-runtime-avatar,[\s\S]*dashboard-running-agents\.agent-overview-list \.agent-overview-runtime-meta \{display:none!important\}/);
+  assert.match(dashboardStyle, /dashboard-running-agents\.agent-overview-list \.agent-overview-runtime-meta\s*\{\s*display: none/);
+  assert.doesNotMatch(dashboardStyle, /agent-overview-runtime-avatar\s*\{\s*display:\s*none/);
   assert.match(runningPage, /@media\(max-width:680px\)\s*\{\.agent-overview-controls \.agent-overview-search \{grid-column:span 1\}\}/);
-  assert.match(dashboardPage, /@media\(max-width:680px\)\{\.dashboard-agent-overview \.agent-overview-controls \.agent-overview-search\{grid-column:span 1\}\}/);
+  assert.match(dashboardPage, /<details class="workspace-agent-filter">/);
+  assert.match(dashboardStyle, /workspace-agent-search\s*\{[\s\S]*width: min\(100%, 25rem\)/);
 });
 
 test('Running and history lead, model bindings stay on agents, and shared resources require measurements', () => {

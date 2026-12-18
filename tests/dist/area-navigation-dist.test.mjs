@@ -89,16 +89,19 @@ test('B-12: governance sub pages carry their own heading and data source', () =>
   assert.equal(new Set(sources).size, routes.length, sources.join(' | '));
 });
 
-test('the sidebar marks one entry per preset on every page it has an entry for', () => {
+test('static HTML marks only the visible preset or the shared Settings link', () => {
   const flat = (items) => items.flatMap((item) => item.children ? flat(item.children) : item.href ? [item.href] : []);
-  const configured = Object.fromEntries(Object.entries(nav.presets).map(([id, preset]) => [id,
-    new Set([preset.home.href, ...preset.sections.flatMap((section) => flat(section.items))].map((href) => new URL(href, 'https://gui.invalid').pathname))]));
+  const preset = nav.presets[nav.default_preset];
+  const routes = new Set([preset.home.href, ...preset.sections.flatMap((section) => flat(section.items))]
+    .map((href) => new URL(href, 'https://gui.invalid').pathname));
   for (const entry of pages) {
-    for (const preset of Object.keys(nav.presets)) {
-      const block = entry.html.match(new RegExp('class="nav-preset"[^>]*data-ui-preset="' + preset + '"[\\s\\S]*?(?=class="nav-preset"|class="sidebar-domain-pins")'))?.[0] ?? '';
-      const marked = (block.match(/aria-current="page"/g) || []).length;
-      assert.ok(marked <= 1, `${entry.route}: ${marked} marked entries in ${preset}`);
-      if (configured[preset].has(entry.route) || areaForPath(areas, entry.route)) assert.equal(marked, 1, `${entry.route}: one marked entry in ${preset}`);
-    }
+    const aside = entry.html.match(/<aside class="app-sidebar"[\s\S]*?<\/aside>/)?.[0] ?? '';
+    if (!aside && /<meta\s+http-equiv="refresh"\s+content="0;url=\//.test(entry.html)) continue;
+    assert.ok(aside, entry.route);
+    const marked = (aside.match(/aria-current="page"/g) || []).length;
+    assert.ok(marked <= 1, entry.route);
+    if (routes.has(entry.route) || areaForPath(areas, entry.route)) assert.equal(marked, 1, entry.route);
+    const classic = aside.match(/data-ui-preset="classic"[\s\S]*?(?=class="sidebar-domain-pins")/)?.[0] ?? '';
+    assert.doesNotMatch(classic, /aria-current="page"/, entry.route);
   }
 });

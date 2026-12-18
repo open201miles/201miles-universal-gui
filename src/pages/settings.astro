@@ -5,6 +5,7 @@ import Icon from "../components/Icon.astro";
 import SystemClusterStatus from "../components/SystemClusterStatus.astro";
 import WorkerPolicySettings from "../components/WorkerPolicySettings.astro";
 import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
+import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPreferences.astro";
 ---
 
 <BachLayout title="Einstellungen & Setup" currentPath="/settings">
@@ -12,7 +13,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     <div class="page-header">
       <div class="header-content">
         <h1><span class="icon"><Icon name="settings" size={24} /></span> Einstellungen</h1>
-        <p class="subtitle">Verbindung, Gerät, Darstellung und Regeln für die tägliche Arbeit</p>
+        <p class="subtitle">Verbindung, Geräteanmeldung und Darstellung</p>
       </div>
     </div>
 
@@ -20,13 +21,14 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     <div class="tab-bar" role="tablist" aria-label="Einstellungsbereiche">
       <button class="tab-btn active" data-tab="connections" id="settings-tab-connections" type="button" role="tab" aria-controls="pane-connections" aria-selected="true" tabindex="0"><span class="icon" aria-hidden="true"><Icon name="plug-connected" size={16} /></span> Verbindungen & Gerät</button>
       <button class="tab-btn" data-tab="appearance" id="settings-tab-appearance" type="button" role="tab" aria-controls="pane-appearance" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="palette" size={16} /></span> Darstellung</button>
-      <button class="tab-btn" data-tab="worker-policy" id="settings-tab-worker-policy" type="button" role="tab" aria-controls="pane-worker-policy" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="compass" size={16} /></span> Worker & Aufgaben</button>
-      <button class="tab-btn" data-tab="ocean-map" id="settings-tab-ocean-map" type="button" role="tab" aria-controls="pane-ocean-map" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="ripple" size={16} /></span> mile201-Modulschaltplan</button>
-      <button class="tab-btn" data-tab="installer" id="settings-tab-installer" type="button" role="tab" aria-controls="pane-installer" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="package" size={16} /></span> Installer & Erweiterungen</button>
-      <button class="tab-btn" data-tab="learning" id="settings-tab-learning" type="button" role="tab" aria-controls="pane-learning" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="brain" size={16} /></span> NemoFold & Skill-Gärtner (Lernen)</button>
-      <button class="tab-btn" data-tab="core" id="settings-tab-core" type="button" role="tab" aria-controls="pane-core" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="cpu" size={16} /></span> Modelle, Ressourcen & Core</button>
+      <button class="tab-btn" data-settings-legacy data-tab="worker-policy" id="settings-tab-worker-policy" type="button" role="tab" aria-controls="pane-worker-policy" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="compass" size={16} /></span> Worker & Aufgaben</button>
+      <button class="tab-btn" data-settings-legacy data-tab="ocean-map" id="settings-tab-ocean-map" type="button" role="tab" aria-controls="pane-ocean-map" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="ripple" size={16} /></span> mile201-Modulschaltplan</button>
+      <button class="tab-btn" data-settings-legacy data-tab="installer" id="settings-tab-installer" type="button" role="tab" aria-controls="pane-installer" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="package" size={16} /></span> Installer & Erweiterungen</button>
+      <button class="tab-btn" data-settings-legacy data-tab="learning" id="settings-tab-learning" type="button" role="tab" aria-controls="pane-learning" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="brain" size={16} /></span> NemoFold & Skill-Gärtner (Lernen)</button>
+      <button class="tab-btn" data-settings-legacy data-tab="core" id="settings-tab-core" type="button" role="tab" aria-controls="pane-core" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="cpu" size={16} /></span> Modelle, Ressourcen & Core</button>
     </div>
 
+    <p id="settings-tab-fallback" class="settings-notice" role="status" hidden></p>
     <div class="tab-pane active" id="pane-connections" role="tabpanel" aria-labelledby="settings-tab-connections" tabindex="0">
       <div class="card-grid">
         <div class="glass-card">
@@ -36,7 +38,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
           <p id="backend-instance-status">Instanz noch nicht bestätigt</p>
           <p id="backend-observed-status" class="text-muted">Noch kein Prüfzeitpunkt</p>
           <button id="backend-origin-refresh" class="btn btn-secondary" type="button">Verbindung erneut prüfen</button>
-          <p class="card-desc">Der Verbindungsbeleg bestätigt keine laufenden Agenten oder geladenen Modelle. Diese Zustände stehen unter <a href="/agenten/running">Running & Ressourcen</a>.</p>
+          <p class="card-desc" data-settings-legacy>Der Verbindungsbeleg bestätigt keine laufenden Agenten oder geladenen Modelle. Diese Zustände stehen unter <a href="/agenten/running">Running & Ressourcen</a>.</p>
         </div>
         <div class="glass-card">
           <h2>Dieses Gerät und diese Oberfläche</h2>
@@ -46,7 +48,12 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
           <p class="card-desc">Anmeldung, Betriebssystemberechtigungen und Sandbox sind getrennte Freigaben. Betriebssystemzugriffe sind hier nicht geprüft.</p>
         </div>
       </div>
-      <div class="card-grid">
+      <details class="glass-card settings-provenance" id="settings-native-provenance" hidden>
+        <summary>Nachweis dieser Oberfläche</summary>
+        <dl id="settings-native-facts"></dl>
+        <a class="btn btn-secondary" id="settings-native-modules-link" href="/modules" hidden>Module öffnen</a>
+      </details>
+      <div class="card-grid" data-settings-legacy>
         <div class="glass-card" id="operating-mode-card">
           <h2><Icon name="compass" size={18} /> Betriebsart (#2485)</h2>
           <p class="card-desc">Wähle, ob dieses Gerät eigenständig lokal arbeitet, sich im Verbund mit einem zentralen Server synchronisiert oder nur das Backend bereitstellt.</p>
@@ -71,7 +78,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
           <a href="/system/ocean" class="btn btn-secondary">Systemstatus und Sync-Routinen öffnen →</a>
         </div>
       </div>
-      <div class="glass-card">
+      <div class="glass-card" data-settings-legacy>
         <h2>Weitere Einstellungen</h2>
         <p class="card-desc">Farbschema unter „Darstellung“, Aufgabenauswahl und Abschlussregeln unter „Worker & Aufgaben“. Architektur, Erweiterungen und Lernansichten bleiben in den weiteren Bereichen erreichbar.</p>
       </div>
@@ -277,8 +284,53 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     <div class="tab-pane" id="pane-appearance" role="tabpanel" aria-labelledby="settings-tab-appearance" tabindex="0" hidden>
       <div class="card-grid">
         <div class="glass-card">
-          <h3><span class="icon" aria-hidden="true"><Icon name="palette" size={18} /></span> Darstellung</h3>
-          <p class="card-desc">Theme des verbundenen Backends. Eine Änderung gilt erst nach bestätigtem Speichern und erneutem Lesen.</p>
+          <h2><span class="icon" aria-hidden="true"><Icon name="compass" size={18} /></span> Seitenleiste</h2>
+          <p class="card-desc">Unter „Eigene Auswahl“ kannst du bis zu vier Seiten direkt ins Menü legen. Die Auswahl gilt pro Stil und Browser.</p>
+          <label for="ui-preset-select">Oberflächenstil</label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
+            <select id="ui-preset-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
+              <option value="standard">Standard bewährt</option>
+              <option value="classic">mile201-Klassik</option>
+            </select>
+            <span id="ui-preset-status" class="workspace-visually-hidden" role="status" aria-live="polite">Standard bewährt</span>
+          </div>
+          <label for="ui-nav-scope-select" style="display:block;margin-top:0.85rem;">Bereichsauswahl</label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
+            <select id="ui-nav-scope-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
+              <option value="compact">Kompakt (häufige Seiten direkt)</option>
+              <option value="all">Alle Bereiche aufgeklappt</option>
+              <option value="custom">Eigene Auswahl</option>
+            </select>
+            <span id="ui-nav-scope-status" class="workspace-visually-hidden" role="status" aria-live="polite">Kompakt</span>
+          </div>
+          <WorkspaceNavigationPreferences />
+          <label for="ui-icon-style-select" style="display:block;margin-top:0.85rem;">Symbolsatz</label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
+            <select id="ui-icon-style-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
+              <option value="line">Klassische Strichsymbole (Standard)</option>
+              <option value="emoji">Bisherige Emoji-Symbole (Farbig)</option>
+            </select>
+            <span id="ui-icon-style-status" class="workspace-visually-hidden" role="status" aria-live="polite">Klassische Strichsymbole</span>
+          </div>
+          <label for="ui-density-select" style="display:block;margin-top:0.85rem;">Darstellungsdichte</label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
+            <select id="ui-density-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
+              <option value="compact">Kompakt</option>
+              <option value="standard" selected>Standard</option>
+              <option value="spacious">Großzügig</option>
+            </select>
+            <span id="ui-density-status" class="workspace-visually-hidden" role="status" aria-live="polite">Standard</span>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;">
+            <button id="ui-save" data-settings-legacy class="btn btn-primary" type="button" disabled>Darstellung speichern</button>
+            <button id="ui-reset" class="btn btn-secondary" type="button">Auf Standard zurücksetzen</button>
+          </div>
+          <p id="ui-settings-status" role="status" aria-live="polite" style="margin-top:0.65rem;">Darstellung noch nicht geprüft</p>
+          <p class="card-desc" style="margin-top:0.65rem;">Emojis erscheinen in den Schnellzugriffen und bei angehefteten Domänen. Die Seitenleiste behält ihre Strichsymbole.</p>
+        </div>
+        <div class="glass-card">
+          <h2><span class="icon" aria-hidden="true"><Icon name="palette" size={18} /></span> Farben und Boje</h2>
+          <p class="card-desc" data-settings-legacy>Das Farbschema gilt nach dem Speichern und der Bestätigung durch den Server.</p>
           <label for="theme-select">Farbschema</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
             <select id="theme-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
@@ -288,10 +340,10 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
               <option value="warm">Warm</option>
               <option value="custom">Benutzerfarben (gespeicherte Palette)</option>
             </select>
-            <button id="theme-save" class="btn btn-primary" type="button" disabled>Theme speichern</button>
+            <button id="theme-save" data-settings-legacy class="btn btn-primary" type="button" disabled>Theme speichern</button>
           </div>
           <p id="theme-status" role="status" aria-live="polite">Theme noch nicht geprüft</p>
-          <p class="card-desc">Benutzerfarben werden im Backend gespeichert. Die benutzerdefinierte Palette wird derzeit nicht auf jeder Seite vollständig angewendet.</p>
+          <p class="card-desc" data-settings-legacy>Benutzerfarben werden im Backend gespeichert. Die benutzerdefinierte Palette wird derzeit nicht auf jeder Seite vollständig angewendet.</p>
           <hr style="border:0;border-top:1px solid var(--border);margin:1rem 0;" />
           <label for="boat-mode-select">201-Boje in der Kopfzeile</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
@@ -300,53 +352,9 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
               <option value="off">Aus</option>
               <option value="logo">Logo</option>
             </select>
-            <span id="boat-mode-status" class="badge" role="status" aria-live="polite">An (animiert)</span>
+            <span id="boat-mode-status" class="workspace-visually-hidden" role="status" aria-live="polite">An (animiert)</span>
           </div>
-          <p class="card-desc" style="margin-top:0.5rem;margin-bottom:0;">Steuert die orange 201-Boje auf der Wasserlinie („An“ = animiert, „Aus“ = ausgeblendet, „Logo“ = stehend am Logo). Eine versunkene Boje wird beim Umschalten wieder sichtbar.</p>
-        </div>
-        <div class="glass-card">
-          <h3><span class="icon" aria-hidden="true"><Icon name="compass" size={18} /></span> Navigationsstil &amp; Darstellung</h3>
-          <p class="card-desc">Wähle zwischen der neuen Arbeitsnavigation und der vertrauten mile201-Klassik sowie Bereichsauswahl, Symbolsatz und Dichte. Die Auswahl wirkt seitenweit und wird über das verbundene Backend gespeichert.</p>
-          <label for="ui-preset-select">Oberflächenstil</label>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
-            <select id="ui-preset-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="standard">Standard bewährt</option>
-              <option value="classic">mile201-Klassik</option>
-            </select>
-            <span id="ui-preset-status" class="badge" role="status" aria-live="polite">Standard bewährt</span>
-          </div>
-          <label for="ui-nav-scope-select" style="display:block;margin-top:0.85rem;">Bereichsauswahl</label>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
-            <select id="ui-nav-scope-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="compact">Kompakt (aktive Gruppe offen)</option>
-              <option value="all">Alle Bereiche aufgeklappt</option>
-              <option value="custom">Eigene Auswahl &amp; Domänen-Fokus</option>
-            </select>
-            <span id="ui-nav-scope-status" class="badge" role="status" aria-live="polite">Kompakt</span>
-          </div>
-          <label for="ui-icon-style-select" style="display:block;margin-top:0.85rem;">Symbolsatz</label>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
-            <select id="ui-icon-style-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="line">Klassische Strichsymbole (Standard)</option>
-              <option value="emoji">Bisherige Emoji-Symbole (Farbig)</option>
-            </select>
-            <span id="ui-icon-style-status" class="badge" role="status" aria-live="polite">Klassische Strichsymbole</span>
-          </div>
-          <label for="ui-density-select" style="display:block;margin-top:0.85rem;">Darstellungsdichte</label>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
-            <select id="ui-density-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="compact">Kompakt</option>
-              <option value="standard" selected>Standard</option>
-              <option value="spacious">Großzügig</option>
-            </select>
-            <span id="ui-density-status" class="badge" role="status" aria-live="polite">Standard</span>
-          </div>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;">
-            <button id="ui-save" class="btn btn-primary" type="button" disabled>Darstellung speichern</button>
-            <button id="ui-reset" class="btn btn-secondary" type="button">Auf Standard zurücksetzen</button>
-          </div>
-          <p id="ui-settings-status" role="status" aria-live="polite" style="margin-top:0.65rem;">Darstellung noch nicht geprüft</p>
-          <p class="card-desc" style="margin-top:0.65rem;">Beide Stile verwenden dieselben Seiten und Backend-Verträge. Klassische einfarbige Strichsymbole sind Standard. Die Emoji-Wahl betrifft nur die Schnellzugriffe oben und die Domänen-Pins; die Seitenleiste und die Seiteninhalte zeigen immer einfarbige Strichsymbole.</p>
+          <p class="card-desc" style="margin-top:0.5rem;margin-bottom:0;">Die Boje kann auf der Wasserlinie schwimmen, beim Logo stehen oder ausgeblendet bleiben.</p>
         </div>
       </div>
     </div>
@@ -512,7 +520,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     padding: clamp(.75rem,2vw,2rem) clamp(.5rem,2vw,1.5rem);
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.15rem;
   }
   .settings-container a:not(.btn) {
     color: var(--accent-text);
@@ -541,7 +549,9 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     font-size: 0.95rem;
     margin: 0;
   }
+  #backend-origin-refresh { margin-block: .65rem; }
   .tab-bar {
+    margin-bottom: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -571,7 +581,39 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     flex-direction: column;
     gap: 1.25rem;
   }
-  .tab-pane[hidden] { display: none; }
+  .tab-pane[hidden],
+  .tab-btn[hidden],
+  .settings-container [hidden] { display: none !important; }
+  .settings-container:not([data-settings-profile="legacy"]) [data-settings-legacy] { display: none !important; }
+  .settings-notice {
+    margin: 0.85rem 0;
+    padding: 0.6rem 0.8rem;
+    border-inline-start: 2px solid var(--accent);
+    background: var(--bg-panel);
+  }
+  .settings-provenance {
+    margin-top: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .settings-provenance summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .settings-provenance summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .settings-provenance dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.8rem 1rem;
+    margin: 0.8rem 0 1rem;
+  }
+  .settings-provenance dt {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .settings-provenance dd { margin-inline-start: 0; }
   .tab-btn:focus-visible, .tab-pane:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .tab-pane.active {
     display: flex;
@@ -588,6 +630,23 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     padding: 1.5rem;
+  }
+  #pane-appearance .glass-card {
+    padding: clamp(1rem, 2vw, 1.5rem);
+    align-self: start;
+  }
+  #pane-appearance h2 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0 0 .75rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+  #pane-appearance select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.6rem;
   }
   .glass-card h3 {
     margin: 0 0 0.25rem 0;
@@ -772,7 +831,7 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
   }
 
   function applyStoredTheme(theme) {
-    localStorage.setItem('bach-theme', theme);
+    try { localStorage.setItem('bach-theme', theme); } catch { /* Apply only to this page. */ }
     if (theme === 'dark') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', theme);
   }
@@ -780,7 +839,8 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
   async function loadTheme() {
     const status = document.getElementById('theme-status');
     const save = document.getElementById('theme-save');
-    const storedLocal = localStorage.getItem('bach-theme');
+    let storedLocal = null;
+    try { storedLocal = localStorage.getItem('bach-theme'); } catch { /* Use the server preference. */ }
     save.disabled = true;
     try {
       const response = await fetch('/api/settings/theme', { cache: 'no-store' });
@@ -1122,29 +1182,47 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    loadOceanMap();
-    loadTheme();
-    loadNemoFoldStats();
-    loadNemoFoldCandidates();
-    loadExternalArtifacts();
-    loadSettingsModelsResources();
-    loadSettingsOpenRouter();
-    document.getElementById('theme-save').addEventListener('click', saveTheme);
-    document.getElementById('theme-select')?.addEventListener('change', event => {
-      const selected = event.target.value;
-      if (['dark', 'light', 'ocean', 'warm', 'custom'].includes(selected)) {
+  document.addEventListener('bach:workspace-host-ready', (event) => {
+    const localOnly = ['mile201', 'signed-out'].includes(event.detail);
+    const themeSelect = document.getElementById('theme-select');
+    const status = document.getElementById('theme-status');
+    if (localOnly) {
+      themeSelect.querySelector('[value="custom"]').hidden = true;
+      themeSelect.querySelector('[value="custom"]').disabled = true;
+      const theme = document.documentElement.dataset.theme;
+      themeSelect.value = ['light', 'ocean', 'warm'].includes(theme) ? theme : 'dark';
+      if (theme === 'custom') window.applyTheme?.('dark', false);
+      status.textContent = 'Das Farbschema gilt in diesem Browser.';
+    } else {
+      loadOceanMap();
+      loadTheme();
+      loadNemoFoldStats();
+      loadNemoFoldCandidates();
+      loadExternalArtifacts();
+      loadSettingsModelsResources();
+      loadSettingsOpenRouter();
+      document.getElementById('theme-save').addEventListener('click', saveTheme);
+    }
+    themeSelect.addEventListener('change', () => {
+      const selected = themeSelect.value;
+      if (!['dark', 'light', 'ocean', 'warm', 'custom'].includes(selected)) return;
+      try {
         if (typeof window.applyTheme === 'function') window.applyTheme(selected, true);
         else applyStoredTheme(selected);
-        const status = document.getElementById('theme-status');
-        if (status) status.textContent = 'Theme lokal übernommen: ' + selected;
+        status.textContent = localStorage.getItem('bach-theme') === selected
+          ? 'Farbschema in diesem Browser gespeichert.'
+          : 'Farbschema konnte in diesem Browser nicht gespeichert werden.';
+      } catch {
+        status.textContent = 'Farbschema konnte in diesem Browser nicht gespeichert werden.';
       }
     });
-  });
+  }, {once: true});
 </script>
 
 <script>
   import { describeBackendOrigin, setupSettingsTabs } from '../lib/settings-connections.mjs';
+  import { nativeGuiFacts } from '../lib/gui-capabilities.mjs';
+  import { getWorkspace } from '../lib/workspace-host.mjs';
   import {
     describeModelTuningSummary,
     formatConfidenceLabel,
@@ -1155,8 +1233,37 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
   } from '../lib/model-tuning.mjs';
   import { mountResourceReservePanel } from '../lib/model-resource-reserve.mjs';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    setupSettingsTabs(document, window);
+  document.addEventListener('DOMContentLoaded', async () => {
+    const {host, capabilities} = await getWorkspace();
+    const localOnly = ['mile201', 'signed-out'].includes(host);
+    document.querySelector<HTMLElement>('.settings-container').dataset.settingsProfile = localOnly ? 'local' : 'legacy';
+    const fallback = document.getElementById('settings-tab-fallback');
+    setupSettingsTabs(document, window, {
+      allowed: localOnly ? ['connections', 'appearance'] : undefined,
+      onUnavailable: (tab) => {
+        fallback.hidden = tab === null;
+        fallback.textContent = tab === null ? '' : 'Dieser Einstellungsbereich ist in dieser Sitzung nicht verfügbar. Verbindungen & Gerät wurde geöffnet.';
+      },
+    });
+
+    if (host === 'mile201') {
+      const facts = nativeGuiFacts(capabilities);
+      if (facts.length) {
+        const list = document.getElementById('settings-native-facts');
+        list.replaceChildren(...facts.map(([label, value]) => {
+          const row = document.createElement('div');
+          const term = document.createElement('dt');
+          const detail = document.createElement('dd');
+          term.textContent = label;
+          detail.textContent = value;
+          row.append(term, detail);
+          return row;
+        }));
+        document.getElementById('settings-native-provenance').hidden = false;
+        document.getElementById('settings-native-modules-link').hidden = !Array.isArray(capabilities.pages) ||
+          !capabilities.pages.some((page) => page?.path === '/modules' && page.status === 'configured');
+      }
+    }
     document.getElementById('settings-ui-origin').textContent = 'Adresse der Oberfläche: ' + window.location.origin;
     const status = document.getElementById('backend-origin-status');
     const instance = document.getElementById('backend-instance-status');
@@ -1166,16 +1273,22 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       refresh.disabled = true;
       status.textContent = 'Prüfe Backend-Herkunft…';
       instance.textContent = 'Instanz noch nicht bestätigt';
+      observed.removeAttribute('title');
       observed.textContent = 'Noch kein Prüfzeitpunkt';
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 5000);
       try {
         const response = await fetch('/api/gui/backend-origin', { cache: 'no-store', signal: controller.signal });
+        if (response.status === 401) {
+          status.textContent = 'Melde dich an, um die Backend-Herkunft zu prüfen.';
+          return;
+        }
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        const state = describeBackendOrigin(await response.json());
+        const state = describeBackendOrigin(await response.json(), host);
         status.textContent = state.summary;
         instance.textContent = state.instance;
         observed.textContent = state.observed;
+        if (state.observedAt) observed.title = state.observedAt;
       } catch (_) {
         status.textContent = 'Backend-Herkunft nicht verfügbar. Verbindung prüfen und erneut versuchen.';
       } finally {
@@ -1198,6 +1311,10 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
     const uiResetBtn = document.getElementById('ui-reset');
     const uiSettingsStatus = document.getElementById('ui-settings-status');
     let uiAdapterAvailable = false;
+    const temporaryPreferences = 'Dein Browser blockiert die Speicherung. Änderungen gelten nur auf dieser Seite.';
+    document.addEventListener('bach:ui-storage-blocked', () => {
+      if (uiSettingsStatus) uiSettingsStatus.textContent = temporaryPreferences;
+    });
 
     function currentUiPreset() {
       return window.bachUiPreset?.get?.()
@@ -1400,7 +1517,17 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
         icon_style: 'classic',
         density: 'standard',
       };
-      applyBackendUiState(defaults);
+      try {
+        applyBackendUiState(defaults);
+      } catch {
+        uiSettingsStatus.textContent = 'Die Standardwerte konnten in diesem Browser nicht gespeichert werden.';
+        return;
+      }
+      if (localOnly) {
+        uiSettingsStatus.textContent = document.documentElement.dataset.uiStorage === 'blocked'
+          ? temporaryPreferences : 'Darstellung in diesem Browser auf Standard zurückgesetzt.';
+        return;
+      }
       if (!uiAdapterAvailable) {
         if (uiSettingsStatus) uiSettingsStatus.textContent = 'Auf Standard zurückgesetzt (nur lokal; Backend-Adapter nicht verfügbar)';
         return;
@@ -1408,6 +1535,11 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
       persistUiSettings(defaults, 'Standardwerte im Backend gespeichert und bestätigt');
     });
 
+    if (localOnly) {
+      uiSettingsStatus.textContent = document.documentElement.dataset.uiStorage === 'blocked'
+        ? temporaryPreferences : 'Änderungen an der Darstellung werden in diesem Browser gespeichert.';
+      return;
+    }
     loadUiSettings();
 
     const tuningHostBadge = document.getElementById('settings-model-tuning-host-ram');

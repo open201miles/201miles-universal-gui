@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
 const page = readFileSync(new URL("../src/pages/help.astro", import.meta.url), "utf8");
-const script = page.match(/<script is:inline>([\s\S]*?)<\/script>/)[1];
+const script = page.match(/<script>([\s\S]*?)<\/script>/)[1]
+  .replace(/^\s*import \{ getWorkspaceHost \}.*$/m, "");
 const report = {
   schema: "ellmos.doc-keeper-audit-report.v1",
   parity_check: {
@@ -25,11 +26,16 @@ function element() {
   };
 }
 
-async function renderAudit(auditResponse) {
+async function renderAudit(auditResponse, host = "shared") {
   const badge = element();
   const findings = element();
   const modules = element();
+  const workspaceHelp = element();
+  const sharedHelp = element();
+  const requests = [];
   const nodes = {
+    "workspace-help": workspaceHelp,
+    "shared-help": sharedHelp,
     "help-doc-audit-badge": badge,
     "help-doc-audit-findings": findings,
     "help-module-manifest-list": modules,
@@ -40,7 +46,9 @@ async function renderAudit(auditResponse) {
       getElementById: (id) => nodes[id],
       querySelectorAll: () => [],
     },
+    getWorkspaceHost: async () => host,
     fetch: async (path) => {
+      requests.push(path);
       if (path === "/api/domains/modules") return { ok: false };
       assert.equal(path, "/api/help/doc-audit");
       return auditResponse;
@@ -48,7 +56,7 @@ async function renderAudit(auditResponse) {
     URLSearchParams,
     window: { location: { search: "" } },
   });
-  return { badge, findings };
+  return { badge, findings, workspaceHelp, sharedHelp, requests };
 }
 
 test("reports missing or malformed audit responses as unavailable", async () => {
@@ -85,4 +93,17 @@ test("dates archived findings and renders their fields even if the module servic
   assert.equal(source.textContent, "SKILL.md");
   assert.equal(actualClaim, claim);
   assert.equal(status.textContent, "review");
+});
+
+test("native and signed-out help show the guide without legacy endpoint requests", async () => {
+  for (const host of ["mile201", "signed-out"]) {
+    const { workspaceHelp, sharedHelp, requests } = await renderAudit({ok: false}, host);
+    assert.equal(workspaceHelp.hidden, false);
+    assert.equal(sharedHelp.hidden, true);
+    assert.deepEqual(requests, []);
+  }
+  const { workspaceHelp, sharedHelp, requests } = await renderAudit({ok: false}, "unknown");
+  assert.equal(workspaceHelp.hidden, true);
+  assert.equal(sharedHelp.hidden, false);
+  assert.deepEqual(requests, ["/api/domains/modules", "/api/help/doc-audit"]);
 });

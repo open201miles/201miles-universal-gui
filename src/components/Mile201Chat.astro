@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import '../styles/mile201-chat.css';
+---
+<section class="mile-chat" data-mile201-chat aria-labelledby="mile-chat-title" hidden>
+  <header class="mile-chat-head">
+    <button class="btn" type="button" data-new><Icon name="plus" /> Neuer Chat</button>
+  </header>
+  <div class="mile-chat-layout">
+    <details class="mile-chat-history" data-history>
+      <summary>Verläufe</summary>
+      <label class="mile-chat-filter" data-filter hidden>
+        <span>Geladene Verläufe filtern</span>
+        <input data-search type="search" autocomplete="off" maxlength="160" placeholder="Titel suchen" />
+      </label>
+      <p class="mile-chat-feedback" data-filter-status role="status"></p>
+      <p class="mile-chat-feedback" data-history-status role="status"></p>
+      <ul class="mile-chat-history-list" aria-label="Gespräche" data-sessions></ul>
+      <button class="btn" type="button" data-history-more hidden>Weitere Verläufe laden</button>
+    </details>
+    <section class="mile-chat-main" aria-label="Aktuelles Gespräch">
+      <header class="mile-chat-conversation-head">
+        <h2 data-current tabindex="-1">Worum geht es?</h2>
+        <span class="mile-chat-ready" data-ready-state hidden><Icon name="circle-check" /> Lokales Modell bereit</span>
+      </header>
+      <div class="mile-chat-scroll" data-scroll>
+        <button class="btn" type="button" data-older hidden>Ältere Nachrichten laden</button>
+        <p class="mile-chat-feedback" data-transcript-status role="status"></p>
+        <div role="log" aria-label="Nachrichten" aria-relevant="additions text">
+          <ol class="mile-chat-log" data-log></ol>
+        </div>
+      </div>
+      <form class="mile-chat-form" data-composer autocomplete="off">
+        <label for="mile-chat-input">Nachricht</label>
+        <div class="mile-chat-controls">
+          <textarea id="mile-chat-input" data-input rows="2" aria-describedby="mile-chat-send-hint" required></textarea>
+          <button class="btn btn-primary" type="submit" data-send disabled aria-label="Senden" title="Senden"><Icon name="arrow-right" /><span>Senden</span></button>
+        </div>
+        <p class="mile-chat-feedback" id="mile-chat-send-hint">Enter sendet. Umschalt+Enter fügt einen Zeilenumbruch ein.</p>
+      </form>
+      <div class="mile-chat-status" data-status role="status">
+        <span data-error-icon hidden><Icon name="alert-circle" /></span>
+        <span data-status-text>Lokales Modell wird geprüft …</span>
+      </div>
+      <div class="mile-chat-recovery" data-recovery hidden>
+        <button class="btn" type="button" data-retry><Icon name="refresh" /> Erneut prüfen</button>
+        <details data-help>
+          <summary>Hilfe zum lokalen Modell</summary>
+          <p>Öffne die <a href="/modules">Module</a> und prüfe, ob die Chat-Komponente verfügbar ist. Der Host benötigt ein geladenes Modell und einen lokalen, OpenAI-kompatiblen Dienst.</p>
+          <p>Beim Start von mile201 legen <code>--gui-chat-base-url</code> und <code>--gui-chat-model</code> die Adresse und den Modellnamen fest. Prüfe danach hier erneut die Verbindung.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+  <template data-session-template>
+    <li><button type="button"><strong data-session-title></strong><span data-session-count></span></button></li>
+  </template>
+  <template data-message-template>
+    <li><span data-author></span><p data-message></p></li>
+  </template>
+</section>
