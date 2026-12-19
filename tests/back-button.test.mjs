@@ -10,6 +10,7 @@ const legacy = {
   href: origin + '/talk',
   historyLength: 2,
   navigationType: 'navigate',
+  internalTransition: true,
 };
 
 test('the Navigation API makes the actual previous entry decisive', () => {
@@ -21,7 +22,7 @@ test('the Navigation API makes the actual previous entry decisive', () => {
 test('legacy history requires a same-origin referrer, an ordinary navigation and a previous entry in this tab', () => {
   assert.equal(canUseBrowserBack(legacy), true);
   for (const change of [
-    {historyLength: 1}, {hasOpener: true}, {referrer: ''}, {referrer: 'https://external.test'},
+    {historyLength: 1}, {internalTransition: false}, {hasOpener: true}, {referrer: ''}, {referrer: 'https://external.test'},
     {navigationType: 'reload'}, {navigationType: 'back_forward'}, {restored: true}, {href: 'about:blank'},
   ]) {
     assert.equal(canUseBrowserBack({...legacy, ...change}), false, JSON.stringify(change));

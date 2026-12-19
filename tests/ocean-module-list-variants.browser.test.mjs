@@ -3,6 +3,7 @@
 // light/dark): readable status text and contrast for installed / not installed / unknown, an honest "no description" line, the
 // installed-first order, friendly category names, keyboard access to the details and no overlapping or cut-off controls
 // (scripts/gui-layout-probe.mjs). Headless; skipped without a Playwright browser.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -88,6 +89,7 @@ for (const variant of VARIANTS) {
   test(`module list: status, contrast, honest description, order and controls (${variant.name})`, async t => {
     if (!browser) return t.skip('Kein Playwright-Browser verfügbar.');
     const context = await browser.newContext({viewport: {width: variant.width, height: 900}, hasTouch: variant.touch, isMobile: variant.touch});
+    await silenceBrowser(context);
     await context.addInitScript(theme => { localStorage.setItem('bach-theme', theme); }, variant.theme);
     await context.route('**/api/capabilities/catalog', route => route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(catalogBody())}));
     const page = await context.newPage();
@@ -141,6 +143,7 @@ for (const language of ['de', 'en']) {
   test(`module list shows the description_i18n text in the UI language (${language}) and falls back to description`, async t => {
     if (!browser) return t.skip('Kein Playwright-Browser verfügbar.');
     const context = await browser.newContext({viewport: {width: 1360, height: 900}});
+    await silenceBrowser(context);
     await context.addInitScript(code => { localStorage.setItem('bach-lang', code); }, language);
     await context.route('**/api/capabilities/catalog', route => {
       const body = catalogBody();

@@ -105,8 +105,8 @@ const defaultPreset = navConfig.default_preset;
               <span class="nav-icon"><Icon name={preset.home.icon} /></span>
               <span class="nav-label">{preset.home.label}</span>
             </a>
-            <Astro.self nodes={preset.nodes.filter((item: Entry) => item.id !== "settings")} presetId={id} {activeId} listKind="root" />
             <ul class="workspace-nav-list workspace-direct" data-workspace-direct hidden></ul>
+            <Astro.self nodes={preset.nodes.filter((item: Entry) => item.id !== "settings")} presetId={id} {activeId} listKind="root" />
           </div>
           <div class="workspace-settings">
             <Astro.self nodes={preset.nodes.filter((item: Entry) => item.id === "settings")} presetId={id} {activeId} listKind="settings" />

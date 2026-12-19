@@ -52,7 +52,7 @@ export function describeSourceError(error) {
 
 export async function loadSkill(id, fetcher = globalThis.fetch, signal) {
   if (!SKILL_ID.test(id)) throw new Error('Ungültige Skill-Kennung.');
-  const source = await requestJson('/api/capabilities/skills/' + encodeURIComponent(id) + '/source', {signal}, fetcher);
+  const source = await requestJson('/api/capabilities/skills/' + encodeURIComponent(id) + '/source', {signal, cache: 'no-store'}, fetcher);
   if (source.id !== id || typeof source.content !== 'string' || !REVISION.test(source.source_version))
     throw new Error('Die aktuelle Skill-Fassung konnte nicht bestätigt werden.');
   return source;

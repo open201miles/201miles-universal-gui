@@ -4,6 +4,7 @@
 // screenshot per viewport x colour scheme. Output: reports/gui-walkthrough/<timestamp>/report.json + screenshots/*.png.
 // Usage: node scripts/gui-walkthrough.mjs [--base http://127.0.0.1:4321] [--out reports/gui-walkthrough] [--only /tasks,/memory] [--no-fail]
 // Failed calls to /api/ are reported separately (backendErrors): without a connected backend they are expected and do not fail the run.
+import {silenceBrowser} from './quiet-browser.mjs';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -218,6 +219,7 @@ export async function walkthrough({base, outRoot, only, manifestPath, polaroid, 
   try {
     for (const [index, variant] of VARIANTS.entries()) {
       const context = await browser.newContext({viewport: {width: variant.width, height: variant.height}, colorScheme: variant.colorScheme});
+      await silenceBrowser(context);
       await context.addInitScript(([key, theme]) => { try { localStorage.setItem(key, theme); } catch { /* storage blocked */ } }, [THEME_KEY, variant.theme]);
       for (const page of pages) {
         const {record, anchors} = await visit(context, base, page, variant, outDir, index === 0);

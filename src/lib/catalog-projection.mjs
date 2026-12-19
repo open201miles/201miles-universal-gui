@@ -265,7 +265,7 @@ export function catalogFailure(status, body) {
 export async function loadCatalog(filters = {}, fetchImpl = fetch, signal) {
   const query = catalogQuery(filters).toString();
   let response;
-  try { response = await fetchImpl('/api/capabilities/catalog' + (query ? '?' + query : ''), {signal}); }
+  try { response = await fetchImpl('/api/capabilities/catalog' + (query ? '?' + query : ''), {signal, cache: 'no-store'}); }
   catch (_) { throw Object.assign(new Error(catalogFailure(0).label), {failure: catalogFailure(0, null)}); }
   let body = null;
   try { body = await response.json(); } catch (_) { /* reported below */ }

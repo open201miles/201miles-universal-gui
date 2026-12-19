@@ -2,6 +2,7 @@
 // Cloud stays disabled until readiness allows it; every privacy block is shown as plain text with its next step;
 // reason panel and mode panel reach 4.5:1 in all five themes; no horizontal overflow on a phone.
 // Uses Playwright Chromium or an already installed Chrome/Edge; otherwise skips.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -70,6 +71,7 @@ test.after(async () => {
 
 async function open({theme = 'dark', width = 1440, readiness = NER_BLOCK, handle, ignoreAbort = false} = {}) {
   const context = await browser.newContext({viewport: {width, height: 900}});
+  await silenceBrowser(context);
   await context.addInitScript(value => localStorage.setItem('bach-theme', value), theme);
   if (ignoreAbort) {
     // The server can finish independently from frontend cancellation. Exercise

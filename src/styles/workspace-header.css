@@ -25,10 +25,9 @@
   object-fit: contain;
 }
 
-#main-header .header-left[data-buoy-visible="true"] [data-buoy-mark="true"],
+#main-header .header-left [data-buoy-mark="true"],
 #main-header [hidden].header-status-panel,
-#main-header .header-status-panel [hidden],
-#main-header .header-boat-restore-btn[hidden] {
+#main-header .header-status-panel [hidden] {
   display: none;
 }
 
@@ -39,8 +38,7 @@
   gap: .25rem;
 }
 
-.header-status-trigger,
-.header-boat-restore-btn {
+.header-status-trigger {
   position: relative;
   display: grid;
   place-items: center;
@@ -55,8 +53,7 @@
 }
 
 .header-status-trigger:hover,
-.header-status-trigger[aria-expanded="true"],
-.header-boat-restore-btn:hover {
+.header-status-trigger[aria-expanded="true"] {
   border-color: var(--shell-accent);
   background: var(--shell-sidebar-hover);
 }
@@ -131,8 +128,7 @@
   border-radius: var(--radius-sm);
 }
 
-.header-ocean-waterline[data-boat-mode="off"],
-.header-ocean-waterline[data-boat-sunk="true"] .header-paper-boat-track {
+.header-ocean-waterline[data-boat-mode="off"] {
   display: none;
 }
 
@@ -166,16 +162,7 @@
   place-items: start center;
   width: 2.75rem;
   height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  cursor: pointer;
-}
-
-.header-paper-boat-hull:focus-visible {
-  z-index: 1;
-  outline-offset: -2px !important;
+  pointer-events: none;
 }
 
 .header-paper-boat-svg {
@@ -210,30 +197,9 @@
   opacity: .7;
 }
 
-.header-ocean-waterline[data-boat-sinking="true"] .header-paper-boat-svg {
-  animation: paperBoatSink .65s ease-in forwards;
-}
-
-.header-boat-restore-btn {
-  position: absolute;
-  bottom: 0;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-}
-
-.header-boat-restore-btn:focus-visible {
-  outline-offset: -3px !important;
-}
-
 @keyframes paperBoatBobbing {
   0%, 100% { transform: translate(-1px, 0) rotate(-2.2deg); }
   50% { transform: translate(1px, -2.5px) rotate(2.2deg); }
-}
-
-@keyframes paperBoatSink {
-  0% { transform: translateY(0); opacity: 1; }
-  45% { opacity: .85; }
-  100% { transform: translateY(30px) rotate(26deg) scale(.82); opacity: 0; }
 }
 
 @media (max-width: 420px) {
@@ -242,8 +208,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header-paper-boat-svg,
-  .header-ocean-waterline[data-boat-sinking="true"] .header-paper-boat-svg {
+  .header-paper-boat-svg {
     animation: none;
   }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
@@ -10,6 +11,7 @@ test('WebView2 requires the visible, reloaded connection form before the second 
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE || undefined});
   t.after(() => browser.close());
   const page = await browser.newPage();
+  await silenceBrowser(page.context());
   const html = await readFile(new URL('../desktop/index.html', import.meta.url), 'utf8');
   await page.route('**/*', route => route.request().isNavigationRequest()
     ? route.fulfill({contentType:'text/html', body:html})

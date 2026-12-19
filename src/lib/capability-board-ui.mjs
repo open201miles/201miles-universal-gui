@@ -1,6 +1,7 @@
 import {INVENTORIES, SKILL_ID, loadSkill, saveSkill, requestJson, parseSkillInventory, confirmSkillReplacement, describeSourceError} from './capability-board-client.mjs';
 import {createSymbol,mountSymbolPicker,withSkillSymbol} from './ticket-symbol.mjs';
 import {SKILLS_TAB_CHANGE, skillsTabForHash} from './skills-tabs.mjs';
+import {isSkillLibraryAccessDenied, SKILL_ACCESS_REVOKED} from './catalog-skill-reader.mjs';
 
 import {catalogMatches, publicationLabel, safePublicationUrl} from './software-catalog.mjs';
 import {plugCableElement} from './plugin-plug-ui.mjs';
@@ -223,7 +224,7 @@ if (board) {
     byId('board-status').textContent = 'Host-Quellen werden gelesen …';
     byId('board-refresh').disabled = true;
     try {
-      const data = await requestJson(INVENTORIES[kind], {signal: request.signal});
+      const data = await requestJson(INVENTORIES[kind], {signal: request.signal, cache: 'no-store'});
       if (generation !== inventoryGeneration) return;
       if (!catalogMatches(kind, data)) throw new Error(kind === 'plugins'
         ? 'Die Antwort ist kein Plugin-Inventar (erwartet: Schema bach.capability-inventory.v1, Art plugins).'
@@ -257,7 +258,7 @@ if (board) {
       renderItems();
       focusRequestedComponent();
     } catch (error) {
-      if (generation !== inventoryGeneration) return;
+      if (generation !== inventoryGeneration || (kind === 'skills' && revokeSkillAccess(error))) return;
       if (kind === 'skills') skillsLoaded = false;
       items = []; renderItems();
       const statusPrefix = kind === 'skills'
@@ -274,6 +275,50 @@ if (board) {
 
   const editor = byId('skill-editor');
   let currentSource = null, editorBusy = false, editorGeneration = 0, originalContent = '', selectedHistory = '';
+  function revokeSkillAccess(error) {
+    if (!inventory || !isSkillLibraryAccessDenied(error)) return false;
+    document.dispatchEvent(new Event(SKILL_ACCESS_REVOKED));
+    return true;
+  }
+  function ignoreEditorError(error, generation) {
+    return generation !== editorGeneration || revokeSkillAccess(error);
+  }
+  function clearSkillEditorAccess() {
+    ++inventoryGeneration;
+    inventoryRequest?.abort();
+    inventoryRequest = null;
+    items = [];
+    skillsLoaded = false;
+    byId('board-search').value = '';
+    byId('board-category').replaceChildren(new Option('Alle Kategorien', ''));
+    byId('board-refresh').disabled = false;
+    renderItems();
+    byId('board-status').textContent = 'Kein Zugriff auf die Anleitungen. Prüfe deine Geräteanmeldung und aktualisiere den Bestand.';
+    ++editorGeneration;
+    currentSource = null;
+    originalContent = selectedHistory = '';
+    if (editor.open) editor.close();
+    byId('skill-resume').hidden = true;
+    byId('skill-editor-title').textContent = 'Skill bearbeiten';
+    byId('skill-id').value = '';
+    byId('skill-content').value = '';
+    byId('skill-source-info').replaceChildren();
+    byId('skill-history').replaceChildren(new Option('Aktuelle Fassung', ''));
+    byId('skill-symbols').replaceChildren();
+    byId('skill-editor-status').textContent = '';
+    busy(false);
+  }
+  function hasEditorChanges() {
+    return byId('skill-content').value !== originalContent
+      || currentSource?.source_version === '0' && byId('skill-id').value !== currentSource.id;
+  }
+  function replaceSuspendedEditor() {
+    if (!inSkillsPanel() || editorBusy) return false;
+    const resume = byId('skill-resume');
+    if (!resume.hidden && hasEditorChanges() && !window.confirm('Bisherigen Entwurf verwerfen?')) return false;
+    resume.hidden = true;
+    return true;
+  }
   function busy(value) {
     editorBusy = value;
     for (const id of ['skill-content', 'skill-id', 'skill-history', 'skill-reload', 'skill-close']) byId(id).disabled = value;
@@ -310,18 +355,19 @@ if (board) {
       info.append(hashDetails);
     }
   }
-  async function loadHistory() {
+  async function loadHistory(generation) {
     const select = byId('skill-history');
     selectedHistory = '';
     select.replaceChildren(new Option('Aktuelle Fassung', ''));
     if (!currentSource || currentSource.source_version === '0') return;
     const history = await requestJson('/api/capabilities/skills/' + encodeURIComponent(currentSource.id) + '/history');
+    if (generation !== editorGeneration) return;
     if (!Array.isArray(history.versions)) throw new Error('Die Historie liefert keine Fassungen.');
     for (const entry of history.versions) select.add(new Option((entry.version || 'Ohne Versionsnummer') + ' · ' + entry.source_version.slice(0, 12), entry.source_version));
     if (history.truncated) byId('skill-editor-status').textContent = 'Die Historie ist wegen der Lesegrenze unvollständig.';
   }
   async function openSkill(id) {
-    if (!inSkillsPanel()) return;
+    if (!replaceSuspendedEditor()) return;
     const generation = ++editorGeneration;
     currentSource = null; originalContent = '';
     byId('skill-editor-title').textContent = 'Skill bearbeiten'; byId('skill-id').value = id;
@@ -331,22 +377,24 @@ if (board) {
       const source = await loadSkill(id);
       if (generation !== editorGeneration) return;
       currentSource = source; originalContent = source.content; byId('skill-content').value = source.content; describeSource();drawSkillSymbols();
-      try { await loadHistory(); }
-      catch (error) { byId('skill-editor-status').textContent = 'Aktuelle Fassung geladen. Historie nicht lesbar: ' + error.message; }
-    } catch (error) { byId('skill-editor-status').textContent = 'Bearbeitung nicht freigegeben: ' + error.message; }
+      try { await loadHistory(generation); }
+      catch (error) {
+        if (!ignoreEditorError(error, generation)) byId('skill-editor-status').textContent = 'Aktuelle Fassung geladen. Historie nicht lesbar: ' + error.message;
+      }
+    } catch (error) {
+      if (!ignoreEditorError(error, generation)) byId('skill-editor-status').textContent = 'Bearbeitung nicht freigegeben: ' + error.message;
+    }
     finally { if (generation === editorGeneration) busy(false); }
   }
   function closeEditor() {
     if (editorBusy) return;
-    if (byId('skill-content').value !== originalContent && !window.confirm('Ungespeicherte Änderungen verwerfen?')) return;
+    if (hasEditorChanges() && !window.confirm('Ungespeicherte Änderungen verwerfen?')) return;
     ++editorGeneration; editor.close();
   }
   byId('skill-close').addEventListener('click', closeEditor);
   editor.addEventListener('cancel', event => { event.preventDefault(); closeEditor(); });
   byId('skill-create')?.addEventListener('click', () => {
-    if (!inSkillsPanel()) return;
-    if (!byId('skill-resume').hidden && !window.confirm('Bisherigen Entwurf verwerfen und einen neuen Skill anlegen?')) return;
-    byId('skill-resume').hidden = true;
+    if (!replaceSuspendedEditor()) return;
     ++editorGeneration; currentSource = {id:'',source_version:'0'};
     selectedHistory = '';
     originalContent = '---\nname: neuer-skill\ndescription: Aufgabe und Einsatz der Anleitung\nversion: 1.0.0\n---\n\n# Neuer Skill\n\n## Vorgehen\n\n1. Beschreibe die Arbeitsschritte.\n';
@@ -357,14 +405,19 @@ if (board) {
   });
   byId('skill-reload').addEventListener('click', async () => {
     if (!currentSource || editorBusy) return;
-    if (byId('skill-content').value !== originalContent && !window.confirm('Aktuelle Fassung laden und ungespeicherte Änderungen verwerfen?')) return;
+    if (hasEditorChanges() && !window.confirm('Aktuelle Fassung laden und ungespeicherte Änderungen verwerfen?')) return;
+    const generation = ++editorGeneration;
     busy(true);
     try {
-      currentSource = await loadSkill(currentSource.id); originalContent = currentSource.content;
-      byId('skill-content').value = originalContent; describeSource();drawSkillSymbols(); await loadHistory();
-      byId('skill-editor-status').textContent = 'Aktuelle Fassung geladen.';
-    } catch (error) { byId('skill-editor-status').textContent = error.message; }
-    finally { busy(false); }
+      const source = await loadSkill(currentSource.id);
+      if (generation !== editorGeneration) return;
+      currentSource = source;
+      originalContent = source.content;
+      byId('skill-content').value = originalContent; describeSource();drawSkillSymbols(); await loadHistory(generation);
+      if (generation === editorGeneration) byId('skill-editor-status').textContent = 'Aktuelle Fassung geladen.';
+    } catch (error) {
+      if (!ignoreEditorError(error, generation)) byId('skill-editor-status').textContent = error.message;
+    } finally { if (generation === editorGeneration) busy(false); }
   });
   byId('skill-history').addEventListener('change', async () => {
     if (!currentSource || editorBusy) return;
@@ -373,31 +426,45 @@ if (board) {
       byId('skill-history').value = selectedHistory;
       return;
     }
+    const generation = ++editorGeneration;
     busy(true);
     try {
       const source = revision ? await requestJson('/api/capabilities/skills/' + encodeURIComponent(currentSource.id) + '/history/' + encodeURIComponent(revision)) : currentSource;
+      if (generation !== editorGeneration) return;
       if (typeof source.content !== 'string' || (revision && source.source_version !== revision)) throw new Error('Historische Quelle konnte nicht bestätigt werden.');
       byId('skill-content').value = source.content;
       drawSkillSymbols(source);
       selectedHistory = revision;
       byId('skill-editor-status').textContent = revision ? 'Frühere Fassung als Vorlage geladen. Speichern erzeugt die neue aktuelle Fassung.' : 'Geladene aktuelle Fassung wieder eingesetzt.';
-    } catch (error) { byId('skill-history').value = selectedHistory; byId('skill-editor-status').textContent = error.message; }
-    finally { busy(false); }
+    } catch (error) {
+      if (!ignoreEditorError(error, generation)) {
+        byId('skill-history').value = selectedHistory;
+        byId('skill-editor-status').textContent = error.message;
+      }
+    } finally { if (generation === editorGeneration) busy(false); }
   });
   byId('skill-save').addEventListener('click', async () => {
     if (!currentSource || editorBusy || !inSkillsPanel()) return;
     const id = byId('skill-id').value.trim();
     if (!SKILL_ID.test(id)) { byId('skill-editor-status').textContent = 'Eine gültige Kennung ist erforderlich.'; return; }
+    const generation = ++editorGeneration;
     busy(true); byId('skill-editor-status').textContent = 'Quelle wird gespeichert und erneut gelesen …';
     try {
-      currentSource = await saveSkill({...currentSource,id}, byId('skill-content').value);
+      const source = await saveSkill({...currentSource,id}, byId('skill-content').value);
+      if (generation !== editorGeneration) return;
+      currentSource = source;
       originalContent = currentSource.content; describeSource();drawSkillSymbols();
       byId('skill-editor-title').textContent = 'Skill bearbeiten';
       byId('skill-editor-status').textContent = 'Gespeicherte aktuelle Fassung bestätigt.';
-      try { await loadHistory(); } catch (error) { byId('skill-editor-status').textContent += ' Historie nicht geladen: ' + error.message; }
-      await refresh();
-    } catch (error) { byId('skill-editor-status').textContent = error.message; }
-    finally { busy(false); }
+      try { await loadHistory(generation); }
+      catch (error) {
+        if (ignoreEditorError(error, generation)) return;
+        byId('skill-editor-status').textContent += ' Historie nicht geladen: ' + error.message;
+      }
+      if (generation === editorGeneration) await refresh();
+    } catch (error) {
+      if (!ignoreEditorError(error, generation)) byId('skill-editor-status').textContent = error.message;
+    } finally { if (generation === editorGeneration) busy(false); }
   });
 
   const recipeDialog = byId('recipe-editor');
@@ -465,6 +532,7 @@ if (board) {
       if (requestedComponentId || ['#skill-inventory', '#board-items'].includes(location.hash)) inventory.open = true;
       if (inventory.open && !skillsLoaded && !inventoryRequest) void refresh();
     }
+    document.addEventListener(SKILL_ACCESS_REVOKED, clearSkillEditorAccess);
     inventory.addEventListener('toggle', syncInventory);
     document.addEventListener(SKILLS_TAB_CHANGE, syncInventory);
     window.addEventListener('hashchange', syncInventory);

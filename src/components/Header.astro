@@ -33,16 +33,10 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       <img id="gui-brand-image" alt="" hidden width="28" height="28" />
       <span class="logo-text" id="gui-brand-label">mile201</span>
     </a>
-    <div class="header-ocean-waterline" id="header-ocean-waterline" data-boat-mode="on" title="mile201 · Vom Rinnsal bis ins Meer">
+    <div class="header-ocean-waterline" id="header-ocean-waterline" data-boat-mode="on" aria-hidden="true">
       <div class="header-waterline-surface" aria-hidden="true"></div>
       <div class="header-paper-boat-track" id="header-paper-boat-track">
-        <button
-          type="button"
-          id="header-paper-boat-btn"
-          class="header-paper-boat-hull"
-          aria-label="Orange 201-Boje auf der Wasserlinie (3× schnell klicken zum Versenken)"
-          title="Orange 201-Boje (3× innerhalb von 2 Sekunden klicken zum Versenken)"
-        >
+        <span class="header-paper-boat-hull">
           <span class="header-boat-wake" aria-hidden="true"></span>
           <svg class="header-paper-boat-svg" viewBox="0 0 104 96" width="50" height="46" focusable="false" aria-hidden="true">
             <defs>
@@ -102,16 +96,8 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
             >201</text>
           </svg>
           <span class="header-boat-reflection" aria-hidden="true"></span>
-        </button>
+        </span>
       </div>
-      <button
-        type="button"
-        id="header-boat-restore-btn"
-        class="header-boat-restore-btn"
-        title="Versunkene 201-Boje wieder an die Wasseroberfläche holen"
-        hidden
-        aria-label="Boje zurückholen"
-      ><Icon name="arrow-back-up" size={18} /></button>
     </div>
 
     <div class="header-status-controls">

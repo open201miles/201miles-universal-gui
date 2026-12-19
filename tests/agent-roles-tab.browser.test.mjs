@@ -1,3 +1,4 @@
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -55,6 +56,7 @@ test.after(async()=>{await browser?.close();server?.close();});
 
 async function open(path,viewport={width:1440,height:900}){
   const context=await browser.newContext({viewport});
+  await silenceBrowser(context);
   const page=await context.newPage();
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(baseUrl+path);

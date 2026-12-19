@@ -136,3 +136,42 @@ test('a failed full-text load copies nothing', async () => {
   assert.equal((await reader.copyFullText(rows[0])).ok, false);
   assert.deepEqual(clipboard.writes, []);
 });
+
+test('403 revokes cached metadata and sources and suppresses a late source reply', async () => {
+  const delayed = {key: 'skill:x:slow', candidate: 'slow'};
+  const rejected = {key: 'skill:x:denied', candidate: 'denied'};
+  const requested = Promise.withResolvers();
+  const reply = Promise.withResolvers();
+  const clipboard = clip();
+  let revocations = 0;
+  const {fetcher, calls} = fakeFetch({
+    library: () => json(200, {skills: [{id: 'note'}, {id: 'slow'}, {id: 'denied'}]}),
+    slow: () => { requested.resolve(); return reply.promise; },
+    denied: () => json(403, {detail: 'Zugriff verweigert'}),
+  });
+  const reader = createSkillReader({fetcher, clipboard, onAccessDenied: () => { revocations++; }});
+  reader.setRows([...rows, delayed, rejected]);
+  assert.equal((await reader.open(rows[0])).state, 'loaded');
+  const pending = reader.copyFullText(delayed);
+  await requested.promise;
+  assert.equal((await reader.open(rejected)).state, 'error');
+  reply.resolve(json(200, {id: 'slow', content: 'Verspäteter Volltext', source_version: REV}));
+  assert.equal((await pending).ok, false);
+  assert.equal((await reader.copyFullText(rows[0])).ok, false);
+  assert.equal((await reader.copyCatalogId(rows[0])).ok, false);
+  assert.equal(await reader.libraryId(rows[0]), null);
+  assert.equal(revocations, 1);
+  assert.equal(calls.length, 4);
+  assert.deepEqual(clipboard.writes, []);
+});
+
+test('401 on lazy library lookup reports access loss even during an ID copy', async () => {
+  let revocations = 0;
+  const {fetcher, calls} = fakeFetch({library: () => json(401, {detail: 'Anmeldung abgelaufen'})});
+  const reader = createSkillReader({fetcher, onAccessDenied: () => { revocations++; }});
+  reader.setRows(rows);
+  assert.equal((await reader.copyLibraryId(rows[0])).ok, false);
+  assert.equal((await reader.open(rows[0])).state, 'error');
+  assert.equal(revocations, 1);
+  assert.deepEqual(calls, ['/api/capabilities/skills/library']);
+});

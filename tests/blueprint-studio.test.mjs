@@ -3,6 +3,17 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {escapeHtml,blueprintState,executionSettings,normalizeTools,correlatedStart,instanceSettings,startLabel,modelBindingMatches,sameModuleRoleOrigin,rolePromptMaxLength,blueprintEditorErrorMessage,promptMutationPayload} from "../src/scripts/blueprint-studio.mjs";
 
+test("templates and chains share the workshop header without duplicating navigation", () => {
+  for (const name of ["blueprints", "marblerun"]) {
+    const page = fs.readFileSync(new URL("../src/pages/agenten/" + name + ".astro", import.meta.url), "utf8");
+    assert.ok(page.includes("../../styles/agent-workshop.css"), name);
+    for (const slot of ["workshop-intro", "studio-eyebrow", "studio-lead"]) {
+      assert.ok(page.includes('class="' + slot + '"'), name + " " + slot);
+    }
+    assert.equal((page.match(/<h1\b/g) || []).length, 1, name);
+  }
+});
+
 test("catalogue escapes saved names and prompts",()=>{
   assert.equal(escapeHtml('<img src=x onerror="alert(1)">'),"&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
   assert.equal(escapeHtml("Müller & Söhne"),"Müller &amp; Söhne");

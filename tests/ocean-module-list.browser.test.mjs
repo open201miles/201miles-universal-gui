@@ -1,3 +1,4 @@
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -54,6 +55,7 @@ test.after(async () => { await browser?.close(); server?.close(); });
 
 async function open(path, options = {}) {
   const context = await browser.newContext({viewport: options.viewport || {width: 1360, height: 900}, hasTouch: options.hasTouch || false, isMobile: options.hasTouch || false});
+  await silenceBrowser(context);
   await context.route('**/api/capabilities/catalog', route => route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(catalogBody())}));
   const page = await context.newPage();
   const errors = [];

@@ -66,3 +66,38 @@ test('browser back steps through fragment entries and restores the named fallbac
   await companion.getByRole('button', {name: 'Fenster schließen', exact: true}).waitFor();
   assert.equal(await historyButton(companion).count(), 0);
 });
+
+async function legacyPage(t, route) {
+  const page = await open(t, '/', {host: 'shared'});
+  await page.addInitScript(() => Object.defineProperty(window, 'navigation', {value: undefined}));
+  await page.goto(origin + route);
+  return page;
+}
+
+test('older engines retain both fragment steps and stop at direct entry', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await legacyPage(t, '/talk');
+  await follow(page, '/talk#talk-main-model');
+  await historyButton(page).waitFor();
+  await page.evaluate(() => { location.hash = 'zweiter-anker'; });
+  await page.waitForURL(origin + '/talk#zweiter-anker');
+  await historyButton(page).click();
+  await page.waitForURL(origin + '/talk#talk-main-model');
+  await historyButton(page).click();
+  await page.waitForURL(origin + '/talk');
+  await page.getByRole('link', {name: 'Chat öffnen', exact: true}).waitFor();
+  assert.equal(await historyButton(page).count(), 0);
+});
+
+test('older engines distinguish an internal click from an alias replacing the current entry', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await legacyPage(t, '/help?source=example');
+  await follow(page, '/talk?from=governance');
+  await historyButton(page).click();
+  await page.waitForURL(origin + '/help?source=example');
+  await page.evaluate(() => location.replace('/talk?from=governance'));
+  await page.waitForURL(origin + '/talk?from=governance');
+  await page.getByRole('link', {name: 'Chat öffnen', exact: true}).waitFor();
+  assert.equal(await historyButton(page).count(), 0);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('bach-back-transition')), null);
+});

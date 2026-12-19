@@ -1,5 +1,5 @@
 import {loadCatalog} from './catalog-projection.mjs';
-import {createSkillReader} from './catalog-skill-reader.mjs';
+import {createSkillReader, isSkillLibraryAccessDenied, SKILL_ACCESS_REVOKED} from './catalog-skill-reader.mjs';
 import {catalogNotes, filterRows, skillRows, sourceRows} from './catalog-views.mjs';
 import {SKILLS_TAB_CHANGE, skillsTabForHash} from './skills-tabs.mjs';
 
@@ -40,9 +40,41 @@ function mountSkillLibrary(root) {
   let page = 1;
   let catalog = null;
   let catalogRequest = null;
-  let activeReads = new AbortController();
-  const newReader = () => createSkillReader({signal: activeReads.signal});
-  let reader = newReader();
+  let activeReads;
+  let reader;
+
+  function resetReader() {
+    activeReads?.abort();
+    const reads = new AbortController();
+    activeReads = reads;
+    reader = createSkillReader({
+      signal: reads.signal,
+      onAccessDenied: () => { if (activeReads === reads) document.dispatchEvent(new Event(SKILL_ACCESS_REVOKED)); },
+    });
+    reader.setRows(rows);
+  }
+
+  function clearLibraryForAccessLoss() {
+    activeReads?.abort();
+    activeReads = null;
+    reader = null;
+    catalogRequest?.abort();
+    catalogRequest = null;
+    catalog = null;
+    rows = [];
+    page = 1;
+    search.value = '';
+    search.disabled = true;
+    result.textContent = '';
+    list.replaceChildren();
+    pageNav.hidden = true;
+    part('page').textContent = '';
+    part('previous').disabled = part('next').disabled = true;
+    part('sources').textContent = 'Katalogquellen sind ohne Anmeldung und Freigabe nicht verfügbar.';
+    refreshButton.disabled = false;
+    status.dataset.error = 'true';
+    status.textContent = 'Kein Zugriff auf die Skill-Bibliothek. Prüfe deine Geräteanmeldung und lade den Katalog erneut.';
+  }
 
   function skillEntry(row) {
     const item = create('li');
@@ -68,9 +100,10 @@ function mountSkillLibrary(root) {
       const button = create('button', label, 'btn');
       button.type = 'button';
       button.addEventListener('click', async () => {
-        if (!inLibrary() || !details.open) return;
+        if (!inLibrary() || !details.open || !reader) return;
+        const signal = activeReads.signal;
         const outcome = await action();
-        if (inLibrary() && details.isConnected) {
+        if (!signal.aborted && inLibrary() && details.isConnected) {
           feedback.textContent = outcome.message;
           feedback.dataset.error = String(!outcome.ok);
         }
@@ -88,7 +121,7 @@ function mountSkillLibrary(root) {
     let loading = false;
     let shown = false;
     details.addEventListener('toggle', async () => {
-      if (!inLibrary() || !details.open || loading || shown) return;
+      if (!inLibrary() || !details.open || !reader || loading || shown) return;
       const signal = activeReads.signal;
       loading = true;
       fulltextCopy.disabled = libraryCopy.disabled = true;
@@ -164,14 +197,17 @@ function mountSkillLibrary(root) {
       if (request.signal.aborted) return;
       catalog = data;
       rows = skillRows(data);
-      reader = newReader();
-      reader.setRows(rows);
+      resetReader();
       search.disabled = false;
       status.textContent = 'Katalogstand · ' + formatCatalogTime(data.generatedAt) + (data.truncated ? ' · Umfang gekürzt' : '');
       renderSources(data);
       renderRows();
     } catch (error) {
       if (request.signal.aborted) return;
+      if (isSkillLibraryAccessDenied(error)) {
+        document.dispatchEvent(new Event(SKILL_ACCESS_REVOKED));
+        return;
+      }
       status.dataset.error = 'true';
       status.textContent = 'Katalog nicht verfügbar. ' + (error.failure?.label ?? error.message)
         + (catalog ? ' Der letzte geladene Stand bleibt sichtbar.' : '');
@@ -185,29 +221,27 @@ function mountSkillLibrary(root) {
   }
 
   function movePage(offset) {
+    if (!catalog) return;
     page += offset;
     renderRows();
     result.focus();
   }
 
-  search.addEventListener('input', () => { page = 1; renderRows(); });
+  search.addEventListener('input', () => { if (catalog) { page = 1; renderRows(); } });
   part('previous').addEventListener('click', () => movePage(-1));
   part('next').addEventListener('click', () => movePage(1));
   refreshButton.addEventListener('click', loadLibrary);
+  document.addEventListener(SKILL_ACCESS_REVOKED, clearLibraryForAccessLoss);
   document.addEventListener(SKILLS_TAB_CHANGE, event => {
     if (event.detail === 'anleitungen') {
-      if (activeReads.signal.aborted) {
-        activeReads = new AbortController();
-        reader = newReader();
-        reader.setRows(rows);
-      }
+      if (catalog && activeReads?.signal.aborted) resetReader();
       if (!catalog) void loadLibrary();
       return;
     }
     catalogRequest?.abort();
     catalogRequest = null;
     refreshButton.disabled = false;
-    activeReads.abort();
+    activeReads?.abort();
     for (const details of list.querySelectorAll('details[open]')) details.open = false;
   });
   if (inLibrary()) void loadLibrary();

@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "5d7f186b0aa861cc6a3e1fde98380b44b87faf32964cd18ed1a7ff0eda058368",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "54d8a8f46ad062e54f87222b650dd6bb01cddae11f0e06cd4588320f8e517b4d",
+    "src/components/Header.astro": "2dfba3ffa5033468a566af09c33a74fe3d76b2c76159f44dc5a6ef2711635298",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "4b50ff0174362cd8326c4fe9cf4d550390077c707fc4fcb57012ea3c0de2b10b",
@@ -253,8 +253,8 @@
     "src/lib/agent-history.mjs": "959884f2e66b5d4a230aef12805cb4e62f94c311d323cf6197959047f7710389",
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
     "src/lib/blueprint-revisions.mjs": "7d8972bfda113c60210dd0611997329c4a0855a00119638868e7bb5d064dc236",
-    "src/lib/capability-board-client.mjs": "aa31882d32001f2eaf3cd7a30df3f691755d59f10947742f81e0a77f1f02fab0",
-    "src/lib/capability-board-ui.mjs": "84bbd08ef8a5b2f81bef010941e34b24cb5dd1550d0faa257143542e84c529d6",
+    "src/lib/capability-board-client.mjs": "30b9bde81b2d57c6cf111c8ff6c9caa52f9639a7174865e3a5180f9d2deaca16",
+    "src/lib/capability-board-ui.mjs": "44464202334f6a395d36829467e5caa5b1cdb1779c558a5cb091340250916e76",
     "src/lib/consumer-api-auth.mjs": "0a69d305319de462675fe0b5d02a7a45a7740eb0385064116783cdea229f555a",
     "src/lib/domain-pins.mjs": "0e2eea8defe1f3056b771668ff6a6c91e06376636fb3341c4a36c3d265c42a8c",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
@@ -280,10 +280,10 @@
     "src/lib/worker-lease-countdown.mjs": "1f25d802e7ba42a57560ff3b95daa426201603577ad13e517cd751febc9ee9e9",
     "src/lib/worker-policy-settings.mjs": "cf8e63a8d2c90ca67e198596395f1467550b3605d0f332bcb7a1569a8f92ae1a",
     "src/lib/worker-selection-policy.mjs": "9dc7e0573eee2f62c755764d266041551c199f9c2bc843b871d161fc435591db",
-    "src/pages/agenten/blueprints.astro": "660590b02f88a731ab3aeb135428abdab1f9a41b885e188f9b6f03a0d7cb3572",
+    "src/pages/agenten/blueprints.astro": "4da30f151bcf28a9e09533668c57f510485b7c68721441e1170c04ece88596c0",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
-    "src/pages/agenten/marblerun.astro": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
-    "src/pages/agenten/running.astro": "ffd796fd4d21da68481bc092a5c8a8219aaa261e35f2fc90142171e37d33e1e8",
+    "src/pages/agenten/marblerun.astro": "b614171301bc60a6e2ce797fee0661ee68f9aec6247d348df6908100c89db583",
+    "src/pages/agenten/running.astro": "d418da01e6133bf3e3156642c280de348db64fc895202646ce046d254f74c1a7",
     "src/pages/agenten/sessions.astro": "d3e0d3f45342afdd6012c01d657837702acdf0b9b2c355abdac927562dfdda94",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "3b8d3ca078be74e4df2e5983306c7b7f49bac26fabca24ce8b28cdc9adbeb27e",
@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
     "src/pages/sensation.astro": "170ec96af05044f38f2931201fbf7d9e3bdaec54e1177982f38886769646f395",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "058582c1e5f764c1f81df40564736b72e41758481ba1371b53a7a8d5fef22aca",
+    "src/pages/settings.astro": "6b50b9261d2e623a67800237fcd84ceedb422f8546097072a2f0657e9f49ee6d",
     "src/pages/skills.astro": "e44d7e24e15b1e54421259f11ff91e17566f7e85ef74b516815e0ff7c00403d2",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -329,7 +329,7 @@
     "src/scripts/blueprint-studio.mjs": "862ae2f52ba10ba4d678c872a5177a5f687a1f4a34f3c2fe283555884244d530",
     "src/scripts/domain-studio.mjs": "cd742e4a4a9a61b6de52296c4c86537aa1df18cd847a1e3b7cfab9e0344dcd14",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
-    "src/scripts/marblerun-studio.mjs": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
+    "src/scripts/marblerun-studio.mjs": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
     "src/styles/main.css": "52e27f5e9a0322f7a3c4cefc6a3a96ed8e5f20934a31bb35c1e5ca9ab7f97083",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
@@ -337,7 +337,7 @@
     "tests/agent-color.test.mjs": "1825ffa78a03e37d98a3f2450b772846aa1e1d16667164f8cb28a0f7857afb63",
     "tests/agent-history.test.mjs": "ed197be2bc69665feed7ded3ba358e2c1287140a5334f24761ae43d597ff217c",
     "tests/agent-overview.test.mjs": "b019c7e128e0c4c88113d6e1b0b61c549e3f1b439e4576b609c4d27c4ee297b6",
-    "tests/blueprint-studio.test.mjs": "0af8b4efaee918a6ef5a89ee3bccc2ba742ced5b7ef80e3a3b9070899be47839",
+    "tests/blueprint-studio.test.mjs": "ec5e880f7127d03f0a490f2006ee02f05b2f039728f29be3c68959a5aecdf483",
     "tests/capability-board.test.mjs": "872f1edddd179a590aae093d2ec424767ae4edd91c61f5f0eda7f9b999c6c180",
     "tests/device-fetch.test.mjs": "341e76917a0d0dac2192e58521b8474f1dd7c04f5481f5d38dde81d613b40b4f",
     "tests/domain-pins.test.mjs": "0258e308d0f51e2d36a9f6dcf3dd425aac3a3758968997149ed0269455faa0f0",
@@ -345,7 +345,7 @@
     "tests/dompurify-compatibility.test.mjs": "0d37d3d97db02758fc286c632c583f79ed9a56dd677d9de64ba39b455a651ded",
     "tests/fabrika.test.mjs": "177850bbdc998bde9e88d9625382a783fee279606c12a6c7f556db7088b5a263",
     "tests/fixtures/dompurify-regressions.html": "1d8528be769ca371863fba21acf73fd9376c6b941e1bd8e36613a9f2af6a6c2c",
-    "tests/frontend-parity.test.mjs": "bd2f9a85268544c90e5b2400392bd97a46580f93b9268c4d950f657383affc01",
+    "tests/frontend-parity.test.mjs": "7512cc0bf1593bc894109d08f3254f63d8bd282c0201963f499d4458fb158241",
     "tests/gui-shell-navigation.test.mjs": "756053463c02e437fb320ffe0f632aebae5556897aaa3ce323f08866dbe2f499",
     "tests/gui100-regressions.test.mjs": "47d495dfbc46e4587c8ada937ca7df8a57908bf25d2d2dbdc5bc461b0b035a1e",
     "tests/installation-updates-model.test.mjs": "c8509643c399b7a8f4006983383963f8027d35050362e59bba5ac0b7262a34dd",
@@ -386,7 +386,7 @@
     "src/lib/role-socket-preview.mjs": "02c23327b24b7e4e3caed920a176dc708384f0e9e03231993d1ced9ac7cadee3",
     "tests/role-socket-preview.test.mjs": "4a7173119b02137cdd2ce84b99484402e0d1bfd1fde83a99453cd05f5d9cab0c",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
-    "tests/voice-mic-layout.test.mjs": "3e6ad56cafdd8be67971c123a9ea13a1819fd5e3b5eae3be0c32e35c2060dc3e",
+    "tests/voice-mic-layout.test.mjs": "b4d0612ae7bf4d3a9647455451fbc524fe32323a891810abe254d3a775b63f8e",
     "tests/no-legacy-device-token.test.mjs": "60d51e2891e6f7386eb54baec000b54105d8cf6aeefa51fcc3186512a1b52255",
     "src/lib/chat-client.mjs": "3e6b8c621180a7370eed8b818c38cd298e4d47acdf0277c4b73cac7add6f0cf4",
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
@@ -402,13 +402,13 @@
     "src/lib/worker-queue-ui.mjs": "27e0c12966fe6887aaf677764079d043df68bf1932b503ad6997640626b3caf4",
     "tests/task-return-diagnostics.test.mjs": "b1412151e7d9f79d6459a6a981ce27923bb07292f01bedc5ba82f43d0122038f",
     "src/components/AbortNoticeSettings.astro": "af905283f05b17bfed6a94f966db40da55042ea9a745598b84815900f9cab8c9",
-    "tests/abort-notice-settings.browser.test.mjs": "265e2d42036b275b1b7fcaed81f1a2823953e262b8d18963a6a40c7006f102cd",
+    "tests/abort-notice-settings.browser.test.mjs": "799cd8023b6615bed9bd93d99cb6f8c150b6d1c7d42ef83ddf3859a17d35e1f1",
     "tests/help-audit.test.mjs": "1282ff302a1a868eee96272adf3044722cb9c5265e4a7e5eda16964204a5bbf5",
     "tests/life-finance-summary.test.mjs": "c87ed0a461c0830d4356fdb7799adb97cdabc49ac24182db506ffff2a338bc5e",
     "src/lib/report-session.mjs": "f2d82019df3a9e074763f548b6f616c6652f2e16fbf4414f8a101560e87a7fa1",
     "src/scripts/foerderplaner-page.mjs": "8ac91ceab9ee0d70ddde74875ccc736407a50eb07a90fa3ee4bb55050733f995",
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
-    "tests/foerderplaner.browser.test.mjs": "71b83167b3964ab3c77ef6f5d15f90e78b7a4829e74cb6adafd5e4cca03351c9",
+    "tests/foerderplaner.browser.test.mjs": "837847e94d05030bf7cc96e228e2990775d14c7fe9b94da73e7b6a299135aa90",
     "tests/report-session.test.mjs": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
     "src/pages/system/ocean.astro": "7f705822aa92ed0f682e950c0ff69f290d73dc0ae9ab523e461006adab48ff98",
     "THIRD_PARTY_LICENSES.md": "db35fe873011615db906f1e756849e8468c8679d1828616c1c2be2d6e057897f",
@@ -419,24 +419,24 @@
     "src/lib/ocean-system-ui.mjs": "58897da32ca548bcd12ee4b1903bf64bec4559e510aee2c081fa220a5ca539e6",
     "src/lib/ocean-system.mjs": "4f9cef774c6d8515659518bb86a0a61bcf2fa75f53fdf3e92337e4b6a889df41",
     "src/lib/ui-icons.mjs": "b9017b2797772417bcf1bfe90874d0b32c2d24c07dd41eb81976e1fb59186d4b",
-    "tests/capability-board-mcp-list.browser.test.mjs": "cc62ff2cc1e56196e1c811a155f95eb639dea7bd8f89d6631b80ad845b694f18",
+    "tests/capability-board-mcp-list.browser.test.mjs": "5aced25c0496bbc3a497763f78c507aa7b156d774cf760ed287c7fc1e1949786",
     "tests/capability-board-mcp-list.test.mjs": "73a2000f222f4e51622c4007fda879c923c065e58649c8df818aafdeb67b91be",
     "tests/gui-nav-memory-domains-maintenance.test.mjs": "5b7ecbd0aa9f00b91d6fb7e305ee1589a88f0e18c98d35c5ee29d9a676133d41",
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
     "tests/learning-confidence.test.mjs": "cfbb33e3d22efbe4e90bb2a06b762cd30ceb8432185eb127c5c198d5b3094600",
     "tests/memory-map-default.test.mjs": "41865d1d130d932ad00fd7edb7a628f7b912f3f1f4c61701b369ef78a755e332",
-    "tests/ocean-module-list.browser.test.mjs": "784d7697035a7f69755f1ebd42044e35084eb25536c4d05a8cc9229325be7ad3",
+    "tests/ocean-module-list.browser.test.mjs": "72663a26c139722fe0ec3aecb824f73f960236f902d4fba5763eeac7a4b0d1a0",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
     "tests/pb25-items-1-4-10-12.test.mjs": "ed4c8333f6133d4fa3e692321ee3c808a81f7bc6e4be344c1f0b8e8faee7caec",
-    "tests/agent-roles-tab.browser.test.mjs": "409537c50310847dbb01e95928b38630de08cc237ad14700549c11c697cfacff",
+    "tests/agent-roles-tab.browser.test.mjs": "a6b2eb7fb4635d40497d0b1905412067a492760b0ec38ef47bbba19ce208dbaa",
     "src/lib/model-resource-reserve.mjs": "d5a99033039e059b29043c2fc3e8c964fa6c965d3c60d66f283c28dad45ebda3",
     "tests/model-resource-reserve.test.mjs": "d3142cf4cd7781dc8bdad1d3559a7b01c8fbcbc171b3f616bf7c433b9f65d7b5",
-    "tests/model-resource-reserve.browser.test.mjs": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c",
+    "tests/model-resource-reserve.browser.test.mjs": "60fa9ff47e5e5cdedc0053bcabf067bb9bb90eb6f39a742ccd1a081c06897b4a",
     "src/lib/provider-failure.mjs": "9b654c812f6420a5d36b400e4bf17662067b2f769eaef8cbdcc04098db900cfd",
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
     "src/lib/task-timeline.mjs": "67d246b170bd200425cc7cf0f2f07a131bbd4251df7106b8d305da45b07d0cd5",
-    "src/lib/catalog-projection.mjs": "e476f186f6e36eb9a7107fa13739d3105ace24c0c5218c0e04cf2afa43bec3b8",
+    "src/lib/catalog-projection.mjs": "df301f95c8c5d37021cc4e782c9df9806ded46c3588628e55607dd261bb17265",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b"
   },
@@ -9329,6 +9329,248 @@
           "path": "tests/workspace-navigation.test.mjs",
           "previous_sha256": "af41bc44a598156e74655410b55e265d0fca33ecd262aabafb8a3c729f92643d",
           "sha256": "67880fe57b41e316607c8d3469bbba3522b8baf5f344de77a1efc260d6f70dc5"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Silent checks, agent surfaces and history",
+      "summary": "Silence test audio, use group colours on agent tiles, align chains with templates, keep the buoy decorative and guard legacy history and skill access.",
+      "files": [
+        {
+          "path": "scripts/gui-walkthrough.mjs",
+          "previous_sha256": "3fe28e58fd0656f7e645ab0a74f6b42af1f1b6254ec64881af3e02c203e23d1a",
+          "sha256": "50c8f28dee5c149956af37c4ea4c52ee8824322c43ea64b26bb9bf0b623dea5d"
+        },
+        {
+          "path": "scripts/quiet-browser.mjs",
+          "previous_sha256": null,
+          "sha256": "44528a17ea0f9a507eee780cad442806f4c119a32e7bb9ba337be0075608944a"
+        },
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "54d8a8f46ad062e54f87222b650dd6bb01cddae11f0e06cd4588320f8e517b4d",
+          "sha256": "2dfba3ffa5033468a566af09c33a74fe3d76b2c76159f44dc5a6ef2711635298"
+        },
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "66e531c22cae4f07edb33791268a0f40c6fc7b691ef40c4f9a18e8a806e1cf94",
+          "sha256": "bb039e0896503775d3c7fd40e8700761de159037087c1fea1b23490bdfcf7edc"
+        },
+        {
+          "path": "src/lib/capability-board-client.mjs",
+          "previous_sha256": "aa31882d32001f2eaf3cd7a30df3f691755d59f10947742f81e0a77f1f02fab0",
+          "sha256": "30b9bde81b2d57c6cf111c8ff6c9caa52f9639a7174865e3a5180f9d2deaca16"
+        },
+        {
+          "path": "src/lib/capability-board-ui.mjs",
+          "previous_sha256": "84bbd08ef8a5b2f81bef010941e34b24cb5dd1550d0faa257143542e84c529d6",
+          "sha256": "44464202334f6a395d36829467e5caa5b1cdb1779c558a5cb091340250916e76"
+        },
+        {
+          "path": "src/lib/catalog-projection.mjs",
+          "previous_sha256": "e476f186f6e36eb9a7107fa13739d3105ace24c0c5218c0e04cf2afa43bec3b8",
+          "sha256": "df301f95c8c5d37021cc4e782c9df9806ded46c3588628e55607dd261bb17265"
+        },
+        {
+          "path": "src/lib/catalog-skill-reader.mjs",
+          "previous_sha256": "4037544da310f6b534d7f4bb9f20c6908a188f927d24659a9d3f8d757864d075",
+          "sha256": "a8c3ede91d404596ddd5ba62a9c8a477c0832100d10fca9e6f54be868a6394d3"
+        },
+        {
+          "path": "src/lib/header-boat.mjs",
+          "previous_sha256": "8ba7d1e1e546927c240e94b092d38e99b59f9b57ef96d37f47ba43140df9087e",
+          "sha256": "12e51123c4c04a34884b659fc7e824d6bd58b015902f1a29a3c82d5e1ef82a15"
+        },
+        {
+          "path": "src/lib/history-navigation.mjs",
+          "previous_sha256": "1d0b1fa1424eef5563d54b18c437d14113be47cbc964d6961d6d9fd9b4824837",
+          "sha256": "793830f8366a81e89c02d8eb2ed486963458ac0ac4ec35262c2966dd8056e3f6"
+        },
+        {
+          "path": "src/lib/skill-library.mjs",
+          "previous_sha256": "fab2c878db981bdb49551a06545c363c01a5a033b35a48a0729edf64a5a90302",
+          "sha256": "6120183301204224eb680c965c76e552a111bccdba97bc03dbb410a860913725"
+        },
+        {
+          "path": "src/pages/agenten/blueprints.astro",
+          "previous_sha256": "660590b02f88a731ab3aeb135428abdab1f9a41b885e188f9b6f03a0d7cb3572",
+          "sha256": "4da30f151bcf28a9e09533668c57f510485b7c68721441e1170c04ece88596c0"
+        },
+        {
+          "path": "src/pages/agenten/marblerun.astro",
+          "previous_sha256": "e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71",
+          "sha256": "b614171301bc60a6e2ce797fee0661ee68f9aec6247d348df6908100c89db583"
+        },
+        {
+          "path": "src/pages/agenten/running.astro",
+          "previous_sha256": "ffd796fd4d21da68481bc092a5c8a8219aaa261e35f2fc90142171e37d33e1e8",
+          "sha256": "d418da01e6133bf3e3156642c280de348db64fc895202646ce046d254f74c1a7"
+        },
+        {
+          "path": "src/pages/settings.astro",
+          "previous_sha256": "058582c1e5f764c1f81df40564736b72e41758481ba1371b53a7a8d5fef22aca",
+          "sha256": "6b50b9261d2e623a67800237fcd84ceedb422f8546097072a2f0657e9f49ee6d"
+        },
+        {
+          "path": "src/scripts/marblerun-studio.mjs",
+          "previous_sha256": "93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51",
+          "sha256": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79"
+        },
+        {
+          "path": "src/styles/agent-tile.css",
+          "previous_sha256": "4a737ef3b742809c03f00b8cc256f26c420ae8e32862be7085fe62aafe67f4f6",
+          "sha256": "7a887d6640e05634bec3b5669283d7fd7a5c4b48f32797515216c705eb36b642"
+        },
+        {
+          "path": "src/styles/agent-workshop.css",
+          "previous_sha256": null,
+          "sha256": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7"
+        },
+        {
+          "path": "src/styles/marblerun.css",
+          "previous_sha256": null,
+          "sha256": "0e4c6aaed199bb57baa92bae332f68318bc5b23c235b63ab5459b2e6452bd57d"
+        },
+        {
+          "path": "src/styles/workspace-header.css",
+          "previous_sha256": "9cd2dc0612537e13a1cb7cf43d86abee1bacfccb37cc345cba7b9d090684d3df",
+          "sha256": "a9177b2413e005aaacb8ad58dbf7b8344a29ee7e7e22b4b8b45b74d667e7e590"
+        },
+        {
+          "path": "tests/abort-notice-settings.browser.test.mjs",
+          "previous_sha256": "265e2d42036b275b1b7fcaed81f1a2823953e262b8d18963a6a40c7006f102cd",
+          "sha256": "799cd8023b6615bed9bd93d99cb6f8c150b6d1c7d42ef83ddf3859a17d35e1f1"
+        },
+        {
+          "path": "tests/abort-visibility.browser.test.mjs",
+          "previous_sha256": "1854bed8e134cb5fbb57b04daa05e72fa34449b97bf1f66ea2520f272151624e",
+          "sha256": "0365c18f5ebb248ccbe344ba0487cce02792882f0a61ca855a0aa0887fa14ab8"
+        },
+        {
+          "path": "tests/agent-roles-tab.browser.test.mjs",
+          "previous_sha256": "409537c50310847dbb01e95928b38630de08cc237ad14700549c11c697cfacff",
+          "sha256": "a6b2eb7fb4635d40497d0b1905412067a492760b0ec38ef47bbba19ce208dbaa"
+        },
+        {
+          "path": "tests/agent-tile.browser.test.mjs",
+          "previous_sha256": "cb50c90b94ba5f4a31cb3f114164525802ae77950ad14fdffbc5567808f0e0af",
+          "sha256": "cb2132d35e42642ada5f5800cd8e55f3f63f09454cee27d0cecf8241e37eded3"
+        },
+        {
+          "path": "tests/back-button.browser.test.mjs",
+          "previous_sha256": "3509ebdb3035539b51d53fa5b29afc561b252177b82712931db9db884aa36adb",
+          "sha256": "36ac79d41e776b835d4439e50a025f3968845ca99ecf922163b4fc38d0dbb407"
+        },
+        {
+          "path": "tests/back-button.test.mjs",
+          "previous_sha256": "8f47d5bd71a067381035dfaf336a8665d2a0e64d2802e13292c4514bf7e2c93a",
+          "sha256": "d4d63c2b2e0be95c7d0320e9343607121f926b87a6c05b360e983e3a4fc13f03"
+        },
+        {
+          "path": "tests/blueprint-studio.test.mjs",
+          "previous_sha256": "0af8b4efaee918a6ef5a89ee3bccc2ba742ced5b7ef80e3a3b9070899be47839",
+          "sha256": "ec5e880f7127d03f0a490f2006ee02f05b2f039728f29be3c68959a5aecdf483"
+        },
+        {
+          "path": "tests/capability-board-mcp-list.browser.test.mjs",
+          "previous_sha256": "cc62ff2cc1e56196e1c811a155f95eb639dea7bd8f89d6631b80ad845b694f18",
+          "sha256": "5aced25c0496bbc3a497763f78c507aa7b156d774cf760ed287c7fc1e1949786"
+        },
+        {
+          "path": "tests/catalog-skill-reader.test.mjs",
+          "previous_sha256": "023559f17d9270a38e761aa1a49d893d6b91bb0b825bc877a64c3863c643d26e",
+          "sha256": "71583e9e1219cbbbec7ffe0edd029512cb303c48aa8126cecf4532f916eaa4b6"
+        },
+        {
+          "path": "tests/chat-session-reopen.browser.test.mjs",
+          "previous_sha256": "5279cdc7e7e470935309d1868eec67e1b01f1c3b48b667e376cf2260ca84b329",
+          "sha256": "ccc7e457ce90d756911e5fe23e9414834cf3d2089fd2305fa4a4b6e1032ba24b"
+        },
+        {
+          "path": "tests/fixtures/workspace-browser.mjs",
+          "previous_sha256": "18ba21f2f1dc6082e03a81e074069b6be394b2b60643abf9a5f781544ab2ceab",
+          "sha256": "5c27edfb6d13d4619c3895f560e1235d8188f1241816b458425f80bb832f0401"
+        },
+        {
+          "path": "tests/foerderplaner.browser.test.mjs",
+          "previous_sha256": "71b83167b3964ab3c77ef6f5d15f90e78b7a4829e74cb6adafd5e4cca03351c9",
+          "sha256": "837847e94d05030bf7cc96e228e2990775d14c7fe9b94da73e7b6a299135aa90"
+        },
+        {
+          "path": "tests/frontend-parity.test.mjs",
+          "previous_sha256": "bd2f9a85268544c90e5b2400392bd97a46580f93b9268c4d950f657383affc01",
+          "sha256": "7512cc0bf1593bc894109d08f3254f63d8bd282c0201963f499d4458fb158241"
+        },
+        {
+          "path": "tests/governance-sperren.browser.test.mjs",
+          "previous_sha256": "f5d01be17fa8c8898b36906629ef8972fc240845fb427480c5451f35dae5126f",
+          "sha256": "0829a44c2d50ffe2f2d18e4de0da8931cb8e00bb9fbc24c52e4c0bbf0db0c358"
+        },
+        {
+          "path": "tests/gui-layout-probe.browser.test.mjs",
+          "previous_sha256": "ae9f2f15aa63c9324b8cd6498efdce9edeb4589bd35c1a5df55ccc4edc0e351d",
+          "sha256": "d53c27fc2163fcd642a45847a6d2c5acde1368afbbbf6a68c465fb1e9abac73c"
+        },
+        {
+          "path": "tests/header-boat.test.mjs",
+          "previous_sha256": "7f6fd04a671eb372839e5c243441f8eb994c1272beb2a2286439f51e52bd1a3f",
+          "sha256": "f24268bd7c287a532220d60769e86ecdb5057cd64bfc9679cbcbefbccc6ee9a4"
+        },
+        {
+          "path": "tests/header-controls.browser.test.mjs",
+          "previous_sha256": "c4008227a31f0376116ed3ce095da1f27d647e098721bf1510cd0804471730d9",
+          "sha256": "eda2be2b99d5f5b95e5948e307b7f25f3978caf78c3138979baa36c5614d8c80"
+        },
+        {
+          "path": "tests/marblerun-studio.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "8d4b59f9c5111f42237c8344430fc8bfc1f73904ce0dec92a0a98b81ba230c89"
+        },
+        {
+          "path": "tests/mic-symbol.browser.test.mjs",
+          "previous_sha256": "940665e017fe72edf97fc94d4a693e763747c84e5c483631646adb07bdd9a42b",
+          "sha256": "d2fb7e6f65b5e4fe97ae12038eff2b166543d2bcfebc427c6ce9e9d6b6bdd045"
+        },
+        {
+          "path": "tests/model-resource-reserve.browser.test.mjs",
+          "previous_sha256": "3a14367200100ae72978c5ae4c03254270912138bc9295b3447376b5c5eb107c",
+          "sha256": "60fa9ff47e5e5cdedc0053bcabf067bb9bb90eb6f39a742ccd1a081c06897b4a"
+        },
+        {
+          "path": "tests/ocean-module-list-variants.browser.test.mjs",
+          "previous_sha256": "cb785812411fcab940a92018eed8f0de5a89ee250a861e51c390df9173e443bb",
+          "sha256": "820db31c1a627f8ed84e79988a4c2cb26459cb6b016e4b26d95c049e8acc5e27"
+        },
+        {
+          "path": "tests/ocean-module-list.browser.test.mjs",
+          "previous_sha256": "784d7697035a7f69755f1ebd42044e35084eb25536c4d05a8cc9229325be7ad3",
+          "sha256": "72663a26c139722fe0ec3aecb824f73f960236f902d4fba5763eeac7a4b0d1a0"
+        },
+        {
+          "path": "tests/quiet-browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "ff90b3e8d2202a157cd2c2540b90e70de2547eb3ed1e32e5a1116a17b81ed1eb"
+        },
+        {
+          "path": "tests/routines.browser.test.mjs",
+          "previous_sha256": "f00d2b09aa426e70c8afde954295477454613a2683b2c9b1a0834712f9713a04",
+          "sha256": "7a69d978f1ad142e026b9ed042691af06127dac0e6b2b3e2e9b0acbd8e23cba3"
+        },
+        {
+          "path": "tests/skills-tabs.browser.test.mjs",
+          "previous_sha256": "dd021102a2d43ecfc5e2b0a803490f16bcbc5dc392155ac21d1fe84a4acba9a5",
+          "sha256": "56537634b74934e9316b7102c1b20169f78080b5fef2c156895f8062677258f3"
+        },
+        {
+          "path": "tests/voice-mic-layout.test.mjs",
+          "previous_sha256": "3e6ad56cafdd8be67971c123a9ea13a1819fd5e3b5eae3be0c32e35c2060dc3e",
+          "sha256": "b4d0612ae7bf4d3a9647455451fbc524fe32323a891810abe254d3a775b63f8e"
+        },
+        {
+          "path": "tests/windows-restore.test.mjs",
+          "previous_sha256": "304d2e0d4bc32a993524a3a767c34d49c1990bdfb3bb6212d54d3356c6d088a1",
+          "sha256": "96e16e4f7c56393768c9620c0afc2fffc94d844e0992bfa0aaf7b2107e84b44a"
         }
       ]
     }

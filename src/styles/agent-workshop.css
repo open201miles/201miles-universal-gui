@@ -1,0 +1,85 @@
+/* Agent templates and sequences share a page frame and a responsive toolbar. */
+.workshop-scene,
+.chain-studio {
+  position: relative;
+  isolation: isolate;
+  min-inline-size: 0;
+  padding: clamp(.65rem, 2vw, 1.4rem);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.workshop-scene > .studio-header,
+.chain-studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem;
+  padding: clamp(.85rem, 2vw, 1.2rem);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-inline-size: 0;
+  background: var(--bg-panel);
+}
+
+:is(.workshop-scene, .chain-studio) .workshop-intro {
+  flex: 1 1 17rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.workshop-scene, .chain-studio) .studio-eyebrow {
+  margin: 0 0 .4rem;
+  text-transform: uppercase;
+  font-size: .7rem;
+  letter-spacing: .15em;
+  color: var(--text-muted);
+}
+
+.workshop-intro h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  line-height: 1.28;
+  letter-spacing: -.04em;
+}
+
+:is(.workshop-scene, .chain-studio) .studio-lead,
+.workshop-intro .studio-note {
+  margin: .5rem 0 0;
+  color: var(--text-muted);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.workshop-intro .studio-note { font-size: .8rem; }
+
+.workshop-intro a:not(.btn) {
+  color: var(--accent-blue-text);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.workshop-scene > header .studio-actions,
+.chain-studio-header .chain-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  gap: .8rem;
+}
+
+:is(.workshop-scene > header, .chain-studio-header) .btn {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .workshop-scene > header .studio-actions,
+  .chain-studio-header .chain-actions {
+    justify-content: flex-start;
+    gap: .5rem;
+  }
+}

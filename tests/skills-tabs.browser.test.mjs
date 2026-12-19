@@ -97,3 +97,106 @@ test('real hash entries, aliases and keyboard switching keep work confined to th
   assert.equal(requests.slice(before).includes(path + '/catalog'), false);
   assert.equal(requests.slice(before).includes(path + '/skills/library'), false);
 });
+
+test('authorization loss clears displayed catalog contents, while a network error retains a marked snapshot', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page} = await skillsPage(t);
+  let mode = 'online';
+  let source = 'Geladener Volltext';
+  await page.route(origin + path + '/catalog', route => {
+    if (mode === 'offline') return route.abort();
+    if (mode === 'online') return route.fulfill({json: catalogue()});
+    return route.fulfill({status: mode, json: {detail: 'Zugriff verweigert'}});
+  });
+  await page.route(origin + path + '/skills/werkzeug-153/source', route => route.fulfill({json: {
+    id: 'werkzeug-153', source_version: 'a'.repeat(64), content: source,
+  }}));
+  await page.goto(origin + '/skills');
+  const library = page.locator('#skill-library');
+  const search = library.getByRole('searchbox');
+  const refresh = library.getByRole('button', {name: 'Katalog neu laden'});
+  await library.getByText('1–12 von 155 Skills', {exact: true}).waitFor();
+  await search.fill('Werkzeug 153');
+  await library.locator('summary').filter({hasText: 'Werkzeug 153'}).click();
+  await library.getByText('Geladener Volltext').waitFor();
+  mode = 'offline';
+  await refresh.click();
+  await library.getByText(/Der letzte geladene Stand bleibt sichtbar/).waitFor();
+  assert.equal(await library.getByText('Geladener Volltext').isVisible(), true);
+
+  for (const status of [401, 403]) {
+    mode = status;
+    await refresh.click();
+    await library.getByText(/Kein Zugriff auf die Skill-Bibliothek/).waitFor();
+    assert.equal(await library.locator('[data-library-part="rows"] > li').count(), 0);
+    assert.equal(await library.locator('.skill-library-fulltext').count(), 0);
+    assert.equal(await library.getByText(/JSONDecodeError/).count(), 0);
+    assert.equal(await search.isDisabled(), true);
+    assert.equal(await search.inputValue(), '');
+
+    mode = 'online';
+    source = 'Volltext nach erneuter Anmeldung ' + status;
+    await refresh.click();
+    await library.getByText('1–12 von 155 Skills', {exact: true}).waitFor();
+    await search.fill('Werkzeug 153');
+    await library.locator('summary').filter({hasText: 'Werkzeug 153'}).click();
+    await library.getByText(source, {exact: true}).waitFor();
+  }
+
+  await page.route(origin + path + '/skills/werkzeug-153/source', route => route.fulfill({status: 403, json: {}}));
+  await refresh.click();
+  await library.getByText(/^Katalogstand/).waitFor();
+  await library.locator('summary').filter({hasText: 'Werkzeug 153'}).click();
+  await library.getByText(/Kein Zugriff auf die Skill-Bibliothek/).waitFor();
+  assert.equal(await library.locator('.skill-library-fulltext').count(), 0);
+});
+
+test('a suspended draft survives refusing replacement and is removed when editor access is denied', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, requests} = await skillsPage(t);
+  const items = ['entwurf-a', 'vorlage-b'];
+  const source = id => path + '/skills/' + id + '/source';
+  let authorized = true;
+  await page.route(origin + path + '/skills/library', route => route.fulfill({json: {
+    schema: 'bach.skill-library.v1', skills: items.map(id => ({id, name: id})),
+  }}));
+  for (const id of items) {
+    await page.route(origin + source(id), route => authorized
+      ? route.fulfill({json: {id, source_version: 'a'.repeat(64), content: id + ' vom Host'}})
+      : route.fulfill({status: 403, json: {detail: 'Zugriff verweigert'}}));
+    await page.route(origin + path + '/skills/' + id + '/history', route => route.fulfill({json: {versions: []}}));
+  }
+
+  await page.goto(origin + '/skills');
+  await page.getByRole('tab', {name: 'Persona-Routing'}).click();
+  await page.getByRole('tab', {name: 'Anleitungen'}).click();
+  await page.locator('#skill-inventory > summary').click();
+  const editor = page.locator('#skill-editor');
+  const content = page.locator('#skill-content');
+  const edit = id => page.locator('#board-items [data-id="' + id + '"]').getByRole('button', {name: 'Anleitung bearbeiten'});
+  await edit(items[0]).click();
+  await content.fill('Ungespeicherter Entwurf A');
+  await page.goBack();
+  await page.waitForURL(/#persona-routing$/);
+  await editor.waitFor({state: 'hidden'});
+  await page.goForward();
+  await page.waitForURL(/#anleitungen$/);
+  let question;
+  page.once('dialog', async dialog => { question = dialog.message(); await dialog.dismiss(); });
+  await edit(items[1]).click();
+  assert.match(question, /Entwurf verwerfen/);
+  assert.equal(requests.includes(source(items[1])), false);
+  await page.getByRole('button', {name: 'Bearbeitung fortsetzen'}).click();
+  assert.equal(await content.inputValue(), 'Ungespeicherter Entwurf A');
+  assert.equal(await page.locator('#skill-id').inputValue(), items[0]);
+
+  authorized = false;
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name: 'Aktuelle Fassung laden'}).click();
+  await page.getByText(/Kein Zugriff auf die Anleitungen/).waitFor();
+  assert.equal(await editor.isVisible(), false);
+  assert.equal(await content.inputValue(), '');
+  assert.equal(await page.locator('#skill-id').inputValue(), '');
+  assert.equal(await page.getByRole('button', {name: 'Bearbeitung fortsetzen'}).isVisible(), false);
+  assert.equal(await page.locator('#skill-library [data-library-part="rows"] > li').count(), 0);
+});

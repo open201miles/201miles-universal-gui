@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {browser, open} from './fixtures/workspace-browser.mjs';
+import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
 test('header details follow hover, tab focus, keyboard dismissal and an outside pointer', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
@@ -40,11 +40,11 @@ test('native RAM status shows missing evidence and links to the read-only agent 
   assert.equal(calls.includes('/api/fackel'), false);
 });
 
-test('buoy stays in the header across themes and can sink and return by keyboard', async (t) => {
+test('the non-interactive buoy stays beside the logo, respects motion settings and can be switched off', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/', {host: 'mile201', width: 320});
-  const boat = page.locator('#header-paper-boat-btn');
-  const restore = page.locator('#header-boat-restore-btn');
+  const boat = page.locator('.header-paper-boat-hull');
+  assert.equal(await page.locator('#header-ocean-waterline :is(button, a, [tabindex])').count(), 0);
   await page.waitForFunction(() => document.getElementById('gui-brand-image').dataset.buoyMark === 'true');
   await page.locator('#gui-brand-image').waitFor({state: 'hidden'});
   for (const theme of ['dark', 'light', 'warm', 'ocean']) {
@@ -63,12 +63,22 @@ test('buoy stays in the header across themes and can sink and return by keyboard
       assert.equal(fits, true, theme + ' ' + width);
     }
   }
-  await boat.focus();
   assert.equal(await boat.locator('svg').evaluate(node => getComputedStyle(node).animationName), 'none');
-  for (let count = 0; count < 3; count += 1) await page.keyboard.press('Enter');
-  await restore.waitFor();
-  assert.equal(await restore.evaluate(node => node === document.activeElement), true);
-  await page.keyboard.press('Enter');
+  await page.evaluate(() => sessionStorage.setItem('bach-boat-sunk-session', '1'));
+  await page.goto(origin + '/settings?tab=appearance');
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  const preference = page.locator('#boat-mode-select');
+  await preference.selectOption('logo');
+  assert.equal(await boat.locator('svg').evaluate(node => getComputedStyle(node).animationName), 'none');
+  await preference.selectOption('off');
+  await boat.waitFor({state:'hidden'});
+  await page.reload();
+  await page.waitForFunction(() => window.bachBoatMode?.get() === 'off');
+  assert.equal(await boat.isVisible(), false);
+  assert.equal(await page.locator('#gui-brand-image').isVisible(), false);
+  assert.equal(await page.locator('#gui-brand-label').isVisible(), true);
+  await preference.selectOption('on');
   await boat.waitFor();
-  assert.equal(await boat.evaluate(node => node === document.activeElement), true);
+  assert.match(await boat.locator('svg').evaluate(node => getComputedStyle(node).animationName), /paperBoatBobbing/);
+  assert.equal(await page.locator('#header-boat-restore-btn').count(), 0);
 });

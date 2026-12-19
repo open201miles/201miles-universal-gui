@@ -3,7 +3,7 @@
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 export function flowNodes(steps){
   if(!steps.length)return '<span class="chain-note">Agenten oder Skills hierher ziehen oder einen Schritt hinzufügen.</span>';
-  return steps.map((node,index)=>`<div class="flow-node" data-index="${index}"><span class="node-icon">${index+1}</span><span>${escapeHtml(node.label)}</span></div>${index<steps.length-1?'<span class="flow-arrow">→</span>':''}`).join('');
+  return steps.map((node,index)=>`<div class="flow-node" data-index="${index}"><span class="node-icon">${index+1}</span><span>${escapeHtml(node.label)}</span></div>${index<steps.length-1?'<span class="flow-arrow" aria-hidden="true">→</span>':''}`).join('');
 }
 export function moveStep(steps,index,delta){
   const copy=steps.slice(); const next=index+delta;
@@ -45,7 +45,21 @@ export function startPreview(chain,catalog){
 if(typeof document!=='undefined')initialize();
 function initialize(){
   const $=id=>document.getElementById(id),state={catalog:null,edit:null,steps:[],start:null,startRequest:null,startSnapshot:null,startRejectionStatus:null,pendingStart:false,busy:false,loading:false,queryHandled:false};
-  const notify=(id,text,error=false)=>{ $(id).textContent=text;$(id).dataset.error=String(error); };
+  function notify(id,text,error=false){
+    const status=$(id);
+    if(status.textContent!==text)status.textContent=text;
+    status.dataset.error=String(error);
+  }
+  function showPlaceholder(id,text,state){
+    const box=$(id);
+    const previous=box.firstElementChild;
+    if(previous?.classList.contains('chain-placeholder')&&previous.textContent===text&&previous.dataset.state===state)return;
+    const message=document.createElement('p');
+    message.className='chain-placeholder';
+    message.dataset.state=state;
+    message.textContent=text;
+    box.replaceChildren(message);
+  }
   let disabledControls=[];
   function setBusy(value){
     state.busy=value;
@@ -55,6 +69,7 @@ function initialize(){
     }else{
       disabledControls.forEach(([control,disabled])=>{if(control.isConnected)control.disabled=disabled;});disabledControls=[];
       $('chain-input').disabled=state.pendingStart;
+      $('chain-new').disabled=!state.catalog;
     }
   }
   async function api(path,options={}){
@@ -75,12 +90,13 @@ function initialize(){
     if(state.loading)return false;state.loading=true;
     try{
       const catalog=validateCatalog(await api('/api/marblerun/catalog'));state.catalog=catalog;
+      $('chain-new').disabled=state.busy;
       const confirmed=state.pendingStart&&catalog.runs.some(run=>run.run_id===state.startRequest.request_id&&
         run.chain_id===state.start.id&&run.service_instance===state.startRequest.expected_service_instance);
       if(confirmed){state.pendingStart=false;if($('chain-start-dialog').open){$('chain-input').disabled=true;notify('chain-start-status','Der Lauf ist im Katalog bestätigt.');$('chain-start-submit').disabled=true;}}
       render();
       notify('chain-status',state.pendingStart?'Start noch nicht bestätigt. Öffne dieselbe Kette zum Prüfen derselben Startkennung.':
-        catalog.runtime_available?'Katalog und nativer Controller verbunden.':catalog.unavailable_reason||'Ausführung nicht verfügbar.',
+        catalog.runtime_available?'Katalog geladen. Die Ausführung ist verfügbar.':catalog.unavailable_reason||'Ausführung nicht verfügbar.',
         state.pendingStart||!catalog.runtime_available);
       if(!state.queryHandled&&!state.busy){
         state.queryHandled=true;const query=new URLSearchParams(location.search);
@@ -89,7 +105,14 @@ function initialize(){
         }else if(query.get('new')==='1')openEditor();
       }
       return true;
-    }catch(error){state.catalog=null;$('chains-grid').replaceChildren();$('chain-runs').replaceChildren();notify('chain-status',error.message,true);return false;}
+    }catch(error){
+      state.catalog=null;
+      $('chain-new').disabled=true;
+      showPlaceholder('chains-grid','Agentenketten konnten nicht geladen werden.','unavailable');
+      showPlaceholder('chain-runs','Der Verlauf der Kettenläufe ist nicht verfügbar.','unavailable');
+      notify('chain-status','Kettenkatalog konnte nicht geladen werden. '+error.message,true);
+      return false;
+    }
     finally{state.loading=false;}
   }
   function render(){
@@ -109,9 +132,13 @@ function initialize(){
           if(deleted.deleted!==true||deleted.chain_id!==chain.id)throw new Error('Löschung nicht bestätigt; Katalog neu prüfen.');
           await load();
         }catch(error){notify('chain-status',error.message,true);}finally{setBusy(false);}
-      }));card.append(title,note,description,actions);$('chains-grid').append(card);
+      }));
+      card.append(title,note);
+      if(chain.description)card.append(description);
+      card.append(actions);
+      $('chains-grid').append(card);
     }
-    if(!state.catalog.chains.length)$('chains-grid').textContent='Noch keine Kette gespeichert.';
+    if(!state.catalog.chains.length)showPlaceholder('chains-grid','Noch keine Agentenkette gespeichert.','empty');
     $('chain-runs').replaceChildren();
     for(const run of state.catalog.runs){
       const card=document.createElement('article');card.className='chain-card';card.dataset.runId=run.run_id;
@@ -131,7 +158,7 @@ function initialize(){
       }
       $('chain-runs').append(card);
     }
-    if(!state.catalog.runs.length)$('chain-runs').textContent='Noch kein nativer Kettenlauf gestartet.';
+    if(!state.catalog.runs.length)showPlaceholder('chain-runs','Noch keine Kettenläufe.','empty');
   }
   function openEditor(chain=null){
     if(state.busy||!state.catalog)return;
@@ -139,6 +166,7 @@ function initialize(){
     $('chain-editor-title').textContent=chain?'Kette bearbeiten · Version '+chain.version:'Neue Kette';
     $('chain-name').value=chain?.name||'';$('chain-title').value=chain?.title||'';$('chain-description').value=chain?.description||'';
     $('chain-mode').value=chain?.mode==='skills'?'skills':'agents';
+    $('chain-palette-search').value='';
     $('chain-agent').replaceChildren(option('','Agent auswählen'),...state.catalog.agents.map(a=>option(a.id,agentText(a))));$('chain-agent').value=chain?.agent_slot||'';
     notify('chain-editor-status',chain?.legacy?'Ordne jedem bestehenden Schritt einen ausführenden Agenten oder Skill zu.':'');
     renderEditor();$('chain-editor').showModal();
@@ -148,6 +176,12 @@ function initialize(){
     $('chain-palette').replaceChildren();
     const search=$('chain-palette-search').value.toLocaleLowerCase('de');
     const palette=(skillMode?state.catalog.skills:state.catalog.agents).filter(item=>(item.name+' '+item.id).toLocaleLowerCase('de').includes(search)).slice(0,24);
+    if(!palette.length){
+      const empty=document.createElement('p');
+      empty.className='chain-note';
+      empty.textContent=skillMode?'Keine passenden Skills gefunden.':'Keine passenden Agenten gefunden.';
+      $('chain-palette').append(empty);
+    }
     for(const item of palette){
       const b=button(item.name,()=>addFromPalette(item.id));b.classList.add('chain-button');b.draggable=true;
       b.addEventListener('dragstart',event=>event.dataTransfer.setData('application/bach-sequence-step',JSON.stringify({mode:$('chain-mode').value,id:item.id})));
@@ -158,8 +192,16 @@ function initialize(){
       const card=document.createElement('div');card.className='chain-step';
       const head=document.createElement('div');head.className='chain-step-heading';const title=document.createElement('strong');title.textContent='Schritt '+(index+1);
       const controls=document.createElement('div');controls.className='chain-step-controls';
-      const up=button('↑',()=>{state.steps=moveStep(state.steps,index,-1);renderEditor();});up.disabled=index===0;up.setAttribute('aria-label','Schritt nach oben verschieben');
-      const down=button('↓',()=>{state.steps=moveStep(state.steps,index,1);renderEditor();});down.disabled=index===state.steps.length-1;down.setAttribute('aria-label','Schritt nach unten verschieben');
+      title.tabIndex=-1;
+      function reorder(delta,direction){
+        state.steps=moveStep(state.steps,index,delta);
+        renderEditor();
+        const moved=$('chain-steps').children[index+delta];
+        const control=moved?.querySelector('[data-move="'+direction+'"]:not(:disabled)');
+        (control||moved?.querySelector('strong'))?.focus();
+      }
+      const up=button('↑',()=>reorder(-1,'up'));up.disabled=index===0;up.dataset.move='up';up.setAttribute('aria-label','Schritt nach oben verschieben');
+      const down=button('↓',()=>reorder(1,'down'));down.disabled=index===state.steps.length-1;down.dataset.move='down';down.setAttribute('aria-label','Schritt nach unten verschieben');
       controls.append(up,down,button('Entfernen',()=>{state.steps.splice(index,1);renderEditor();}));head.append(title,controls);card.append(head);
       function field(label,input){const l=document.createElement('label');l.textContent=label;l.append(input);card.append(l);}
       const label=document.createElement('input');label.required=true;label.maxLength=120;label.value=step.label;label.addEventListener('input',()=>{step.label=label.value;$('pipeline-canvas').innerHTML=flowNodes(state.steps);});field('Bezeichnung',label);

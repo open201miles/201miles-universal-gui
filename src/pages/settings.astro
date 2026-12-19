@@ -236,12 +236,12 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
             <select id="boat-mode-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
               <option value="on" selected>Animiert</option>
-              <option value="logo">Als Logo</option>
+              <option value="logo">Statisch</option>
               <option value="off">Aus</option>
             </select>
-            <span id="boat-mode-status" class="workspace-visually-hidden" role="status" aria-live="polite">An (animiert)</span>
+            <span id="boat-mode-status" class="workspace-visually-hidden" role="status" aria-live="polite">Animiert</span>
           </div>
-          <p class="card-desc">Bei reduzierter Bewegung im Betriebssystem bleibt die Boje neben dem Schriftzug ruhig.</p>
+          <p class="card-desc">Bei reduzierter Bewegung bleibt die Boje auch im Modus „Animiert“ ruhig.</p>
         </div>
       </div>
     </div>
@@ -1325,7 +1325,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
 
     const boatModeSelect = document.getElementById('boat-mode-select');
     const boatModeStatus = document.getElementById('boat-mode-status');
-    const boatModeLabels = { on: 'An (animiert)', off: 'Aus (ausgeblendet)', logo: 'Logo (stehend am Logo)' };
+    const boatModeLabels = { on: 'Animiert', off: 'Aus', logo: 'Statisch' };
     function syncBoatModeControls() {
       const mode = window.bachBoatMode?.get() ?? 'on'; // defined by the header
       if (boatModeSelect) boatModeSelect.value = mode;
