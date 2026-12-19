@@ -1,20 +1,20 @@
 ---
 import Icon from "./Icon.astro";
 ---
-    <section id="skill-keeper" class="card" aria-labelledby="skill-keeper-title" style="margin-top:1.75rem;padding:1.25rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
+  <section id="skill-keeper" aria-labelledby="skill-keeper-title">
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
         <div>
-          <h2 id="skill-keeper-title" style="margin:0 0 0.25rem 0;font-size:1.2rem;color:var(--text);"><Icon name="moon" size={18} /> Skill-Gärtner: Skill-Lernen & Destillation</h2>
-          <p style="color:var(--text-muted);font-size:0.875rem;margin:0;">
-            Autonome Extraktion von Verhaltensweisen, Lessons Learned und neuen Skills aus Roh-Logs nach deterministischer Rauschreduzierung.
+          <h2 id="skill-keeper-title">Skill-Gärtner</h2>
+          <p class="gardener-intro">
+            Erstelle aus einem Gespräch einen Skill-Entwurf und prüfe ihn vor der Freigabe.
           </p>
         </div>
         <span class="badge" id="hermes-status-badge" title="Für den Skill-Gärtner liegt kein bestätigter Laufzeitstatus vor.">Skill-Gärtner: Status ungeprüft</span>
       </div>
 
       <!-- Hermes Live Metrics Bar -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:0.75rem;margin-bottom:1.25rem;">
+      <div id="gardener-metrics" hidden>
         <div style="padding:0.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;">
           <div style="font-size:1.2rem;font-weight:700;color:var(--text);" id="hermes-stat-runs">-</div>
           <div style="font-size:0.72rem;color:var(--text-muted);">Destillations-Läufe</div>
@@ -33,43 +33,43 @@ import Icon from "./Icon.astro";
         </div>
         <div style="padding:0.75rem;background:var(--bg-panel);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:center;">
           <div style="font-size:1.2rem;font-weight:700;color:var(--accent-blue-text);" id="hermes-stat-lessons">-</div>
-          <div style="font-size:0.72rem;color:var(--text-muted);">memory_lessons</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">Lernerfahrungen</div>
         </div>
       </div>
 
       <!-- Destillation Workbench & Candidate Queue -->
-      <div style="display:grid;grid-template-columns:1fr;gap:1.25rem;">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;">
 
         <!-- WORKBENCH -->
         <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;">
-          <h4 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-            <Icon name="bolt" size={16} /> Interaktive Destillation (Transkript oder Dialogtext)
-          </h4>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">
-            Füge einen Rohtext, einen Transkript-Ausschnitt oder eine Session-ID ein. Der Skill-Gärtner filtert das Rauschen (~76%), extrahiert Lessons Learned und synthetisiert einen normgerechten SKILL.md-Entwurf.
+          <h3 style="margin:0 0 0.5rem 0;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
+            <Icon name="bolt" size={16} /> Skill aus Gespräch ableiten
+          </h3>
+          <p class="gardener-intro">
+            Füge einen Textausschnitt ein oder gib eine Sitzungs-ID an. Der Skill-Gärtner erstellt daraus einen Entwurf für eine SKILL.md.
           </p>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
+          <div class="gardener-fields">
             <div>
-              <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Optionale Session-ID</label>
+              <label for="hermes-input-session">Sitzungs-ID (optional)</label>
               <input type="text" id="hermes-input-session" placeholder="z. B. chat-runtime:v1:... oder leer lassen" style="width:100%;padding:0.4rem 0.6rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem;" />
             </div>
             <div>
-              <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Skill-Name Hinweis (optional)</label>
+              <label for="hermes-input-hint">Name des Skills (optional)</label>
               <input type="text" id="hermes-input-hint" placeholder="z. B. pytest-windows-ops oder leer lassen" style="width:100%;padding:0.4rem 0.6rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem;" />
             </div>
           </div>
 
           <div style="margin-bottom:0.75rem;">
-            <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">Rohtext / Chat-Transkript</label>
-            <textarea id="hermes-input-text" rows="4" placeholder="Füge hier den Dialogtext, Fehlermeldungen oder Befehlsabläufe ein..." style="width:100%;padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:monospace;font-size:0.8rem;"></textarea>
+            <label for="hermes-input-text">Gesprächstext</label>
+            <textarea id="hermes-input-text" rows="4" placeholder="Textausschnitt, Fehlermeldung oder Arbeitsschritte…" style="width:100%;padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:monospace;font-size:0.8rem;"></textarea>
           </div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;">
             <button class="btn btn-sm btn-primary" onclick="submitHermesDistill()" id="btn-hermes-distill">
               <Icon name="bolt" size={15} /> Destillation starten
             </button>
-            <span id="hermes-distill-feedback" style="font-size:0.8rem;color:var(--text-muted);"></span>
+            <span role="status" id="hermes-distill-feedback" style="font-size:0.8rem;color:var(--text-muted);"></span>
           </div>
 
           <!-- Ergebnis-Vorschau -->
@@ -86,14 +86,12 @@ import Icon from "./Icon.astro";
         <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
             <div>
-              <h4 style="margin:0;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.4rem;">
-                <Icon name="checklist" size={16} /> Skill-Kandidaten Queue (Human-in-the-Loop)
-              </h4>
-              <span style="font-size:0.75rem;color:var(--text-muted);">
-                Vom Skill-Gärtner autonom generierte Skills erfordern eine Operator-Freigabe vor der Aktivierung.
+              <h3 style="margin:0;font-size:1rem">Skill-Entwürfe prüfen</h3>
+              <span class="gardener-intro">
+                Die Aktivierung erfordert eine Freigabe.
               </span>
             </div>
-            <div style="display:flex;gap:0.35rem;">
+            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
               <button class="btn btn-sm btn-secondary" onclick="loadHermesCandidates('pending')">Offen</button>
               <button class="btn btn-sm btn-secondary" onclick="loadHermesCandidates('approved')">Freigegeben</button>
               <button class="btn btn-sm btn-secondary" onclick="loadHermesCandidates('all')">Alle</button>
@@ -108,7 +106,7 @@ import Icon from "./Icon.astro";
       </div>
     </section>
   <!-- Hermes Candidate Inspector Modal -->
-  <div id="hermes-candidate-modal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);z-index:9999;justify-content:center;align-items:center;padding:1.5rem;">
+  <dialog id="hermes-candidate-modal" aria-labelledby="hermes-modal-title" style="width:min(850px,calc(100% - 1.5rem));padding:0;border:0;background:transparent;color:var(--text);">
     <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);width:100%;max-width:850px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,0.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--bg-panel);">
         <strong id="hermes-modal-title" style="font-size:1rem;color:var(--text);">SKILL.md Entwurf</strong>
@@ -119,8 +117,23 @@ import Icon from "./Icon.astro";
         <pre id="hermes-modal-content" style="background:var(--bg-dark);color:var(--text);padding:1rem;border-radius:var(--radius-sm);font-family:monospace;font-size:0.8rem;white-space:pre-wrap;line-height:1.5;border:1px solid var(--border);margin:0;"></pre>
       </div>
     </div>
-  </div>
-
+  </dialog>
+  <style>
+    #skill-keeper {margin-top:1.5rem;overflow-wrap:anywhere}
+    #skill-keeper h2 {margin:0;font-size:1.35rem}
+    #gardener-metrics:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.65rem;margin-bottom:1.25rem}
+    @media (max-width:540px) {
+      #gardener-metrics:not([hidden]) {display:flex;flex-direction:column;gap:0;border-bottom:1px solid var(--border)}
+      #gardener-metrics > div {display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;padding:.32rem 0!important;border:0!important;border-radius:0!important;background:transparent!important}
+      #gardener-metrics > div > div {font-size:.875rem!important}
+    }
+    #skill-keeper .gardener-intro {display:block;margin:.25rem 0 .75rem;color:var(--text-muted);font-size:.875rem}
+    #skill-keeper label {display:block;font-size:.875rem;margin-bottom:.35rem}
+    #skill-keeper :is(input,textarea) {min-height:2.6rem;min-width:0;max-width:100%;font-size:.9rem}
+    #skill-keeper .btn {min-height:2.6rem}
+    .gardener-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin-bottom:.75rem}
+    #hermes-candidate-modal::backdrop {background:rgb(0 0 0 / 65%)}
+  </style>
 
 <script is:inline>
   function escapeHtml(value) {
@@ -152,42 +165,71 @@ import Icon from "./Icon.astro";
     return 'Nicht verifiziert';
   }
 
+  function isSkillGardenerActive() {
+    return document.getElementById('skill-gardener-panel')?.hidden === false;
+  }
+
+  const skillGardenerReads = new Map();
+  function beginSkillGardenerRead(kind) {
+    if (!isSkillGardenerActive()) return null;
+    skillGardenerReads.get(kind)?.abort();
+    const request = new AbortController();
+    skillGardenerReads.set(kind, request);
+    return request;
+  }
+
   async function loadHermesStats() {
+    const request = beginSkillGardenerRead('stats');
+    if (!request) return;
     const statusBadge = document.getElementById('hermes-status-badge');
+    const metrics = document.getElementById('gardener-metrics');
+    metrics.hidden = true;
     try {
-      const res = await fetch('/api/learning/hermes/stats');
+      const res = await fetch('/api/learning/hermes/stats', {signal: request.signal});
+      if (request.signal.aborted) return;
       if (!res.ok) {
         if (statusBadge) statusBadge.textContent = `Skill-Gärtner: HTTP ${res.status}`;
         return;
       }
       const data = await res.json();
+      if (request.signal.aborted) return;
       const setTxt = (id, val) => {
         const el = document.getElementById(id);
         if (el) el.textContent = val;
       };
-      const runs = data.total_runs ?? 0;
-      const pending = data.pending_candidates ?? 0;
+      const count = value => Number.isInteger(value) && value >= 0 ? value : '–';
+      const runs = count(data.total_runs);
+      const pending = count(data.pending_candidates);
+      const noise = data.average_noise_reduction_percent;
       setTxt('hermes-stat-runs', runs);
-      setTxt('hermes-stat-noise', `${data.average_noise_reduction_percent ?? 0}%`);
+      setTxt('hermes-stat-noise', Number.isFinite(noise) ? noise.toLocaleString('de-DE') + ' %' : '–');
       setTxt('hermes-stat-pending', pending);
-      setTxt('hermes-stat-approved', data.approved_candidates ?? 0);
-      setTxt('hermes-stat-lessons', data.total_lessons_learned ?? 0);
+      setTxt('hermes-stat-approved', count(data.approved_candidates));
+      setTxt('hermes-stat-lessons', count(data.total_lessons_learned));
+      metrics.hidden = runs === '–' && pending === '–';
       if (statusBadge) {
-        statusBadge.textContent = `Skill-Gärtner: ${runs} Läufe · ${pending} offen`;
-        statusBadge.title = 'Live-Statistik aus /api/learning/hermes/stats';
+        statusBadge.textContent = metrics.hidden ? 'Statistik nicht verfügbar' : `Skill-Gärtner: ${runs} ${runs === 1 ? 'Lauf' : 'Läufe'} · ${pending} offen`;
+        statusBadge.title = 'Statistik der erfassten Läufe';
       }
     } catch (_) {
-      if (statusBadge) statusBadge.textContent = 'Skill-Gärtner: nicht erreichbar';
+      if (!request.signal.aborted && statusBadge) statusBadge.textContent = 'Skill-Gärtner nicht erreichbar';
     }
   }
 
+  let skillGardenerCandidateFilter = 'pending';
   async function loadHermesCandidates(status = 'pending') {
+    const request = beginSkillGardenerRead('candidates');
+    if (!request) return;
+    skillGardenerCandidateFilter = status;
     const container = document.getElementById('hermes-candidates-container');
     if (!container) return;
     try {
-      const res = await fetch(`/api/learning/hermes/candidates?status=${encodeURIComponent(status)}&limit=50`);
+      const res = await fetch(`/api/learning/hermes/candidates?status=${encodeURIComponent(status)}&limit=50`, {signal: request.signal});
+      if (!res.ok) throw new Error('Kandidaten nicht erreichbar');
       const data = await res.json();
-      const candidates = data.candidates || [];
+      if (request.signal.aborted) return;
+      if (!Array.isArray(data.candidates)) throw new Error('Kandidatenliste fehlt');
+      const candidates = data.candidates;
       if (!candidates.length) {
         container.innerHTML = `<p class="text-muted" style="padding:1rem;">Keine Kandidaten mit Status '${escapeHtml(status)}' vorhanden.</p>`;
         return;
@@ -196,7 +238,7 @@ import Icon from "./Icon.astro";
         <div style="display:flex;flex-direction:column;gap:0.75rem;">
           ${candidates.map(c => `
             <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.85rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
-              <div style="flex:1;min-width:240px;">
+              <div style="flex:1;min-width:min(100%,240px);">
                 <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
                   <strong style="color:var(--text);font-size:0.9rem;">${escapeHtml(c.name)}</strong>
                   <span class="badge ${c.status === 'approved' ? 'badge-success' : (c.status === 'rejected' ? 'badge-danger' : 'badge-warning')}">${escapeHtml(c.status)}</span>
@@ -221,11 +263,12 @@ import Icon from "./Icon.astro";
         </div>
       `;
     } catch (_) {
-      container.textContent = 'Skill-Kandidaten konnten nicht geladen werden.';
+      if (!request.signal.aborted) container.textContent = 'Skill-Kandidaten konnten nicht geladen werden.';
     }
   }
 
   async function submitHermesDistill() {
+    if (!isSkillGardenerActive()) return;
     const rawText = document.getElementById('hermes-input-text')?.value.trim();
     const sessionId = document.getElementById('hermes-input-session')?.value.trim();
     const hint = document.getElementById('hermes-input-hint')?.value.trim();
@@ -234,6 +277,7 @@ import Icon from "./Icon.astro";
     const noiseBadge = document.getElementById('hermes-result-noise-badge');
     const details = document.getElementById('hermes-result-details');
     const btn = document.getElementById('btn-hermes-distill');
+    if (btn?.disabled) return;
 
     if (!rawText && !sessionId) {
       if (feedback) feedback.textContent = 'Bitte Text oder Session-ID angeben.';
@@ -276,6 +320,7 @@ import Icon from "./Icon.astro";
   }
 
   async function approveCandidate(candidateId) {
+    if (!isSkillGardenerActive()) return;
     if (!confirm(`Kandidat #${candidateId} wirklich freigeben und in skill_versions aufnehmen?`)) return;
     try {
       const res = await fetch(`/api/learning/hermes/candidates/${candidateId}/approve`, {
@@ -287,14 +332,15 @@ import Icon from "./Icon.astro";
         loadHermesStats();
         loadHermesCandidates('pending');
       } else {
-        alert('Freigabe fehlgeschlagen');
+        if (isSkillGardenerActive()) alert('Freigabe fehlgeschlagen');
       }
     } catch (_) {
-      alert('Netzwerkfehler');
+      if (isSkillGardenerActive()) alert('Netzwerkfehler');
     }
   }
 
   async function rejectCandidate(candidateId) {
+    if (!isSkillGardenerActive()) return;
     const reason = prompt('Begründung für die Ablehnung (optional):', '');
     if (reason === null) return;
     try {
@@ -311,10 +357,14 @@ import Icon from "./Icon.astro";
   }
 
   async function viewCandidateModal(candidateId) {
+    const request = beginSkillGardenerRead('candidate');
+    if (!request) return;
     try {
-      const res = await fetch(`/api/learning/hermes/candidates/${candidateId}`);
+      const res = await fetch(`/api/learning/hermes/candidates/${candidateId}`, {signal: request.signal});
+      if (request.signal.aborted) return;
       if (!res.ok) return alert('Kandidat nicht gefunden');
       const cand = await res.json();
+      if (request.signal.aborted) return;
       const modal = document.getElementById('hermes-candidate-modal');
       const title = document.getElementById('hermes-modal-title');
       const content = document.getElementById('hermes-modal-content');
@@ -323,20 +373,26 @@ import Icon from "./Icon.astro";
         title.textContent = `SKILL.md: ${cand.name} (v${cand.version})`;
         if (confidence) confidence.textContent = `Konfidenz: ${confidenceLabel(cand.confidence, cand.confidence_status)}`;
         content.textContent = cand.content || '';
-        modal.style.display = 'flex';
+        if (!modal.open) modal.showModal();
       }
     } catch (_) {
-      alert('Kandidat konnte nicht geladen werden');
+      if (!request.signal.aborted) alert('Kandidat konnte nicht geladen werden');
     }
   }
 
   function closeCandidateModal() {
     const modal = document.getElementById('hermes-candidate-modal');
-    if (modal) modal.style.display = 'none';
+    if (modal?.open) modal.close();
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    loadHermesStats();
-    loadHermesCandidates('pending');
+  document.addEventListener('skills:tabchange', event => {
+    if (event.detail === 'skill-gardener') {
+      loadHermesStats();
+      loadHermesCandidates(skillGardenerCandidateFilter);
+      return;
+    }
+    for (const request of skillGardenerReads.values()) request.abort();
+    skillGardenerReads.clear();
+    closeCandidateModal();
   });
 </script>

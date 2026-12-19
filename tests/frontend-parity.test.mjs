@@ -36,9 +36,33 @@ test('every recorded imported file matches its final working source hash',()=>{
   assert.equal(provenance.reviewed_source_commit,'8884fcd2277f5db89e1a267a81042b33358278b8');
   for(const [path,digest] of Object.entries(provenance.files_sha256))
     assert.equal(createHash('sha256').update(readFileSync(new URL(path,root))).digest('hex'),digest,path);
-  const imported=provenance.source_imports.at(-1);
-  for(const [path,record] of Object.entries(imported.files))
-    assert.equal(createHash('sha256').update(readFileSync(new URL(path,root))).digest('hex'),record.imported_sha256,path);
+  // The BACH snapshot is immutable. Check its original hashes and the exact
+  // chain of subsequent edits, as well as today's hashes above.
+  const imported = provenance.source_imports.find(group =>
+    group.source_repository === 'ellmos-ai/bach' &&
+    group.source_commit === '64aee7be6dc01bda1b56eb5a86dbd71ac21c5ab2');
+  const snapshot = {
+    'src/pages/agenten/marblerun.astro': 'e05341bc22a50a90851d20dcbccda3cbd3580ef55cb8c5d4dc76f9723093fd71',
+    'src/scripts/marblerun-studio.mjs': '93d399ed17c1ad2360568b4f11b85e72440317d76d033807be919afaa4729c51',
+    'tests/marblerun-studio.test.mjs': 'f21ec6d0b86120108e29f76c0b5f3417d7198719bf2ed480ef9b1fe30513e0f3',
+  };
+  assert.ok(imported);
+  assert.deepEqual(Object.keys(imported.files).sort(), Object.keys(snapshot).sort());
+  for (const [path, original] of Object.entries(snapshot)) {
+    assert.equal(imported.files[path].imported_sha256, original, path);
+    let digest = original;
+    const edits = provenance.followup_changes.flatMap(change =>
+      Array.isArray(change.files) ? change.files.filter(file => file.path === path) : []);
+    const start = edits.findIndex(file => file.previous_sha256 === original);
+    if (start >= 0) {
+      for (const file of edits.slice(start)) {
+        assert.equal(file.previous_sha256, digest, path);
+        digest = file.sha256;
+      }
+    }
+    assert.equal(provenance.files_sha256[path], digest, path);
+    assert.equal(createHash('sha256').update(readFileSync(new URL(path, root))).digest('hex'), digest, path);
+  }
 });
 
 test('verified core errors and unknown states never become ready',()=>{

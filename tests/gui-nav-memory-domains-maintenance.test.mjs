@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { renderRoleSocketPreview } from '../src/lib/role-socket-preview.mjs';
+import { workspaceLinks, workspacePreset } from '../src/lib/workspace-navigation.mjs';
 import { refreshMaintenanceStatus } from '../src/scripts/maintenance-page.mjs';
 
 const nav = JSON.parse(readFileSync(new URL('../src/config/nav_config.json', import.meta.url), 'utf8'));
@@ -19,13 +20,14 @@ test('domain-studio imports createDomainIconElement from domain-pins', () => {
   assert.match(domainStudio, /createDomainIconElement\(domain\.id/);
 });
 
-test('sidebar Bibliothek has no duplicate /skills link and every nav id has a line icon', () => {
-  const library = nav.presets.standard.sections
-    .find((s) => s.id === 'arbeit')
-    .items.find((i) => i.id === 'library');
-  const hrefs = library.children.map((c) => c.href);
-  assert.equal(new Set(hrefs).size, hrefs.length, `duplicate hrefs in Bibliothek: ${hrefs.join(', ')}`);
-  assert.equal(library.children.find((c) => c.id === 'find-tools')?.href, '/tools');
+test('Agenten groups Skills and Software without duplicate /skills links or missing icons', () => {
+  for (const id of Object.keys(nav.presets)) {
+    const links = workspaceLinks(workspacePreset(nav, id));
+    const hrefs = links.map((link) => link.href);
+    assert.equal(new Set(hrefs).size, hrefs.length, id);
+    assert.equal(links.find((item) => item.href === '/skills').context, 'Agenten');
+    assert.equal(links.find((item) => item.href === '/tools').context, 'Agenten / Skills & Software');
+  }
   assert.doesNotMatch(toolsPage, /href="\/anonymizer"/);
 
   // Sidebar icons come from nav_config.json (Tabler names, checked against icons.mjs in icon-system.test.mjs).

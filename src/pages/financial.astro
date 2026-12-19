@@ -1,6 +1,7 @@
 ---
 // Finanzen — vollständiges Finanzmodul im gemeinsamen Astro-Design (/api/financial/*)
 import BachLayout from '../layouts/BachLayout.astro';
+import BackButton from '../components/BackButton.astro';
 ---
 <BachLayout title="Finanzen & Verträge" currentPath="/financial">
   <section class="fin-page" aria-labelledby="fin-title">
@@ -13,7 +14,7 @@ import BachLayout from '../layouts/BachLayout.astro';
       <div class="fin-actions">
         <button type="button" id="fin-refresh" class="btn btn-secondary">Aktualisieren</button>
         <a href="/steuer" class="btn btn-secondary">Steuer-Übersicht</a>
-        <a href="/life?tab=finanzen" class="btn btn-primary">← Life-Zentrale</a>
+        <BackButton fallback="/life?tab=finanzen" fallbackLabel="Life-Zentrale öffnen" />
       </div>
     </header>
 

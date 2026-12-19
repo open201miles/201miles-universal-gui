@@ -1,6 +1,5 @@
 ---
-// AreaNav.astro - the one area navigation of the GUI (B-08, B-10, B-11, B-12).
-// Every page of an area renders this component through BachLayout; entries come from nav_config.json "area_navs".
+// When scripting is unavailable the narrow drawer cannot open. Keep its area destinations reachable.
 import { areaNavModel } from "../lib/area-nav.mjs";
 import Icon from "./Icon.astro";
 
@@ -28,28 +27,6 @@ const model = areaNavModel(area, currentPath, currentSearch);
     ))}
   </ul>
 </nav>
-
-<script>
-  // The static page cannot see the query string; the browser refines the server's path-based marking.
-  import { areaNavModel } from "../lib/area-nav.mjs";
-
-  function refreshAreaNav() {
-    document.querySelectorAll<HTMLElement>("[data-area-nav]").forEach((nav) => {
-      const links = [...nav.querySelectorAll<HTMLAnchorElement>("a[data-area-entry]")];
-      const entries = links.map((link) => ({ id: link.dataset.areaEntry, href: link.getAttribute("href"), default: link.dataset.areaDefault === "true" }));
-      const model = areaNavModel({ id: nav.dataset.areaNav, label: "", entries }, location.pathname, location.search);
-      for (const link of links) {
-        const current = model.entries.find((entry: any) => entry.id === link.dataset.areaEntry)?.current === true;
-        link.classList.toggle("btn-primary", current);
-        if (current) link.setAttribute("aria-current", "page");
-        else link.removeAttribute("aria-current");
-      }
-    });
-  }
-  refreshAreaNav();
-  window.addEventListener("popstate", refreshAreaNav);
-  window.addEventListener("bach:tab-change", refreshAreaNav);
-</script>
 
 <style>
   .area-nav { margin: 0 0 1rem; }

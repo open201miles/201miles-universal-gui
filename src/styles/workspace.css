@@ -38,12 +38,6 @@ html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"]) [da
   display: none;
 }
 
-/* The native pages already have their own tabs. The area bar and 'from'
-   links in the shared shell lead to services outside this host. */
-html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"]) #main-content :is(.area-nav, .origin-crumb) {
-  display: none;
-}
-
 #main-header #lang-switcher {
   flex: none;
   width: auto;
@@ -62,55 +56,8 @@ html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"]) #ma
   outline-offset: 2px;
 }
 
-@media (min-width: 861px) {
-  /* The desktop shell already carries the animated buoy in its top bar. */
-  html[data-workspace-host="mile201"] #gui-brand-image[src="/favicon.png"] { display: none; }
-}
-
-#main-header .backend-origin-badge {
-  line-height: 1.35;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#main-header #header-ram-claim-label {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-@media (min-width: 861px) {
-  /* Keep the buoy between the status indicators and the actions, even with
-     longer model names, a visible talk button or a disabled animation. */
-  #main-header .header-left { flex: 0 1 auto; }
-  #main-header .header-ocean-waterline {
-    position: relative;
-    flex: 1 1 4rem;
-    align-self: flex-end;
-    min-width: 4rem;
-    max-width: 44vw;
-    left: auto;
-    right: auto;
-    bottom: calc(-.6rem - 1px);
-    margin-inline: auto;
-  }
-  #main-header .header-ocean-waterline[data-boat-mode="logo"] {
-    flex-grow: 0;
-    margin-inline-start: 0;
-  }
-  #main-header .header-paper-boat-track { left: calc(50% - 26px); }
-  #main-header [data-boat-mode="logo"] .header-paper-boat-track { left: 6px; }
-  #main-header .backend-origin-badge { min-width: 6.25rem; }
-  #main-header #header-ram-claim-btn { min-width: 6rem; }
-}
-@media (min-width: 861px) and (max-width: 1030px) {
-  #main-header, #main-header .header-left, #main-header .header-right { gap: .55rem; }
-  #main-header .backend-origin-badge { padding-inline: .5rem; font-size: .68rem; }
-}
 @media (max-width: 860px) {
   #main-header .header-right { gap: .45rem; flex-wrap: wrap; }
-  #main-header .backend-origin-badge { max-width: min(60vw, 100%); }
-  #main-header #header-ram-claim-btn { max-width: 100%; }
-  #main-header .header-left { flex-wrap: wrap; }
 }
 
 @media (max-width: 420px) {
@@ -123,7 +70,6 @@ html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"]) #ma
 @media (max-width: 388px) {
   #main-header { padding-inline: .5rem; }
   #main-header .header-left { gap: .35rem; }
-  #main-header .backend-origin-badge { padding-inline: .4rem; max-width: 9.5rem; }
   #main-header .header-right { gap: 3px; }
   #main-header .quick-nav-actions { gap: 2px; }
   #main-header .quick-nav-actions .quick-action-btn { width: 30px; }

@@ -1,6 +1,7 @@
 // PB-6 (#3990): /routinen in a real browser (Playwright) with injected backend answers: all sources, honest failure, layout, themes.
 // Builds the site into a temp folder and serves it. Without an installed Chromium the test is skipped (CI installs none).
 // PB6_SHOTS=<dir> additionally writes before/after screenshots (1440 and 390 wide, light and dark).
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -61,6 +62,7 @@ test.after(async () => {
 
 async function open({fault = {}, theme = 'dark', width = 1440} = {}) {
   const context = await browser.newContext({viewport: {width, height: 900}});
+  await silenceBrowser(context);
   await context.addInitScript(value => localStorage.setItem('bach-theme', value), theme);
   const requests = [];
   const answer = routinesBackend(fault, requests);

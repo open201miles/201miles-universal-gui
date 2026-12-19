@@ -32,6 +32,7 @@ test('refresh failures clear stale applications and show the actual failure', as
   const nodes = {'board-status':{textContent:''},'board-refresh':{disabled:false}};
   const context = vm.createContext({
     kind:'software', INVENTORIES, catalogMatches, describeSourceError,
+    inSkillsPanel: () => true, inventoryRequest: null, AbortController,
     byId: id => nodes[id] || null,
     renderItems: () => {},
     focusRequestedComponent: () => {},

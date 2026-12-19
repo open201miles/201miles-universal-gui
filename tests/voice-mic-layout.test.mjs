@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // PB-3 B-03 (#3987): Mikrofonknopf steht in derselben Zeile wie sein Feld (<= 44 px), auch in Spalten-<label>.
 // Echter DOM-Test gegen `astro dev` mit dem lokalen Edge/Chromium. Ohne Browser wird der Test übersprungen.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dev} from 'astro';
@@ -22,6 +23,7 @@ test('Mikrofonknopf teilt die Zeile mit dem Feld (1440 und 390 px)', {skip: !exe
     browser = await chromium.launch({executablePath, headless: true});
     for (const width of [1440, 390]) {
       const page = await browser.newPage({viewport: {width, height: 900}});
+      await silenceBrowser(page.context());
       for (const [path, selector] of cases) {
         await page.goto(base + path, {waitUntil: 'load'});
         await page.waitForSelector(`${selector}[data-ellmos-voice-enhanced="1"]`, {timeout: 20000});

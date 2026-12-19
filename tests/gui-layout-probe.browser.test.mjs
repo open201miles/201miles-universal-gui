@@ -1,6 +1,7 @@
 // Agenda A12 / T-20261205-491049329: the action buttons of the agent tiles ("Starten", "Modellbindung ändern", "Chat öffnen",
 // "Funkgerät öffnen") overlapped each other. The walkthrough had reported 0 overflow errors, because nothing measured overlap
 // inside a button row. This file pins the probe (scripts/gui-layout-probe.mjs) and the fix. Skipped without a Playwright browser.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -53,6 +54,7 @@ const ROW_HTML = ['Starten', 'Modellbindung ändern', 'Chat öffnen', 'Zuweisen'
 
 async function probeHtml(css, html) {
   const context = await browser.newContext({viewport: {width: 800, height: 400}});
+  await silenceBrowser(context);
   const page = await context.newPage();
   try {
     await page.setContent(`<style>body{font:16px sans-serif}${css}</style><div class="row">${html}</div>`);
@@ -103,6 +105,7 @@ for (const variant of VARIANTS) {
   test(`running: agent tile actions neither overlap nor cut off a label (${variant.name})`, async t => {
     if (!browser) return t.skip('kein Playwright-Browser installiert');
     const context = await browser.newContext({viewport: {width: variant.width, height: 900}});
+    await silenceBrowser(context);
     await context.addInitScript(theme => { localStorage.setItem('bach-theme', theme); }, variant.theme);
     await context.route('**/api/**', backend([], {}));
     const page = await context.newPage();
@@ -125,6 +128,7 @@ for (const variant of VARIANTS) {
 // that scrolls under the sticky header, links that wrap over several lines, and the header's decorative waterline.
 async function probePage(body, {viewport = {width: 390, height: 600}, scroll = 0} = {}) {
   const context = await browser.newContext({viewport});
+  await silenceBrowser(context);
   const page = await context.newPage();
   try {
     await page.setContent(`<style>body{margin:0;font:16px sans-serif}${body.css || ''}</style>${body.html}`);
@@ -170,6 +174,7 @@ test('probe: decoration marked data-layout-probe="ignore" is skipped, the same o
 test('running (390 px): the team and relay cards stay inside their section', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
   const context = await browser.newContext({viewport: {width: 390, height: 900}});
+  await silenceBrowser(context);
   await context.route('**/api/**', backend([], {}));
   const page = await context.newPage();
   try {
@@ -201,6 +206,7 @@ test('probe at scroll 0: a floating button over a page button, a header covering
 test('probe: content scrolled inside a scroll container under that container\'s sticky bar is not an overlap, unscrolled it is', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
   const context = await browser.newContext({viewport: {width: 390, height: 600}});
+  await silenceBrowser(context);
   const page = await context.newPage();
   try {
     await page.setContent('<style>body{margin:0;font:16px sans-serif}.box{height:200px;overflow:auto}.bar{position:sticky;top:0;height:50px;background:#ddd}.pad{height:600px}</style>'

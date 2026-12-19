@@ -13,6 +13,30 @@
   color: var(--text);
 }
 
+/* Group colour belongs to the tile. The chosen agent accent stays on the
+   inline edge, and the status label and dot keep their own meaning. */
+[data-living-group-section="living"] { --group-hue: var(--success); }
+[data-living-group-section="paused"] { --group-hue: var(--warning); }
+[data-living-group-section="disabled"] { --group-hue: var(--text-muted); }
+[data-agent-overview-lane="running"] { --group-hue: var(--accent-blue); }
+
+:is([data-living-group-section], [data-agent-overview-lane="running"]) .agent-tile {
+  background-color: color-mix(in srgb, var(--group-hue) 10%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--group-hue) 33%, var(--border));
+  --text-muted: color-mix(in srgb, var(--text) 80%, var(--bg-card));
+}
+
+.agent-tile .worker-wait .wait-headline {
+  color: color-mix(in srgb, var(--warning-text) 80%, var(--text));
+}
+
+@media (forced-colors: active) {
+  :is([data-living-group-section], [data-agent-overview-lane="running"]) .agent-tile {
+    border-color: CanvasText;
+    background-color: Canvas;
+  }
+}
+
 .agent-tile-head {
   display: flex;
   align-items: center;

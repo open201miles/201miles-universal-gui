@@ -3,6 +3,7 @@
 // at every voice entry in the four viewport/theme variants: no OS emoji, variant-B geometry, the recording state keeps the symbol,
 // keyboard activation works without a real recording, and the controls do not overlap anything (scripts/gui-layout-probe.mjs).
 // Skipped without a Playwright browser.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -64,6 +65,7 @@ for (const variant of VARIANTS) {
     test(`${entry.route} ${entry.selector}: approved symbol, no emoji, recording state, keyboard (${variant.name})`, async t => {
       if (!browser) return t.skip('kein Playwright-Browser installiert');
       const context = await browser.newContext({viewport: {width: variant.width, height: 900}});
+      await silenceBrowser(context);
       await context.addInitScript(theme => {
         localStorage.setItem('bach-theme', theme);
         // no real recording, no permission prompt: the microphone request is refused immediately
@@ -113,6 +115,7 @@ for (const variant of VARIANTS) {
   test(`dictation buttons injected into text fields use the approved symbol (${variant.name})`, async t => {
     if (!browser) return t.skip('kein Playwright-Browser installiert');
     const context = await browser.newContext({viewport: {width: variant.width, height: 900}});
+    await silenceBrowser(context);
     await context.addInitScript(theme => { localStorage.setItem('bach-theme', theme); }, variant.theme);
     await context.route('**/api/**', backend([], {}));
     const page = await context.newPage();

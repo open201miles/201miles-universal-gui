@@ -18,7 +18,9 @@ node --test tests/*.test.mjs
 npm run build
 ```
 
-The frontend contains 39 HTML pages. Its tests exercise frontend rendering, source-version conflicts, receipt correlation, safe device authentication and source provenance using synthetic local fixtures. They do not claim browser, device or provider acceptance. Every configured navigation path is checked at build time for a shared Astro page or a visible Task-2468 fallback.
+The frontend contains 52 HTML pages. Its tests exercise frontend rendering, source-version conflicts, receipt correlation, safe device authentication and source provenance using synthetic local fixtures. They do not claim browser, device or provider acceptance. Every configured navigation path is checked at build time for a shared Astro page or a visible Task-2468 fallback.
+
+The [workspace guide](docs/WORKSPACE.md) covers the sidebar, browser history and header status controls. On shared hosts, open the skill library at `/skills` and the skill gardener at `/skills#skill-gardener`.
 
 ## GUI walkthrough
 

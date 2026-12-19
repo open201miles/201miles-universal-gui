@@ -128,9 +128,7 @@ import Icon from "./Icon.astro";
 
 <script>
   import { mountWorkerPolicySettings } from "../lib/worker-policy-settings.mjs";
-  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+  import { whenSettingsOpen } from "../lib/settings-connections.mjs";
 
-  void getWorkspaceHost().then((host) => {
-    if (!['mile201', 'signed-out'].includes(host)) mountWorkerPolicySettings();
-  });
+  whenSettingsOpen('worker-policy', () => mountWorkerPolicySettings());
 </script>

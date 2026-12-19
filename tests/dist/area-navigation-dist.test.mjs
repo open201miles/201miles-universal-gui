@@ -38,11 +38,13 @@ function areaNavOf(html) {
   return {area: match[1], entries};
 }
 
-test('every page of an area renders the same area navigation, all others render none', () => {
+test('the closed drawer has area links only without scripts, except on the settings page', () => {
   for (const entry of pages) {
     const expected = areaForPath(areas, entry.route);
+    const enhanced = entry.html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g, '');
+    assert.equal(areaNavOf(enhanced), null, entry.route);
     const found = areaNavOf(entry.html);
-    if (!expected) { assert.equal(found, null, `${entry.route} must not render an area navigation`); continue; }
+    if (!expected || entry.route === '/settings') { assert.equal(found, null, `${entry.route} must not render an area navigation`); continue; }
     assert.ok(found, `${entry.route} renders the ${expected.id} navigation`);
     assert.equal(found.area, expected.id, entry.route);
     assert.deepEqual(found.entries.map((link) => [link.id, link.href]), expected.entries.map((link) => [link.id, link.href]), entry.route);
@@ -50,7 +52,7 @@ test('every page of an area renders the same area navigation, all others render 
   assert.ok(pages.filter((entry) => areaForPath(areas, entry.route)).length >= 14);
 });
 
-test('the entry of the current page is marked by path (query refinement happens in the browser)', () => {
+test('the fallback marks the current page by path', () => {
   const marked = (route) => areaNavOf(page(route).html).entries.filter((link) => link.current).map((link) => link.id);
   assert.deepEqual(marked('/agenten/blueprints'), ['templates']);
   assert.deepEqual(marked('/agenten/marblerun'), ['chains']);
@@ -59,7 +61,12 @@ test('the entry of the current page is marked by path (query refinement happens 
   assert.deepEqual(marked('/daemon'), ['services']);
   assert.deepEqual(marked('/maintenance'), ['maintenance']);
   assert.deepEqual(marked('/governance/usecases'), ['quality']);
-  assert.deepEqual(marked('/settings'), ['connections']);
+  const settings = page('/settings').html;
+  assert.equal(areaNavOf(settings), null);
+  const tabs = [...settings.matchAll(/<button\b[^>]*role="tab"[^>]*>/g)].map(entry => entry[0]);
+  assert.equal(tabs.length, 7);
+  assert.equal(tabs.filter(tag => tag.includes('aria-selected="true"')).length, 1);
+  assert.ok(tabs.some(tag => tag.includes('id="settings-tab-connections"') && tag.includes('aria-selected="true"')));
   for (const [route, id] of [['/governance', 'overview'], ['/governance/regeln', 'rules-decisions'], ['/governance/sperren', 'locks'],
     ['/governance/hooks', 'hooks-guards'], ['/governance/rechte', 'authority'], ['/governance/funk', 'agentenfunk'], ['/governance/logs', 'audit']])
     assert.deepEqual(marked(route), [id], route);
@@ -69,7 +76,13 @@ test('no area entry leads to a page with another area navigation (B-11)', () => 
   for (const area of areas) for (const entry of area.entries) {
     const target = page(new URL(entry.href, 'https://gui.invalid').pathname);
     assert.ok(target, `${entry.href} is built`);
-    assert.equal(areaNavOf(target.html)?.area, area.id, `${area.id} -> ${entry.href}`);
+    if (target.route === '/settings') {
+      const key = new URL(entry.href, 'https://gui.invalid').searchParams.get('tab');
+      assert.ok(key && target.html.includes('id="settings-tab-' + key + '"'), entry.href);
+      assert.ok(target.html.includes('aria-controls="pane-' + key + '"'), entry.href);
+      assert.ok(target.html.includes('id="pane-' + key + '"'), entry.href);
+      assert.equal(areaNavOf(target.html), null);
+    } else assert.equal(areaNavOf(target.html)?.area, area.id, `${area.id} -> ${entry.href}`);
   }
 });
 

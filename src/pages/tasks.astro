@@ -84,7 +84,7 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
     <p class="task-date-hint" id="tasks-date-hint">Erstellzeitraum einschließlich Anfangs- und Endtag.</p>
     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
       <span style="color:var(--text-muted);font-size:0.85rem;" id="tasks-count-badge">Lade...</span>
-      <button class="btn" id="tasks-prev-page" type="button" disabled>← Zurück</button>
+      <button class="btn" id="tasks-prev-page" type="button" disabled>Vorherige Seite</button>
       <span id="tasks-page-label" aria-live="polite">Seite 1</span>
       <button class="btn" id="tasks-next-page" type="button" disabled>Weitere →</button>
     </div>
@@ -336,6 +336,7 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
     import {createAssignmentController, taskResponseError, assignmentCatalogue, isGateReopenBlocked} from '../lib/task-assignment.mjs';
     import {readTaskFilters, taskFilterQuery, writeTaskFilters, readTaskPage, taskCountLabel} from '../lib/task-filters.mjs';
     import {taskCreatedDate} from '../lib/task-created-date.mjs';
+    import {observeBrowserBack} from '../lib/history-navigation.mjs';
     import {correctionAttemptMatchesView, createCorrectionAttempt, generateCorrectionRequestId,
       buildResultAcceptanceRequest, canConfirmTaskResult, resultAcceptanceConfirmed, taskResultAccepted,
       taskResultCompletionMessage,
@@ -1074,7 +1075,6 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
         prepareLink.href = `/agenten/running?prepare=task&task=${encodeURIComponent(String(id))}&worker=${encodeURIComponent(safeRunningWorkerId)}`;
         prepareLink.textContent = `Task #${id} für Worker ${safeRunningWorkerId} vorbereiten`;
       }
-      if (runningTaskReadOnly) document.getElementById('task-detail-close').textContent = 'Zurück zu Running';
       const mayReleaseCorrectionGate = releaseCorrectionGate && correctionGateTaskId === id && !correctionPostInFlight;
       const revision = ++taskDetailRevision;
       resetGitHubReviewContext(id);
@@ -1198,8 +1198,16 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
       document.getElementById('task-detail-view').hidden = false;
       detailError('');
     });
-    document.getElementById('task-detail-close').addEventListener('click', () => {
-      if (runningTaskReadOnly) { location.assign('/agenten/running'); return; }
+    const detailClose = document.getElementById('task-detail-close');
+    const runningBack = runningTaskReadOnly ? observeBrowserBack(available => {
+      detailClose.textContent = available ? 'Zurück' : 'Agentenübersicht öffnen';
+    }) : null;
+    detailClose.addEventListener('click', () => {
+      if (runningBack) {
+        if (runningBack()) history.back();
+        else location.assign('/agenten/running');
+        return;
+      }
       ++taskDetailRevision; selectedResult = null;
       resetTaskResultHistory();
       selectedTask = null; document.getElementById('task-detail').hidden = true;

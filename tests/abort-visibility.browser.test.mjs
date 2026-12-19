@@ -1,6 +1,7 @@
 // PB-4 (#3988): aborts are visible. Real browser (Playwright), real pages, injected backend answers.
 // Builds the site into a temp folder, serves it, and answers /api/* from the fixture below, so no backend is needed.
 // Without an installed browser the test is skipped (CI installs none); locally `npx playwright-core install chromium` once.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -61,6 +62,7 @@ test.after(async () => {
 
 async function open(path, {theme = 'dark', width = 1440} = {}) {
   const context = await browser.newContext({viewport: {width, height: 900}});
+  await silenceBrowser(context);
   await context.addInitScript(value => localStorage.setItem('bach-theme', value), theme);
   const requests = [];
   await context.route('**/api/**', backend(requests));

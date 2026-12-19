@@ -52,7 +52,5 @@ import Icon from "./Icon.astro";
       detail('system-salt-status', 'Status unbekannt');
     }
   }
-  document.addEventListener('bach:workspace-host-ready', (event) => {
-    if (!['mile201', 'signed-out'].includes(event.detail)) refreshSystemCluster();
-  }, {once: true});
+  document.getElementById('pane-core').addEventListener('bach:settings-open', refreshSystemCluster, {once: true});
 </script>

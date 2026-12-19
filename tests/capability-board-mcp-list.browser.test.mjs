@@ -1,3 +1,4 @@
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -58,6 +59,7 @@ test.after(async () => {
 
 async function openMcp(path = '/skills/mcp') {
   const context = await browser.newContext();
+  await silenceBrowser(context);
   await context.route('**/api/**', route => {
     const pathname = new URL(route.request().url()).pathname;
     const data = pathname === '/api/capabilities/mcp/connections'

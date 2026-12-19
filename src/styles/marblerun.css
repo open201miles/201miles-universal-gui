@@ -1,0 +1,388 @@
+.chain-studio {
+  display: grid;
+  gap: 1rem;
+}
+
+.chain-toolchains,
+.chain-dialog-header,
+.chain-step-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.chain-toolchains,
+.chain-message {
+  min-inline-size: 0;
+  padding: clamp(.85rem, 2vw, 1.2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.chain-toolchains > div {
+  flex: 1 1 17rem;
+  min-inline-size: 0;
+}
+
+.chain-studio [hidden] { display: none !important; }
+
+.chain-studio :is(h1, h2, h3, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.chain-studio-header h1 {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.chain-toolchains p,
+.chain-note,
+.chain-message {
+  color: var(--text-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.chain-toolchains p {
+  margin-block-start: .4rem;
+}
+
+.chain-studio a:not(.btn) {
+  color: var(--accent-blue-text);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.chain-studio :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--accent-blue-text);
+  outline-offset: 2px;
+}
+
+.chain-actions,
+.chain-palette,
+.chain-step-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  min-inline-size: 0;
+}
+
+.chain-studio .btn {
+  min-block-size: 2.25rem;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chain-studio .btn svg {
+  flex-shrink: 0;
+}
+
+.chain-message[data-error="true"],
+.chain-dialog-footer [data-error="true"] {
+  color: var(--error-text);
+}
+
+.chain-message[data-error="true"] {
+  border-inline-start: 3px solid var(--error);
+}
+
+.chain-section {
+  display: grid;
+  gap: .6rem;
+  min-inline-size: 0;
+}
+
+.chain-studio h2 {
+  font-size: 1.18rem;
+  line-height: 1.35;
+}
+
+.chain-toolchains h2 {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.chain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.875rem), 1fr));
+  gap: .75rem;
+  min-inline-size: 0;
+}
+
+.chain-placeholder {
+  grid-column: 1 / -1;
+  padding: 1rem;
+  border: 1px dashed var(--border-hover);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: .875rem;
+}
+
+.chain-placeholder[data-state="unavailable"] {
+  border-style: solid;
+}
+
+.chain-card,
+.chain-step {
+  display: grid;
+  gap: .6rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+}
+
+.chain-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.chain-card h3,
+.chain-dialog h3 {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.chain-card .chain-actions {
+  margin-block-start: auto;
+}
+
+.chain-card .chain-note,
+.chain-card pre,
+.flow-node {
+  overflow-wrap: anywhere;
+}
+
+.chain-card pre {
+  padding: .65rem;
+  white-space: pre-wrap;
+  font-size: .82rem;
+}
+
+.chain-card summary {
+  cursor: pointer;
+}
+
+.chain-dialog {
+  box-sizing: border-box;
+  width: min(52rem, calc(100% - 1rem));
+  max-width: none;
+  max-height: calc(100dvh - 1rem);
+  overflow: hidden;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  color: var(--text);
+  box-shadow: 0 1.5rem 5rem #0008;
+}
+
+.chain-dialog::backdrop {
+  background: #020617b8;
+}
+
+.chain-dialog form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 1rem - 2px);
+}
+
+.chain-dialog-header,
+.chain-dialog-footer,
+.chain-dialog-body {
+  padding: clamp(.75rem, 2vw, 1.2rem);
+}
+
+.chain-dialog-header {
+  flex: none;
+  align-items: center;
+  border-block-end: 1px solid var(--border);
+}
+
+.chain-dialog-header h2 {
+  flex: 1 1 12rem;
+}
+
+.chain-dialog-body {
+  display: grid;
+  gap: 1rem;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chain-dialog-footer {
+  flex: none;
+  display: grid;
+  gap: .45rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.chain-dialog-footer .chain-actions {
+  justify-content: flex-end;
+}
+
+.chain-dialog-footer p:empty {
+  margin: 0;
+}
+
+.chain-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+}
+
+.chain-dialog label {
+  display: grid;
+  gap: .35rem;
+  min-inline-size: 0;
+  color: var(--text-muted);
+  font-size: .82rem;
+}
+
+.chain-dialog :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-inline-size: 0;
+  padding: .65rem;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 85%, var(--bg-dark));
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-dark);
+  color: var(--text);
+  font: inherit;
+}
+
+.chain-dialog select {
+  appearance: none;
+  padding-inline-end: 1.875rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-size: .3125rem .3125rem;
+  background-position: right 1rem center, right .6875rem center;
+}
+
+.chain-dialog select:dir(rtl) {
+  background-position: left .6875rem center, left 1rem center;
+}
+
+.chain-dialog textarea {
+  resize: vertical;
+}
+
+.chain-dialog-section,
+.chain-steps {
+  display: grid;
+  gap: .65rem;
+  min-inline-size: 0;
+}
+
+.chain-dialog-section {
+  padding-block-start: .85rem;
+  border-block-start: 1px solid var(--border);
+  justify-items: stretch;
+}
+
+.chain-dialog-section > button {
+  justify-self: start;
+}
+
+.chain-palette {
+  padding: .2rem;
+  max-block-size: 10rem;
+  overflow: auto;
+}
+
+.chain-button {
+  cursor: grab;
+}
+
+.flow-canvas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  min-block-size: 3.5rem;
+  max-inline-size: 100%;
+  padding: .65rem;
+  border: 1px dashed var(--border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--bg-dark);
+}
+
+.flow-canvas.drag-over {
+  border-color: var(--accent);
+}
+
+.flow-node {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  max-inline-size: 100%;
+  padding: .45rem .6rem;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+
+.flow-node .node-icon {
+  flex-shrink: 0;
+  color: var(--accent-blue-text);
+  font-weight: 600;
+}
+
+.flow-arrow {
+  color: var(--text-muted);
+}
+
+.chain-step {
+  background: var(--bg-card);
+}
+
+@media (max-width: 640px) {
+  .chain-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chain-dialog-header h2 {
+    flex-basis: auto;
+  }
+}
+
+@media (max-width: 400px) {
+  .flow-canvas {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .flow-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-height: 420px) {
+  .chain-dialog,
+  .chain-dialog-body {
+    overflow: auto;
+  }
+  .chain-dialog form {
+    display: block;
+    max-height: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .chain-dialog select {
+    appearance: auto;
+    color-scheme: normal;
+    background-image: none;
+  }
+}

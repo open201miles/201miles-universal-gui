@@ -89,7 +89,7 @@ export function areaNavModel(area, pathname, search = '') {
   };
 }
 
-// ?from=<area id> on a cross-area link: the way back may only lead to a configured area home.
+// This only resolves a configured area reference. A back action uses the browser history.
 export function breadcrumbFor(areas, from) {
   if (typeof from !== 'string') return null;
   const area = areas.find((entry) => entry.id === from);

@@ -460,7 +460,7 @@ import Icon from "../components/Icon.astro";
     document.getElementById('memory-search-form')?.addEventListener('submit', searchMemory);
     const tab = new URLSearchParams(location.search).get('tab');
     if (tab === 'learn') {
-      location.replace('/skills#skill-keeper');
+      location.replace('/skills#skill-gardener');
       return;
     }
     if (tab && !['ltm', 'facts', 'lessons'].includes(tab)) {

@@ -1,49 +1,64 @@
 ---
-// BackButton.astro - way back for pages opened from another page (PB-23).
-// Server-rendered as a plain link to the fallback, so it works without script; the script upgrades the label and
-// action: "Zurück" (history.back) after arriving from another page of this GUI, "Fenster schließen" in the
-// talk companion window, otherwise the fallback link stays.
+import Icon from "./Icon.astro";
+
 interface Props {
   fallback?: string;
+  fallbackLabel?: string;
+  kind?: "page" | "context";
+  companion?: boolean;
 }
 
-const { fallback = "/" } = Astro.props;
+const { fallback = "/", fallbackLabel = "Zur Startseite", kind = "page", companion = false } = Astro.props;
 ---
 
-<div class="back-nav" data-back-nav>
-  <a href={fallback} class="btn btn-secondary btn-sm" data-back-button data-fallback={fallback}>
-    <span aria-hidden="true" data-back-glyph>←</span>
-    <span data-back-label>Zur Startseite</span>
-  </a>
+<div class="back-nav" data-back-nav={kind} data-close-companion={companion ? "" : undefined}>
+  <a href={fallback} class="btn btn-secondary btn-sm" data-back-fallback>{fallbackLabel}</a>
+  <button type="button" class="btn btn-secondary btn-sm" data-back-button hidden>
+    <span data-back-arrow><Icon name="chevron-left" /></span>
+    <span data-back-close hidden><Icon name="x" /></span>
+    <span data-back-label>Zurück</span>
+  </button>
 </div>
 
 <script>
   import { decideBackAction } from "./back-button-logic.mjs";
+  import { observeBrowserBack } from "../lib/history-navigation.mjs";
 
   for (const nav of document.querySelectorAll<HTMLElement>("[data-back-nav]")) {
-    const button = nav.querySelector<HTMLAnchorElement>("[data-back-button]")!;
-    const { mode, label } = decideBackAction({ referrer: document.referrer, href: location.href });
-    button.querySelector("[data-back-label]")!.textContent = label;
-    button.querySelector("[data-back-glyph]")!.textContent = mode === "close" ? "✕" : "←";
-
-    button.addEventListener("click", (event) => {
-      if (mode === "fallback") return; // stays a plain link
-      event.preventDefault();
-      if (mode === "back") return history.back();
-      window.close();
-      // window.close() is ignored for windows a script did not open; do not strand the user.
-      setTimeout(() => { if (!window.closed) location.assign(button.dataset.fallback || "/"); }, 300);
+    const button = nav.querySelector<HTMLButtonElement>("[data-back-button]")!;
+    const link = nav.querySelector<HTMLAnchorElement>("[data-back-fallback]")!;
+    const arrow = nav.querySelector<HTMLElement>("[data-back-arrow]")!;
+    const close = nav.querySelector<HTMLElement>("[data-back-close]")!;
+    const label = nav.querySelector<HTMLElement>("[data-back-label]")!;
+    const decide = (canGoBack: boolean) => decideBackAction({
+      canGoBack,
+      companion: nav.hasAttribute("data-close-companion") &&
+        new URLSearchParams(location.search).get("companion") === "1",
+      fallbackLabel: link.textContent?.trim(),
     });
 
-    // The layout shows its own "← zurück zu <Bereich>" link for ?from=<area>; one way back is enough.
-    addEventListener("DOMContentLoaded", () => {
-      const crumb = document.querySelector<HTMLElement>("[data-breadcrumb]");
-      if (crumb && !crumb.hidden && mode !== "close") nav.hidden = true;
+    const canGoBack = observeBrowserBack(available => {
+      const action = decide(available);
+      button.hidden = action.mode === "fallback";
+      link.hidden = !button.hidden;
+      close.hidden = action.mode !== "close";
+      arrow.hidden = !close.hidden;
+      label.textContent = action.label;
+    });
+
+    button.addEventListener("click", () => {
+      const { mode } = decide(canGoBack());
+      if (mode === "back") return history.back();
+      if (mode === "fallback") return;
+      window.close();
+      // A manually opened companion window may reject window.close().
+      setTimeout(() => { if (!window.closed) location.assign(link.href); }, 300);
     });
   }
 </script>
 
 <style>
   .back-nav { margin: 0 0 0.75rem; }
-  .back-nav[hidden] { display: none; }
+  .back-nav [hidden] { display: none; }
+  .back-nav :is([data-back-arrow], [data-back-close]):not([hidden]) { display: inline-flex; }
 </style>

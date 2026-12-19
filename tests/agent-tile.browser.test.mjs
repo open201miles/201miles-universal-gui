@@ -1,6 +1,7 @@
 // PB-5b (#3989): real browser, real pages, injected backend answers (tests/fixtures/pb5b-backend.mjs).
 // Tiles: one structure everywhere. Contrast: measured colors of the pinned-domain list, the talk popover and the talk
 // transcript in all five themes. Header: the two status pills. Skipped without an installed Playwright browser.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -71,6 +72,7 @@ test.after(async () => {
 
 async function open(path, {theme = 'dark', width = 1440, compute, iconStyle = 'line'} = {}) {
   const context = await browser.newContext({viewport: {width, height: 900}});
+  await silenceBrowser(context);
   await context.addInitScript(([t, i]) => { localStorage.setItem('bach-theme', t); localStorage.setItem('bach-ui-icon-style', i); }, [theme, iconStyle]);
   const requests = [];
   await context.route('**/api/**', backend(requests, compute ? {compute} : {}));
@@ -130,16 +132,65 @@ test('running: PB-4 evidence is kept, an error tile says why or that the reason 
   } finally { await context.close(); }
 });
 
-test('running: tiles stay inside the page at 390 px and the five actions never overflow their tile', async t => {
+test('running: tiles and history links stay inside small screens without hiding their actions', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
   const {page, context} = await open('/agenten/running', {width: 390});
   try {
-    await page.locator('.agent-tile').first().waitFor();
-    const overflow = await page.evaluate(() => ({page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      tiles: [...document.querySelectorAll('.agent-tile')].filter(t => t.offsetParent && t.scrollWidth > t.clientWidth + 1)
-        .map(t => t.dataset.tileKind + ':' + t.scrollWidth + '>' + t.clientWidth)}));
-    assert.equal(overflow.page <= 0, true, 'page scrolls sideways');
-    assert.deepEqual(overflow.tiles, []);
+    await page.locator('[data-living-group-section="paused"] .agent-tile').first().waitFor();
+    await page.locator('#activity-timeline').evaluate(n => { n.open = true; });
+    const activity = page.getByRole('region', {name: 'Verlauf der Aktivitäten'});
+    assert.equal(await activity.getAttribute('tabindex'), '0');
+    for (const width of [390, 320]) {
+      await page.setViewportSize({width, height: 900});
+      const overflow = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        tiles: [...document.querySelectorAll('.agent-tile, #activity-timeline a.btn, .models-relocated-banner .btn')].filter(t => {
+          const box = t.getBoundingClientRect();
+          return t.offsetWidth && (t.scrollWidth > t.clientWidth + 1 || box.right > innerWidth + 1 || box.left < -1);
+        }).map(t => [t.dataset.tileKind || t.textContent, t.scrollWidth, t.clientWidth, t.getBoundingClientRect().right]),
+      }));
+      assert.ok(overflow.page <= 0, 'page scrolls sideways at ' + width);
+      assert.deepEqual(overflow.tiles, [], 'controls fit at ' + width);
+    }
+  } finally { await context.close(); }
+});
+
+test('running: group colours belong to the tiles in both views without overlays or dimming', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const {page, context} = await open('/agenten/running');
+  try {
+    await page.locator('[data-living-group-section="disabled"] .agent-tile').first().waitFor();
+    await page.locator('[data-living-group-section="paused"] .agent-tile').first().waitFor();
+    await page.addStyleTag({content: '* { transition: none !important; }'});
+    for (const view of ['cards', 'list']) {
+      await page.selectOption('#agent-overview-view', view);
+      for (const theme of THEMES) {
+        const {colours, overlays} = await page.evaluate(theme => {
+          if (theme === 'dark') document.documentElement.removeAttribute('data-theme');
+          else document.documentElement.dataset.theme = theme;
+          const all = selector => [...document.querySelectorAll(selector)].filter(n => n.offsetWidth);
+          const overlays = all('.running-history-group, .agent-creation-group, .living-agent-group').filter(n => {
+            const s = getComputedStyle(n);
+            return s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || s.opacity !== '1';
+          }).map(n => n.className);
+          const colours = all('[data-living-group-section] .agent-tile, .active-runs-grid .agent-tile')
+            .map(t => [t.closest('[data-living-group-section]')?.dataset.livingGroupSection || 'running',
+              getComputedStyle(t).backgroundColor, getComputedStyle(t).opacity]);
+          return {colours, overlays};
+        }, theme);
+        const info = theme + ' ' + view;
+        assert.deepEqual(overlays, [], info);
+        const palette = new Map();
+        for (const [group, colour, opacity] of colours) {
+          assert.equal(opacity, '1', info);
+          if (palette.has(group)) assert.equal(colour, palette.get(group), info + ' ' + group);
+          palette.set(group, colour);
+        }
+        assert.deepEqual([...palette.keys()].sort(), ['disabled', 'living', 'paused', 'running'], info);
+        assert.equal(new Set(palette.values()).size, 4, info);
+        await assertContrast(page, '.agent-tile .worker-wait .wait-headline', info + ' waiting heading');
+      }
+    }
   } finally { await context.close(); }
 });
 
@@ -149,6 +200,10 @@ test('talk section: three groups, no raw backticks, no emoji, nothing clipped, s
   try {
     const section = page.locator('#talk-slot');
     await section.waitFor();
+    const testCall = section.locator('#running-talk-test-summon-btn');
+    assert.equal(await testCall.getAttribute('aria-describedby'), 'running-talk-audio-hint');
+    assert.match(await section.locator('#running-talk-audio-hint').textContent(), /Ton abspielen/);
+    assert.deepEqual(await page.evaluate(() => window.__testAudio()), {silent: true, speech: 0, media: 0});
     assert.equal(await section.locator('fieldset, details.talk-group').count(), 3);
     const text = await section.innerText();
     assert.doesNotMatch(text, /`/);
@@ -160,16 +215,20 @@ test('talk section: three groups, no raw backticks, no emoji, nothing clipped, s
   } finally { await context.close(); }
 });
 
-test('header: backend and RAM pills are words with a dot, no emoji, one statement each', async t => {
+test('header indicators offer their verified status and model names on demand without emoji', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
   const {page, context} = await open('/agenten/running');
   try {
     const backendPill = page.locator('#backend-origin-badge');
-    await page.waitForFunction(() => document.getElementById('backend-origin-badge').textContent === 'Backend Server');
+    await page.waitForFunction(() => document.getElementById('header-backend-summary').textContent === 'Backend Server');
     assert.equal(await backendPill.getAttribute('data-tone'), 'ok');
     const ram = page.locator('#header-ram-claim-label');
-    await page.waitForFunction(() => document.getElementById('header-ram-claim-label').textContent.startsWith('Modell aktiv'));
-    assert.equal(await ram.innerText(), 'Modell aktiv · qwen3.8:27b-mlx');
+    await ram.filter({hasText: 'Lokale Inferenz aktiv'}).waitFor({state: 'attached'});
+    assert.equal(await ram.textContent(), 'Lokale Inferenz aktiv');
+    await page.locator('#header-ram-claim-btn').click();
+    const panel = page.locator('#header-resource-panel');
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /qwen3\.8:27b-mlx/);
     assert.equal(await page.locator('#header-ram-claim-btn').getAttribute('data-tone'), 'busy');
     assert.doesNotMatch(await page.locator('.main-header .header-left').innerText(), /\p{Extended_Pictographic}/u);
     const dot = await page.locator('#backend-origin-badge').evaluate(n => getComputedStyle(n, '::before').backgroundColor);
@@ -201,11 +260,20 @@ for (const theme of THEMES) {
     const talk = await open('/talk?companion=1', {theme});
     try {
       const {page} = talk;
-      await page.route('**/api/talk/turn', route => route.fulfill({status: 200, contentType: 'application/json',
-        body: JSON.stringify({spoken_text: 'Hallo Lukas.', visual_state: {color_primary: '#38bdf8'}})}));
-      await page.locator('#utteranceInput').fill('Wie geht es dir?');
+      assert.equal(await page.evaluate(() => window.__testAudio().silent), true);
+      const useAudioFile = theme === 'dark';
+      await page.route('**/api/talk/turn', route => route.fulfill({json: {
+        spoken_text: 'Testantwort.', visual_state: {color_primary: '#38bdf8'},
+      }}));
+      await page.route('**/api/voice/tts', route => route.fulfill(useAudioFile
+        ? {json: {audio_b64: 'AA==', mime_type: 'audio/wav'}}
+        : {status: 503, json: {}}));
+      await page.locator('#utteranceInput').fill('Testnachricht');
       await page.locator('#utteranceInput').press('Enter');
-      await page.locator('.talk-transcript-model').waitFor();
+      await page.locator('.talk-transcript-model').filter({hasText: 'Testantwort.'}).waitFor();
+      await page.waitForFunction(() => window.__testAudio().speech + window.__testAudio().media > 0);
+      assert.deepEqual(await page.evaluate(() => window.__testAudio()),
+        {silent: true, speech: useAudioFile ? 0 : 1, media: useAudioFile ? 1 : 0});
       await assertContrast(page, '.talk-transcript-user', 'transcript row (you)');
       await assertContrast(page, '.talk-transcript-user .talk-transcript-role', 'transcript role (you)');
       await assertContrast(page, '.talk-transcript-model', 'transcript row (model)');

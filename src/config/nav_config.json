@@ -1,6 +1,64 @@
 {
   "schema": "ellmos.gui.navigation.v2",
   "default_preset": "standard",
+  "workspace_structure": [
+    "chat",
+    "tasks",
+    "messages",
+    { "link": "assistant", "children": ["notes", "routines"] },
+    {
+      "link": "living-running",
+      "group": "agents",
+      "label": "Agenten",
+      "children": [
+        "agent-library",
+        "memory",
+        {
+          "link": "skill-keeper",
+          "group": "skills",
+          "label": "Skills & Software",
+          "children": ["software", "ocean-modules", "plugins", "mcp", "find-tools", "profile-prompts", "chains"]
+        },
+        { "link": "artifacts", "label": "Artefakte & Exporte" }
+      ]
+    },
+    { "link": "other-domains", "group": "domains", "label": "Domänen", "children": ["life"] },
+    {
+      "link": "settings",
+      "children": [
+        "appearance",
+        {
+          "link": "overview",
+          "group": "governance",
+          "label": "Governance & Control",
+          "children": ["rules-decisions", "locks", "hooks-guards", "authority", "agentenfunk", "audit", "quality"]
+        },
+        {
+          "link": "systems",
+          "group": "system",
+          "label": "System",
+          "children": ["module-catalogue", "installation-updates", "services", "maintenance"]
+        },
+        "help"
+      ]
+    }
+  ],
+  "native_workspace_structure": [
+    "chat",
+    "tasks",
+    { "link": "living-running", "group": "agents", "label": "Agenten" },
+    { "link": "settings", "children": ["appearance", "module-catalogue", "help"] }
+  ],
+  "workspace_extra_entries": {
+    "appearance": { "id": "appearance", "label": "Menü anpassen", "search_label": "Darstellung", "icon": "adjustments-horizontal", "href": "/settings?tab=appearance", "keywords": "Darstellung Direktziele Seitenleiste Farbschema" }
+  },
+  "workspace_route_aliases": {
+    "/agenten/sessions": "living-running",
+    "/agenten/fabrika": "agent-library",
+    "/agenten/bibliothek": "agent-library",
+    "/agenten/subscription-agents": "agent-library",
+    "/system": "systems"
+  },
   "native_links": {
     "chat": { "description": "Gespräche mit dem eingerichteten Chat-Modell" },
     "assistant": { "href": "/chat", "label": "Chat", "description": "Gespräche mit dem eingerichteten Chat-Modell" },
@@ -14,7 +72,7 @@
   "workspace_search_links": [
     { "href": "/life?tab=kalender", "label": "Kalender", "context": "Life" },
     { "href": "/kontakte", "label": "Kontakte", "context": "Life" },
-    { "href": "/settings?tab=appearance", "label": "Darstellung", "context": "Einstellungen", "keywords": "Menü anpassen Direktziele Seitenleiste Farbschema" }
+    { "href": "/token-dashboard", "label": "Geräteanmeldung", "context": "Einstellungen" }
   ],
   "presets": {
     "standard": {

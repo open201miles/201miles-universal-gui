@@ -13,10 +13,10 @@ test('Memory zeigt nur Langzeitgedächtnis und führt seine Dokumentation zu Hel
   assert.doesNotMatch(source, /id="panel-(?:ctx|ze|sensors|guards|auth|start|learn)"/);
   assert.doesNotMatch(source, /\/api\/memory\/(?:working|sessions)/);
   assert.doesNotMatch(source, /\/api\/learning\/hermes/);
-  assert.match(source, /tab === 'learn'[\s\S]*?\/skills#skill-keeper/);
+  assert.match(source, /tab === 'learn'[\s\S]*?\/skills#skill-gardener/);
   assert.match(help, /id="kognitives-system-memory"/);
   assert.match(help, /Prozessdetails aus der früheren Memory-Ansicht/);
-  assert.match(help, /href="\/skills#skill-keeper"/);
+  assert.match(help, /href="\/skills#skill-gardener"/);
   assert.match(help, /MemoryModelDiagram/);
   assert.doesNotMatch(source, /<main\b/);
 });

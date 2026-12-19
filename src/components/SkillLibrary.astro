@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import '../styles/skill-library.css';
+---
+<section class="skill-library" id="skill-library" aria-labelledby="skill-library-title">
+  <header class="skill-library-head">
+    <h2 id="skill-library-title">Skill-Bibliothek</h2>
+    <a href="#skill-inventory">Anleitungen bearbeiten <Icon name="chevron-right" size={14} /></a>
+  </header>
+  <div class="skill-library-toolbar">
+    <label for="skill-library-search">Skills suchen
+      <input id="skill-library-search" type="search" placeholder="Name, Kennung oder Beschreibung" autocomplete="off" disabled />
+    </label>
+    <button class="btn" type="button" data-library-part="refresh"><Icon name="refresh" /> Katalog neu laden</button>
+  </div>
+  <p class="skill-library-note" data-library-part="status" role="status">Katalog wird geladen …</p>
+  <p class="skill-library-result" data-library-part="result" role="status" tabindex="-1"></p>
+  <ul class="skill-library-list" data-library-part="rows" aria-label="Skills"></ul>
+  <nav class="skill-library-pagination" data-library-part="pagination" aria-label="Ergebnisseiten" hidden>
+    <button class="btn" type="button" data-library-part="previous"><Icon name="chevron-left" /> Vorherige Seite</button>
+    <span data-library-part="page"></span>
+    <button class="btn" type="button" data-library-part="next">Weiter <Icon name="chevron-right" /></button>
+  </nav>
+  <details class="skill-library-sources">
+    <summary>Katalogquellen und Fehler</summary>
+    <div data-library-part="sources"></div>
+  </details>
+</section>
+<script>
+  import '../lib/skill-library.mjs';
+</script>

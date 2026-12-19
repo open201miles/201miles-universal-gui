@@ -8,7 +8,7 @@ import BackButton from "../components/BackButton.astro";
 
 <BachLayout title="mile201 Talk · Funkgerät & Live-Sprachstudio" currentPath="/chat">
   <div class="talk-page">
-    <BackButton fallback="/" />
+    <BackButton fallback="/chat" fallbackLabel="Chat öffnen" companion />
     <header class="card-header talk-studio-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.85rem;">
       <div style="display:flex;align-items:center;gap:0.9rem;">
         <img
@@ -25,7 +25,6 @@ import BackButton from "../components/BackButton.astro";
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <a href="/agenten/running#talk-slot" class="btn btn-secondary">Modell-Bindung in Living &amp; Running</a>
-        <a href="/chat" class="btn btn-secondary">Zurück zum Chat</a>
         <a href="/sensation" class="btn btn-secondary">Sensation &amp; Mikrofon-Rechte</a>
       </div>
     </header>

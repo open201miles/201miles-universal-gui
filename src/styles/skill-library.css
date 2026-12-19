@@ -1,0 +1,174 @@
+.skill-library {
+  --skill-note: var(--text-muted);
+  margin-block: 1.5rem 1rem;
+}
+
+:is([data-theme="colorful"], [data-theme="custom"]) .skill-library {
+  --skill-note: var(--text);
+}
+
+.skill-library [hidden] { display: none !important; }
+
+.skill-library-head,
+.skill-library-toolbar,
+.skill-library-pagination,
+.skill-library-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.skill-library-head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.skill-library-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-block: 0.5rem;
+  color: var(--accent-text);
+}
+
+.skill-library-toolbar {
+  justify-content: flex-start;
+  align-items: flex-end;
+  margin-block: 0.875rem;
+}
+
+.skill-library-toolbar label {
+  margin: 0;
+  display: grid;
+  flex: 0 1 32rem;
+  gap: 0.25rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.skill-library-toolbar input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+}
+
+.skill-library .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+}
+
+.skill-library :is(a, button, summary, input):focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.skill-library-note,
+.skill-library-result,
+.skill-library-tag {
+  font-size: 0.875rem;
+  color: var(--skill-note);
+  overflow-wrap: anywhere;
+}
+
+.skill-library-result {
+  margin: 0.75rem 0 0.375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-library-result:empty,
+.skill-library-note:empty { display: none; }
+
+.skill-library-error,
+.skill-library [data-error="true"] { color: var(--error-text); }
+
+.skill-library-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.skill-library-list > li {
+  border-block-end: 1px solid var(--border);
+}
+
+.skill-library-list > li:first-child {
+  border-block-start: 1px solid var(--border);
+}
+
+.skill-library-list summary {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.5rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.skill-library-tag {
+  display: inline-block;
+  margin-inline-start: 0.75rem;
+}
+
+.skill-library-description {
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+}
+
+.skill-library-description p {
+  max-width: 72ch;
+  margin: 0.25rem 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.skill-library-actions {
+  justify-content: flex-start;
+  margin: 0.625rem 0;
+}
+
+.skill-library-fulltext {
+  max-height: 24rem;
+  margin-block: 0.625rem 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--bg-dark);
+  font: 0.875rem/1.6 "IBM Plex Mono", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.skill-library-pagination {
+  justify-content: flex-end;
+  margin-block: 0.875rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-library-sources {
+  margin-block: 1rem 0;
+  overflow-wrap: anywhere;
+}
+
+.skill-library-sources summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  font-weight: 600;
+}
+
+.skill-library-sources li {margin-block: 0.375rem;}
+
+@media (max-width: 420px) {
+  .skill-library-toolbar label { flex-basis: 100%; }
+  .skill-library-tag { margin-inline-start: 0.375rem; }
+}

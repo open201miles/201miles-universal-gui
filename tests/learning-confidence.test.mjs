@@ -11,14 +11,14 @@ const modal=script.slice(script.indexOf('  async function viewCandidateModal('),
 
 function contextFor(fetch,elements={}){
   const document={
-    getElementById:id=>elements[id]??null,
+    getElementById:id=>id==='skill-gardener-panel'?{hidden:false}:elements[id]??null,
     createElement:()=>({
       _text:'',
       set textContent(value){this._text=String(value??'');},
       get innerHTML(){return this._text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');},
     }),
   };
-  const context={fetch,document,alert:()=>{}};
+  const context={fetch,document,AbortController,alert:()=>{}};
   vm.createContext(context);
   vm.runInContext(helpers,context);
   return context;
@@ -41,7 +41,7 @@ test('Hermes-Kandidaten zeigen neue und historische Konfidenz ohne Fallback',asy
 
 test('Kandidaten-Detail zeigt denselben Status ohne den SKILL-Inhalt zu verändern',async()=>{
   const elements={
-    'hermes-candidate-modal':{style:{display:'none'}},
+    'hermes-candidate-modal':{open:false,showModal(){this.open=true;}},
     'hermes-modal-title':{textContent:''},
     'hermes-modal-content':{textContent:''},
     'hermes-modal-confidence':{textContent:''},
@@ -54,7 +54,7 @@ test('Kandidaten-Detail zeigt denselben Status ohne den SKILL-Inhalt zu verände
   await context.viewCandidateModal(7);
   assert.equal(elements['hermes-modal-confidence'].textContent,'Konfidenz: Nicht erhoben');
   assert.equal(elements['hermes-modal-content'].textContent,'confidence: null\n');
-  assert.equal(elements['hermes-candidate-modal'].style.display,'flex');
+  assert.equal(elements['hermes-candidate-modal'].open,true);
 });
 
 test('Unbekannte und ungültige Confidence-DTOs werden nicht als gemessen ausgegeben',()=>{

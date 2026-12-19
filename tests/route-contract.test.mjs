@@ -28,8 +28,8 @@ const OCEAN_ROUTES = new Set(['GET /api/tasks/{}/lease-events']);
 // Findings that predate PB-2: calls without a backend route (or composed paths the scanner cannot resolve).
 // Each one is a bug or an optional feature of its own; the list may only shrink (a fixed entry must be removed).
 const KNOWN_MISSING = new Map([
-  ['POST /api/fackel', 'Legacy actions on running and installation-updates, missing shared adapter'],
-  ['POST /api/slots', 'Legacy actions on running and installation-updates, missing shared adapter'],
+  ['POST /api/fackel', 'Legacy actions on running, missing shared adapter'],
+  ['POST /api/slots', 'Legacy actions on running, missing shared adapter'],
   ['GET /api/agent-triggers', 'agent-triggers.mjs: Backend-Pfad fehlt (Befund)'],
   ['POST /api/system/workers/{}/{}', 'running.astro: Aktionspfad zusammengesetzt, vom Scanner nicht aufgelöst'],
   ['GET {}', 'zusammengesetzter Pfad ohne /api/-Kopf (blueprint-studio, daemon-chains): Scanner löst ihn nicht auf'],

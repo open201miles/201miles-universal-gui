@@ -1,3 +1,4 @@
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {extname, join} from 'node:path';
@@ -34,6 +35,7 @@ test('conflict reload failure preserves the installed-model draft until explicit
   let resourceWrites = 0;
   let lastPayload = null;
   const page = await browser.newPage();
+  await silenceBrowser(page.context());
   t.after(() => page.close());
   await page.route(`${origin}/**`, async route => {
     const url = new URL(route.request().url());

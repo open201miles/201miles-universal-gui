@@ -2,6 +2,7 @@
 // BachLayout.astro - Master Layout fuer die vereinigte BACH / OCEAN GUI
 import Header from "../components/Header.astro";
 import AreaNav from "../components/AreaNav.astro";
+import BackButton from "../components/BackButton.astro";
 import navConfig from "../config/nav_config.json";
 import { areaForPath } from "../lib/area-nav.mjs";
 import "@fontsource/ibm-plex-sans/400.css";
@@ -21,6 +22,7 @@ interface Props {
 
 const { title, currentPath = "/" } = Astro.props;
 const area = areaForPath(navConfig.area_navs, currentPath);
+const fallbackArea = area && area.home.split("?")[0] !== currentPath ? area : null;
 const pageTitle = title ? `${title} | mile201` : "mile201";
 ---
 
@@ -69,8 +71,12 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
 
     <main class="container" id="main-content" tabindex="-1">
       <div id="workspace-notices"></div>
-      <nav class="origin-crumb" data-breadcrumb data-areas={JSON.stringify(navConfig.area_navs.map((entry) => ({ id: entry.id, label: entry.label, home: entry.home })))} aria-label="Herkunft" hidden><a href="/">← zurück</a></nav>
-      {area && <AreaNav area={area} currentPath={currentPath} currentSearch={Astro.url.search} />}
+      <nav class="context-back" data-breadcrumb data-area-ids={JSON.stringify(navConfig.area_navs.map((entry) => entry.id))}
+        aria-label="Seitennavigation" hidden>
+        <BackButton kind="context" fallback={fallbackArea?.home ?? "/"}
+          fallbackLabel={fallbackArea ? (fallbackArea.id === "betrieb" ? "Verbindungen öffnen" : fallbackArea.label + " öffnen") : "Zur Startseite"} />
+      </nav>
+      {area && currentPath !== "/settings" && <noscript><AreaNav area={area} currentPath={currentPath} currentSearch={Astro.url.search} /></noscript>}
       <slot />
     </main>
 
@@ -81,19 +87,15 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
       </div>
     </footer>
     <script>
-      import { breadcrumbFor } from "../lib/area-nav.mjs";
       // The inline header can receive a challenge before the main region exists.
       const login = document.getElementById('bach-device-login-needed');
       if (login) document.getElementById('workspace-notices')?.prepend(login);
 
-      // B-11: a link into another area may carry ?from=<area>; the way back is built from the configured area home only.
       const crumb = document.querySelector<HTMLElement>("[data-breadcrumb]");
-      const back = crumb ? breadcrumbFor(JSON.parse(crumb.dataset.areas || "[]"), new URLSearchParams(location.search).get("from")) : null;
-      if (crumb && back) {
-        const link = crumb.querySelector("a")!;
-        link.setAttribute("href", back.href);
-        link.textContent = "← zurück zu " + back.label;
-        crumb.hidden = false;
+      const from = new URLSearchParams(location.search).get("from");
+      if (crumb && !document.querySelector('[data-back-nav="page"]')) {
+        const areaIds = JSON.parse(crumb.dataset.areaIds || "[]");
+        crumb.hidden = !areaIds.includes(from);
       }
     </script>
   </body>

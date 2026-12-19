@@ -72,7 +72,7 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
     <summary class="card-header" style="cursor:pointer;"><span><Icon name="file-certificate" size={18} /> Verlauf: Sessions & Task-Läufe</span> <span id="activity-count" class="badge">Wird geladen</span></summary>
     <p style="margin:1rem;"><a href="/agenten/sessions" class="btn btn-secondary btn-sm">Gespeicherte Dialoge & dauerhafte Taskereignisse öffnen</a></p>
     <button class="btn btn-sm" type="button" onclick="refreshActivity()">Neu laden</button>
-    <div style="overflow:auto;max-height:420px;margin-top:0.75rem;">
+    <div role="region" aria-label="Verlauf der Aktivitäten" tabindex="0" style="overflow:auto;max-height:420px;margin-top:0.75rem;">
       <table class="data-table" style="width:100%;">
         <thead>
           <tr>
@@ -117,8 +117,8 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
         <p class="worker-task-inventory-loading">Aufgabenübersicht wird geprüft…</p>
       </div>
       <p id="worker-action-feedback" role="status"></p>
-      <div id="local-core-agent-cards" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;margin-bottom:0.85rem;"></div>
-      <div id="ready-agents-grid" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;">
+      <div id="local-core-agent-cards" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));gap:0.85rem;margin-bottom:0.85rem;"></div>
+      <div id="ready-agents-grid" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));gap:0.85rem;">
         <p class="loading-state" style="grid-column:1/-1;text-align:center;padding:1.25rem;">Prüfe einsatzbereite Agenten…</p>
       </div>
     </section>
@@ -126,12 +126,12 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
       <h3 id="core-agent-ready-title"><Icon name="building-bank" size={17} /> Systemagenten · Systemrollen</h3>
       <p class="section-description">Primäre Schnittstellen (Chat, Connectoren, Talk, Always-On) — aktiv, sobald ein Modell oder Agent zugewiesen ist.</p>
       <div id="core-agent-feedback" role="status" aria-live="polite"></div>
-      <div id="core-agent-cards" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;">
+      <div id="core-agent-cards" class="core-grid agent-overview-container" data-agent-overview-lane="ready" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));gap:0.85rem;">
         <p class="loading-state">System-Agenten werden geprüft…</p>
       </div>
       <details class="optional-interfaces-drawer">
         <summary><Icon name="plug" size={16} /> Optionale Modul-Schnittstellen (SmartHome, Sensation, Robotics)</summary>
-        <div id="optional-interface-slot-cards" class="core-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:0.85rem;margin-top:0.75rem;"></div>
+        <div id="optional-interface-slot-cards" class="core-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr));gap:0.85rem;margin-top:0.75rem;"></div>
       </details>
     </section>
   </details>
@@ -262,10 +262,13 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
       </details>
 
       <div class="talk-footer">
-        <span id="running-talk-status-note" class="talk-status" role="status">Synchron mit Funkgerät in der Kopfzeile, <code>/talk</code> und System-Tray.</span>
+        <div class="talk-status">
+          <p id="running-talk-audio-hint">Ein Testfunkspruch kann Ton abspielen.</p>
+          <span id="running-talk-status-note" role="status"></span>
+        </div>
         <div class="talk-actions">
           <button type="button" class="btn btn-sm btn-primary" id="running-talk-save-btn"><UiIcon name="save" /> Speichern</button>
-          <button type="button" class="btn btn-sm" id="running-talk-test-summon-btn"><UiIcon name="send" /> Funkspruch testen</button>
+          <button type="button" class="btn btn-sm" id="running-talk-test-summon-btn" aria-describedby="running-talk-audio-hint"><UiIcon name="send" /> Funkspruch testen</button>
           <button type="button" class="btn btn-sm" onclick="window.bachOpenTalkCompanion && window.bachOpenTalkCompanion()"><UiIcon name="external" /> Begleitfenster öffnen</button>
         </div>
       </div>
@@ -548,11 +551,25 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
     .core-agent-ready {margin-top:1.3rem}
     .core-agent-ready>h3 {margin:.2rem 0;font-size:1rem}
     .section-action-bar {display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.75rem 0 .5rem;padding:.55rem .75rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm)}
-    .running-history-group {margin-bottom:1.5rem;padding:.85rem;border:1px solid rgb(14 165 233 / .4);border-radius:var(--radius);background:color-mix(in srgb, var(--accent-blue, #0ea5e9) 7%, var(--bg-card))}
-    .running-history-group > .card {margin-bottom:.75rem;background:var(--bg-card);border-color:rgb(14 165 233 / .24)}
-    .running-history-group > .card:last-child {margin-bottom:0}
-    :global([data-theme="light"]) .running-history-group {background:color-mix(in srgb, #0ea5e9 6%, #fff)}
-    :global([data-theme="light"]) .running-history-group > .card {background:#fff}
+    .running-history-group, .agent-creation-group {margin-bottom:1.5rem;min-width:0}
+    .running-history-group > .card, .agent-creation-group > .card {
+      min-width:0;
+      margin-bottom:1rem;
+      background:var(--bg-panel);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .running-history-group > .card:last-child, .agent-creation-group > .card:last-child {margin-bottom:0}
+    .active-runs-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.85rem}
+    .active-runs-grid:not(:empty) + .active-runs-grid:not(:empty) {margin-top:.85rem}
+    #activity-timeline a.btn {height:auto;max-width:100%;padding-block:.5rem;white-space:normal;line-height:1.4}
+    #activity-timeline [role="region"]:focus-visible {outline:2px solid var(--accent-blue-text);outline-offset:3px}
+    @media(max-width:640px) {
+      .running-history-group > .card, .agent-creation-group > .card {padding:1rem}
+      .agent-creation-group .card-header, .running-history-group .card-header {flex-wrap:wrap;gap:.45rem}
+      .section-action-bar .creation-actions, .models-relocated-banner > div {min-width:0;max-width:100%}
+      .section-action-bar .btn, .models-relocated-banner .btn {max-width:100%;white-space:normal;line-height:1.35;height:auto;min-height:2.5rem;padding-block:.4rem}
+    }
 
     :global(.agent-creation-group .btn), :global(.running-history-group .btn), :global(#talk-slot .btn), :global(.models-relocated-banner .btn), :global(.core-agent-card .btn), :global(.section-action-bar .btn) {display:inline-flex;align-items:center;justify-content:center;gap:.35rem;height:30px;padding:0 .68rem;font-family:inherit;font-size:.76rem;font-weight:600;line-height:1;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box}
     :global(.agent-creation-group .btn:hover), :global(.running-history-group .btn:hover), :global(#talk-slot .btn:hover), :global(.models-relocated-banner .btn:hover), :global(.core-agent-card .btn:hover), :global(.section-action-bar .btn:hover) {background:var(--bg-elevated,rgba(255,255,255,.06));border-color:var(--border-hover,#475569);color:var(--text)}
@@ -574,12 +591,7 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
     #core-slot-editor :global(.core-check) {flex-direction:row;align-items:center}
     #core-slot-editor :global(.core-check input) {width:auto}
     #core-slot-editor :global(.core-prompt-field) {grid-column:1/-1}
-    .agent-creation-group { margin-bottom: 1.5rem; padding: .85rem; border: 1px solid rgb(59 130 246 / .35); border-radius: var(--radius); background: var(--bg-card); }
-    .agent-creation-group > .card { margin-bottom: .75rem; background: var(--bg-card); border-color: rgb(59 130 246 / .2); }
-    .agent-creation-group > .card:last-child { margin-bottom: 0; }
     .agent-creation-group .dual-actions-card { padding: 1.1rem; }
-    :global([data-theme="light"]) .agent-creation-group,
-    :global([data-theme="light"]) .agent-creation-group > .card { background: #fff; }
     .hardware-torch { margin-bottom: .85rem; padding: .7rem .85rem; }
     .torch-summary { display: list-item; cursor: pointer; font-size: .85rem; font-weight: 600; }
     .torch-summary .badge { margin-left: .6rem; font-size: .7rem; font-weight: 400; }
@@ -2891,7 +2903,10 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
         }
       });
 
-      document.getElementById('running-talk-test-summon-btn')?.addEventListener('click', async () => {
+      document.getElementById('running-talk-test-summon-btn')?.addEventListener('click', async event => {
+        const trigger = event.currentTarget;
+        if (trigger.disabled) return;
+        trigger.disabled = true;
         const caller = document.getElementById('running-talk-persona')?.value || 'buddha';
         const note = document.getElementById('running-talk-status-note');
         try {
@@ -2900,7 +2915,7 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               caller,
-              message: `Hallo Lukas! Hier spricht ${caller.toUpperCase()} über den Funkgerät-Kanal. Alle Systeme laufen grün.`,
+              message: `Hier spricht ${caller.toUpperCase()}. Das ist ein Testfunkspruch.`,
               emotion: 'joyful',
               pattern: 'pulse',
               emoji_overlay: '📻',
@@ -2908,9 +2923,15 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
           });
           if (r.ok) {
             if (window.bachLoadTalkConfig) await window.bachLoadTalkConfig();
-            if (note) note.textContent = `Funkspruch von ${caller.toUpperCase()} ausgelöst. Das Signal erscheint am Funkgerät in der Kopfzeile.`;
+            if (note) note.textContent = `Testfunkspruch von ${caller.toUpperCase()} angefordert.`;
+          } else if (note) {
+            note.textContent = 'Der Testfunkspruch wurde abgelehnt (HTTP ' + r.status + ').';
           }
-        } catch (_) {}
+        } catch {
+          if (note) note.textContent = 'Der Testfunkspruch konnte nicht bestätigt werden.';
+        } finally {
+          trigger.disabled = false;
+        }
       });
 
       document.getElementById('running-release-compute-btn')?.addEventListener('click', async () => {
@@ -2955,27 +2976,14 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
     grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--bg-card) 86%, var(--bg-dark));
-  }
-  :global(.living-agent-group[data-living-group-section="living"]) {
-    border-left: 3px solid var(--success, #22c55e);
-  }
-  :global(.living-agent-group[data-living-group-section="paused"]) {
-    border-left: 3px solid var(--warning, #f59e0b);
-  }
-  :global(.living-agent-group[data-living-group-section="disabled"]) {
-    border-left: 3px solid var(--border);
-    opacity: 0.92;
+    min-width: 0;
+    gap: .6rem;
   }
   :global(.living-agent-group-header) {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    gap: .5rem;
+    padding-block-start: .45rem;
   }
   :global(.living-agent-group-title) {
     margin: 0;
@@ -2984,10 +2992,22 @@ import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
     letter-spacing: 0.01em;
     color: var(--text);
   }
+  :global(.living-agent-group-count) {
+    background: transparent;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    padding: .08rem .4rem;
+    border: 1px solid var(--border);
+  }
   :global(.living-agent-group-grid) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 0.85rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+    gap: .85rem;
+    min-width: 0;
+  }
+  :global(.agent-overview-list .living-agent-group-grid) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .45rem;
   }
   .core-explanation a { color: var(--accent-blue-text); }
 </style>

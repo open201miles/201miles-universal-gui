@@ -7,11 +7,10 @@ import Icon from "../../components/Icon.astro";
   <section class="install-page" id="installation-updates" data-installation-updates>
     <header class="install-hero">
       <div>
-        <p class="eyebrow">SYSTEM · INSTALLATIONEN UND UPDATES</p>
         <h1>Installation & Updates</h1>
-        <p class="hero-copy">Hier siehst du Bestände und Installationsstände, die das System belegen kann. Online-Updates und Installationen werden freigeschaltet, sobald der Installationsdienst verbunden ist.</p>
+        <p class="hero-copy">Prüfe deine Einrichtung und die verfügbaren Komponenten. Für Änderungen brauchst du einen verbundenen Installationsdienst.</p>
       </div>
-      <button class="btn btn-primary refresh-button" id="install-refresh" type="button"><Icon name="refresh" size={16} /> Inventare neu einlesen</button>
+      <button class="btn btn-primary refresh-button" id="install-refresh" type="button"><Icon name="refresh" size={16} /> Bestände aktualisieren</button>
     </header>
 
     <section class="overview-grid" aria-label="Backend und Prüfstand">
@@ -37,15 +36,12 @@ import Icon from "../../components/Icon.astro";
       </article>
     </section>
 
-    <!-- SET-02: 4-Stufen-Out-of-the-Box-Onboarding & Ausdehnung (Rinnsal ↔ BACH ↔ Meer) -->
     <section class="onboarding-wizard-panel" id="set02-onboarding-wizard" aria-labelledby="onboarding-wizard-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">OUT-OF-THE-BOX EINRICHTUNG · SET-02</p>
-          <h2 id="onboarding-wizard-title"><Icon name="compass" size={18} /> 4-Stufen-Onboarding: Vom Rinnsal über mile200 bis mile201</h2>
-          <p class="section-copy">Schrittweise Inbetriebnahme deines Systems — von den Modell-Zugängen über Kern-MCPs und Connectoren bis zur gewünschten Ausdehnungsstufe.</p>
+          <h2 id="onboarding-wizard-title">Einrichtung prüfen</h2>
+          <p class="section-copy">Öffne die einzelnen Einstellungen oder sieh dir den Einrichtungsplan in der Vorschau an.</p>
         </div>
-        <span class="status-pill" id="onboarding-scale-badge" style="border-color:var(--accent-blue-text);color:var(--accent-blue-text);"><Icon name="ripple" size={14} /> Aktive Ausdehnung: mile200 / mile201</span>
       </div>
 
       <div class="onboarding-stages-grid">
@@ -55,11 +51,11 @@ import Icon from "../../components/Icon.astro";
             <span class="step-number">STUFE 01</span>
             <span class="stage-status-chip" id="onb-stage1-status">Prüfe…</span>
           </div>
-          <h3><Icon name="cpu" size={17} /> 1. Modelle, Subscriptions &amp; API-Keys</h3>
-          <p>Lokale Modelle (Ollama / MLX), Cloud-Abos (Claude, Codex, Gemini) und kostenlose Router (OpenRouter Free Tier) verbinden.</p>
+          <h3><Icon name="cpu" size={17} /> Modelle und Zugänge</h3>
+          <p>Prüfe die verfügbaren Modelle und ordne sie deinen Agenten zu.</p>
           <div class="stage-actions">
-            <a href="/settings?tab=connections" class="btn btn-sm btn-primary"><Icon name="key" size={15} /> Zugänge &amp; Keys</a>
-            <a href="/agenten/running?from=betrieb" class="btn btn-sm"><Icon name="robot" size={15} /> System-Agenten binden</a>
+            <a href="/settings?tab=core&amp;from=betrieb" class="btn btn-sm"><Icon name="cpu" size={15} /> Modelle &amp; RAM</a>
+            <a href="/agenten/running?from=betrieb" class="btn btn-sm"><Icon name="robot" size={15} /> System-Agenten</a>
           </div>
         </article>
 
@@ -69,11 +65,11 @@ import Icon from "../../components/Icon.astro";
             <span class="step-number">STUFE 02</span>
             <span class="stage-status-chip" id="onb-stage2-status">Prüfe…</span>
           </div>
-          <h3><Icon name="tool" size={17} /> 2. Wichtige System-MCPs &amp; Rechte</h3>
-          <p>Kern-MCP-Server (FileCommander, CodeCommander, ControlCenter, Homebase) sowie Mikrofon-, Kamera- und Voice-Freigaben prüfen.</p>
+          <h3><Icon name="tool" size={17} /> MCP und Berechtigungen</h3>
+          <p>Prüfe die verbundenen Werkzeuge und den Zugriff auf Mikrofon und Kamera.</p>
           <div class="stage-actions">
-            <a href="/skills/mcp?from=betrieb" class="btn btn-sm btn-primary"><Icon name="plug" size={15} /> MCP-Server</a>
-            <a href="/sensation?from=betrieb" class="btn btn-sm"><Icon name="shield" size={15} /> Hardware-Rechte</a>
+            <a href="/skills/mcp?from=betrieb" class="btn btn-sm"><Icon name="plug" size={15} /> MCP-Server</a>
+            <a href="/sensation?from=betrieb" class="btn btn-sm"><Icon name="shield" size={15} /> Gerätezugriff</a>
           </div>
         </article>
 
@@ -81,30 +77,27 @@ import Icon from "../../components/Icon.astro";
         <article class="onboarding-stage-card" data-onboarding-stage="3">
           <div class="stage-card-top">
             <span class="step-number">STUFE 03</span>
-            <span class="stage-status-chip" id="onb-stage3-status">Bereit</span>
+            <span class="stage-status-chip" id="onb-stage3-status">Prüfe…</span>
           </div>
-          <h3><Icon name="broadcast" size={17} /> 3. Connectoren &amp; Funkgerät</h3>
-          <p>Nachrichtenkanäle (Telegram, Signal, Discord, Mail) sowie das Header-Funkgerät (mile201 Talk) für Rückfragen einrichten.</p>
+          <h3><Icon name="broadcast" size={17} /> Kommunikation</h3>
+          <p>Richte deine Nachrichtenkanäle ein und wähle den Sprachmodus für Talk.</p>
           <div class="stage-actions">
-            <a href="/connectors?from=betrieb" class="btn btn-sm btn-primary"><Icon name="message" size={15} /> Connectoren</a>
+            <a href="/connectors?from=betrieb" class="btn btn-sm"><Icon name="message" size={15} /> Connectoren</a>
             <a href="/talk?from=betrieb" class="btn btn-sm"><Icon name="radio" size={15} /> mile201 Talk</a>
           </div>
         </article>
 
         <!-- Stufe 4 -->
-        <article class="onboarding-stage-card onboarding-stage-scale" data-onboarding-stage="4">
+        <article class="onboarding-stage-card" data-onboarding-stage="4">
           <div class="stage-card-top">
             <span class="step-number">STUFE 04</span>
-            <span class="stage-status-chip" id="onb-stage4-status">Wählbar</span>
+            <span class="stage-status-chip">Vorschau</span>
           </div>
-          <h3><Icon name="ripple" size={17} /> 4. Ausdehnung: Rinnsal · mile200 · mile201</h3>
-          <p>Bestimme, wie weit sich das System auf diesem Host ausdehnt (Ressourcen-Claiming &amp; aktive Hintergrunddienste):</p>
-          <div class="scale-selector-row" role="radiogroup" aria-label="System-Ausdehnung wählen">
-            <button type="button" class="scale-pill" data-scale-mode="rinnsal" title="Minimal: Nur Hauptdialog & Compute-Vorrang, keine Hintergrundworker"><Icon name="droplet" size={14} /> Rinnsal</button>
-            <button type="button" class="scale-pill is-active" data-scale-mode="bach" title="Standard: Persönlicher Assistent, Kern-MCPs & gesteuerte Task-Worker"><Icon name="mountain" size={14} /> mile200</button>
-            <button type="button" class="scale-pill" data-scale-mode="meer" title="Vollausbau: Alle mile201-Module, Live-Voice-Funkgerät, Schwarm-Teams & Always-On"><Icon name="ripple" size={14} /> Meer (mile201)</button>
+          <h3><Icon name="ripple" size={17} /> Umfang und Profil</h3>
+          <p>Wähle Umfang und Berechtigungen für deinen Plan. Die Vorschau ändert keine Einstellungen.</p>
+          <div class="stage-actions">
+            <a class="btn btn-sm" href="#onboarding-preview">Zur Einrichtungsvorschau</a>
           </div>
-          <small id="onb-scale-feedback" class="summary-detail">Aktuell: mile200 — Ausgewogene Balance aus Assistenz und Ressourcenschonung.</small>
         </article>
       </div>
     </section>
@@ -125,33 +118,41 @@ import Icon from "../../components/Icon.astro";
         <article class="lifecycle-step"><span class="step-number">04</span><div><strong>Entfernen</strong><p>Abhängigkeiten und Datenerhalt prüfen</p></div><span class="step-state">Noch nicht verbunden</span></article>
         <article class="lifecycle-step"><span class="step-number">05</span><div><strong>Ergebnis prüfen</strong><p>Änderung belegen und bei Bedarf zurückrollen</p></div><span class="step-state">Noch nicht verbunden</span></article>
       </div>
-      <form id="onboarding-preview" class="action-row">
+      <form id="onboarding-preview" class="action-row" tabindex="-1" aria-labelledby="preview-legend" aria-describedby="onboarding-preview-status">
         <fieldset disabled>
-          <legend>Einrichtungsvorschau</legend>
-          <label for="onboarding-edition">Edition</label>
-          <select id="onboarding-edition" name="edition">
-            <option value="ocean">mile201</option><option value="bach">mile200</option>
-          </select>
-          <label for="onboarding-step">Stufe</label>
-          <select id="onboarding-step" name="step">
-            <option value="all">Alle vier Stufen</option>
-            <option value="1">Modelle und Zugänge</option>
-            <option value="2">System-MCPs und Berechtigungen</option>
-            <option value="3">Kommunikationskanäle</option>
-            <option value="4">Erweiterungen</option>
-          </select>
-          <label for="onboarding-extent">Installationsumfang (Stufe 4)</label>
-          <select id="onboarding-extent" name="extent">
-            <option value="rinnsal">Rinnsal</option>
-            <option value="bach" selected>mile200</option>
-            <option value="meer">Meer</option>
-          </select>
-          <label for="onboarding-tier">Autorisierungsprofil (Stufe 4)</label>
-          <select id="onboarding-tier" name="tier">
-            <option value="full-ocean">Full mile201</option>
-            <option value="ocean-dev">mile201 Dev</option>
-            <option value="ocean-admin">mile201 Admin</option>
-          </select>
+          <legend id="preview-legend">Einrichtungsvorschau</legend>
+          <div>
+            <label for="onboarding-edition">Edition</label>
+            <select id="onboarding-edition" name="edition">
+              <option value="ocean">mile201</option><option value="bach">mile200</option>
+            </select>
+          </div>
+          <div>
+            <label for="onboarding-step">Stufe</label>
+            <select id="onboarding-step" name="step">
+              <option value="all">Alle vier Stufen</option>
+              <option value="1">Modelle und Zugänge</option>
+              <option value="2">System-MCPs und Berechtigungen</option>
+              <option value="3">Kommunikationskanäle</option>
+              <option value="4">Erweiterungen</option>
+            </select>
+          </div>
+          <div>
+            <label for="onboarding-extent">Installationsumfang (Stufe 4)</label>
+            <select id="onboarding-extent" name="extent">
+              <option value="rinnsal">Rinnsal</option>
+              <option value="bach" selected>mile200</option>
+              <option value="meer">Meer</option>
+            </select>
+          </div>
+          <div>
+            <label for="onboarding-tier">Autorisierungsprofil (Stufe 4)</label>
+            <select id="onboarding-tier" name="tier">
+              <option value="full-ocean">mile201 vollständig</option>
+              <option value="ocean-dev">mile201 Dev</option>
+              <option value="ocean-admin">mile201 Admin</option>
+            </select>
+          </div>
           <button type="submit" class="btn">Einrichtungsplan laden</button>
         </fieldset>
       </form>
@@ -200,7 +201,7 @@ import Icon from "../../components/Icon.astro";
         <a href="/skills/plugins?from=betrieb">Plugins ansehen <Icon name="arrow-up-right" size={14} /></a>
         <a href="/skills/mcp?from=betrieb">MCP ansehen <Icon name="arrow-up-right" size={14} /></a>
         <a href="/skills/software?from=betrieb">Software ansehen <Icon name="arrow-up-right" size={14} /></a>
-        <a href="/skills/ocean?from=betrieb">mile201 ansehen <Icon name="arrow-up-right" size={14} /></a>
+        <a href="/skills/ocean?from=betrieb">Module ansehen <Icon name="arrow-up-right" size={14} /></a>
       </nav>
     </section>
   </section>
@@ -211,110 +212,58 @@ import Icon from "../../components/Icon.astro";
 </script>
 
 <script is:inline>
-  (function initSet02OnboardingWizard() {
-    const scaleBadge = document.getElementById("onboarding-scale-badge");
-    const scaleFeedback = document.getElementById("onb-scale-feedback");
-    const s1 = document.getElementById("onb-stage1-status");
-    const s2 = document.getElementById("onb-stage2-status");
-    const s3 = document.getElementById("onb-stage3-status");
-    const s4 = document.getElementById("onb-stage4-status");
-    const pills = [...document.querySelectorAll("[data-scale-mode]")];
-    const SCALE_KEY = "ellmos-onboarding-scale-mode";
-
-    const scaleDescriptions = {
-      rinnsal: {
-        badge: "Aktive Ausdehnung: Rinnsal (Leichtgewicht)",
-        note: "Rinnsal aktiv: Nur direkter Chat bei Bedarf, Hintergrund-Wächter pausiert, RAM-Vorrang auf Compute.",
-      },
-      bach: {
-        badge: "Aktive Ausdehnung: mile200 (Standard)",
-        note: "mile200 aktiv: Persönlicher Assistent, Kern-MCPs, Funkgerät auf Push-to-Talk & kontrollierte Task-Läufe.",
-      },
-      meer: {
-        badge: "Aktive Ausdehnung: Meer / mile201 (Vollausbau)",
-        note: "Meer (mile201) aktiv: Voller Multi-Agenten-Schwarm, Always-On-Wächter, mile201 Talk & alle 19 mile201-Module.",
-      },
-    };
-
-    async function applyScaleMode(mode, persistRemote = true) {
-      const norm = scaleDescriptions[mode] ? mode : "bach";
-      try { localStorage.setItem(SCALE_KEY, norm); } catch (_) {}
-      pills.forEach((p) => {
-        const active = p.getAttribute("data-scale-mode") === norm;
-        p.classList.toggle("is-active", active);
-        p.setAttribute("aria-checked", String(active));
-      });
-      if (scaleBadge) scaleBadge.textContent = scaleDescriptions[norm].badge;
-      if (scaleFeedback) scaleFeedback.textContent = scaleDescriptions[norm].note;
-      if (s4) s4.textContent = norm.toUpperCase();
-      if (!persistRemote) return;
+  (() => {
+    async function showStatus(id, request, describe) {
+      const node = document.getElementById(id);
+      let label = '';
       try {
-        if (norm === "rinnsal") {
-          await fetch("/api/fackel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preference: "compute" }) });
-          await fetch("/api/slots", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slot_id: "buddha_always_on", updates: { enabled: false } }) });
-        } else if (norm === "bach") {
-          await fetch("/api/fackel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preference: "ollama" }) });
-          await fetch("/api/talk/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ operating_mode: "ptt" }) });
-        } else if (norm === "meer") {
-          await fetch("/api/fackel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preference: "ollama" }) });
-          await fetch("/api/slots", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slot_id: "buddha_always_on", updates: { enabled: true } }) });
-        }
-      } catch (_) {}
+        const response = await request;
+        if (response.ok) label = describe(await response.json());
+      } catch { /* An unavailable service is not evidence of a configured host. */ }
+      if (node) node.textContent = label || 'Nicht geprüft';
     }
 
-    pills.forEach((p) => {
-      p.addEventListener("click", () => applyScaleMode(p.getAttribute("data-scale-mode") || "bach", true));
+    showStatus('onb-stage1-status', fetch('/api/system/core-agents', {method: 'GET', cache: 'no-store', redirect: 'error'}), data => {
+      const agents = data?.agents;
+      if (!Array.isArray(agents) || !agents.length || !agents.every(a => a && typeof a === 'object')) return;
+      const bound = agents.filter(a => a.model && a.backend).length;
+      return bound + '/' + agents.length + ' gebunden';
     });
-
-    let savedScale = "bach";
-    try { savedScale = localStorage.getItem(SCALE_KEY) || "bach"; } catch (_) {}
-    applyScaleMode(savedScale, false);
-
-    // Live-Prüfung für Stufe 1, 2 und 3
-    fetch("/api/system/core-agents")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && Array.isArray(d.agents) && s1) {
-          const configured = d.agents.filter((a) => a.model && a.backend).length;
-          s1.textContent = `${configured}/${d.agents.length} gebunden`;
-        }
-      })
-      .catch(() => { if (s1) s1.textContent = "Bereit"; });
-
-    fetch("/api/permissions")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && d.permissions && s2) {
-          const activeCount = Object.values(d.permissions).filter(Boolean).length;
-          s2.textContent = `${activeCount} Rechte aktiv`;
-        }
-      })
-      .catch(() => { if (s2) s2.textContent = "Geprüft"; });
-
-    fetch("/api/talk/config")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && d.config && s3) {
-          s3.textContent = `Funk: ${(d.config.operating_mode || "ptt").toUpperCase()}`;
-        }
-      })
-      .catch(() => {});
+    showStatus('onb-stage2-status', fetch('/api/permissions', {method: 'GET', cache: 'no-store', redirect: 'error'}), data => {
+      const permissions = data?.permissions;
+      if (!permissions || typeof permissions !== 'object' || Array.isArray(permissions)) return;
+      const values = Object.values(permissions);
+      if (!values.length || !values.every(value => typeof value === 'boolean')) return;
+      const count = values.filter(Boolean).length;
+      return count === 1 ? '1 Recht aktiv' : count + ' Rechte aktiv';
+    });
+    showStatus('onb-stage3-status', fetch('/api/talk/config', {method: 'GET', cache: 'no-store', redirect: 'error'}), data => {
+      const mode = data?.config?.operating_mode;
+      if (typeof mode === 'string' && /^[a-z0-9_-]{1,24}$/i.test(mode)) return 'Talk · ' + mode.toUpperCase();
+    });
   })();
 </script>
 
 <style>
-  .onboarding-wizard-panel {padding:1.25rem;border:1px solid color-mix(in srgb,#38bdf8 35%,var(--border));border-radius:var(--radius-lg, 18px);background:radial-gradient(circle at 12% 0%,rgba(56,189,248,0.10),transparent 42%),var(--bg-panel)}
-  .onboarding-stages-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:.85rem;margin-top:1rem}
-  .onboarding-stage-card {display:flex;flex-direction:column;justify-content:space-between;gap:.65rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card)}
-  .stage-card-top {display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-  .stage-status-chip {font-size:.68rem;font-weight:700;padding:.18rem .5rem;border-radius:999px;border:1px solid var(--border);background:var(--bg-panel);color:var(--accent-text)}
-  .onboarding-stage-card h3 {margin:0;font-size:.96rem}
-  .onboarding-stage-card p {margin:0;color:var(--text-muted);font-size:.78rem;line-height:1.48}
+  .onboarding-wizard-panel {padding:1.25rem;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-panel)}
+  .onboarding-stages-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-top:1rem}
+  @media(min-width:1500px) {.onboarding-stages-grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:620px), (min-width:861px) and (max-width:945px) {.onboarding-stages-grid {grid-template-columns:minmax(0,1fr)}}
+  .onboarding-stage-card {display:flex;flex-direction:column;gap:.5rem;padding-top:.85rem;border-top:1px solid var(--border);min-width:0}
+  .stage-card-top {display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .stage-status-chip {font-size:.76rem;color:var(--text-muted);overflow-wrap:anywhere}
+  .onboarding-stage-card h3 {display:flex;align-items:center;gap:.45rem;margin:0;font-size:1rem}
+  .onboarding-stage-card p {margin:0;color:var(--text-muted);font-size:.86rem;line-height:1.5}
   .stage-actions {display:flex;gap:.45rem;flex-wrap:wrap;margin-top:auto;padding-top:.35rem}
-  .scale-selector-row {display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem;background:var(--bg-dark);padding:.25rem;border-radius:8px;border:1px solid var(--border)}
-  .scale-pill {padding:.42rem .35rem;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--text-muted);font-size:.73rem;font-weight:700;cursor:pointer;transition:all .15s ease}
-  .scale-pill:hover {color:var(--text);background:rgba(255,255,255,.04)}
-  .scale-pill.is-active {background:var(--bg-card);color:#38bdf8;border-color:rgba(56,189,248,.5);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  #onboarding-preview {scroll-margin-top:calc(var(--shell-header-height) + 1rem)}
+  #onboarding-preview fieldset {box-sizing:border-box;min-width:0;width:100%;margin:0;display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:.8rem;border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem}
+  #onboarding-preview legend {padding:0 .4rem;font-weight:600}
+  #onboarding-preview label,.action-row > label {display:block;margin-bottom:.35rem;font-size:.81rem}
+  #onboarding-preview select,.action-row input {min-width:0;max-width:100%;box-sizing:border-box;min-height:2.55rem;padding:.45rem .6rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text)}
+  #onboarding-preview select {width:100%}
+  #installer-preview {align-items:center}
+  #installer-preview-status,#onboarding-preview-status {font-size:.84rem;color:var(--text-muted)}
+  #onboarding-preview-stages:empty {display:none}
   .install-page {display:flex;flex-direction:column;gap:1.25rem;padding:1rem 0 2rem;color:var(--text)}
   .install-hero {display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;padding:1.5rem;border:1px solid var(--border);border-radius:var(--radius-lg, 18px);background:radial-gradient(circle at 88% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 34%),var(--bg-panel);box-shadow:var(--shadow-sm)}
   .install-hero h1 {font-size:clamp(1.8rem,3vw,2.6rem);margin:.2rem 0 .5rem;letter-spacing:-.035em}
@@ -330,7 +279,7 @@ import Icon from "../../components/Icon.astro";
   .lifecycle-panel,.catalog-section,.skills-links {padding:1.25rem;border:1px solid var(--border);border-radius:var(--radius-lg, 18px);background:var(--bg-panel)}
   .section-heading {display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   .section-heading h2,.skills-links h2 {margin:.2rem 0 .35rem;font-size:1.28rem}
-  .status-pill {display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.35rem .65rem;font-size:.72rem;font-weight:700;white-space:nowrap}
+  .status-pill {display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:999px;padding:.35rem .65rem;font-size:.72rem;font-weight:700;overflow-wrap:anywhere}
   .status-locked {border-color:color-mix(in srgb,var(--warning) 55%,var(--border));color:var(--warning-text)}
   .lifecycle-reason {margin:1rem 0;padding:.85rem 1rem;border-left:3px solid var(--warning);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:color-mix(in srgb,var(--warning) 8%,var(--bg-card));color:var(--text);font-size:.86rem;line-height:1.5}
   .lifecycle-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem}
@@ -373,5 +322,5 @@ import Icon from "../../components/Icon.astro";
   .management-links a span {color:var(--accent-text)}.management-links a:hover {border-color:var(--accent-text);color:var(--accent-text)}
   .management-links a:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
   @media(max-width:1050px) {.overview-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.lifecycle-grid {grid-template-columns:repeat(3,minmax(0,1fr))}.skills-links {grid-template-columns:1fr}.management-links {justify-content:flex-start}}
-  @media(max-width:620px) {.install-page {gap:.8rem}.install-hero,.lifecycle-panel,.catalog-section,.skills-links {padding:1rem}.overview-grid {grid-template-columns:1fr 1fr;gap:.55rem}.summary-card {padding:.8rem}.lifecycle-grid {grid-template-columns:1fr 1fr}.lifecycle-step {min-height:104px}.catalog-search {width:100%}.catalog-search input {box-sizing:border-box;width:100%;min-width:0}.action-row button {flex:1 1 100%}}
+  @media(max-width:620px) {.install-page {gap:.8rem;overflow-wrap:anywhere}.action-row .btn,.stage-actions .btn {white-space:normal;min-height:44px}.onboarding-wizard-panel {padding:1rem}.install-hero,.lifecycle-panel,.catalog-section,.skills-links {padding:1rem}.overview-grid {grid-template-columns:1fr 1fr;gap:.55rem}.summary-card {padding:.8rem}.lifecycle-grid {grid-template-columns:minmax(0,1fr)}.lifecycle-step {display:grid;grid-template-columns:auto minmax(0,1fr);min-height:0}.step-state {grid-column:2}.catalog-search {width:100%}.catalog-search input {box-sizing:border-box;width:100%;min-width:0}.action-row button {flex:1 1 100%}}
 </style>

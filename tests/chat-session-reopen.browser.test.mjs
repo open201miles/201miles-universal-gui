@@ -1,3 +1,4 @@
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
@@ -30,6 +31,7 @@ test.after(() => browser?.close());
 
 async function openChat(t, {holdReopen = false, reject = false, failReadback = false} = {}) {
   const context = await browser.newContext();
+  await silenceBrowser(context);
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   const errors = [];

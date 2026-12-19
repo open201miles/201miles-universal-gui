@@ -2,8 +2,11 @@
 import BachLayout from '../layouts/BachLayout.astro';
 import CapabilityBoard from '../components/CapabilityBoard.astro';
 import SkillKeeper from '../components/SkillKeeper.astro';
+import SkillLibrary from '../components/SkillLibrary.astro';
 ---
 <BachLayout title="Skill-Zentrale" currentPath="/skills">
-  <CapabilityBoard board="skills" />
-  <SkillKeeper />
+  <CapabilityBoard board="skills">
+    <Fragment slot="skill-library"><SkillLibrary /></Fragment>
+    <Fragment slot="skill-gardener"><SkillKeeper /></Fragment>
+  </CapabilityBoard>
 </BachLayout>

@@ -4,6 +4,7 @@ import WorkspaceNavigation from "./WorkspaceNavigation.astro";
 import talkHandmicImg from "../assets/talk-handmic-comic.jpg";
 import Icon from "./Icon.astro";
 import UiIcon from "./UiIcon.astro";
+import "../styles/workspace-header.css";
 
 interface Props {
   currentPath?: string;
@@ -32,98 +33,104 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       <img id="gui-brand-image" alt="" hidden width="28" height="28" />
       <span class="logo-text" id="gui-brand-label">mile201</span>
     </a>
-    <span id="backend-origin-badge" class="backend-origin-badge" data-tone="unknown" role="status" aria-live="polite">Backend unbekannt</span>
-    <a
-      href="/settings?tab=core"
-      id="header-ram-claim-btn"
-      class="backend-origin-badge header-ram-claim-pill" data-tone="unknown" hidden
-      title="Modelle und Ressourcen anzeigen"
-    >
-      <span id="header-ram-claim-dot" class="ram-claim-dot"></span>
-      <span id="header-ram-claim-label">RAM wird geprüft …</span>
-      <span class="workspace-visually-hidden"> – Modelle und Ressourcen öffnen</span>
-    </a>
-  </div>
-
-  <!-- Animierte orange 201-Boje im freien Bereich auf der Trennlinie zum Body (Meeresoberfläche) -->
-  <div class="header-ocean-waterline" id="header-ocean-waterline" data-boat-mode="on" data-layout-probe="ignore" title="mile201 · Vom Rinnsal bis ins Meer">
-    <div class="header-waterline-surface" aria-hidden="true"></div>
-    <div class="header-paper-boat-track" id="header-paper-boat-track">
-      <button
-        type="button"
-        id="header-paper-boat-btn"
-        class="header-paper-boat-hull"
-        aria-label="Orange 201-Boje auf der Wasserlinie (3× schnell klicken zum Versenken)"
-        title="Orange 201-Boje (3× innerhalb von 2 Sekunden klicken zum Versenken)"
-      >
-        <span class="header-boat-wake" aria-hidden="true"></span>
-        <svg class="header-paper-boat-svg" viewBox="0 0 104 96" width="50" height="46" focusable="false" aria-hidden="true">
-          <defs>
-            <linearGradient id="buoy-201-body" x1="12%" y1="15%" x2="88%" y2="85%">
-              <stop offset="0%" stop-color="#fdba74" />
-              <stop offset="22%" stop-color="#fb923c" />
-              <stop offset="56%" stop-color="#f97316" />
-              <stop offset="85%" stop-color="#ea580c" />
-              <stop offset="100%" stop-color="#c2410c" />
-            </linearGradient>
-            <linearGradient id="buoy-201-collar" x1="15%" y1="0%" x2="85%" y2="100%">
-              <stop offset="0%" stop-color="#fb923c" />
-              <stop offset="60%" stop-color="#ea580c" />
-              <stop offset="100%" stop-color="#9a3412" />
-            </linearGradient>
-            <radialGradient id="buoy-201-lantern-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
-              <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.45" />
-              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="buoy-201-gloss" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <!-- Leuchtfeuer-Halo -->
-          <circle cx="52" cy="14" r="14" fill="url(#buoy-201-lantern-glow)" />
-          <!-- Laternenkorb & Spitze -->
-          <path d="M44.5 29 L47 17.5 H57 L59.5 29 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
-          <line x1="52" y1="17.5" x2="52" y2="29" stroke="#94a3b8" stroke-width="1.5" />
-          <rect x="47" y="10.5" width="10" height="7.5" rx="3" fill="#fef08a" stroke="#9a3412" stroke-width="1.6" />
-          <circle cx="52" cy="14.2" r="2.1" fill="#ffffff" />
-          <path d="M45 11.2 Q52 5.2 59 11.2 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round" />
-          <!-- Oberer Bojenkragen -->
-          <path d="M32 36 C34 29, 41 26.5, 52 26.5 C63 26.5, 70 29, 72 36 Z" fill="url(#buoy-201-collar)" stroke="#7c2d12" stroke-width="2.1" stroke-linejoin="round" />
-          <!-- Oranger Schwimmkörper -->
-          <path d="M26 36 C17 49, 13 66, 14 80 C14.5 84.5, 18 87.5, 23.5 88 L80.5 88 C86 87.5, 89.5 84.5, 90 80 C91 66, 87 49, 78 36 Z" fill="url(#buoy-201-body)" stroke="#7c2d12" stroke-width="2.4" stroke-linejoin="round" />
-          <path d="M26 37.5 Q52 40.5 78 37.5" fill="none" stroke="#ffedd5" stroke-opacity="0.58" stroke-width="1.8" stroke-linecap="round" />
-          <path d="M15.5 77 Q52 81 88.5 77" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" />
-          <!-- Lichtreflex links -->
-          <path d="M29 40.5 C22 51, 19.5 63, 20 74 L30 75 C29 63, 31.5 51, 37 41.5 Z" fill="url(#buoy-201-gloss)" />
-          <!-- Dunkler Ballastfuß auf der Wasserlinie -->
-          <path d="M19 86.5 L85 86.5 L81 92.5 L23 92.5 Z" fill="#7c2d12" stroke="#431407" stroke-width="1.8" stroke-linejoin="round" />
-          <!-- Kräftige weiße Lettern "201" -->
-          <text
-            x="52"
-            y="66.5"
-            text-anchor="middle"
-            font-family="'Segoe UI', 'Arial Black', system-ui, sans-serif"
-            font-weight="900"
-            font-size="27.5"
-            letter-spacing="-0.6"
-            fill="#ffffff"
-            stroke="#9a3412"
-            stroke-width="2.2"
-            paint-order="stroke fill"
-          >201</text>
-        </svg>
-        <span class="header-boat-reflection" aria-hidden="true"></span>
-      </button>
+    <div class="header-ocean-waterline" id="header-ocean-waterline" data-boat-mode="on" aria-hidden="true">
+      <div class="header-waterline-surface" aria-hidden="true"></div>
+      <div class="header-paper-boat-track" id="header-paper-boat-track">
+        <span class="header-paper-boat-hull">
+          <span class="header-boat-wake" aria-hidden="true"></span>
+          <svg class="header-paper-boat-svg" viewBox="0 0 104 96" width="50" height="46" focusable="false" aria-hidden="true">
+            <defs>
+              <linearGradient id="buoy-201-body" x1="12%" y1="15%" x2="88%" y2="85%">
+                <stop offset="0%" stop-color="#fdba74" />
+                <stop offset="22%" stop-color="#fb923c" />
+                <stop offset="56%" stop-color="#f97316" />
+                <stop offset="85%" stop-color="#ea580c" />
+                <stop offset="100%" stop-color="#c2410c" />
+              </linearGradient>
+              <linearGradient id="buoy-201-collar" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#fb923c" />
+                <stop offset="60%" stop-color="#ea580c" />
+                <stop offset="100%" stop-color="#9a3412" />
+              </linearGradient>
+              <radialGradient id="buoy-201-lantern-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="buoy-201-gloss" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- Leuchtfeuer-Halo -->
+            <circle cx="52" cy="14" r="14" fill="url(#buoy-201-lantern-glow)" />
+            <!-- Laternenkorb & Spitze -->
+            <path d="M44.5 29 L47 17.5 H57 L59.5 29 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+            <line x1="52" y1="17.5" x2="52" y2="29" stroke="#94a3b8" stroke-width="1.5" />
+            <rect x="47" y="10.5" width="10" height="7.5" rx="3" fill="#fef08a" stroke="#9a3412" stroke-width="1.6" />
+            <circle cx="52" cy="14.2" r="2.1" fill="#ffffff" />
+            <path d="M45 11.2 Q52 5.2 59 11.2 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="1.6" stroke-linejoin="round" />
+            <!-- Oberer Bojenkragen -->
+            <path d="M32 36 C34 29, 41 26.5, 52 26.5 C63 26.5, 70 29, 72 36 Z" fill="url(#buoy-201-collar)" stroke="#7c2d12" stroke-width="2.1" stroke-linejoin="round" />
+            <!-- Oranger Schwimmkörper -->
+            <path d="M26 36 C17 49, 13 66, 14 80 C14.5 84.5, 18 87.5, 23.5 88 L80.5 88 C86 87.5, 89.5 84.5, 90 80 C91 66, 87 49, 78 36 Z" fill="url(#buoy-201-body)" stroke="#7c2d12" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M26 37.5 Q52 40.5 78 37.5" fill="none" stroke="#ffedd5" stroke-opacity="0.58" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M15.5 77 Q52 81 88.5 77" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Lichtreflex links -->
+            <path d="M29 40.5 C22 51, 19.5 63, 20 74 L30 75 C29 63, 31.5 51, 37 41.5 Z" fill="url(#buoy-201-gloss)" />
+            <!-- Dunkler Ballastfuß auf der Wasserlinie -->
+            <path d="M19 86.5 L85 86.5 L81 92.5 L23 92.5 Z" fill="#7c2d12" stroke="#431407" stroke-width="1.8" stroke-linejoin="round" />
+            <!-- Kräftige weiße Lettern "201" -->
+            <text
+              x="52"
+              y="66.5"
+              text-anchor="middle"
+              font-family="'Segoe UI', 'Arial Black', system-ui, sans-serif"
+              font-weight="900"
+              font-size="27.5"
+              letter-spacing="-0.6"
+              fill="#ffffff"
+              stroke="#9a3412"
+              stroke-width="2.2"
+              paint-order="stroke fill"
+            >201</text>
+          </svg>
+          <span class="header-boat-reflection" aria-hidden="true"></span>
+        </span>
+      </div>
     </div>
-    <button
-      type="button"
-      id="header-boat-restore-btn"
-      class="header-boat-restore-btn"
-      title="Versunkene 201-Boje wieder an die Wasseroberfläche holen"
-      hidden
-    >Boje zurückholen</button>
+
+    <!-- Explicit tab stops keep the controls and links keyboard- and click-focusable in WebKit. -->
+    <div class="header-status-controls">
+      <div data-header-status-control>
+        <button id="backend-origin-badge" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
+          data-header-status-trigger aria-label="Backendstatus" aria-describedby="header-backend-summary"
+          aria-controls="header-backend-panel" aria-expanded="false">
+          <Icon name="server" size={19} />
+        </button>
+        <span id="header-backend-summary" class="workspace-visually-hidden" data-header-status-text>Backend unbekannt</span>
+        <div class="header-status-panel" id="header-backend-panel" data-header-status-panel hidden>
+          <strong data-header-status-text>Backend unbekannt</strong>
+          <p data-header-status-detail>Die Backend-Verbindung wird geprüft.</p>
+          <a href="/settings?tab=connections" tabindex="0">Verbindung ansehen <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+      <div data-header-status-control>
+        <button id="header-ram-claim-btn" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
+          data-header-status-trigger aria-label="Modell- und RAM-Status" aria-describedby="header-ram-claim-label"
+          aria-controls="header-resource-panel" aria-expanded="false">
+          <Icon name="cpu" size={19} />
+        </button>
+        <span id="header-ram-claim-label" class="workspace-visually-hidden" data-header-status-text>RAM wird geprüft …</span>
+        <div class="header-status-panel" id="header-resource-panel" data-header-status-panel hidden>
+          <strong data-header-status-text>RAM wird geprüft …</strong>
+          <p data-header-status-detail>Die Angaben zu den Modellressourcen werden geprüft.</p>
+          <a href="/settings?tab=core" id="header-resource-status-action" tabindex="0" hidden>
+            <span>Modelle und Ressourcen öffnen</span> <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="header-right">
@@ -435,6 +442,8 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       const renamed = label !== state.label.trim() || product !== state.product.trim() || logoText !== state.logo_text.trim();
       icon.textContent = renamed ? '◆' : logoText;
       const useGuiIcon = renamed || state.schema === 'mile201.gui.brand.v1';
+      if (icon.dataset) icon.dataset.buoyMark = String(logoText === '201' && !renamed);
+      if (img.dataset) img.dataset.buoyMark = String(logoText === '201' || useGuiIcon);
       const logoPath = useGuiIcon ? '/favicon.png' : state.logo_path;
       if (useGuiIcon || (typeof logoPath === 'string' && /^\/static\/branding\/[A-Za-z0-9._/-]+\.(png|webp)$/.test(logoPath)
           && !logoPath.includes('..'))) {
@@ -465,9 +474,10 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     const timeout = setTimeout(() => controller.abort(), 5000);
     try {
       const response = await fetch('/api/gui/backend-origin', { cache: 'no-store', signal: controller.signal });
-      if (response.status === 401) {
+      if (response.status === 401 ||
+          response.status === 403 && response.headers.get('X-GUI-Auth-Mode') === 'device') {
         const status = await headerStatusReady;
-        status.applyPill(badge, {
+        status.applyHeaderStatus(badge, {
           text: 'Anmeldung erforderlich',
           tone: 'unknown',
           title: 'Melde dich an, um die Backend-Herkunft zu prüfen.',
@@ -479,11 +489,11 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       const state = await response.json();
       const status = await headerStatusReady;
       const model = status.backendPillModel(state);
-      status.applyPill(badge, model);
+      status.applyHeaderStatus(badge, model);
       badge.dataset.verified = String(model.tone === 'ok');
     } catch (_) {
       const status = await headerStatusReady;
-      status.applyPill(badge, status.backendPillError());
+      status.applyHeaderStatus(badge, status.backendPillError());
       badge.dataset.verified = 'false';
     } finally {
       clearTimeout(timeout);
@@ -495,30 +505,32 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
   // The shared host exposes resource settings separately from the status read.
   async function refreshHeaderRamClaim() {
     const btn = document.getElementById("header-ram-claim-btn");
-    const label = document.getElementById("header-ram-claim-label");
-    if (!btn || !label) return;
-    const show = (status, model) => {
-      status.applyPill(label, model);
-      btn.dataset.tone = model.tone;
-      btn.title = model.title;
-    };
+    if (!btn) return;
     try {
       const res = await fetch("/api/system/cluster-cockpit", { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       const status = await headerStatusReady;
-      show(status, status.computePillModel(data));
+      status.applyHeaderStatus(btn, status.computePillModel(data));
     } catch (_) {
       const status = await headerStatusReady;
-      show(status, status.computePillError());
+      status.applyHeaderStatus(btn, status.computePillError());
     }
   }
-  legacyControlsReady.then((available) => {
+  workspaceHostReady.then(async (host) => {
     const button = document.getElementById("header-ram-claim-btn");
-    if (!available || !button) return;
-    button.hidden = false;
-    refreshHeaderRamClaim();
-    setInterval(refreshHeaderRamClaim, 18000);
+    const action = document.getElementById("header-resource-status-action");
+    if (!button || !action) return;
+    if (host === 'mile201' || host === 'signed-out') {
+      const status = await headerStatusReady;
+      status.applyHeaderStatus(button, status.computePillUnavailable(host));
+      action.href = host === 'mile201' ? '/agenten/running' : '/settings?tab=connections';
+      action.querySelector('span').textContent = host === 'mile201' ? 'Agentenplätze und Modelle ansehen' : 'Verbindung ansehen';
+    } else {
+      refreshHeaderRamClaim();
+      setInterval(refreshHeaderRamClaim, 18000);
+    }
+    action.hidden = false;
   });
   // Privacy mode can also throw when accessing the storage object itself.
   // Keep the current document usable even when its preferences are temporary.
@@ -1533,6 +1545,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     }
   });
   initializeWorldI18n();
+  HeaderStatus.initializeHeaderStatusControls();
   initializeHeaderBoat();
 </script>
 
@@ -1543,7 +1556,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 2px rgb(239 68 68 / 0.18);
   }
-  .header-talk-radio-wrap[hidden], .header-ram-claim-pill[hidden] {
+  .header-talk-radio-wrap[hidden] {
     display: none;
   }
 
@@ -1552,221 +1565,6 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     display: inline-flex;
     align-items: center;
   }
-  /* The status shortcut opens the model settings without changing resource ownership. */
-  .header-ram-claim-pill {
-    text-decoration: none;
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.74rem;
-    font-weight: 600;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .header-ram-claim-pill:hover,
-  .header-ram-claim-pill:focus-visible {
-    border-color: var(--shell-accent);
-    background: var(--shell-sidebar-hover);
-  }
-  .header-ram-claim-pill:focus-visible { outline: 2px solid var(--shell-accent); outline-offset: 2px; }
-  .ram-claim-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--pill-tone, #8aa3b8);
-    flex-shrink: 0;
-  }
-  .header-ram-claim-pill[data-tone="ok"] { --pill-tone: #5fd08f; }
-  .header-ram-claim-pill[data-tone="busy"] { --pill-tone: #7cb6ff; }
-  .header-ram-claim-pill[data-tone="idle"] { --pill-tone: #aec3d4; }
-  .header-ram-claim-pill[data-tone="error"] { --pill-tone: #ff8f8c; }
-  .header-ram-claim-pill[data-tone="unknown"] { --pill-tone: #8aa3b8; }
-
-  /* ── Animierte orange 201-Boje auf der Header-Body-Trennlinie (Meeresoberfläche) ── */
-  .header-ocean-waterline {
-    position: absolute;
-    left: clamp(330px, 34vw, 495px);
-    right: clamp(275px, 27vw, 410px);
-    bottom: -1px;
-    height: 50px;
-    pointer-events: none;
-    z-index: 4;
-    overflow: visible;
-  }
-  .header-ocean-waterline[data-boat-mode="off"] {
-    display: none !important;
-  }
-  .header-ocean-waterline[data-boat-mode="logo"] {
-    left: 118px;
-    right: auto;
-    width: 64px;
-  }
-  .header-ocean-waterline[data-boat-mode="logo"] .header-waterline-surface {
-    opacity: 0.55;
-  }
-  .header-ocean-waterline[data-boat-mode="logo"] .header-paper-boat-track {
-    animation: none !important;
-    left: 6px;
-    width: 44px;
-    height: 41px;
-    transform: none !important;
-  }
-  .header-ocean-waterline[data-boat-mode="logo"] .header-paper-boat-hull {
-    animation: none !important;
-    width: 44px;
-    height: 40px;
-    transform: none !important;
-  }
-  .header-ocean-waterline[data-boat-mode="logo"] .header-paper-boat-svg {
-    width: 44px;
-    height: 40px;
-  }
-  .header-ocean-waterline[data-boat-mode="logo"] .header-boat-wake {
-    display: none;
-  }
-  .header-waterline-surface {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.45) 18%, rgba(34, 211, 238, 0.85) 50%, rgba(56, 189, 248, 0.45) 82%, transparent 100%);
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.42);
-  }
-  .header-paper-boat-track {
-    position: absolute;
-    left: 46%;
-    bottom: -4px;
-    width: 52px;
-    height: 47px;
-    animation: paperBoatVoyage 14s ease-in-out infinite;
-    pointer-events: auto;
-  }
-  .header-paper-boat-hull {
-    position: relative;
-    width: 50px;
-    height: 46px;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    pointer-events: auto;
-    transform-origin: 50% 88%;
-    animation: paperBoatBobbing 3.6s ease-in-out infinite;
-    filter: drop-shadow(0 3px 7px rgba(249, 115, 22, 0.28));
-  }
-  .header-paper-boat-hull:focus-visible {
-    outline: 2px solid var(--shell-accent, #38bdf8);
-    outline-offset: 2px;
-    border-radius: 6px;
-  }
-  .header-ocean-waterline[data-boat-sinking="true"] .header-paper-boat-hull {
-    animation: paperBoatSink 0.65s ease-in forwards !important;
-    pointer-events: none;
-  }
-  .header-ocean-waterline[data-boat-sunk="true"] .header-paper-boat-track {
-    display: none !important;
-  }
-  .header-boat-restore-btn {
-    position: absolute;
-    left: 8px;
-    bottom: 3px;
-    pointer-events: auto;
-    padding: 0.1rem 0.45rem;
-    font: inherit;
-    font-size: 0.68rem;
-    color: var(--shell-muted, #94a3b8);
-    background: rgba(15, 23, 42, 0.78);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 999px;
-    cursor: pointer;
-    line-height: 1.3;
-    transition: color 0.15s ease, border-color 0.15s ease;
-  }
-  .header-boat-restore-btn[hidden] {
-    display: none !important;
-  }
-  .header-boat-restore-btn:hover,
-  .header-boat-restore-btn:focus-visible {
-    color: var(--text, #f8fafc);
-    border-color: var(--shell-accent, #38bdf8);
-  }
-  .header-boat-restore-btn:focus-visible {
-    outline: 2px solid var(--shell-accent, #38bdf8);
-    outline-offset: 2px;
-  }
-  .header-paper-boat-svg {
-    display: block;
-    width: 50px;
-    height: 46px;
-  }
-  .header-boat-wake {
-    position: absolute;
-    left: -8px;
-    right: -8px;
-    bottom: 2px;
-    height: 4px;
-    border-radius: 999px;
-    background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.68) 0%, rgba(56, 189, 248, 0.25) 55%, transparent 80%);
-    opacity: 0.9;
-  }
-  .header-boat-reflection {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: -4px;
-    height: 4px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(251, 146, 60, 0.42) 0%, rgba(56, 189, 248, 0.35) 55%, transparent 80%);
-  }
-  @keyframes paperBoatVoyage {
-    0%, 100% {
-      left: calc(48% - 26px);
-    }
-    50% {
-      left: calc(54% - 26px);
-    }
-  }
-  @keyframes paperBoatBobbing {
-    0%, 100% {
-      transform: translateY(0px) rotate(-2.2deg);
-    }
-    50% {
-      transform: translateY(-2.5px) rotate(2.2deg);
-    }
-  }
-  @keyframes paperBoatSink {
-    0% {
-      transform: translateY(0px) rotate(0deg);
-      opacity: 1;
-    }
-    45% {
-      transform: translateY(6px) rotate(14deg);
-      opacity: 0.85;
-    }
-    100% {
-      transform: translateY(26px) rotate(26deg) scale(0.82);
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .header-paper-boat-track,
-    .header-paper-boat-hull,
-    .header-ocean-waterline[data-boat-sinking="true"] .header-paper-boat-hull {
-      animation: none !important;
-    }
-  }
-  @media (max-width: 1120px) {
-    .header-ocean-waterline {
-      left: clamp(230px, 26vw, 330px);
-      right: clamp(230px, 25vw, 310px);
-    }
-  }
-  @media (max-width: 860px) {
-    .header-ocean-waterline {
-      display: none;
-    }
-  }
-
   /* ── Comic Funkgerät-Sprechhandgerät Bildlink im Header ── */
   :global(.main-header) .talk-trigger-btn.talk-handmic-img-btn,
   .talk-trigger-btn.talk-handmic-img-btn {

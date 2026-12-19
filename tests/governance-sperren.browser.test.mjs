@@ -1,5 +1,6 @@
 // T-20261203-409977992: Lock-Master pilot view on /governance/sperren.
 // Real browser (Playwright), real built Astro page, injected /api/governance/locks answers.
+import {silenceBrowser} from '../scripts/quiet-browser.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -110,6 +111,7 @@ for (const [label, address, width] of [
   test('sperren: integrierter Lesepfad und Tastatur auf ' + label, async t => {
     if (!browser) return t.skip('kein Playwright-Browser installiert');
     const context = await browser.newContext({viewport: {width, height: 900}});
+    await silenceBrowser(context);
     await serveStaticAndLocks(context);
     const page = await context.newPage();
     const errors = [];
@@ -149,6 +151,7 @@ for (const [label, status, body, text] of [
   test('sperren: vorhandener Zustand ' + label + ' bei HTTP ' + status, async t => {
     if (!browser) return t.skip('kein Playwright-Browser installiert');
     const context = await browser.newContext({viewport: {width: 390, height: 844}});
+    await silenceBrowser(context);
     await serveStaticAndLocks(context, {status, body});
     try {
       const page = await context.newPage();

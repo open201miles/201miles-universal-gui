@@ -179,16 +179,20 @@ test('agent tile: text, indicators and the error panel are readable in every the
   assert.deepEqual([...tileCss.matchAll(/(?<![-\w])color:\s*#[0-9a-f]{3,6}/gi)].map(m => m[0]), [], 'tile text never uses a fixed color');
 });
 
-test('header pills: text and indicator dots are readable on the shell topbar', () => {
+test('header status icons, details and all indicator dots contrast against their actual backgrounds', () => {
+  const styles = readFileSync(new URL('../src/styles/workspace-header.css', import.meta.url), 'utf8');
   const shell = themes.dark;
-  const bar = hex(shell['--shell-topbar']);
-  const hover = hex(shell['--shell-sidebar-hover']);
-  for (const surface of [bar, hover]) assert.ok(ratio(hex(shell['--shell-text']), surface) >= 4.5);
-  for (const tone of ['#5fd08f', '#7cb6ff', '#aec3d4', '#ff8f8c', '#8aa3b8']) {
-    const value = ratio(hex(tone), bar);
-    assert.ok(value >= 3, `pill dot ${tone} on the topbar: ${value.toFixed(2)}`);
+  const colors = [...styles.matchAll(/--header-status-dot:\s*(#[0-9a-f]{6});/g)].map(match => match[1]);
+  assert.equal(colors.length, 4);
+  assert.match(styles, /var\(--header-status-dot, var\(--shell-muted\)\)/);
+  for (const background of ['--shell-topbar', '--shell-sidebar', '--shell-sidebar-hover']) {
+    const surface = hex(shell[background]);
+    for (const token of ['--shell-text', '--shell-muted']) assert.ok(ratio(hex(shell[token]), surface) >= 4.5, token);
+    for (const tone of [...colors, shell['--shell-muted']]) {
+      const value = ratio(hex(tone), surface);
+      assert.ok(value >= 3, `status dot ${tone} on ${background}: ${value.toFixed(2)}`);
+    }
   }
-  assert.ok(header.includes('--pill-tone: #5fd08f') && css.includes('--pill-tone: #5fd08f'));
 });
 
 test('the waiting box inside a tile error panel reaches 4.5:1 for headline and hint in every theme', () => {

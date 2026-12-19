@@ -21,6 +21,64 @@ export function describeBackendOrigin(data, host) {
   };
 }
 
+// A lazy panel may be registered before or after a direct URL has selected it.
+// Restricted hosts never select a panel outside their allowlist.
+export function whenSettingsOpen(key, start, doc = document) {
+  const panel = doc.getElementById('pane-' + key);
+  if (!panel) return;
+  if (panel.dataset.settingsOpened === 'true') start();
+  else panel.addEventListener('bach:settings-open', () => start(), {once: true});
+}
+
+// Keep one row of tabs. A horizontal adjustment must never move the page vertically.
+function setupTabOverflow(bar, buttons, win) {
+  if (!bar) return () => {};
+  const frame = bar.parentElement;
+  const [previous, next] = frame.querySelectorAll('[data-pan]');
+  const edges = () => {
+    previous.setAttribute('aria-disabled', String(bar.scrollLeft <= 1));
+    next.setAttribute('aria-disabled', String(bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 1));
+  };
+  function reveal(button) {
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    const viewport = bar.getBoundingClientRect();
+    if (rect.left < viewport.left) bar.scrollLeft -= Math.ceil(viewport.left - rect.left);
+    else if (rect.right > viewport.right) bar.scrollLeft += Math.ceil(rect.right - viewport.right);
+    edges();
+  }
+  function update() {
+    // Measure the translated labels at their natural width, then page by whole tabs.
+    bar.style.removeProperty('--tab-size');
+    const widths = buttons.map(button => button.getBoundingClientRect().width);
+    const fits = widths.reduce((a, b) => a + b, 0) <= frame.clientWidth + 1;
+    previous.hidden = next.hidden = fits;
+    if (!fits) {
+      const capacity = Math.max(1, Math.floor(bar.clientWidth / Math.max(...widths)));
+      bar.style.setProperty('--tab-size', 100 / capacity + '%');
+    }
+    reveal(buttons.find(button => button.tabIndex === 0));
+  }
+  for (const control of [previous, next]) {
+    control.addEventListener('click', () => {
+      if (control.getAttribute('aria-disabled') === 'true') return;
+      const {left, right} = bar.getBoundingClientRect();
+      const clipped = control === previous
+        ? [...buttons].reverse().find(item => item.getBoundingClientRect().left < left - 1)
+        : buttons.find(item => item.getBoundingClientRect().right > right + 1);
+      reveal(clipped);
+    });
+  }
+  bar.addEventListener('scroll', edges, {passive: true});
+  if (win.ResizeObserver) {
+    const observer = new win.ResizeObserver(update);
+    observer.observe(frame);
+  } else win.addEventListener('resize', update);
+  bar.ownerDocument.fonts?.ready.then(update);
+  update();
+  return reveal;
+}
+
 // Keep every existing settings section reachable by keyboard and URL.
 export function setupSettingsTabs(doc, win, {allowed, onUnavailable = () => {}} = {}) {
   const allButtons = [...doc.querySelectorAll('.tab-btn')];
@@ -29,6 +87,7 @@ export function setupSettingsTabs(doc, win, {allowed, onUnavailable = () => {}} 
     for (const button of allButtons) button.hidden = !buttons.includes(button);
   }
   const panes = [...doc.querySelectorAll('.tab-pane')];
+  const reveal = setupTabOverflow(doc.getElementById('settings-tabs'), buttons, win);
   function select(key, { navigate = false, focus = false } = {}) {
     const chosen = buttons.find(button => button.dataset.tab === key);
     if (!chosen || !doc.getElementById('pane-' + key)) return false;
@@ -47,12 +106,20 @@ export function setupSettingsTabs(doc, win, {allowed, onUnavailable = () => {}} 
       onUnavailable(null);
       const url = new URL(win.location.href);
       if (url.searchParams.get('tab') !== key) {
+        const anchor = url.hash && doc.getElementById(url.hash.slice(1));
+        if (anchor && panes.some(pane => pane.hidden && pane.contains(anchor))) url.hash = '';
         url.searchParams.set('tab', key);
         win.history.pushState(null, '', url);
         doc.dispatchEvent?.(new Event('bach:nav-refresh'));
       }
     }
-    if (focus) chosen.focus();
+    if (focus) chosen.focus({preventScroll: true});
+    reveal(chosen);
+    const panel = doc.getElementById('pane-' + key);
+    if (panel.dataset.settingsOpened !== 'true') {
+      panel.dataset.settingsOpened = 'true';
+      panel.dispatchEvent?.(new Event('bach:settings-open'));
+    }
     return true;
   }
   function selectFromUrl() {

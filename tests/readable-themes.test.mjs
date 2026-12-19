@@ -30,7 +30,8 @@ test('mobile navigation has a full row below the product identity',()=>{
 test('filled actions use their foreground while underlined tabs retain the accent',()=>{
  assert.ok(!css.includes('.nav-item.active, .tab-btn.active { color: var(--on-accent); }'));
  const settings=fs.readFileSync(new URL('../src/pages/settings.astro',import.meta.url),'utf8');
- assert.ok(/\.tab-btn\.active\s*\{[^}]*background:\s*var\(--accent\);[^}]*color:\s*var\(--on-accent\)/.test(settings));
+ assert.match(settings,/\.settings-strip \.tab-btn\.active\s*\{[^}]*border-block-end-color:\s*var\(--accent\);[^}]*color:\s*var\(--accent-text\)/);
+ assert.doesNotMatch(settings,/\.tab-btn\.active\s*\{[^}]*background:\s*var\(--accent\)/);
 });
 
 test('the final primary hover rule overrides the generic button hover foreground',()=>{

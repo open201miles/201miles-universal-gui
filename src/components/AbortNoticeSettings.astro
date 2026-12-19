@@ -31,7 +31,7 @@
 
 <script>
   import {consumerApiHeaders} from "../lib/consumer-api-auth.mjs";
-  import {getWorkspaceHost} from "../lib/workspace-host.mjs";
+  import {whenSettingsOpen} from "../lib/settings-connections.mjs";
 
   const endpoint = "/api/system/abort-notice-settings";
   const form = document.querySelector<HTMLFormElement>("#abort-notice-form")!;
@@ -113,7 +113,5 @@
     await refresh(message);
   });
 
-  void getWorkspaceHost().then((host) => {
-    if (!['mile201', 'signed-out'].includes(host)) void refresh();
-  });
+  whenSettingsOpen('worker-policy', () => void refresh());
 </script>

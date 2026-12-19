@@ -1,45 +1,114 @@
 ---
 import BachLayout from "../../layouts/BachLayout.astro";
+import Icon from "../../components/Icon.astro";
+import "../../styles/agent-workshop.css";
+import "../../styles/marblerun.css";
 ---
 <BachLayout title="Agenten-Bibliothek · Ketten" currentPath="/agenten/marblerun">
-  <header class="chain-header"><div><p class="chain-eyebrow">Agenten-Bibliothek · Reiter 3</p><h1>Ketten · MarbleRun &amp; Toolchains</h1><p>Definitionen für Agentenketten (MarbleRun) und Befehlsketten (Toolchains) mit Art-Schild.</p></div>
-    <div class="chain-actions"><button class="btn" id="chain-refresh">Aktualisieren</button><button class="btn btn-primary" id="chain-new">Neue Kette</button><a class="btn" href="/daemon?tab=chains&from=agent-library">Befehlsketten · Toolchains</a><a class="btn" href="/agenten/running">Living & Running</a></div>
-  </header>
-  <p id="chain-status" role="status" aria-live="polite">Ketten und verfügbare Agenten werden geladen…</p>
-  <section>
-    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;"><h2>Gespeicherte Agentenketten</h2><span class="badge badge-accent">Art: Agentenkette · MarbleRun</span></div>
-    <div id="chains-grid" class="chain-grid"></div>
-  </section>
-  <section style="margin-bottom:1.5rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-card);">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;">
-      <div>
-        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;"><h2 style="margin:0;font-size:1.1rem;">Befehlsketten · Toolchains</h2><span class="badge">Art: Befehlskette · Toolchain</span></div>
-        <p style="margin:.35rem 0 0;color:var(--text-muted);font-size:.85rem;">Deterministische CLI- und Skript-Abfolgen ohne Modell-Inferenz. Zeitpläne stehen unter <a href="/routinen">Routinen &amp; Jobs</a>.</p>
+  <div class="chain-studio">
+    <header class="chain-studio-header">
+      <div class="workshop-intro">
+        <p class="studio-eyebrow">Agenten-Bibliothek</p>
+        <h1><Icon name="link" size={24} /> Ketten</h1>
+        <p class="studio-lead">Erstelle Agentenketten mit MarbleRun und verfolge ihre Läufe.</p>
+        <p class="studio-note">Agenten verwaltest du unter <a href="/agenten/running">Living &amp; Running</a>.</p>
       </div>
-      <a class="btn" href="/daemon?tab=chains&from=agent-library">Befehlsketten öffnen →</a>
-    </div>
-  </section>
-  <section><h2>Läufe</h2><p>Der nächste Schritt beginnt nach dem bestätigten Taskabschluss mit fachlichem Ergebnis und tatsächlichem Laufende.</p><div id="chain-runs" class="chain-grid"></div></section>
-  <dialog id="chain-editor" class="chain-dialog">
-    <form id="chain-form"><header class="chain-header"><h2 id="chain-editor-title">Neue Kette</h2><button type="button" class="btn" data-close="chain-editor">Schließen</button></header>
-      <div class="chain-fields"><label>Kennung<input id="chain-name" required maxlength="80" pattern="[a-z0-9][a-z0-9_.\-]*" /></label><label>Bezeichnung<input id="chain-title" required maxlength="120" /></label>
-      <label>Modus<select id="chain-mode"><option value="agents">Agentenfolge</option><option value="skills">Ein Agent mit Skillfolge</option></select></label><label id="chain-agent-field" hidden>Ausführender Agent<select id="chain-agent"></select></label></div>
-      <label>Beschreibung<textarea id="chain-description" rows="2" maxlength="20000"></textarea></label>
-      <h3>Schritte</h3><p>Agenten oder Skills aus der Auswahl in den Ablauf ziehen. Die Pfeile und Verschiebeschalter bestimmen die Reihenfolge.</p>
-      <label>Auswahl filtern<input id="chain-palette-search" type="search" placeholder="Name suchen…" /></label><div id="chain-palette" class="chain-palette"></div>
-      <div id="pipeline-canvas" class="flow-canvas" aria-label="Geordneter Ablauf"></div>
-      <div id="chain-steps"></div><button type="button" class="btn" id="chain-add-step">Schritt hinzufügen</button>
-      <p id="chain-editor-status" role="status"></p><footer class="chain-actions"><button type="button" class="btn" data-close="chain-editor">Abbrechen</button><button class="btn btn-primary" id="chain-save">Speichern</button></footer>
-    </form>
-  </dialog>
-  <dialog id="chain-start-dialog" class="chain-dialog"><form id="chain-start-form"><header class="chain-header"><h2 id="chain-start-title">Kette starten</h2><button type="button" class="btn" data-close="chain-start-dialog">Schließen</button></header>
-    <p id="chain-start-summary"></p><div id="chain-start-preview" class="flow-canvas"></div>
-    <label>Arbeitsauftrag<textarea id="chain-input" required maxlength="12000" rows="5" placeholder="Was sollen die Schritte gemeinsam erarbeiten?"></textarea></label>
-    <p>Die ausgewählten Modelle arbeiten in eigenen Laufsteckplätzen. Ihre Ergebnisse und Task-IDs erscheinen unter „Läufe“. Ein Stop wartet auf die kooperative Beendigung.</p>
-    <p id="chain-start-status" role="status"></p><footer class="chain-actions"><button type="button" class="btn" data-close="chain-start-dialog">Abbrechen</button><button type="button" class="btn" id="chain-start-check" hidden>Start klären</button><button class="btn btn-primary" id="chain-start-submit">Jetzt starten</button></footer>
-  </form></dialog>
+      <div class="chain-actions">
+        <button type="button" class="btn" id="chain-refresh">Aktualisieren</button>
+        <button type="button" class="btn btn-primary" id="chain-new" disabled><Icon name="plus" /> Neue Kette</button>
+      </div>
+    </header>
+
+    <p id="chain-status" class="chain-message" role="status">Kettenkatalog wird geladen …</p>
+
+    <section class="chain-section" aria-labelledby="chains-heading">
+      <h2 id="chains-heading">Agentenketten</h2>
+      <div id="chains-grid" class="chain-grid">
+        <p class="chain-placeholder">Gespeicherte Ketten werden geladen …</p>
+      </div>
+    </section>
+
+    <section class="chain-toolchains" aria-labelledby="toolchains-heading">
+      <div>
+        <h2 id="toolchains-heading"><Icon name="file-text" /> Befehlsketten</h2>
+        <p>Führe Befehle und Skripte in fester Reihenfolge aus. Zeitpläne findest du unter <a href="/routinen">Routinen &amp; Jobs</a>.</p>
+      </div>
+      <a class="btn" href="/daemon?tab=chains&from=agent-library">Befehlsketten öffnen <Icon name="arrow-up-right" /></a>
+    </section>
+
+    <section class="chain-section" aria-labelledby="chain-runs-heading">
+      <h2 id="chain-runs-heading">Läufe</h2>
+      <p class="chain-note">Der nächste Schritt beginnt, sobald die vorherige Aufgabe abgeschlossen ist und das Ergebnis vorliegt.</p>
+      <div id="chain-runs" class="chain-grid">
+        <p class="chain-placeholder">Läufe werden geladen …</p>
+      </div>
+    </section>
+
+    <dialog id="chain-editor" class="chain-dialog" aria-labelledby="chain-editor-title">
+      <form id="chain-form">
+        <header class="chain-dialog-header">
+          <h2 id="chain-editor-title">Neue Kette</h2>
+          <button type="button" class="btn" data-close="chain-editor">Schließen</button>
+        </header>
+        <div class="chain-dialog-body">
+          <div class="chain-fields">
+            <label>Kennung<input id="chain-name" required maxlength="80" pattern="[a-z0-9][a-z0-9_.\-]*" autofocus /></label>
+            <label>Bezeichnung<input id="chain-title" required maxlength="120" /></label>
+            <label>Modus
+              <select id="chain-mode">
+                <option value="agents">Agentenfolge</option>
+                <option value="skills">Ein Agent mit Skillfolge</option>
+              </select>
+            </label>
+            <label id="chain-agent-field" hidden>Ausführender Agent<select id="chain-agent"></select></label>
+          </div>
+          <label>Beschreibung<textarea id="chain-description" rows="2" maxlength="20000"></textarea></label>
+
+          <section class="chain-dialog-section" aria-labelledby="chain-steps-heading">
+            <h3 id="chain-steps-heading">Schritte</h3>
+            <p class="chain-note">Klicke einen Agenten oder Skill an oder ziehe ihn in den Ablauf. Mit den Pfeilen an jedem Schritt änderst du die Reihenfolge.</p>
+            <label>Auswahl filtern<input id="chain-palette-search" type="search" placeholder="Name suchen …" /></label>
+            <div id="chain-palette" class="chain-palette"></div>
+            <div id="pipeline-canvas" class="flow-canvas" role="group" aria-label="Geordneter Ablauf"></div>
+            <div id="chain-steps" class="chain-steps"></div>
+            <button type="button" class="btn" id="chain-add-step"><Icon name="plus" /> Schritt hinzufügen</button>
+          </section>
+        </div>
+        <footer class="chain-dialog-footer">
+          <p id="chain-editor-status" class="chain-note" role="status"></p>
+          <div class="chain-actions">
+            <button type="button" class="btn" data-close="chain-editor">Abbrechen</button>
+            <button type="submit" class="btn btn-primary" id="chain-save">Speichern</button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="chain-start-dialog" class="chain-dialog" aria-labelledby="chain-start-title">
+      <form id="chain-start-form">
+        <header class="chain-dialog-header">
+          <h2 id="chain-start-title">Kette starten</h2>
+          <button type="button" class="btn" data-close="chain-start-dialog">Schließen</button>
+        </header>
+        <div class="chain-dialog-body">
+          <div>
+            <h3>Vorgesehene Modelle</h3>
+            <p id="chain-start-summary" class="chain-note"></p>
+            <div id="chain-start-preview" class="flow-canvas" role="group" aria-label="Vorgesehener Ablauf"></div>
+          </div>
+          <label>Arbeitsauftrag<textarea id="chain-input" required maxlength="12000" rows="5" placeholder="Was sollen die Schritte gemeinsam erarbeiten?" autofocus></textarea></label>
+          <p class="chain-note">Ergebnisse und zugehörige Aufgaben findest du unter „Läufe“. Ein angeforderter Stopp wird wirksam, sobald der laufende Schritt ihn umsetzt.</p>
+        </div>
+        <footer class="chain-dialog-footer">
+          <p id="chain-start-status" class="chain-note" role="status"></p>
+          <div class="chain-actions">
+            <button type="button" class="btn" data-close="chain-start-dialog">Abbrechen</button>
+            <button type="button" class="btn" id="chain-start-check" hidden>Start klären</button>
+            <button type="submit" class="btn btn-primary" id="chain-start-submit">Jetzt starten</button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
+  </div>
   <script>import "../../scripts/marblerun-studio.mjs";</script>
-  <style>
-    .chain-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:0 0 1.25rem}.chain-header h1{font-size:1.8rem;margin:.2rem 0}.chain-header p{color:var(--text-muted)}.chain-eyebrow{text-transform:uppercase;font-size:.7rem;letter-spacing:.13em}.chain-actions{display:flex;gap:.5rem;flex-wrap:wrap}.chain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1rem 0 2rem}.chain-dialog{width:min(850px,95vw);max-height:90vh;overflow:auto;padding:1.5rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);color:var(--text)}.chain-dialog::backdrop{background:#0009}.chain-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}.chain-dialog label{display:grid;gap:.35rem;margin:.75rem 0}.chain-dialog input,.chain-dialog select,.chain-dialog textarea{width:100%;padding:.6rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-dark);color:var(--text)}.chain-palette{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.flow-canvas{display:flex;align-items:center;gap:.7rem;overflow:auto;min-height:90px;padding:1rem;background:var(--bg-dark);border:1px dashed var(--border);border-radius:var(--radius-sm);margin:1rem 0}.flow-canvas.drag-over{border-color:var(--accent)}:global(.flow-node){display:flex;align-items:center;gap:.5rem;flex-shrink:0;border:1px solid var(--accent);padding:.65rem;border-radius:var(--radius-sm)}:global(.flow-arrow){color:var(--text-muted)}:global(.chain-card),:global(.chain-step){border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;background:var(--bg-card)}:global(.chain-card h3){margin:0 0 .4rem}:global(.chain-card pre){white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}:global(.chain-step){margin:.7rem 0}:global(.chain-step-heading){display:flex;align-items:center;justify-content:space-between;gap:.5rem}:global(.chain-step-controls){display:flex;gap:.3rem}:global(.chain-note){font-size:.8rem;color:var(--text-muted)}[data-error="true"]{color:var(--danger,#ec6f6f)}:global(.chain-button){cursor:grab}
-  </style>
 </BachLayout>
