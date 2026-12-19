@@ -320,7 +320,7 @@
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
     "src/pages/system/installation-updates.astro": "2f867cd3d9d5c9f8324c6d8813bc91cdd578fcfc8e5e57b4235758335451822f",
     "src/pages/talk.astro": "549ea60bf455ba1096eb8638a2f926578bff1b78a7d961729501b83b2f77439e",
-    "src/pages/tasks.astro": "35eeba1eaafedd6b52d954f161746a28f6d457c67eecb97176665b9b958ca933",
+    "src/pages/tasks.astro": "bcece9986d0dce1e0b6d64c292e157a3ed182a25ed47010b9979265a8be94eda",
     "src/pages/tools.astro": "372d080e7f5ef146a3173f1516170e37bfdc93e5da3cc6132b4e4b6220d047fd",
     "src/pages/user-inbox.astro": "8b84e152610a46add47c73ea7bf3c6e17053b26287ac8d9a0947977599e4931a",
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
@@ -364,7 +364,7 @@
     "tests/task-filters.test.mjs": "096ca637679b3572ccd46ab1f1635f57268622cae25d6a2b6a83f097652a01aa",
     "tests/task-lease-panel.test.mjs": "80bad387eba8c34a121a5e097c8a3603a9f5f3e860c00ef59f2727709a719a21",
     "tests/task-rationale.test.mjs": "b4b110fb3ea3ca97e1d385a460c03aac4a69e50cf58f39c1a10fb0f25ffa7889",
-    "tests/task-result-completion.test.mjs": "4fc173ff298fa78a11713f917a2da15b885ac33ca3f6e31235913e74dfcd5ee8",
+    "tests/task-result-completion.test.mjs": "1ae551ad69703943f353fa5f868c162e1e5f2bda4dc64f3860dcb52ec4e337e1",
     "tests/task-result-history.test.mjs": "5e2a69e9ba61d045802590e7f6de79640c26850a416ec01480f847ce72a19a17",
     "tests/task-result-source.test.mjs": "64dac5948aed094750fcac5c48820414c4a2bd6fb9cd758c298b940d0f1d6085",
     "tests/task-summary.test.mjs": "ca1ce956b29e345dff99b3138d150cd21788642b3cac88c92ddb9138829229d2",
@@ -9691,6 +9691,23 @@
           "path": "tests/workspace-navigation.browser.test.mjs",
           "previous_sha256": "fa71d07e7fc38a076448f388139a0154f40df7b249643a86a713c20f978792dd",
           "sha256": "1ac1b2ee1151a66da31ef3472eca79b6e7fa48d9a324bac6a790bd5dff3184e7"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Complete a task from the task list",
+      "summary": "The list button called a helper that existed only inside the list renderer and stopped with a network error. Share the helper and run the button's own code in a test.",
+      "files": [
+        {
+          "path": "src/pages/tasks.astro",
+          "previous_sha256": "35eeba1eaafedd6b52d954f161746a28f6d457c67eecb97176665b9b958ca933",
+          "sha256": "bcece9986d0dce1e0b6d64c292e157a3ed182a25ed47010b9979265a8be94eda"
+        },
+        {
+          "path": "tests/task-result-completion.test.mjs",
+          "previous_sha256": "4fc173ff298fa78a11713f917a2da15b885ac33ca3f6e31235913e74dfcd5ee8",
+          "sha256": "1ae551ad69703943f353fa5f868c162e1e5f2bda4dc64f3860dcb52ec4e337e1"
         }
       ]
     }

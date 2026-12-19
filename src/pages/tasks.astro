@@ -445,12 +445,13 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
       renderReasonBlock(document, container, returnBadge(summary, task), summary);
     }
 
+    const normalizedStatus = status => String(status || '').trim().toLowerCase();
+
     function renderTasks() {
       const container = document.getElementById('tasks-table-container');
       const tasksById = new Map(allTasks.map(x => [Number(x.id), x]));
       let filtered = allTasks;
 
-      const normalizedStatus = status => String(status || '').trim().toLowerCase();
       const isDoneStatus = status => ['done', 'completed', 'closed'].includes(normalizedStatus(status));
       const isTerminalStatus = status => ['done', 'completed', 'closed', 'cancelled', 'canceled', 'duplicate'].includes(normalizedStatus(status));
        const statusLabel = status => ({pending:'Offen',in_progress:'In Arbeit',review:'Zur Prüfung',blocked:'Blockiert',cancelled:'Abgebrochen',canceled:'Abgebrochen',archived:'Archiviert',duplicate:'Duplikat',done:'Erledigt',completed:'Erledigt',closed:'Beendet'}[normalizedStatus(status)] || 'Status unbekannt');
