@@ -17,9 +17,11 @@ const sizeOf = (params) => [...params].length;
 const underPath = (parent, path) => parent !== '/' && path.startsWith(parent + '/');
 
 // The archived-sessions inbox tab is the same place as the message page.
+export const inboxTab = {path: '/agenten/sessions', tab: 'inbox', href: '/user-inbox'};
+
 function current(pathname, search) {
   const now = parts(pathname, search);
-  if (now.path === '/agenten/sessions' && now.params.get('tab') === 'inbox') return parts('/user-inbox');
+  if (now.path === inboxTab.path && now.params.get('tab') === inboxTab.tab) return parts(inboxTab.href);
   return now;
 }
 

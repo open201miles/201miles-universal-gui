@@ -9654,6 +9654,45 @@
           "sha256": "2960d43d8d9a7031baecb19b1cce4194b6729d86279bf94aa248db61c10f41fe"
         }
       ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Inbox navigation",
+      "summary": "Share the inbox tab alias with the first sidebar render. Keep Messages selected when opening the inbox through the sessions page.",
+      "files": [
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "2960d43d8d9a7031baecb19b1cce4194b6729d86279bf94aa248db61c10f41fe",
+          "sha256": "80fa8caa72d4dc21dac5e75c19ef957fc7895f3eeab67ecb733b9e0a68f25133"
+        },
+        {
+          "path": "src/lib/area-nav.mjs",
+          "previous_sha256": "20063f618b193994edde3cb6a2ed1cbc14669473442e6fc2d632eb9aa1d7f10f",
+          "sha256": "2b9ccc6778a4cc399544baea5cd50fbe2d1060a71eb648f5bf931bd8b4a31e1f"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "b2e5889a03dcaa0c6c8e1a9566269e9bed552a034e78328c6e1303641abdb38a",
+          "sha256": "fa71d07e7fc38a076448f388139a0154f40df7b249643a86a713c20f978792dd"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Restricted inbox navigation",
+      "summary": "Keep the visible Agents link selected when a compact host omits the dedicated Messages destination. Cover all three host modes before deferred scripts run.",
+      "files": [
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "80fa8caa72d4dc21dac5e75c19ef957fc7895f3eeab67ecb733b9e0a68f25133",
+          "sha256": "875cecc20b21c6c3d7ccef0ecb86fc55d5bc4e50af85656421e4823a73d0947c"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "fa71d07e7fc38a076448f388139a0154f40df7b249643a86a713c20f978792dd",
+          "sha256": "1ac1b2ee1151a66da31ef3472eca79b6e7fa48d9a324bac6a790bd5dff3184e7"
+        }
+      ]
     }
   ],
   "readme_banner": {
