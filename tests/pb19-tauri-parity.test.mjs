@@ -64,28 +64,37 @@ const rustSources = () => readdirSync(new URL('src-tauri/src/', root))
   .map(name => [name, readText(`src-tauri/src/${name}`)]);
 const withoutComments = text => text.replace(/\/\/.*$/gm, '');
 
-test('Desktop shell exposes exactly the three known commands and one capability', () => {
-  const handler = readText('src-tauri/src/main.rs').match(/generate_handler!\[([^\]]*)\]/);
-  assert.ok(handler, 'generate_handler! not found');
-  assert.deepEqual(handler[1].split(',').map(name => name.trim()).filter(Boolean), [
-    'attach',
-    'desktop_updates::check_desktop_update',
-    'desktop_updates::install_desktop_update',
+test('Desktop shell exposes exactly the known commands per build and one capability', () => {
+  const handlers = [...readText('src-tauri/src/main.rs').matchAll(
+    /#\[cfg\((.+)\)\]\r?\n\s*let builder = builder\s*(?:\.(?:plugin|manage)\(.*\)\s*)*\.invoke_handler\(tauri::generate_handler!\[([^\]]*)\]/g,
+  )].map(([, build, names]) => [build, names.split(',').map(name => name.trim()).filter(Boolean)]);
+  assert.deepEqual(handlers, [
+    ['all(windows, feature = "windows-integrated-runtime")', ['local_runtime_mode', 'start_packaged_runtime']],
+    ['not(all(windows, feature = "windows-integrated-runtime"))', [
+      'attach',
+      'local_runtime_mode',
+      'desktop_updates::check_desktop_update',
+      'desktop_updates::install_desktop_update',
+    ]],
   ]);
+  assert.equal((readText('src-tauri/src/main.rs').match(/generate_handler!/g) || []).length, 2);
   const declared = rustSources().reduce((sum, [, text]) => sum + (text.match(/#\[tauri::command\]/g) || []).length, 0);
-  assert.equal(declared, 3);
+  assert.equal(declared, 5);
   assert.deepEqual(
     [...readText('src-tauri/build.rs').matchAll(/"(\w+)",/g)].map(match => match[1]),
-    ['attach', 'check_desktop_update', 'install_desktop_update'],
+    ['attach', 'local_runtime_mode', 'start_packaged_runtime', 'check_desktop_update', 'install_desktop_update'],
   );
   assert.deepEqual(readdirSync(new URL('src-tauri/capabilities/', root)), ['local-connection.json']);
   assert.deepEqual(readJson('src-tauri/capabilities/local-connection.json'), {
     $schema: '../gen/schemas/desktop-schema.json',
     identifier: 'local-connection',
-    description: 'Only the bundled connection screen may attach the desktop window or manage desktop updates.',
+    description: 'Only the bundled connection screen may connect the desktop window, start the fixed packaged runtime or manage desktop updates.',
     local: true,
     windows: ['connection'],
-    permissions: ['allow-attach', 'allow-check-desktop-update', 'allow-install-desktop-update'],
+    permissions: [
+      'allow-attach', 'allow-local-runtime-mode', 'allow-start-packaged-runtime',
+      'allow-check-desktop-update', 'allow-install-desktop-update',
+    ],
   });
   assert.deepEqual(readJson('src-tauri/tauri.conf.json').app.security.capabilities, ['local-connection']);
 });
@@ -102,7 +111,26 @@ test('Local tool menu branch starts a program natively and never talks to a wind
   assert.doesNotMatch(tool, /\.(arg|args|env|envs|env_clear)\(/, 'no arguments and no environment from the file');
   assert.doesNotMatch(tool, /\b(sh|bash|cmd\.exe|powershell)\b/i, 'no shell text');
 
-  for (const [name, text] of rustSources().filter(([name]) => name !== 'local_tool.rs')) {
+  for (const [name, text] of rustSources().filter(([name]) => !['local_tool.rs', 'packaged_runtime.rs'].includes(name))) {
     assert.doesNotMatch(withoutComments(text), /Command::new\(/, `${name} must not start processes`);
   }
+});
+
+test('Packaged runtime starts only the interpreter of the installed Windows package', () => {
+  const source = withoutComments(readText('src-tauri/src/packaged_runtime.rs')).replace(/\r\n/g, '\n');
+  const [, windowsOnly] = source.split('#[cfg(all(windows, feature = "windows-integrated-runtime"))]\nmod windows_runtime {');
+  assert.ok(windowsOnly, 'the process start belongs to the Windows package build');
+  const shipped = windowsOnly.split('#[cfg(test)]')[0];
+  assert.equal((source.match(/Command::new\(/g) || []).length, 2, 'one start, one test fixture');
+  assert.deepEqual([...shipped.matchAll(/Command::new\(([^)]*)\)/g)].map(match => match[1]), ['python']);
+  assert.match(shipped, /let \(resources, python, backend\) = resources\(\)\?;/);
+  assert.match(shipped, /fn resources\(\)[^{]*\{\s*let root = package_root\(\)\?;/);
+  assert.match(shipped, /\.env_clear\(\)/);
+  assert.doesNotMatch(shipped, /\b(sh|bash|cmd\.exe|powershell)\b/i, 'no shell text');
+
+  // The webview can ask for the start, but it cannot name a program, a path or an argument.
+  const command = withoutComments(readText('src-tauri/src/main.rs')).match(/async fn start_packaged_runtime\(([^)]*)\)/);
+  assert.deepEqual(command[1].split(/,\s*(?=\w+:|$)/).map(part => part.trim()).filter(Boolean), [
+    'app: tauri::AppHandle', 'window: WebviewWindow', "state: tauri::State<'_, DesktopState>",
+  ]);
 });

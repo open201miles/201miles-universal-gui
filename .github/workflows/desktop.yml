@@ -223,6 +223,16 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: src-tauri
         run: cargo test --release --locked local_tool::tests
+      - name: Verify the readiness check of the packaged runtime
+        if: runner.os == 'Linux'
+        working-directory: src-tauri
+        run: cargo test --release --locked packaged_runtime::tests
+      - name: Verify the Windows build that owns its packaged runtime
+        if: runner.os == 'Windows'
+        working-directory: src-tauri
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/packaged-runtime-target
+        run: cargo test --locked --features windows-integrated-runtime packaged_runtime
       - name: Verify Windows GUI subsystem
         if: runner.os == 'Windows'
         shell: python

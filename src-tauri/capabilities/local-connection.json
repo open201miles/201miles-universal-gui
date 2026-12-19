@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "local-connection",
-  "description": "Only the bundled connection screen may attach the desktop window or manage desktop updates.",
+  "description": "Only the bundled connection screen may connect the desktop window, start the fixed packaged runtime or manage desktop updates.",
   "local": true,
   "windows": ["connection"],
-  "permissions": ["allow-attach", "allow-check-desktop-update", "allow-install-desktop-update"]
+  "permissions": ["allow-attach", "allow-local-runtime-mode", "allow-start-packaged-runtime", "allow-check-desktop-update", "allow-install-desktop-update"]
 }

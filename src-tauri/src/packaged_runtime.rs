@@ -1,0 +1,323 @@
+use std::io::{BufRead, Read};
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::time::{Duration, Instant};
+
+use serde::Deserialize;
+use tauri::Url;
+
+const READY_SCHEMA: &str = "ellmos.ocean-desktop-runtime.v1";
+const READY_LIMIT: u64 = 4096;
+pub const START_TIMEOUT: Duration = Duration::from_secs(180);
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Ready {
+    schema: String,
+    status: String,
+    origin: String,
+}
+
+fn read_ready(reader: &mut impl BufRead) -> Result<Url, String> {
+    let invalid = || "Die mitgelieferte Laufzeit hat keinen gültigen Bereitschaftsbeleg geliefert.".to_string();
+    let mut line = Vec::new();
+    reader.take(READY_LIMIT + 1).read_until(b'\n', &mut line)
+        .map_err(|_| "Die Bereitschaftsmeldung konnte nicht gelesen werden.".to_string())?;
+    if line.len() as u64 > READY_LIMIT || !line.ends_with(b"\n") {
+        return Err(invalid());
+    }
+    let ready: Ready = serde_json::from_slice(&line).map_err(|_| invalid())?;
+    if ready.schema != READY_SCHEMA || ready.status != "ready" {
+        return Err(invalid());
+    }
+    let url = Url::parse(&ready.origin).map_err(|_| invalid())?;
+    if url.scheme() != "http"
+        || url.host_str() != Some("127.0.0.1")
+        || !url.port().is_some_and(|port| port != 0)
+        || url.origin().ascii_serialization() != ready.origin
+    {
+        return Err("Die mitgelieferte Laufzeit hat keine gültige lokale HTTP-Adresse gemeldet.".into());
+    }
+    Ok(url)
+}
+
+pub fn wait_until_ready(
+    receiver: Receiver<Result<Url, String>>,
+    timeout: Duration,
+    still_current: impl Fn() -> bool,
+) -> Result<Url, String> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        if !still_current() {
+            return Err("Der Start wurde abgebrochen.".into());
+        }
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err("Die mitgelieferte Laufzeit hat das Startzeitlimit überschritten.".into());
+        }
+        match receiver.recv_timeout(remaining.min(Duration::from_millis(200))) {
+            Ok(result) => return result,
+            Err(RecvTimeoutError::Timeout) => continue,
+            Err(RecvTimeoutError::Disconnected) => {
+                return Err("Die mitgelieferte Laufzeit wurde vor dem Start beendet.".into());
+            }
+        }
+    }
+}
+
+#[cfg(all(windows, feature = "windows-integrated-runtime"))]
+mod windows_runtime {
+    use super::*;
+    use std::ffi::OsString;
+    use std::fs;
+    use std::io::{self, BufReader};
+    use std::os::windows::ffi::OsStringExt;
+    use std::os::windows::fs::MetadataExt;
+    use std::os::windows::process::CommandExt;
+    use std::path::{Path, PathBuf};
+    use std::process::{Child, ChildStdin, Command, Stdio};
+    use std::sync::{mpsc, Mutex};
+    use std::thread;
+
+    const ERROR_INSUFFICIENT_BUFFER: i32 = 122;
+    const APPMODEL_ERROR_NO_PACKAGE: i32 = 15700;
+    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentPackagePath(path_length: *mut u32, path: *mut u16) -> i32;
+    }
+
+    fn package_root() -> Result<PathBuf, String> {
+        let unavailable = || "Die Identität des installierten Windows-App-Pakets konnte nicht geprüft werden.".to_string();
+        let mut length = 0;
+        // Windows reports the required UTF-16 capacity when the buffer is null.
+        let status = unsafe { GetCurrentPackagePath(&mut length, std::ptr::null_mut()) };
+        if status == APPMODEL_ERROR_NO_PACKAGE {
+            return Err("Die mitgelieferte Laufzeit benötigt das installierte Windows-App-Paket.".into());
+        }
+        if status != ERROR_INSUFFICIENT_BUFFER || !(2..=32768).contains(&length) {
+            return Err(unavailable());
+        }
+        let mut buffer = vec![0; length as usize];
+        // The allocation matches the size passed to Windows, in UTF-16 code units.
+        let status = unsafe { GetCurrentPackagePath(&mut length, buffer.as_mut_ptr()) };
+        if status != 0 {
+            return Err(unavailable());
+        }
+        let used = buffer.iter().position(|&unit| unit == 0).filter(|&end| end > 0).ok_or_else(unavailable)?;
+        let root = PathBuf::from(OsString::from_wide(&buffer[..used]));
+        if !root.is_absolute() {
+            return Err(unavailable());
+        }
+        Ok(root)
+    }
+
+    fn is_package_entry(path: &Path, directory: bool) -> bool {
+        fs::symlink_metadata(path).is_ok_and(|metadata| {
+            metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0
+                && if directory { metadata.is_dir() } else { metadata.is_file() }
+        })
+    }
+
+    fn resources() -> Result<(PathBuf, PathBuf, PathBuf), String> {
+        let root = package_root()?;
+        let resources = root.join("ocean-runtime");
+        let python_dir = resources.join("python");
+        let composition = resources.join("composition");
+        let python = python_dir.join("python.exe");
+        let backend = resources.join("desktop_backend.py");
+        if ![&root, &resources, &python_dir, &composition].iter().all(|path| is_package_entry(path, true))
+            || ![
+                &python, &backend, &composition.join("desktop-public-runtime.json"),
+                &composition.join("mile201.zip"), &composition.join("gui.zip"),
+            ].iter().all(|path| is_package_entry(path, false))
+        {
+            return Err("Das Windows-App-Paket enthält keine vollständige mile201-Laufzeit.".into());
+        }
+        Ok((resources, python, backend))
+    }
+
+    struct OwnedProcess {
+        epoch: u64,
+        child: Child,
+        ownership: Option<ChildStdin>,
+    }
+
+    #[derive(Default)]
+    pub struct PackagedRuntime(Mutex<Option<OwnedProcess>>);
+
+    impl PackagedRuntime {
+        pub fn start(
+            &self,
+            data_root: &Path,
+            epoch: u64,
+            still_current: impl FnOnce() -> bool,
+        ) -> Result<Receiver<Result<Url, String>>, String> {
+            let (resources, python, backend) = resources()?;
+            let system_root = std::env::var_os("SystemRoot").map(PathBuf::from)
+                .filter(|root| root.is_absolute())
+                .ok_or_else(|| "Der Windows-Systemordner ist nicht verfügbar.".to_string())?;
+            if !data_root.is_absolute() {
+                return Err("Der lokale App-Datenordner ist nicht verfügbar.".into());
+            }
+            let workspace = data_root.join("mile201");
+            let mut slot = self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            if !still_current() {
+                return Err("Der Start wurde abgebrochen.".into());
+            }
+            if let Some(process) = slot.as_mut() {
+                if !matches!(process.child.try_wait(), Ok(Some(_))) {
+                    return Err("Die vorherige lokale Laufzeit wird noch beendet. Versuche es gleich erneut.".into());
+                }
+            }
+            let mut command = Command::new(python);
+            command.args(["-I", "-B"])
+                .arg(backend).arg("--resources").arg(&resources).arg("--workspace").arg(workspace)
+                .current_dir(resources)
+                .env_clear().env("SystemRoot", &system_root).env("WINDIR", &system_root)
+                .env("PATH", system_root.join("System32"))
+                .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW);
+            let mut child = command.spawn()
+                .map_err(|_| "Die mitgelieferte mile201-Laufzeit konnte nicht gestartet werden.".to_string())?;
+            let ownership = child.stdin.take()
+                .ok_or_else(|| "Der private Steuerkanal konnte nicht geöffnet werden.".to_string())?;
+            let stdout = child.stdout.take()
+                .ok_or_else(|| "Der Bereitschaftskanal konnte nicht geöffnet werden.".to_string())?;
+            *slot = Some(OwnedProcess { epoch, child, ownership: Some(ownership) });
+            let (sender, receiver) = mpsc::sync_channel(1);
+            thread::spawn(move || {
+                let mut reader = BufReader::new(stdout);
+                let _ = sender.send(read_ready(&mut reader));
+                // Keep the child from blocking even if it writes again after READY.
+                let _ = io::copy(&mut reader, &mut io::sink());
+            });
+            Ok(receiver)
+        }
+
+        pub fn stop(&self, epoch: Option<u64>) {
+            let mut slot = self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            if let Some(process) = slot.as_mut().filter(|process| epoch.is_none_or(|epoch| process.epoch == epoch)) {
+                // The backend owns shutdown of its supervised instance. Dropping this pipe signals EOF.
+                drop(process.ownership.take());
+            }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use std::io::Write;
+
+        #[test]
+        fn unpackaged_windows_process_has_no_runtime_authority() {
+            assert!(package_root().unwrap_err().contains("installierte Windows-App-Paket"));
+        }
+
+        #[test]
+        fn wait_for_owner_eof() {
+            if std::env::var_os("MILE201_TEST_OWNERSHIP_PIPE").is_some() {
+                println!("ownership pipe ready");
+                io::stdout().flush().unwrap();
+                assert_eq!(io::copy(&mut io::stdin(), &mut io::sink()).unwrap(), 0);
+            }
+        }
+
+        fn fixture_process(epoch: u64) -> OwnedProcess {
+            let mut child = Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "packaged_runtime::windows_runtime::tests::wait_for_owner_eof", "--nocapture"])
+                .env("MILE201_TEST_OWNERSHIP_PIPE", "1")
+                .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+            let ownership = child.stdin.take();
+            let mut lines = BufReader::new(child.stdout.as_mut().unwrap()).lines();
+            assert!(lines.any(|line| line.unwrap().contains("ownership pipe ready")));
+            OwnedProcess { epoch, child, ownership }
+        }
+
+        #[test]
+        fn only_the_current_owned_pipe_is_closed() {
+            let runtime = PackagedRuntime(Mutex::new(Some(fixture_process(42))));
+            let mut other = fixture_process(43);
+            runtime.stop(Some(41));
+            assert!(runtime.0.lock().unwrap().as_ref().unwrap().ownership.is_some());
+            runtime.stop(Some(42));
+            let mut own = runtime.0.into_inner().unwrap().unwrap();
+            let deadline = Instant::now() + Duration::from_secs(5);
+            loop {
+                if let Some(status) = own.child.try_wait().unwrap() {
+                    assert!(status.success());
+                    break;
+                }
+                assert!(Instant::now() < deadline, "owned process did not receive EOF");
+                thread::sleep(Duration::from_millis(10));
+            }
+            assert!(other.child.try_wait().unwrap().is_none());
+            drop(other.ownership.take());
+            assert!(other.child.wait().unwrap().success());
+        }
+    }
+}
+
+#[cfg(all(windows, feature = "windows-integrated-runtime"))]
+pub use windows_runtime::PackagedRuntime;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+    use std::sync::mpsc;
+
+    fn record(origin: &str) -> Vec<u8> {
+        format!("{{\"schema\":\"{READY_SCHEMA}\",\"status\":\"ready\",\"origin\":\"{origin}\"}}\r\n").into_bytes()
+    }
+
+    #[test]
+    fn ready_only_accepts_the_exact_http_loopback_origin() {
+        let target = read_ready(&mut Cursor::new(record("http://127.0.0.1:49153"))).unwrap();
+        assert_eq!(target.port(), Some(49153));
+        for origin in [
+            "http://127.0.0.1", "http://127.0.0.1:0", "http://127.0.0.1:80", "http://127.0.0.1:65536",
+            "http://127.0.0.1:049153", "http://127.0.0.1:49153/", "http://127.0.0.1:49153#x",
+            "http://127.0.0.1:49153?x", "http://name@127.0.0.1:49153", "http://localhost:49153",
+            "http://2130706433:49153", "http://[::1]:49153", "https://127.0.0.1:49153", "http://192.0.2.1:49153",
+        ] {
+            assert!(read_ready(&mut Cursor::new(record(origin))).is_err(), "accepted {origin}");
+        }
+    }
+
+    #[test]
+    fn ready_rejects_bad_schema_frames_and_excess_input() {
+        for line in [
+            b"{}\n".as_slice(),
+            b"{\"schema\":\"wrong\",\"status\":\"ready\",\"origin\":\"http://127.0.0.1:49153\"}\n",
+            b"{\"schema\":\"ellmos.ocean-desktop-runtime.v1\",\"status\":\"failed\",\"origin\":\"http://127.0.0.1:49153\"}\n",
+            b"{\"schema\":\"ellmos.ocean-desktop-runtime.v1\",\"status\":\"ready\",\"origin\":\"http://127.0.0.1:49153\",\"other\":1}\n",
+        ] {
+            assert!(read_ready(&mut Cursor::new(line)).is_err());
+        }
+        let mut truncated = record("http://127.0.0.1:49153");
+        truncated.pop();
+        assert!(read_ready(&mut Cursor::new(truncated)).is_err());
+        let mut long = vec![b' '; READY_LIMIT as usize];
+        long.extend(record("http://127.0.0.1:49153"));
+        let mut reader = Cursor::new(long);
+        assert!(read_ready(&mut reader).is_err());
+        assert_eq!(reader.position(), READY_LIMIT + 1);
+    }
+
+    #[test]
+    fn readiness_wait_has_a_deadline_and_can_be_cancelled() {
+        let (_sender, receiver) = mpsc::channel();
+        assert!(wait_until_ready(receiver, Duration::from_millis(5), || true)
+            .unwrap_err().contains("Startzeitlimit"));
+        let (sender, receiver) = mpsc::channel();
+        sender.send(Ok(Url::parse("http://127.0.0.1:49153").unwrap())).unwrap();
+        assert!(wait_until_ready(receiver, START_TIMEOUT, || false)
+            .unwrap_err().contains("abgebrochen"));
+        let (sender, receiver) = mpsc::channel();
+        drop(sender);
+        assert!(wait_until_ready(receiver, START_TIMEOUT, || true)
+            .unwrap_err().contains("vor dem Start beendet"));
+    }
+}
