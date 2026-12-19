@@ -35,6 +35,14 @@
     display: none !important;
 }
 
+/* Some browsers can paint HTML chunks before the inline menu setup runs.
+   Paint the list as a unit as soon as its markup is complete, independently
+   of the deferred bundle and host response. Keep all links without JS. */
+html[data-ui-nav-scope] .workspace-navigation .nav-preset:not([data-workspace-prepared], [data-workspace-scope]),
+html:not([data-ui-nav-scope]) .workspace-navigation button:disabled {
+    display: none;
+}
+
 .app-sidebar .workspace-search-trigger {
     display: flex;
     flex-shrink: 0;

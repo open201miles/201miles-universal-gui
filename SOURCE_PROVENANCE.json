@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "5d7f186b0aa861cc6a3e1fde98380b44b87faf32964cd18ed1a7ff0eda058368",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "b6b6671f22ee34b44a43615655644ff04bf496e69bbbe4bc57c09d010e19a552",
+    "src/components/Header.astro": "89d42d0467ca6c49b90c00eda1ca66dfc6dc8152b1c85d6bea4ab2d5108e1158",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "4b50ff0174362cd8326c4fe9cf4d550390077c707fc4fcb57012ea3c0de2b10b",
@@ -246,7 +246,7 @@
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
     "src/config/nav_config.json": "878bacf7a47ef3e59ff2b27f40b8b281cacb4530b4fa394fcf733f8ee2f649ea",
     "src/i18n/world.json": "b427ff2452dd40ed6c6988b6e84507114ac9546f5b99e1902c261890d404dc41",
-    "src/layouts/BachLayout.astro": "ec202661684b311ac06dac2147366f2d70be7335f8a442ca67c5069bfe756538",
+    "src/layouts/BachLayout.astro": "5414bf9ef59cbdd5d0839b9ee1a022d40d9b16e230d3160ffec8269f4085c4e7",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
     "src/lib/agent-avatar-catalog.mjs": "6da91323ab28c22ddbe8555a3f59497c61c1d406bcd692fcd5bfb26643a82fc0",
     "src/lib/agent-avatar.mjs": "240bde3227ee9dc99e1331d4c7d0961a1fde13da48968ebace8673a3e1e4049f",
@@ -9593,6 +9593,65 @@
           "path": "tests/header-controls.browser.test.mjs",
           "previous_sha256": "eda2be2b99d5f5b95e5948e307b7f25f3978caf78c3138979baa36c5614d8c80",
           "sha256": "a48cf59d47a58d21a5d8e9ecda424bdfed8410202223844df85e917cdd5acdf6"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Stable sidebar on navigation",
+      "summary": "Render one menu tree and apply the current path, preset and saved choices before deferred scripts. Reserve the search row and keep the full link fallback without JavaScript. Cover first paint and cross-page menu stability.",
+      "files": [
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "b6b6671f22ee34b44a43615655644ff04bf496e69bbbe4bc57c09d010e19a552",
+          "sha256": "89d42d0467ca6c49b90c00eda1ca66dfc6dc8152b1c85d6bea4ab2d5108e1158"
+        },
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "bb039e0896503775d3c7fd40e8700761de159037087c1fea1b23490bdfcf7edc",
+          "sha256": "86d9ac82b5135e4bd2a59a89d23cdd6b0f217123834413a9b048afb3a7e6242f"
+        },
+        {
+          "path": "src/layouts/BachLayout.astro",
+          "previous_sha256": "ec202661684b311ac06dac2147366f2d70be7335f8a442ca67c5069bfe756538",
+          "sha256": "5414bf9ef59cbdd5d0839b9ee1a022d40d9b16e230d3160ffec8269f4085c4e7"
+        },
+        {
+          "path": "src/lib/workspace-navigation.mjs",
+          "previous_sha256": "94c8c1ac23f56456fe935c1fce503495d39beda9ce3e01ff3bea93d4481307d8",
+          "sha256": "daa63a2c8f1850944be25a1eb2e657c7454600d8a2c3f7f49241e7d3251d360f"
+        },
+        {
+          "path": "src/styles/workspace-navigation.css",
+          "previous_sha256": "93ad4017e5d5de3e0fdef79872c154d85eb7203bf4935c14d8917a209ce2967c",
+          "sha256": "54cae968459a3ed61bb3c91e76d8d2e3b7ff3a9a8ca6ed327072feaddb1bd5a0"
+        },
+        {
+          "path": "tests/fixtures/workspace-browser.mjs",
+          "previous_sha256": "5c27edfb6d13d4619c3895f560e1235d8188f1241816b458425f80bb832f0401",
+          "sha256": "40e28cb3ed604c23885f348228dfa08e408f82e42d11fb6ed555917457c630eb"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "73f8f83674b0ab76890f01d145a7fb187ebae563d873e70e8f6d0e55f71fc2df",
+          "sha256": "b2e5889a03dcaa0c6c8e1a9566269e9bed552a034e78328c6e1303641abdb38a"
+        },
+        {
+          "path": "tests/workspace-navigation.test.mjs",
+          "previous_sha256": "67880fe57b41e316607c8d3469bbba3522b8baf5f344de77a1efc260d6f70dc5",
+          "sha256": "cce1410cb8efabb650cfd5d12bfdbeb4e3bd87d0767a2ba6ab1ac75198d22b44"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Current sidebar link",
+      "summary": "Scope the initial lookup to navigation anchors carrying the current-page attribute. Keep the static HTML check unambiguous.",
+      "files": [
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "86d9ac82b5135e4bd2a59a89d23cdd6b0f217123834413a9b048afb3a7e6242f",
+          "sha256": "2960d43d8d9a7031baecb19b1cce4194b6729d86279bf94aa248db61c10f41fe"
         }
       ]
     }

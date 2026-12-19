@@ -6,6 +6,123 @@ const sidebar = (page) => page.locator('#app-sidebar');
 const activeNav = (page) => sidebar(page).locator('.nav-preset:not([hidden])');
 const current = (page) => sidebar(page).locator('[aria-current="page"]');
 
+// A finished-page assertion misses the expanded static tree during navigation.
+// Hold the deferred scripts after a real click, without racing a fixed delay.
+async function checkFirstMenu(t, options, target, setup) {
+  const page = await open(t, '/', options);
+  await setup?.(page);
+  const link = activeNav(page).locator('[data-nav-id="' + target + '"]');
+  const href = await link.getAttribute('href');
+  // The parser may yield even before the last inline sidebar script.
+  await page.addInitScript(() => {
+    window.paintedMenu = new Set();
+    function observe() {
+      const menu = document.getElementById('app-sidebar');
+      if (menu) {
+        for (const link of menu.querySelectorAll('[data-nav-id]')) {
+          if (link.getClientRects().length && getComputedStyle(link).visibility === 'visible') {
+            window.paintedMenu.add(link.dataset.navId);
+          }
+        }
+      }
+      if (!document.documentElement?.dataset.workspaceHost) requestAnimationFrame(observe);
+    }
+    requestAnimationFrame(observe);
+  });
+  let resume;
+  const gate = new Promise((resolve) => { resume = resolve; });
+  let held = false;
+  await page.route('**/_astro/*.js', async (route) => {
+    held = true;
+    await gate;
+    await route.fallback();
+  });
+  const snapshot = () => sidebar(page).evaluate((menu) => {
+    const visible = (el) => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
+    const links = [...menu.querySelectorAll('[data-nav-id]')].filter(visible);
+    return {
+      links: links.map((a) => a.dataset.navId),
+      current: links.filter((a) => a.hasAttribute('aria-current')).map((a) => a.dataset.navId),
+      open: [...menu.querySelectorAll('[data-workspace-children]')].filter(visible).map((ul) => ul.id),
+      top: Math.round(links[0]?.getBoundingClientRect().top),
+      search: Boolean(visible(menu.querySelector('[data-page-search-open]'))),
+    };
+  });
+
+  let first;
+  try {
+    await Promise.all([
+      page.waitForURL(origin + href, {waitUntil: 'commit'}),
+      link.click({noWaitAfter: true}),
+    ]);
+    // WebKit can defer document.fonts.ready until the scripts are released.
+    await page.waitForFunction(() => document.readyState !== 'loading' && window.paintedMenu?.size > 0);
+    assert.ok(held);
+    assert.equal(await page.locator('html[data-workspace-host]').count(), 0);
+    first = await snapshot();
+  } finally {
+    resume();
+  }
+  await page.waitForLoadState('load');
+  await page.locator('html[data-workspace-host]').waitFor({state: 'attached'});
+  await page.evaluate(() => document.fonts.ready);
+  const settled = await snapshot();
+  assert.deepEqual(settled.current, [target]);
+  assert.ok(settled.search);
+  assert.deepEqual(first, settled);
+  const painted = await page.evaluate(() => [...window.paintedMenu]);
+  assert.ok(painted.length);
+  assert.deepEqual(painted.filter(id => !settled.links.includes(id)), [], 'unexpected links during first paint');
+}
+
+test('clicking a root never exposes the expanded fallback or shifts the first link', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  await checkFirstMenu(t, {host: 'shared'}, 'tasks');
+  await checkFirstMenu(t, {blockedStorage: true}, 'tasks');
+});
+
+test('the first menu keeps the active path, saved choices and explicit All view', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  await checkFirstMenu(t, {preset: 'classic'}, 'skill-keeper', async (page) => {
+    await activeNav(page).locator('[data-workspace-toggle="agents"]').click();
+  });
+  await checkFirstMenu(t, {scope: 'custom'}, 'settings', (page) => page.evaluate(() => {
+    localStorage.setItem('bach-ui-nav-open-groups', '["agents"]');
+    localStorage.setItem('bach-ui-shortcuts-v1:standard', '["notes","agent-library","notes","not-a-link"]');
+  }));
+  await checkFirstMenu(t, {scope: 'all', preset: 'classic'}, 'settings');
+});
+
+test('restricted menus keep the short list across clicks while the host is rechecked', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  await checkFirstMenu(t, {host: 'mile201'}, 'tasks');
+  await checkFirstMenu(t, {host: 'signed-out'}, 'tasks');
+});
+
+test('all nested links remain usable without JavaScript and inactive controls stay hidden', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/tasks', {javaScriptEnabled: false});
+  assert.equal(await sidebar(page).locator('.nav-preset').count(), 1);
+  assert.equal(await activeNav(page).locator('[data-workspace-children]').filter({visible: false}).count(), 0);
+  assert.ok(await activeNav(page).locator('a[href="/skills"]').isVisible());
+  assert.ok(await activeNav(page).locator('a[href="/governance/regeln"]').isVisible());
+  assert.equal(await sidebar(page).locator('button:disabled:visible').count(), 0);
+});
+
+test('one rendered tree switches home labels with both locale and preset', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/');
+  const home = activeNav(page).locator('[data-workspace-home] .nav-label');
+  await page.evaluate(() => window.bachI18n.setLocale('en'));
+  assert.equal(await home.innerText(), 'Home');
+  await page.evaluate(() => window.bachUiPreset.set('classic'));
+  assert.equal(await home.innerText(), 'Dashboard');
+  await page.evaluate(() => window.bachUiPreset.set('standard'));
+  assert.equal(await home.innerText(), 'Home');
+  await page.evaluate(() => window.bachI18n.setLocale('de'));
+  assert.equal(await home.innerText(), 'Start');
+});
+
 test('both compact presets show the consolidated roots and keep exactly one active destination', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   for (const [preset, home] of [['standard', 'Start'], ['classic', 'Dashboard']]) {
