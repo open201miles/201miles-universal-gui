@@ -176,7 +176,7 @@ const homeActive = preset && activeId === preset.home.id;
         const url = new URL(link.href);
         return url.pathname === path && [...url.searchParams].every(([k, v]) => params.get(k) === v);
       });
-      const prior = panel.querySelector('[aria-current="page"]');
+      const prior = panel.querySelector('a[data-nav-id][aria-current]');
       const current = queryLink || prior;
       if (current !== prior) {
         prior?.removeAttribute('aria-current');

@@ -9642,6 +9642,18 @@
           "sha256": "cce1410cb8efabb650cfd5d12bfdbeb4e3bd87d0767a2ba6ab1ac75198d22b44"
         }
       ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Current sidebar link",
+      "summary": "Scope the initial lookup to navigation anchors carrying the current-page attribute. Keep the static HTML check unambiguous.",
+      "files": [
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "86d9ac82b5135e4bd2a59a89d23cdd6b0f217123834413a9b048afb3a7e6242f",
+          "sha256": "2960d43d8d9a7031baecb19b1cce4194b6729d86279bf94aa248db61c10f41fe"
+        }
+      ]
     }
   ],
   "readme_banner": {
