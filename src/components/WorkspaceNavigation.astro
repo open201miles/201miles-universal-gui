@@ -1,5 +1,6 @@
 ---
 import navConfig from "../config/nav_config.json";
+import { inboxTab } from "../lib/area-nav.mjs";
 import { activeWorkspaceLink, workspacePreset, workspacePreview } from "../lib/workspace-navigation.mjs";
 import Icon from "./Icon.astro";
 import "../styles/workspace-navigation.css";
@@ -118,7 +119,7 @@ const homeActive = preset && activeId === preset.home.id;
     </ul>
     <!-- The static tree remains fully linked without scripting. Present the
          selected view here, before any deferred bundle or capability read. -->
-    <script define:vars={{preview}}>
+    <script define:vars={{preview, inboxTab}}>
       const menu = document.getElementById('app-sidebar');
       const {uiPreset, uiNavScope: scope} = document.documentElement.dataset;
       const id = uiPreset === 'classic' ? 'classic' : 'standard';
@@ -177,7 +178,10 @@ const homeActive = preset && activeId === preset.home.id;
         return url.pathname === path && [...url.searchParams].every(([k, v]) => params.get(k) === v);
       });
       const prior = panel.querySelector('a[data-nav-id][aria-current]');
-      const current = queryLink || prior;
+      const inboxLink = path === inboxTab.path && params.get('tab') === inboxTab.tab
+        ? panel.querySelector(`a[data-nav-id][href="${inboxTab.href}"]`)
+        : null;
+      const current = inboxLink || queryLink || prior;
       if (current !== prior) {
         prior?.removeAttribute('aria-current');
         prior?.classList.remove('active');

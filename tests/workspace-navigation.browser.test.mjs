@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {redirectTarget} from '../src/lib/user-inbox.mjs';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
 const sidebar = (page) => page.locator('#app-sidebar');
@@ -79,6 +80,16 @@ test('clicking a root never exposes the expanded fallback or shifts the first li
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   await checkFirstMenu(t, {host: 'shared'}, 'tasks');
   await checkFirstMenu(t, {blockedStorage: true}, 'tasks');
+});
+
+test('the inbox destination highlights Messages before deferred scripts run', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  // Exercise the document after the shared host redirects, keeping script
+  // loading blocked only on the destination of the redirect.
+  await checkFirstMenu(t, {host: 'shared'}, 'messages', (page) =>
+    activeNav(page).locator('[data-nav-id="messages"]').evaluate(
+      (link, href) => link.setAttribute('href', href), redirectTarget('?status=unread'),
+    ));
 });
 
 test('the first menu keeps the active path, saved choices and explicit All view', async (t) => {
