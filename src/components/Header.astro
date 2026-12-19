@@ -100,9 +100,10 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       </div>
     </div>
 
+    <!-- Explicit tab stops keep the controls and links keyboard- and click-focusable in WebKit. -->
     <div class="header-status-controls">
       <div data-header-status-control>
-        <button id="backend-origin-badge" class="header-status-trigger" type="button" data-tone="unknown"
+        <button id="backend-origin-badge" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
           data-header-status-trigger aria-label="Backendstatus" aria-describedby="header-backend-summary"
           aria-controls="header-backend-panel" aria-expanded="false">
           <Icon name="server" size={19} />
@@ -111,11 +112,11 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
         <div class="header-status-panel" id="header-backend-panel" data-header-status-panel hidden>
           <strong data-header-status-text>Backend unbekannt</strong>
           <p data-header-status-detail>Die Backend-Verbindung wird geprüft.</p>
-          <a href="/settings?tab=connections">Verbindung ansehen <Icon name="arrow-right" /></a>
+          <a href="/settings?tab=connections" tabindex="0">Verbindung ansehen <Icon name="arrow-right" /></a>
         </div>
       </div>
       <div data-header-status-control>
-        <button id="header-ram-claim-btn" class="header-status-trigger" type="button" data-tone="unknown"
+        <button id="header-ram-claim-btn" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
           data-header-status-trigger aria-label="Modell- und RAM-Status" aria-describedby="header-ram-claim-label"
           aria-controls="header-resource-panel" aria-expanded="false">
           <Icon name="cpu" size={19} />
@@ -124,7 +125,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
         <div class="header-status-panel" id="header-resource-panel" data-header-status-panel hidden>
           <strong data-header-status-text>RAM wird geprüft …</strong>
           <p data-header-status-detail>Die Angaben zu den Modellressourcen werden geprüft.</p>
-          <a href="/settings?tab=core" id="header-resource-status-action" hidden>
+          <a href="/settings?tab=core" id="header-resource-status-action" tabindex="0" hidden>
             <span>Modelle und Ressourcen öffnen</span> <Icon name="arrow-right" />
           </a>
         </div>

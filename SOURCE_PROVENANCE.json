@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "5d7f186b0aa861cc6a3e1fde98380b44b87faf32964cd18ed1a7ff0eda058368",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "2dfba3ffa5033468a566af09c33a74fe3d76b2c76159f44dc5a6ef2711635298",
+    "src/components/Header.astro": "b6b6671f22ee34b44a43615655644ff04bf496e69bbbe4bc57c09d010e19a552",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "4b50ff0174362cd8326c4fe9cf4d550390077c707fc4fcb57012ea3c0de2b10b",
@@ -9571,6 +9571,28 @@
           "path": "tests/windows-restore.test.mjs",
           "previous_sha256": "304d2e0d4bc32a993524a3a767c34d49c1990bdfb3bb6212d54d3356c6d088a1",
           "sha256": "96e16e4f7c56393768c9620c0afc2fffc94d844e0992bfa0aaf7b2107e84b44a"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Header focus in WebKit",
+      "summary": "Keep status panel links reachable when navigating with Tab and switching to the mouse in WebKit. Set the encoding of the external navigation test page.",
+      "files": [
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "2dfba3ffa5033468a566af09c33a74fe3d76b2c76159f44dc5a6ef2711635298",
+          "sha256": "b6b6671f22ee34b44a43615655644ff04bf496e69bbbe4bc57c09d010e19a552"
+        },
+        {
+          "path": "tests/back-button.browser.test.mjs",
+          "previous_sha256": "36ac79d41e776b835d4439e50a025f3968845ca99ecf922163b4fc38d0dbb407",
+          "sha256": "aebdba6fb9d457af05a1bd23442fcf4605cb7286ab9ae116298a5b998d10f9cd"
+        },
+        {
+          "path": "tests/header-controls.browser.test.mjs",
+          "previous_sha256": "eda2be2b99d5f5b95e5948e307b7f25f3978caf78c3138979baa36c5614d8c80",
+          "sha256": "a48cf59d47a58d21a5d8e9ecda424bdfed8410202223844df85e917cdd5acdf6"
         }
       ]
     }

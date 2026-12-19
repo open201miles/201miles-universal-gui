@@ -42,7 +42,7 @@ test('direct and external entries offer the same explicit internal fallback', as
   const external = 'https://external.test/incoming';
   await incoming.route(external, route => route.fulfill({
     contentType: 'text/html; charset=utf-8',
-    body: '<a href="' + origin + '/talk">Talk öffnen</a>',
+    body: '<!doctype html><meta charset="utf-8"><a href="' + origin + '/talk">Talk öffnen</a>',
   }));
   await incoming.goto(external);
   await incoming.getByRole('link', {name: 'Talk öffnen'}).click();

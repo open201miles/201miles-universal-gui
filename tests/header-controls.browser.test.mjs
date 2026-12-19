@@ -26,6 +26,31 @@ test('header details follow hover, tab focus, keyboard dismissal and an outside 
   await details.waitFor({state: 'hidden'});
 });
 
+test('switching from keyboard to mouse preserves the status action through pointer down', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {host: 'shared'});
+  const backend = page.getByRole('button', {name: 'Backendstatus'});
+  const model = page.getByRole('button', {name: 'Modell- und RAM-Status'});
+  await backend.focus();
+  await page.keyboard.press('Tab');
+  const link = page.getByRole('link', {name: 'Verbindung ansehen'});
+  assert.equal(await link.evaluate(n => n === document.activeElement), true);
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await backend.evaluate(n => n === document.activeElement), true);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  assert.equal(await model.evaluate(n => n === document.activeElement), true);
+  await model.press('Enter');
+  const action = page.locator('#header-resource-status-action');
+  await action.waitFor();
+  const box = await action.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  assert.equal(await action.isVisible(), true);
+  await page.mouse.up();
+  await page.waitForURL(origin + '/settings?tab=core');
+});
+
 test('native RAM status shows missing evidence and links to the read-only agent slots', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const calls = [];
