@@ -3,12 +3,26 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
   activeWorkspaceLink, readShortcuts, sanitizeShortcuts, searchWorkspace, shortcutOptions,
-  workspaceLinks, workspacePreset, workspaceSearchEntries, writeShortcuts,
+  workspaceLinks, workspacePreset, workspacePreview, workspaceSearchEntries, writeShortcuts,
 } from '../src/lib/workspace-navigation.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../src/config/nav_config.json', import.meta.url), 'utf8'));
 const standard = workspacePreset(config, 'standard');
 const classic = workspacePreset(config, 'classic');
+
+test('the first paint and interactive layouts share the same link targets and shortcut policy', () => {
+  const view = workspacePreview(config, standard);
+  const fixed = (preset) => workspaceLinks(preset).map(({href, icon, target}) => ({href, icon, target}));
+  assert.deepEqual(fixed(standard), fixed(classic));
+  for (const [id, preset] of [['standard', standard], ['classic', classic]]) {
+    const narrow = workspacePreset(config, id, 'mile201');
+    assert.deepEqual(view.homes[id], {id: preset.home.id, label: preset.home.label});
+    assert.deepEqual(view.options, shortcutOptions(preset).map(item => item.id));
+    assert.deepEqual(view.narrowOptions, shortcutOptions(narrow).map(item => item.id));
+    assert.deepEqual(Object.keys(view.narrow), workspaceLinks(narrow).slice(1).map(item => item.id));
+    assert.equal(view.narrow['module-catalogue'].parent, 'settings');
+  }
+});
 
 test('both presets expose the same consolidated destinations under the correct parents', () => {
   for (const preset of [standard, classic]) {

@@ -32,6 +32,9 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
+    <!-- Let supporting browsers keep the previous page until the sidebar
+         markup is complete, without waiting for the deferred app or API. -->
+    <link rel="expect" blocking="render" href="#page-search" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="alternate icon" href="/favicon.ico" />
 
@@ -55,6 +58,7 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
           document.documentElement.setAttribute("data-ui-density", ["compact", "standard", "spacious"].includes(density) ? density : "standard");
         } catch {
           document.documentElement.dataset.uiStorage = "blocked";
+          document.documentElement.dataset.uiNavScope = "compact";
         }
       })();
     </script>

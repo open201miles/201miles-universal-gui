@@ -592,11 +592,6 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
   function applyUiPreset(value, persist = true) {
     const preset = normalizeUiPreset(value);
     document.documentElement.dataset.uiPreset = preset;
-    document.querySelectorAll('.nav-preset[data-ui-preset]').forEach(panel => {
-      const active = panel.dataset.uiPreset === preset;
-      panel.hidden = !active;
-      panel.setAttribute('aria-hidden', String(!active));
-    });
     if (persist) accessUiStorage(() => localStorage.setItem(uiPresetKey, preset));
     window.dispatchEvent(new CustomEvent('bach-ui-preset-change', { detail: { preset } }));
     return preset;

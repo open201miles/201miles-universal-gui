@@ -28,8 +28,8 @@ test.before(async () => {
 });
 test.after(async () => { await browser?.close(); });
 
-export async function open(t, route = '/', {width = 1440, height = 900, preset = 'standard', scope = 'compact', theme = 'dark', host, calls = [], endpoints = [], blockedStorage = false} = {}) {
-  const page = await browser.newPage({viewport: {width, height}, reducedMotion: 'reduce'});
+export async function open(t, route = '/', {width = 1440, height = 900, preset = 'standard', scope = 'compact', theme = 'dark', host, calls = [], endpoints = [], blockedStorage = false, javaScriptEnabled = true} = {}) {
+  const page = await browser.newPage({javaScriptEnabled, viewport: {width, height}, reducedMotion: 'reduce'});
   await silenceBrowser(page.context());
   page.setDefaultTimeout(10_000);
   t.after(() => page.close());
@@ -91,6 +91,7 @@ export async function open(t, route = '/', {width = 1440, height = 900, preset =
     });
   });
   await page.goto(origin + route);
+  if (!javaScriptEnabled) return page;
   await page.locator('#app-sidebar [data-workspace-scope]:not([hidden])').waitFor({state: 'attached'});
   await page.locator('html[data-workspace-host]').waitFor({state: 'attached'});
   return page;

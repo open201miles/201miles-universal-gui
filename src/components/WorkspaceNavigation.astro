@@ -1,6 +1,6 @@
 ---
 import navConfig from "../config/nav_config.json";
-import { activeWorkspaceLink, workspacePreset } from "../lib/workspace-navigation.mjs";
+import { activeWorkspaceLink, workspacePreset, workspacePreview } from "../lib/workspace-navigation.mjs";
 import Icon from "./Icon.astro";
 import "../styles/workspace-navigation.css";
 
@@ -19,16 +19,19 @@ interface Props {
   currentPath?: string;
   currentSearch?: string;
   nodes?: Entry[];
-  presetId?: string;
   activeId?: string;
   listKind?: "root" | "settings" | "children";
   listId?: string;
 }
 
 const {
-  currentPath = "/", currentSearch = "", nodes, presetId, activeId, listKind, listId,
+  currentPath = "/", currentSearch = "", nodes, activeId: parentActive, listKind, listId,
 } = Astro.props;
 const defaultPreset = navConfig.default_preset;
+const preset = nodes ? null : workspacePreset(navConfig, defaultPreset);
+const preview = preset ? workspacePreview(navConfig, preset) : null;
+const activeId = preset ? activeWorkspaceLink(preset, navConfig, [], currentPath, currentSearch)?.id : parentActive;
+const homeActive = preset && activeId === preset.home.id;
 ---
 
 {nodes ? (
@@ -41,7 +44,7 @@ const defaultPreset = navConfig.default_preset;
   >
     {nodes.map((entry) => {
       const current = entry.id === activeId;
-      const branchId = `workspace-${presetId}-${entry.group}`;
+      const branchId = `workspace-${entry.group}`;
       return (
         <li data-workspace-branch={entry.id}>
           <div class="workspace-nav-row">
@@ -64,16 +67,16 @@ const defaultPreset = navConfig.default_preset;
                 type="button"
                 aria-label={`Unterseiten von ${entry.label}`}
                 aria-controls={branchId}
-                aria-expanded="true"
+                aria-expanded="false"
                 data-workspace-toggle={entry.group}
-                hidden
+                disabled
               >
                 <Icon name="chevron-right" size={14} />
               </button>
             )}
           </div>
           {entry.children.length > 0 && (
-            <Astro.self nodes={entry.children} {presetId} {activeId} listKind="children" listId={branchId} />
+            <Astro.self nodes={entry.children} {activeId} listKind="children" listId={branchId} />
           )}
         </li>
       );
@@ -81,45 +84,118 @@ const defaultPreset = navConfig.default_preset;
   </ul>
 ) : (
   <div class="workspace-navigation">
-    <button class="workspace-search-trigger nav-item" data-page-search-open type="button" aria-haspopup="dialog" aria-controls="page-search" aria-keyshortcuts="Control+K Meta+K" hidden>
+    <button class="workspace-search-trigger nav-item" data-page-search-open type="button" aria-haspopup="dialog" aria-controls="page-search" aria-keyshortcuts="Control+K Meta+K" disabled>
       <Icon name="search" />
       <span>Seite suchen</span>
       <kbd aria-hidden="true">Strg K</kbd>
     </button>
 
-    {Object.keys(navConfig.presets).map((id) => {
-      const preset = workspacePreset(navConfig, id);
-      const activeId = id === defaultPreset ? activeWorkspaceLink(preset, navConfig, [], currentPath, currentSearch)?.id : undefined;
-      const homeActive = activeId === preset.home.id;
-      return (
-        <nav class="nav-preset" data-ui-preset={id} aria-label="Arbeitsbereiche" aria-hidden={id !== defaultPreset ? "true" : "false"} hidden={id !== defaultPreset}>
-          <div class="workspace-navigation-scroll">
-            <a
-              href={preset.home.href}
-              class:list={["nav-item", "sidebar-link", "sidebar-home", {active: homeActive}]}
-              data-workspace-home
-              data-nav-link
-              data-nav-id={preset.home.id}
-              aria-current={homeActive ? "page" : undefined}
-            >
-              <span class="nav-icon"><Icon name={preset.home.icon} /></span>
-              <span class="nav-label">{preset.home.label}</span>
-            </a>
-            <ul class="workspace-nav-list workspace-direct" data-workspace-direct hidden></ul>
-            <Astro.self nodes={preset.nodes.filter((item: Entry) => item.id !== "settings")} presetId={id} {activeId} listKind="root" />
-          </div>
-          <div class="workspace-settings">
-            <Astro.self nodes={preset.nodes.filter((item: Entry) => item.id === "settings")} presetId={id} {activeId} listKind="settings" />
-          </div>
-        </nav>
-      );
-    })}
+    <nav class="nav-preset" data-ui-preset={defaultPreset} aria-label="Arbeitsbereiche">
+      <div class="workspace-navigation-scroll">
+        <a
+          href={preset.home.href}
+          class:list={["nav-item", "sidebar-link", "sidebar-home", {active: homeActive}]}
+          data-workspace-home
+          data-nav-link
+          data-nav-id={preset.home.id}
+          aria-current={homeActive ? "page" : undefined}
+        >
+          <span class="nav-icon"><Icon name={preset.home.icon} /></span>
+          <span class="nav-label">{preset.home.label}</span>
+        </a>
+        <ul class="workspace-nav-list workspace-direct" data-workspace-direct hidden></ul>
+        <Astro.self nodes={preset.nodes.filter((item: Entry) => item.id !== "settings")} {activeId} listKind="root" />
+      </div>
+      <div class="workspace-settings">
+        <Astro.self nodes={preset.nodes.filter((item: Entry) => item.id === "settings")} {activeId} listKind="settings" />
+      </div>
+    </nav>
     <ul class="workspace-pin-home" hidden>
       <li class="sidebar-domain-pins" hidden>
         <div class="sidebar-domain-pins-label">Angepinnte Domänen</div>
         <div id="domain-pins-menu" aria-live="polite"><span class="dropdown-item">Pins werden geprüft …</span></div>
       </li>
     </ul>
+    <!-- The static tree remains fully linked without scripting. Present the
+         selected view here, before any deferred bundle or capability read. -->
+    <script define:vars={{preview}}>
+      const menu = document.getElementById('app-sidebar');
+      const {uiPreset, uiNavScope: scope} = document.documentElement.dataset;
+      const id = uiPreset === 'classic' ? 'classic' : 'standard';
+      const panel = menu.querySelector('.nav-preset');
+      const home = panel.querySelector('[data-workspace-home]');
+      panel.dataset.uiPreset = id;
+      home.dataset.navId = preview.homes[id].id;
+      home.querySelector('.nav-label').textContent = preview.homes[id].label;
+      const search = menu.querySelector('[data-page-search-open]');
+      if (/Mac|iPhone|iPad/.test(navigator.platform)) search.querySelector('kbd').textContent = '⌘ K';
+
+      // Only a presentation hint. Never supply host identity or capabilities
+      // from storage. Recheck them on every document, including a sign-in.
+      let narrow = false;
+      try { narrow = sessionStorage.getItem(preview.narrowKey) === '1'; } catch {}
+      const rows = new Map([...panel.querySelectorAll('[data-workspace-branch]')]
+        .map(row => [row.dataset.workspaceBranch, row]));
+      if (narrow) {
+        menu.dataset.narrowPreview = '';
+        for (const [key, row] of rows) row.hidden = !Object.hasOwn(preview.narrow, key);
+        for (const [key, {parent, label}] of Object.entries(preview.narrow)) {
+          const row = rows.get(key);
+          row.querySelector('.nav-label').textContent = label;
+          if (parent) rows.get(parent).querySelector(':scope > [data-workspace-children]').append(row);
+        }
+      }
+
+      function readList(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key) ?? (fallback && localStorage.getItem(fallback));
+          const value = JSON.parse(raw || '[]');
+          return Array.isArray(value) ? value.filter(item => typeof item === 'string') : [];
+        } catch { return []; }
+      }
+      const saved = new Set();
+      if (scope === 'custom') {
+        for (const group of readList(menu.dataset.openGroupsKey)) saved.add(group === 'library' ? 'skills' : group);
+        const keys = preview.shortcuts[id];
+        const chosen = narrow ? readList(keys.narrow, keys.shared) : readList(keys.shared);
+        const direct = panel.querySelector('[data-workspace-direct]');
+        const allowed = narrow ? preview.narrowOptions : preview.options;
+        for (const value of chosen) {
+          const key = preview.aliases[value] ?? value;
+          if (!allowed.includes(key) || direct.contains(rows.get(key))) continue;
+          direct.append(rows.get(key));
+          if (direct.childElementCount === preview.limit) break;
+        }
+        direct.hidden = !direct.childElementCount;
+      }
+
+      // The static build cannot see a tab in the query string.
+      const path = location.pathname.replace(/\/+$/, '') || '/';
+      const params = new URLSearchParams(location.search);
+      const queryLink = [...panel.querySelectorAll('a[data-nav-id][href*="?"]')].find(link => {
+        const url = new URL(link.href);
+        return url.pathname === path && [...url.searchParams].every(([k, v]) => params.get(k) === v);
+      });
+      const prior = panel.querySelector('[aria-current="page"]');
+      const current = queryLink || prior;
+      if (current !== prior) {
+        prior?.removeAttribute('aria-current');
+        prior?.classList.remove('active');
+        current.setAttribute('aria-current', 'page');
+        current.classList.add('active');
+      }
+      for (const button of panel.querySelectorAll('[data-workspace-toggle]')) {
+        const list = document.getElementById(button.getAttribute('aria-controls'));
+        const active = list.contains(current);
+        const hasSaved = saved.has(button.dataset.workspaceToggle) ||
+          [...list.querySelectorAll('[data-workspace-toggle]')].some(child => saved.has(child.dataset.workspaceToggle));
+        button.hidden = !list.querySelector(':scope > li:not([hidden])') && button.dataset.workspaceToggle !== 'domains';
+        button.parentElement.classList.toggle('workspace-current-within', active);
+        list.hidden = button.hidden || !(scope === 'all' || active || hasSaved);
+        button.setAttribute('aria-expanded', String(!list.hidden));
+      }
+      panel.dataset.workspacePrepared = '';
+    </script>
   </div>
 )}
 
