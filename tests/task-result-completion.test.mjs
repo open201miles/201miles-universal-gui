@@ -157,3 +157,20 @@ for(const [name,change] of [
     assert.deepEqual(h.errors.filter(Boolean),[]);
   });
 }
+
+test('the list button completes an open task and opens one that awaits review',async()=>{
+  const page=readFileSync(new URL('../src/pages/tasks.astro',import.meta.url),'utf8').replaceAll('\r\n','\n');
+  const cut=(from,to)=>{const start=page.indexOf(from);const end=page.indexOf(to,start);
+    assert.ok(start>=0&&end>start,from);return page.slice(start,end);};
+  // Only code outside renderTasks() is in reach of the button.
+  const source=cut('    const normalizedStatus =','    function renderTasks()')+cut('    async function completeTask(id)','\n    function escapeHtml');
+  const sent=[],opened=[],alerts=[];
+  const context=vm.createContext({allTasks:[{id:1,status:'pending'},{id:2,status:'review'}],loadTasks(){},
+    openTask:async id=>opened.push(id),alert:text=>alerts.push(text),
+    fetch:async(url,options)=>{sent.push([url,JSON.parse(options.body).status]);return {ok:true};}});
+  vm.runInContext(source,context);
+  await context.completeTask(1);await context.completeTask(2);
+  assert.deepEqual(alerts,[]);
+  assert.deepEqual(sent,[['/api/tasks/1','completed']]);
+  assert.deepEqual(opened,[2]);
+});
