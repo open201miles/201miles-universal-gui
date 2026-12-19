@@ -262,10 +262,10 @@ export function catalogFailure(status, body) {
   return {state: 'error', label: 'Fehler (HTTP ' + status + ')', detail};
 }
 
-export async function loadCatalog(filters = {}, fetchImpl = fetch) {
+export async function loadCatalog(filters = {}, fetchImpl = fetch, signal) {
   const query = catalogQuery(filters).toString();
   let response;
-  try { response = await fetchImpl('/api/capabilities/catalog' + (query ? '?' + query : '')); }
+  try { response = await fetchImpl('/api/capabilities/catalog' + (query ? '?' + query : ''), {signal}); }
   catch (_) { throw Object.assign(new Error(catalogFailure(0).label), {failure: catalogFailure(0, null)}); }
   let body = null;
   try { body = await response.json(); } catch (_) { /* reported below */ }

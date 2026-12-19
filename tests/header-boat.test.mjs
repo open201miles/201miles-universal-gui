@@ -27,11 +27,15 @@ test('three clicks within two seconds sink the boat, slower clicks do not', () =
 
 test('header and settings use the shared logic and keep the boat reachable by keyboard', () => {
   const header = readFileSync(new URL('../src/components/Header.astro', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/styles/workspace-header.css', import.meta.url), 'utf8');
   const settings = readFileSync(new URL('../src/pages/settings.astro', import.meta.url), 'utf8');
   assert.match(header, /initializeHeaderBoat\(\)/);
   assert.match(header, /<button[^>]*id="header-paper-boat-btn"/);
   assert.match(header, /id="header-boat-restore-btn"/);
-  assert.match(header, /prefers-reduced-motion/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /\.header-ocean-waterline\s*\{[^}]*overflow: hidden/);
+  assert.ok(header.indexOf('id="gui-brand-label"') < header.indexOf('id="header-ocean-waterline"'));
+  assert.ok(header.indexOf('id="header-ocean-waterline"') < header.indexOf('id="backend-origin-badge"'));
   assert.match(settings, /id="boat-mode-select"/);
   for (const value of ['on', 'off', 'logo']) assert.match(settings, new RegExp(`<option value="${value}"`));
 });

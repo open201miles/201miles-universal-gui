@@ -4,40 +4,39 @@ import Icon from './Icon.astro';
 import '../styles/ticket-symbols.css';
 interface Props { board: 'skills' | 'plugins' | 'mcp' | 'software' | 'ocean' }
 const {board} = Astro.props;
+const Inventory = board === 'skills' ? 'details' : 'div';
 const titles = {skills:'Skill-Zentrale',plugins:'Plugins',mcp:'MCP-Connections',software:'Software',ocean:'mile201'};
 const descriptions = {
-  skills:'Aktuelle Anleitungen lesen, anpassen und mit ihrer Historie vergleichen.',
   plugins:'Plugin-Bibliotheken und Installationen deiner Agenten-Clients.',
   mcp:'Serverkonfiguration deiner Agenten-Clients und passende Rezeptbücher.',
   software:'Eigenständige Anwendungen aus dem Software-Katalog.',
   ocean:'Module und Repository-Quellen dieses Hosts.',
 };
-const tabs = [
-  {board:'plugins',label:'Plugins',href:'/skills/plugins'},
-  {board:'mcp',label:'MCP-Connections',href:'/skills/mcp'},
-  {board:'skills',label:'Skill-Zentrale',href:'/skills'},
-  {board:'software',label:'Software',href:'/skills/software'},
-  {board:'ocean',label:'mile201',href:'/skills/ocean'},
-];
 ---
 <section id="capability-board" data-board={board} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)}>
   {board === 'ocean' && <p class="text-muted">Module und Quellen finden · <a href="/system/ocean">mile201-Modulschaltplan in System öffnen <Icon name="arrow-up-right" size={14} /></a> · <a href="/modules">Alle mile201-Module &amp; 7-Schritte-Verträge <Icon name="arrow-up-right" size={14} /></a></p>}
   <header class="board-heading">
-    <div><p class="board-eyebrow">Skills & Software</p><h1>{titles[board]}</h1><p>{descriptions[board]}</p></div>
+    <div>
+      {board !== 'skills' && <a class="board-eyebrow" href="/skills">Skills &amp; Software</a>}
+      <h1>{titles[board]}</h1>
+      {board !== 'skills' && <p>{descriptions[board]}</p>}
+    </div>
     <div class="board-actions" id="board-actions">
       {board === 'skills' && <button type="button" class="btn btn-primary" id="skill-create">+ Neuer Skill</button>}
-      <button type="button" class="btn" id="board-refresh">Aktualisieren</button>
+      {board === 'skills' && <button type="button" class="btn" id="skill-resume" hidden>Bearbeitung fortsetzen</button>}
+      {board !== 'skills' && <button type="button" class="btn" id="board-refresh">Aktualisieren</button>}
     </div>
   </header>
-  <p class="board-management-link"><span>Installation und Versionsverwaltung</span><a href="/system/installation-updates">Im System öffnen <Icon name="arrow-up-right" size={14} /></a></p>
-  <nav class="board-tabs" aria-label="Skills & Software">
-    {tabs.map(tab=><a href={tab.href} class:list={['board-tab', {active:tab.board===board}]} aria-current={tab.board===board?'page':undefined}>{tab.label}</a>)}
-  </nav>
+  {board !== 'skills' && <a class="board-management-link" href="/system/installation-updates">Installation und Updates im System öffnen <Icon name="arrow-up-right" size={14} /></a>}
   {board==='skills' && <div class="skills-tabs" role="tablist" aria-label="Skill-Zentrale">
     <button type="button" role="tab" id="tab-anleitungen" data-skills-tab="anleitungen" aria-controls="skills-panel" aria-selected="true">Anleitungen</button>
     <button type="button" role="tab" id="tab-persona-routing" data-skills-tab="persona-routing" data-tab="persona-routing" aria-controls="persona-routing-panel" aria-selected="false" tabindex="-1">Persona-Routing</button>
+    <button type="button" role="tab" id="tab-skill-gardener" data-skills-tab="skill-gardener" aria-controls="skill-gardener-panel" aria-selected="false" tabindex="-1">Skill-Gärtner</button>
   </div>}
   <div id="skills-panel" role={board==='skills'?'tabpanel':undefined} aria-labelledby={board==='skills'?'tab-anleitungen':undefined}>
+  {board === 'skills' && <slot name="skill-library" />}
+  <Inventory id={board === 'skills' ? 'skill-inventory' : undefined}>
+  {board === 'skills' && <summary>Anleitungen dieses Hosts bearbeiten</summary>}
   {board==='software' && <p class="processing-guide">Deterministische Verarbeitung: Software · Leichte und mittlere Aufgaben: lokale Modelle · Schwere Aufgaben: externe Modelle · <a href="/tools"><Icon name="tool" size={15} /> Werkzeuge nach Modulen &amp; Suche öffnen →</a></p>}
   {board==='mcp' && (
     <section class="mcp-controlcenter-spotlight" style="margin:1.1rem 0;padding:1rem 1.2rem;border-radius:var(--radius-md);border:1px solid var(--accent);background:var(--bg-card);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
@@ -64,7 +63,7 @@ const tabs = [
     </section>
   )}
   <div class="board-toolbar">
-    <label class="board-search">{board==='skills' ? 'Skill oder Werkzeug suchen' : 'Suchen'}<input type="search" id="board-search" placeholder={board==='skills' ? 'Name, Beschreibung oder Werkzeug finden …' : 'Name oder Beschreibung'} autocomplete="off" /></label>
+    <label class="board-search">{board==='skills' ? 'Bearbeitbare Anleitungen filtern' : 'Suchen'}<input type="search" id="board-search" placeholder={board==='skills' ? 'Name, Beschreibung oder Werkzeug finden …' : 'Name oder Beschreibung'} autocomplete="off" /></label>
     {board==='skills' && <label>Kategorie<select id="board-category"><option value="">Alle Kategorien</option></select></label>}
     {board==='skills' && (
       <label>Sprachfassungen
@@ -76,7 +75,8 @@ const tabs = [
         </select>
       </label>
     )}
-    <span id="board-count" class="badge">Quelle wird geladen …</span>
+    <span id="board-count" class="badge">Bestand ungeprüft</span>
+    {board === 'skills' && <button type="button" class="btn" id="board-refresh">Bestand aktualisieren</button>}
   </div>
   <p id="board-status" role="status" aria-live="polite">Einträge werden geladen …</p>
   <div id="board-items" class="board-grid"></div>
@@ -86,50 +86,25 @@ const tabs = [
     <p id="recipe-status" role="status"></p>
   </section>}
   {board!=='skills' && <details class="board-sources"><summary>Quellen dieses Hosts</summary><div id="board-sources"></div></details>}
+    </Inventory>
+    {board === 'skills' && <a class="board-management-link" href="/system/installation-updates">Installation und Updates im System öffnen <Icon name="arrow-up-right" size={14} /></a>}
   </div>
   {board==='skills' && <section id="persona-routing-panel" role="tabpanel" aria-labelledby="tab-persona-routing" data-tab="persona-routing" hidden>
-    <div class="persona-routing-card" style="padding:1.4rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);margin-top:1rem;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-        <div>
-          <span class="badge" style="background:var(--accent);color:var(--on-accent);"><Icon name="target" size={14} /> Dynamisches Persona-Routing</span>
-          <h2 style="margin:0.35rem 0 0.25rem;font-size:1.3rem;">Fähigkeiten &amp; Persona-Routing</h2>
-          <p class="as-muted" style="margin:0;max-width:70ch;">
-            Skills, Werkzeuge und MCP-Capabilities werden dynamisch über <strong>Agenten-Profile und Personas</strong> geroutet. Jedes Agenten-Blueprint definiert seine Rollen, Fähigkeiten, Berechtigungen und Tool-Bindungen.
-          </p>
-        </div>
-        <a href="/agenten/blueprints" class="btn btn-primary" id="link-agent-library"><Icon name="robot" size={16} /> Zur Agenten-Bibliothek (/agenten/blueprints) →</a>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1.2rem 0;">
-        <article style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-panel);">
-          <h3 style="margin:0 0 0.4rem;font-size:1rem;">1. Blueprint- &amp; Rollen-Bindung</h3>
-          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">
-            In der Agenten-Bibliothek (<a href="/agenten/blueprints"><code>/agenten/blueprints</code></a>) werden Skills, Tool-Bundles und MCP-Server direkt den Profilen (z. B. Ticket-Master, Buddha, Researcher) zugeordnet.
-          </p>
-        </article>
-        <article style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-panel);">
-          <h3 style="margin:0 0 0.4rem;font-size:1rem;">2. ControlCenter Capability-Discovery</h3>
-          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">
-            Das ControlCenter-MCP (<code>controlcenter_find_capability</code>, <code>controlcenter_find_skill</code>) löst Fähigkeiten zur Laufzeit semantisch auf und leitet Aufrufe an den am besten geeigneten Agenten weiter.
-          </p>
-        </article>
-        <article style="padding:1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-panel);">
-          <h3 style="margin:0 0 0.4rem;font-size:1rem;">3. Startprompt-Synthese</h3>
-          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">
-            Beim Start eines Agenten werden die autorisierten Skills über den Boot-Bus direkt in das Kontextfenster kompiliert. Keine veralteten Datenbank-Overrides.
-          </p>
-        </article>
-      </div>
-
-      <div class="persona-routing-action-box" style="padding:0.9rem 1.1rem;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--accent) 8%,var(--bg-card));border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
-        <span style="font-size:0.85rem;color:var(--text-muted);">Agenten-Konfigurationen und Rollenzuordnungen bearbeiten:</span>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a href="/agenten/blueprints" class="btn btn-secondary btn-sm">Agenten-Bibliothek öffnen</a>
-          <a href="/agenten/running" class="btn btn-secondary btn-sm">Living &amp; Running</a>
-        </div>
+    <div class="persona-routing-card">
+      <h2>Dynamisches Persona-Routing</h2>
+      <p>Skills und Werkzeuge werden dynamisch über <strong>Agenten-Profile und Personas</strong> geroutet. Die Vorlage des Agenten legt fest, welche Rollen, Werkzeuge und Berechtigungen dafür zur Verfügung stehen.</p>
+      <ol>
+        <li><strong>Vorlage auswählen</strong><p>Öffne in der Agenten-Bibliothek das Profil, das zu deiner Aufgabe passt.</p></li>
+        <li><strong>Fähigkeiten prüfen</strong><p>Prüfe die zugeordneten Skills, Werkzeugpakete und MCP-Server. Das ControlCenter kann verfügbare Fähigkeiten zur Laufzeit suchen.</p></li>
+        <li><strong>Agenten starten</strong><p>Unter „Agenten“ siehst du, welche Agenten laufen und welche Modelle sie nutzen.</p></li>
+      </ol>
+      <div class="persona-routing-actions">
+        <a href="/agenten/blueprints" class="btn btn-primary" id="link-agent-library"><Icon name="robot" size={16} /> Agenten-Bibliothek öffnen</a>
+        <a href="/agenten/running" class="btn btn-secondary">Laufende Agenten ansehen</a>
       </div>
     </div>
   </section>}
+  {board === 'skills' && <section id="skill-gardener-panel" role="tabpanel" aria-labelledby="tab-skill-gardener" hidden><slot name="skill-gardener" /></section>}
 </section>
 <dialog id="skill-editor" class="board-dialog" aria-labelledby="skill-editor-title">
   <div class="dialog-heading"><div><p class="board-eyebrow">SKILL.md</p><h2 id="skill-editor-title">Skill bearbeiten</h2></div><button class="btn" type="button" id="skill-close" aria-label="Schließen"><Icon name="x" size={14} /></button></div>
@@ -158,14 +133,28 @@ const tabs = [
 </dialog>
 <style>
   .board-heading,.dialog-heading,.board-actions,.board-toolbar,.dialog-actions {display:flex;align-items:center;gap:1rem;justify-content:space-between;flex-wrap:wrap}
-  .board-heading {margin-bottom:1.6rem}.board-heading h1 {font-size:1.9rem;margin:.25rem 0;font-weight:800}
+  .board-heading {margin-block: .6rem .75rem; align-items: flex-start}
+  .board-heading h1 {font-size:clamp(1.45rem,1.9vw,1.8rem); margin:.15rem 0; font-weight:700; letter-spacing:-.025em}
+  .board-actions {gap:.5rem}
+  #capability-board {min-width:0; max-width:1280px; margin-inline:auto; padding:clamp(.25rem,1vw,.75rem)}
+  #capability-board .btn {min-height:2.6rem; white-space:normal}
   .board-heading p,.recipe-section p,.editor-note,#skill-source-info {color:var(--text-muted);font-size:.88rem;line-height:1.5}
-  .board-management-link {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:-.65rem 0 1rem;padding:.8rem 1rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--accent) 7%,var(--bg-card));color:var(--text-muted);font-size:.82rem}
-  .board-management-link a {color:var(--accent-text);font-weight:700;text-decoration:none}.board-management-link a:hover {text-decoration:underline}.board-management-link a:focus-visible {outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
-  .board-eyebrow {font-size:.7rem!important;letter-spacing:.14em;text-transform:uppercase;margin:0}
-  .board-tabs {display:flex;gap:.3rem;padding:.35rem;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);flex-wrap:wrap}
-  .board-tab {padding:.7rem 1.1rem;color:var(--text-muted);text-decoration:none;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600}
-  .board-tab.active {background:var(--bg-card);color:var(--accent-text);box-shadow:var(--shadow-sm)}
+  .board-management-link, .board-eyebrow {color:var(--accent-text);font-size:.875rem}
+  .board-management-link {display:inline-flex;align-items:center;gap:.3rem;min-height:44px}
+  .board-eyebrow {font-weight:600;display:inline-block;margin-bottom:.3rem}
+  .board-management-link:hover, .board-eyebrow:hover {text-decoration:underline}
+  .board-management-link:focus-visible, .board-eyebrow:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  .persona-routing-card {max-width:48rem;overflow-wrap:anywhere}
+  .persona-routing-card h2 {font-size:1.35rem}
+  .persona-routing-card p {margin:.3rem 0;color:var(--text-muted);line-height:1.55}
+  .persona-routing-card ol {padding-left:1.5rem;margin-block:1.5rem}
+  .persona-routing-card li {margin-block:1rem;padding-inline-start:.5rem}
+  .persona-routing-card li::marker {color:var(--accent-text);font-weight:600}
+  .persona-routing-actions {display:flex;flex-wrap:wrap;gap:.65rem}
+  @media(max-width:500px){
+    #capability-board[data-board="skills"] .board-heading {align-items:center;gap:.4rem}
+    .board-actions .btn {font-size:.8rem;padding:.4rem .7rem}
+  }
   .board-toolbar {justify-content:flex-start;margin:1.4rem 0}.board-search {flex:1;min-width:200px}
   label {display:flex;flex-direction:column;gap:.4rem;font-size:.8rem;color:var(--text-muted)}
   input,select,textarea {background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.65rem;font:inherit}
@@ -214,9 +203,23 @@ const tabs = [
   .board-grid :global(.capability-card.mcp-primary-card) {border-color:var(--accent-text);box-shadow:0 0 0 1px var(--accent)}
 </style>
 <style is:global>
-  .skills-tabs {display:flex;gap:.3rem;margin:1.2rem 0 0;flex-wrap:wrap}
-  .skills-tabs button {background:transparent;color:var(--text-muted);border:0;border-bottom:3px solid transparent;padding:.6rem 1rem;font:inherit;font-weight:600;cursor:pointer}
-  .skills-tabs button[aria-selected="true"] {color:var(--text);border-bottom-color:var(--accent-text)}
+  .skills-tabs {display:flex;border-bottom:1px solid var(--border);margin-top:.65rem}
+  .skills-tabs button {
+    background:transparent;color:var(--text-muted);border:0;border-bottom:3px solid transparent;
+    padding:.5rem clamp(.62rem,1.05vw,1.1rem);min-height:44px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;
+  }
+  .skills-tabs button:hover {background:var(--bg-hover);color:var(--text)}
+  @media (max-width:460px){
+    .skills-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .skills-tabs button {font-size:.82rem;padding:.4rem .15rem;line-height:1.25;overflow-wrap:anywhere}
+  }
+  #skill-keeper, #skill-keeper-title, #skill-library, #persona-routing-panel {scroll-margin-top:calc(var(--shell-header-height) + 10rem)}
+  #skill-inventory {scroll-margin-top:calc(var(--shell-header-height) + 1rem)}
+  #skill-inventory {margin-block:1.75rem;border-block-start:1px solid var(--border)}
+  #skill-inventory > summary {cursor:pointer;padding:.75rem 0;font-weight:600}
+  #skill-inventory > summary:focus-visible {outline:2px solid var(--accent-text);outline-offset:3px}
+  #skill-resume[hidden],#skill-gardener-panel[hidden] {display:none!important}
+  .skills-tabs button[aria-selected="true"] {color:var(--accent-text);border-bottom-color:var(--accent)}
   .skills-tabs button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
   #persona-routing-panel,#assignment-panel {margin-top:1.2rem}
   #persona-routing-panel [hidden],#persona-routing-panel[hidden],#assignment-panel [hidden],#assignment-panel[hidden],#board-actions[hidden],#skills-panel[hidden] {display:none!important}
@@ -238,5 +241,5 @@ const tabs = [
 </style>
 <script>
   import '../lib/capability-board-ui.mjs';
-  import '../lib/hierarchy-assignment-ui.mjs';
+  import '../lib/skills-tabs.mjs';
 </script>

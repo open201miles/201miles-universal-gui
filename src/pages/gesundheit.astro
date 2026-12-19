@@ -1,6 +1,7 @@
 ---
 // Gesundheit & Vitalität — ehrliche Statusgrenze + gemessenes Energie-Budget & Arztkontakte (/api/life/*, /api/contacts)
 import BachLayout from '../layouts/BachLayout.astro';
+import BackButton from '../components/BackButton.astro';
 ---
 <BachLayout title="Gesundheit & Vitalität" currentPath="/gesundheit">
   <section class="gh-page" aria-labelledby="gh-title">
@@ -13,7 +14,7 @@ import BachLayout from '../layouts/BachLayout.astro';
       <div class="gh-actions">
         <button type="button" id="gh-refresh" class="btn btn-secondary">Aktualisieren</button>
         <a href="/kontakte" class="btn btn-secondary">Alle Kontakte</a>
-        <a href="/life?tab=gesundheit" class="btn btn-primary">← Life-Zentrale</a>
+        <BackButton fallback="/life?tab=gesundheit" fallbackLabel="Life-Zentrale öffnen" />
       </div>
     </header>
 

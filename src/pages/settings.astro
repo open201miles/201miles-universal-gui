@@ -8,85 +8,66 @@ import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
 import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPreferences.astro";
 ---
 
-<BachLayout title="Einstellungen & Setup" currentPath="/settings">
+<BachLayout title="Einstellungen" currentPath="/settings">
   <div class="settings-container">
-    <div class="page-header">
-      <div class="header-content">
-        <h1><span class="icon"><Icon name="settings" size={24} /></span> Einstellungen</h1>
-        <p class="subtitle">Verbindung, Geräteanmeldung und Darstellung</p>
+    <div class="settings-heading">
+      <h1><Icon name="settings" size={23} /> Einstellungen</h1>
+      <div class="settings-strip">
+        <button type="button" class="settings-pan" data-pan="-1" aria-label="Vorherige Reiter anzeigen" aria-controls="settings-tabs" hidden><Icon name="chevron-left" size={18} /></button>
+        <div class="tab-bar" id="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
+          <button class="tab-btn active" data-tab="connections" id="settings-tab-connections" type="button" role="tab" aria-controls="pane-connections" aria-selected="true" tabindex="0">Verbindungen<span class="workspace-visually-hidden"> &amp; Gerät</span></button>
+          <button class="tab-btn" data-tab="appearance" id="settings-tab-appearance" type="button" role="tab" aria-controls="pane-appearance" aria-selected="false" tabindex="-1">Darstellung</button>
+          <button class="tab-btn" data-settings-legacy data-tab="worker-policy" id="settings-tab-worker-policy" type="button" role="tab" aria-controls="pane-worker-policy" aria-selected="false" tabindex="-1">Worker</button>
+          <button class="tab-btn" data-settings-legacy data-tab="ocean-map" id="settings-tab-ocean-map" type="button" role="tab" aria-controls="pane-ocean-map" aria-selected="false" tabindex="-1">Modulplan</button>
+          <button class="tab-btn" data-settings-legacy data-tab="installer" id="settings-tab-installer" type="button" role="tab" aria-controls="pane-installer" aria-selected="false" tabindex="-1">Erweiterungen</button>
+          <button class="tab-btn" data-settings-legacy data-tab="learning" id="settings-tab-learning" type="button" role="tab" aria-controls="pane-learning" aria-selected="false" tabindex="-1">Lernen</button>
+          <button class="tab-btn" data-settings-legacy data-tab="core" id="settings-tab-core" type="button" role="tab" aria-controls="pane-core" aria-selected="false" tabindex="-1">Modelle &amp; RAM</button>
+        </div>
+        <button type="button" class="settings-pan" data-pan="1" aria-label="Weitere Reiter anzeigen" aria-controls="settings-tabs" hidden><Icon name="chevron-right" size={18} /></button>
       </div>
-    </div>
-
-    <!-- Tab Bar -->
-    <div class="tab-bar" role="tablist" aria-label="Einstellungsbereiche">
-      <button class="tab-btn active" data-tab="connections" id="settings-tab-connections" type="button" role="tab" aria-controls="pane-connections" aria-selected="true" tabindex="0"><span class="icon" aria-hidden="true"><Icon name="plug-connected" size={16} /></span> Verbindungen & Gerät</button>
-      <button class="tab-btn" data-tab="appearance" id="settings-tab-appearance" type="button" role="tab" aria-controls="pane-appearance" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="palette" size={16} /></span> Darstellung</button>
-      <button class="tab-btn" data-settings-legacy data-tab="worker-policy" id="settings-tab-worker-policy" type="button" role="tab" aria-controls="pane-worker-policy" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="compass" size={16} /></span> Worker & Aufgaben</button>
-      <button class="tab-btn" data-settings-legacy data-tab="ocean-map" id="settings-tab-ocean-map" type="button" role="tab" aria-controls="pane-ocean-map" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="ripple" size={16} /></span> mile201-Modulschaltplan</button>
-      <button class="tab-btn" data-settings-legacy data-tab="installer" id="settings-tab-installer" type="button" role="tab" aria-controls="pane-installer" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="package" size={16} /></span> Installer & Erweiterungen</button>
-      <button class="tab-btn" data-settings-legacy data-tab="learning" id="settings-tab-learning" type="button" role="tab" aria-controls="pane-learning" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="brain" size={16} /></span> NemoFold & Skill-Gärtner (Lernen)</button>
-      <button class="tab-btn" data-settings-legacy data-tab="core" id="settings-tab-core" type="button" role="tab" aria-controls="pane-core" aria-selected="false" tabindex="-1"><span class="icon" aria-hidden="true"><Icon name="cpu" size={16} /></span> Modelle, Ressourcen & Core</button>
     </div>
 
     <p id="settings-tab-fallback" class="settings-notice" role="status" hidden></p>
     <div class="tab-pane active" id="pane-connections" role="tabpanel" aria-labelledby="settings-tab-connections" tabindex="0">
-      <div class="card-grid">
-        <div class="glass-card">
-          <h2>Ausführendes Backend</h2>
-          <p class="card-desc">Hier wird geprüft, welche Instanz die Daten für diese Oberfläche bereitstellt.</p>
-          <p id="backend-origin-status" role="status" aria-live="polite">Backend-Herkunft noch nicht geprüft</p>
+      <div class="card-grid connections-grid">
+        <section class="glass-card">
+          <h2><Icon name="server" size={18} /> Backend</h2>
+          <p id="backend-origin-status" role="status" aria-live="polite">Backend wird geprüft…</p>
           <p id="backend-instance-status">Instanz noch nicht bestätigt</p>
           <p id="backend-observed-status" class="text-muted">Noch kein Prüfzeitpunkt</p>
-          <button id="backend-origin-refresh" class="btn btn-secondary" type="button">Verbindung erneut prüfen</button>
-          <p class="card-desc" data-settings-legacy>Der Verbindungsbeleg bestätigt keine laufenden Agenten oder geladenen Modelle. Diese Zustände stehen unter <a href="/agenten/running">Running & Ressourcen</a>.</p>
-        </div>
-        <div class="glass-card">
-          <h2>Dieses Gerät und diese Oberfläche</h2>
+          <button id="backend-origin-refresh" class="btn btn-secondary" type="button"><Icon name="refresh" size={16} /> Verbindung erneut prüfen</button>
+        </section>
+        <section class="glass-card">
+          <h2><Icon name="plug-connected" size={18} /> Dieses Gerät</h2>
           <p id="settings-ui-origin">Adresse der Oberfläche wird gelesen…</p>
-          <p class="card-desc">Diese Adresse gehört zur Ansicht in deinem Browser. Bei einem Tunnel kann sie lokal sein, während das Backend auf einem anderen Rechner arbeitet.</p>
-          <a class="btn btn-secondary" href="/token-dashboard">Geräteanmeldung verwalten</a>
-          <p class="card-desc">Anmeldung, Betriebssystemberechtigungen und Sandbox sind getrennte Freigaben. Betriebssystemzugriffe sind hier nicht geprüft.</p>
-        </div>
+          <p class="card-desc">Bei einer Tunnelverbindung kann das Backend auf einem anderen Rechner laufen. Betriebssystemzugriffe sind hier nicht geprüft.</p>
+          <a class="btn btn-secondary" href="/token-dashboard">Geräteanmeldung verwalten <Icon name="arrow-up-right" size={15} /></a>
+        </section>
       </div>
       <details class="glass-card settings-provenance" id="settings-native-provenance" hidden>
         <summary>Nachweis dieser Oberfläche</summary>
         <dl id="settings-native-facts"></dl>
         <a class="btn btn-secondary" id="settings-native-modules-link" href="/modules" hidden>Module öffnen</a>
       </details>
-      <div class="card-grid" data-settings-legacy>
-        <div class="glass-card" id="operating-mode-card">
-          <h2><Icon name="compass" size={18} /> Betriebsart (#2485)</h2>
-          <p class="card-desc">Wähle, ob dieses Gerät eigenständig lokal arbeitet, sich im Verbund mit einem zentralen Server synchronisiert oder nur das Backend bereitstellt.</p>
-          <label for="operating-mode-select" style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.35rem;">Betriebsart auswählen</label>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-            <select id="operating-mode-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="cluster" selected>Verbund mit zentralem Server (Standard)</option>
-              <option value="standalone">Einzelgerät (alles lokal)</option>
-              <option value="server_only">Nur Server (Headless Backend)</option>
-            </select>
-            <a href="/system/ocean" class="btn btn-secondary"><Icon name="server" size={16} /> Betrieb › Systeme öffnen</a>
+      <section id="operating-mode-card" class="connection-details" data-settings-legacy>
+        <div class="settings-actions">
+          <div>
+            <h2>Betriebsart und Netzwerk</h2>
+            <p class="card-desc">Prüfe, welche Dienste lokal oder auf einem verbundenen Server laufen.</p>
           </div>
+          <a href="/system/ocean" class="btn btn-secondary">Systeme öffnen <Icon name="arrow-up-right" size={15} /></a>
         </div>
-        <div class="glass-card" id="cloud-mounts">
-          <h2><Icon name="link" size={18} /> Cloud, Netzlaufwerke &amp; Mounts (#2483)</h2>
-          <p class="card-desc">Aus der früheren Dateieingangs-Seite übernommene Mount- und Brückenübersicht:</p>
-          <ul style="margin:0 0 0.75rem 0;padding-left:1.2rem;font-size:0.84rem;color:var(--text-muted);line-height:1.6;">
-            <li><strong>OneDrive / .SYNC:</strong> Gemeinsamer Regel-, Skill- und Konfigurations-Transfer (<code>sync_agy.py</code>)</li>
-            <li><strong>Tailscale &amp; SSH-Tunnel:</strong> Optionale Serververbindung mit lokaler Portweiterleitung (Port 8000)</li>
-            <li><strong>FileCommander-Schutz:</strong> Cloud-Lock-Prüfung (<code>fc_check_cloud_lock</code>) vor Dateioperationen</li>
-          </ul>
-          <a href="/system/ocean" class="btn btn-secondary">Systemstatus und Sync-Routinen öffnen →</a>
-        </div>
-      </div>
-      <div class="glass-card" data-settings-legacy>
-        <h2>Weitere Einstellungen</h2>
-        <p class="card-desc">Farbschema unter „Darstellung“, Aufgabenauswahl und Abschlussregeln unter „Worker & Aufgaben“. Architektur, Erweiterungen und Lernansichten bleiben in den weiteren Bereichen erreichbar.</p>
-      </div>
+        <details id="cloud-mounts">
+          <summary>Cloud, Netzlaufwerke und Tunnel</summary>
+          <p>OneDrive und .SYNC können Regeln, Skills und Einstellungen zwischen Geräten übertragen. Über Tailscale oder einen SSH-Tunnel erreichst du einen entfernten Server.</p>
+          <p>Vor Dateiänderungen prüft FileCommander die Cloud-Sperren. Ob diese Verbindungen auf deinem Gerät aktiv sind, wird hier nicht geprüft.</p>
+        </details>
+      </section>
     </div>
 
     <!-- TAB 1: OCEAN MODULSCHALTPLAN -->
     <div class="tab-pane" id="pane-ocean-map" role="tabpanel" aria-labelledby="settings-tab-ocean-map" tabindex="0" hidden>
-      <p class="text-muted">Systemaufbau · <a href="/skills/ocean">mile201-Module und Quellen durchsuchen <Icon name="arrow-up-right" size={14} /></a></p>
+      <p class="text-muted"><a href="/skills/ocean">Bundles, Stacks und Quellen durchsuchen <Icon name="arrow-up-right" size={14} /></a></p>
       <div class="header-actions">
         <span class="badge">Modulstatus ungeprüft</span>
         <button class="btn btn-secondary" type="button" onclick="loadOceanMap()">Modulschaltplan aktualisieren</button>
@@ -103,139 +84,45 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
 
     <!-- TAB 2: INSTALLER & ERWEITERUNGEN -->
     <div class="tab-pane" id="pane-installer" role="tabpanel" aria-labelledby="settings-tab-installer" tabindex="0" hidden>
-      <div class="card-grid">
-        <div class="glass-card">
-          <h3><span class="icon"><Icon name="package" size={18} /></span> Backend-Installer</h3>
-          <p class="card-desc">In Arbeit: Für eine Installation fehlen ein gepinnter Paket-Hash, ein signierter CapabilityGrant, ein passendes ApprovalReceipt, Installationsprotokoll und Rollback. Die Oberfläche führt keine Paketinstallation aus.</p>
-          <div class="installer-box">
-            <label>Paket oder Modulname zur Nachinstallation</label>
-            <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
-              <input type="text" id="install-package-input" placeholder="Paketquelle noch nicht angebunden" disabled style="flex:1;padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);" />
-              <button class="btn btn-primary" disabled title="Installation erst nach überprüftem Backend-Vertrag möglich">Installieren</button>
-            </div>
-            <div id="install-log" style="margin-top:1rem;background:rgba(0,0,0,0.3);padding:0.75rem;border-radius:var(--radius-sm);font-family:monospace;font-size:0.8rem;display:none;"></div>
-          </div>
+      <section class="glass-card">
+        <div class="settings-actions">
+          <h2><Icon name="package" size={18} /> Installation und Updates</h2>
+          <a class="btn btn-secondary" href="/system/installation-updates">Installationsstatus öffnen <Icon name="arrow-up-right" size={15} /></a>
         </div>
-
-        <div class="glass-card">
-          <h3><span class="icon"><Icon name="plug" size={18} /></span> Verfügbare Erweiterungen</h3>
-          <ul class="extension-list">
-            <li>
-              <div><strong>ellmos-voice-io</strong><p>Sprachein- und -ausgabe via Whisper & TTS</p></div>
-              <span class="badge">Nicht geprüft</span>
-            </li>
-            <li>
-              <div><strong>ellmos-blender-use-mcp</strong><p>3D-Visualisierung & automatische Geometrie-Generierung</p></div>
-              <span class="badge">Nicht geprüft</span>
-            </li>
-            <li>
-              <div><strong>media-editor-core</strong><p>High-Speed Renderengine für Windows und macOS</p></div>
-              <span class="badge">Nicht geprüft</span>
-            </li>
-          </ul>
+        <p class="card-desc">Die Oberfläche führt keine Paketinstallation aus. Im System siehst du die verfügbaren Komponenten und welche Voraussetzungen noch fehlen.</p>
+      </section>
+      <section class="glass-card">
+        <div class="settings-actions">
+          <h2>Externe Prompts und Artefakte</h2>
+          <button class="btn btn-secondary" type="button" onclick="loadExternalArtifacts()"><Icon name="refresh" size={15} /> Neu prüfen</button>
         </div>
-
-        <!-- GUX-066: Externe Artefakte & Prompt-Suiten -->
-        <div class="glass-card" style="grid-column: 1 / -1;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-            <h3><span class="icon"><Icon name="package" size={18} /></span> Belegte Externe Prompt-Suiten & Artefakte (GUX-066)</h3>
-            <button class="btn btn-secondary" style="font-size:0.75rem;padding:0.25rem 0.5rem;" onclick="loadExternalArtifacts()"><Icon name="refresh" size={14} /> Neu prüfen</button>
-          </div>
-          <p class="card-desc">Forensische Erkennung und verifizierter Import von ProfiPrompt, PromptBoard und Explorer Pro Suiten.</p>
-          <div id="settings-artifacts-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));gap:1rem;margin-top:1rem;">
-            <p style="color:var(--text-muted);font-size:0.85rem;">Prüfe Artefakt-Bestand...</p>
-          </div>
+        <p class="card-desc">Prüfe die Quellen von ProfiPrompt, PromptBoard und Explorer Pro vor dem Import.</p>
+        <div id="settings-artifacts-grid">
+          <p class="text-muted">Artefakte werden geprüft…</p>
         </div>
-      </div>
+      </section>
     </div>
 
-    <!-- TAB 3: NEMOFOLD & SKILL-GÄRTNER (LERNEN) -->
+    <!-- Workflow learning is separate from the skill gardener. -->
     <div class="tab-pane" id="pane-learning" role="tabpanel" aria-labelledby="settings-tab-learning" tabindex="0" hidden>
-      <div class="card-grid">
-        <div class="glass-card">
-          <div class="learning-header">
-            <span class="learning-icon"><Icon name="dna" size={24} /></span>
-            <div>
-              <h3>NemoFold: Workflow-Lernen & Step-Ketten</h3>
-              <p class="card-desc">Autonomes Lernen: analysiert Werkzeugfolgen, synthetisiert geprüfte Step-Ketten für MarbleRun und sichert Rollbacks via Two-Phase Action Journal ab.</p>
-            </div>
-          </div>
-          <div class="learning-content">
-            <div class="pipeline-step">
-              <span class="step-num">1</span>
-              <div>
-                <strong>Ablaufbeobachtung & Heuristik-Detektor</strong>
-                <p>Extrahiert und normalisiert Werkzeugfolgen und Shell-Aktionen aus autonomen Session-Logs.</p>
-              </div>
-            </div>
-            <div class="pipeline-step">
-              <span class="step-num">2</span>
-              <div>
-                <strong>Ketten-Synthese & Step-Ketten Generierung</strong>
-                <p>Erkennt wiederkehrende Muster (Dev, Research, Review) und erzeugt formale Step-Ketten.</p>
-              </div>
-            </div>
-            <div class="pipeline-step">
-              <span class="step-num">3</span>
-              <div>
-                <strong>Workflow-TÜV & Rollback-Schutz</strong>
-                <p>Prüft Sicherheitsregeln, Reversibilität (Two-Phase Action Journal) und übergibt an Operator-Queue.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card">
-          <div class="learning-header">
-            <span class="learning-icon"><Icon name="file-certificate" size={24} /></span>
-            <div>
-              <h3>Skill-Gärtner: Skill-Lernen aus Chat-Sessions</h3>
-              <p class="card-desc">Autonome Skill-Destillation aus Dialogen mit Rauschfilterung & Human-in-the-Loop Freigabe</p>
-            </div>
-          </div>
-          <div class="learning-content">
-            <div class="pipeline-step">
-              <span class="step-num">1</span>
-              <div>
-                <strong>Dialog-Mining & Transkript-Analyse</strong>
-                <p>Filtert Floskeln und Tracebacks heraus (>50% Rauschreduktion) und erkennt Problemlösungsmuster.</p>
-              </div>
-            </div>
-            <div class="pipeline-step">
-              <span class="step-num">2</span>
-              <div>
-                <strong>Automatische Lessons Learned & Best Practices</strong>
-                <p>Validierte Lösungswege werden direkt in <code>memory_lessons</code> gesichert.</p>
-              </div>
-            </div>
-            <div class="pipeline-step">
-              <span class="step-num">3</span>
-              <div>
-                <strong>Prozedurales Gedächtnis</strong>
-                <p>Generiert standardisierte SKILL.md-Entwürfe zur Freigabe durch den Operator.</p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="settings-actions">
+        <h2><Icon name="dna" size={20} /> NemoFold</h2>
+        <a href="/skills#skill-gardener">Zum Skill-Gärtner <Icon name="arrow-up-right" size={15} /></a>
       </div>
-
-      <!-- NEMOFOLD INTERACTIVE WORKBENCH -->
-      <div class="glass-card" style="margin-top: 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <section class="glass-card">
+        <div class="settings-actions">
           <div>
-            <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-              <span><Icon name="dna" size={18} /></span> NemoFold Workbench: Gelernte Step-Ketten (MarbleRun)
-            </h3>
-            <p class="card-desc" style="margin: 0.25rem 0 0 0;">Human-in-the-Loop Freigabe: Geprüfte Ketten werden sofort im MarbleRun Designer aktivierbar.</p>
+            <h3>Gelernte Arbeitsabläufe</h3>
+            <p class="card-desc">NemoFold erkennt wiederkehrende Werkzeugfolgen. Prüfe die Vorschläge, bevor du sie für MarbleRun freigibst.</p>
           </div>
-          <div style="display: flex; gap: 0.5rem;">
-            <button class="btn btn-secondary" id="btn-nemofold-refresh" onclick="loadNemoFoldCandidates()">Aktualisieren</button>
-            <button class="btn btn-accent" id="btn-nemofold-synthesize" onclick="triggerNemoFoldSynthesis()"><Icon name="player-play" size={15} /> Synthese ausführen</button>
+          <div class="learning-buttons">
+            <button type="button" class="btn btn-secondary" id="btn-nemofold-refresh" onclick="loadNemoFoldCandidates()">Aktualisieren</button>
+            <button type="button" class="btn btn-primary" id="btn-nemofold-synthesize" onclick="triggerNemoFoldSynthesis()"><Icon name="player-play" size={15} /> Synthese ausführen</button>
           </div>
         </div>
 
         <!-- Live KPI Bar -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
           <div class="repo-item" style="text-align: center;">
             <span style="font-size: 1.25rem; font-weight: bold; color: var(--accent-text);" id="nf-kpi-runs">-</span>
             <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Synthese-Läufe</span>
@@ -255,7 +142,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
         </div>
 
         <!-- Candidates Table -->
-        <div style="overflow-x: auto;">
+        <div style="overflow-x: auto;" tabindex="0" role="region" aria-label="Vorgeschlagene Arbeitsabläufe">
           <table class="data-table" id="nemofold-candidates-table">
             <thead>
               <tr>
@@ -277,7 +164,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
 
     <!-- DARSTELLUNG: bestehender ThemeHandler mit Speicher-Readback -->
@@ -285,7 +172,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
       <div class="card-grid">
         <div class="glass-card">
           <h2><span class="icon" aria-hidden="true"><Icon name="compass" size={18} /></span> Seitenleiste</h2>
-          <p class="card-desc">Unter „Eigene Auswahl“ kannst du bis zu vier Seiten direkt ins Menü legen. Die Auswahl gilt pro Stil und Browser.</p>
+          <p class="card-desc">Mit „Eigene Auswahl“ legst du bis zu vier Unterseiten direkt ins Hauptmenü. Die Auswahl gilt für diesen Browser und den gewählten Stil.</p>
           <label for="ui-preset-select">Oberflächenstil</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
             <select id="ui-preset-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
@@ -297,7 +184,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
           <label for="ui-nav-scope-select" style="display:block;margin-top:0.85rem;">Bereichsauswahl</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
             <select id="ui-nav-scope-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="compact">Kompakt (häufige Seiten direkt)</option>
+              <option value="compact">Kompakt</option>
               <option value="all">Alle Bereiche aufgeklappt</option>
               <option value="custom">Eigene Auswahl</option>
             </select>
@@ -348,13 +235,13 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
           <label for="boat-mode-select">201-Boje in der Kopfzeile</label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;align-items:center;">
             <select id="boat-mode-select" style="padding:0.5rem;background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);">
-              <option value="on" selected>An</option>
+              <option value="on" selected>Animiert</option>
+              <option value="logo">Als Logo</option>
               <option value="off">Aus</option>
-              <option value="logo">Logo</option>
             </select>
             <span id="boat-mode-status" class="workspace-visually-hidden" role="status" aria-live="polite">An (animiert)</span>
           </div>
-          <p class="card-desc" style="margin-top:0.5rem;margin-bottom:0;">Die Boje kann auf der Wasserlinie schwimmen, beim Logo stehen oder ausgeblendet bleiben.</p>
+          <p class="card-desc">Bei reduzierter Bewegung im Betriebssystem bleibt die Boje neben dem Schriftzug ruhig.</p>
         </div>
       </div>
     </div>
@@ -517,7 +404,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     min-width: 0;
     max-width: 1280px;
     margin: 0 auto;
-    padding: clamp(.75rem,2vw,2rem) clamp(.5rem,2vw,1.5rem);
+    padding: clamp(.5rem, 1.4vw, 1.25rem) clamp(.25rem, 1.5vw, 1.25rem);
     display: flex;
     flex-direction: column;
     gap: 1.15rem;
@@ -527,55 +414,122 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     text-decoration: underline;
     text-underline-offset: .15em;
   }
-  .page-header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    justify-content: space-between;
-    align-items: flex-start;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 1.25rem;
-  }
-  .header-content h1 {
-    font-size: 1.75rem;
-    font-weight: 700;
+  .settings-heading h1 {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.25rem 0;
+    gap: .55rem;
+    margin: 0 0 .75rem;
+    font-size: clamp(1.45rem, 1.9vw, 1.8rem);
+    line-height: 1.25;
+    letter-spacing: -.025em;
   }
-  .subtitle {
-    color: var(--text-muted);
-    font-size: 0.95rem;
+  .settings-strip {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-strip .tab-bar {
+    flex: 1;
+    scroll-snap-type: x mandatory;
+    display: flex;
+    flex-wrap: nowrap;
+    min-width: 0;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    border: 0;
     margin: 0;
   }
-  #backend-origin-refresh { margin-block: .65rem; }
-  .tab-bar {
-    margin-bottom: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .tab-btn {
-    padding: 0.5rem 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+  .settings-strip .tab-bar::-webkit-scrollbar { display: none; }
+  .settings-strip .tab-btn,
+  .settings-pan {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: 44px;
     color: var(--text-muted);
-    font-size: 0.875rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
     cursor: pointer;
-    transition: all 0.2s ease;
   }
-  .tab-btn:hover {
-    background: var(--bg-hover);
-    color: var(--text);
-  }
-  .tab-btn.active {
-    background: var(--accent);
-    color: var(--on-accent);
+  .settings-strip .tab-btn {
+    scroll-snap-align: start;
+    flex-basis: var(--tab-size, auto);
+    white-space: nowrap;
+    padding: .5rem clamp(.62rem, 1.05vw, 1.1rem);
+    border-block-end: 3px solid transparent;
+    font: inherit;
+    font-size: .9rem;
     font-weight: 600;
-    border-color: var(--accent);
+    transition: color .12s, border-color .12s;
   }
+  .settings-pan { width: 40px; }
+  @media (max-width: 460px) {
+    .settings-pan { width: 34px; }
+    .settings-strip .tab-btn { padding-inline: .25rem; font-size: .82rem; }
+  }
+  .settings-pan[aria-disabled="true"] { opacity: .46; cursor: default; }
+  .settings-strip .tab-btn.active {
+    border-block-end-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .settings-strip .tab-btn:not(.active):hover,
+  .settings-pan:not([aria-disabled="true"]):hover { background: var(--bg-hover); color: var(--text); }
+  .settings-strip .tab-btn:focus-visible,
+  .settings-pan:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .settings-container :is(h2, h3) { line-height: 1.35; }
+  .settings-container h2 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .settings-container :is(.glass-card, .tab-pane, .settings-heading, .repo-item, .btn, select, input) {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .settings-container .btn { white-space: normal; overflow-wrap: anywhere; min-height: 2.5rem; }
+  .settings-container .btn :global(svg) { flex-shrink: 0; }
+  .connections-grid .glass-card { display: flex; flex-direction: column; align-items: flex-start; }
+  .connections-grid p { margin: 0 0 .24rem; }
+  .connections-grid h2 { margin-bottom: .85rem; }
+  .connections-grid :is(.card-desc, #backend-observed-status) {
+    font-size: .875rem;
+    margin: .25rem 0 1.15rem;
+    color: var(--text-muted);
+  }
+  .connections-grid .btn { margin-top: auto; }
+  .connection-details { margin-block-start: .25rem; overflow-wrap: anywhere; }
+  .settings-actions, .learning-buttons {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+  .settings-actions {
+    justify-content: space-between;
+    margin-bottom: .85rem;
+  }
+  .settings-actions > div:first-child { flex: 1 1 18rem; min-width: 0; }
+  .settings-actions .card-desc { margin: .25rem 0 0; font-size: .875rem; }
+  #cloud-mounts {
+    border-block: 1px solid var(--border);
+    font-size: .9rem;
+    scroll-margin-top: calc(var(--shell-header-height) + 1rem);
+  }
+  #cloud-mounts summary { cursor: pointer; padding: .8rem 0; font-weight: 600; }
+  #cloud-mounts p { margin: 0 0 .8rem; color: var(--text-muted); }
+  #settings-artifacts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1rem;
+  }
+  #pane-installer > section > .card-desc:last-child { margin: 0; }
   .tab-pane {
     display: none;
     flex-direction: column;
@@ -592,7 +546,6 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     background: var(--bg-panel);
   }
   .settings-provenance {
-    margin-top: 1rem;
     overflow-wrap: anywhere;
   }
   .settings-provenance summary {
@@ -614,14 +567,14 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     font-size: 0.85rem;
   }
   .settings-provenance dd { margin-inline-start: 0; }
-  .tab-btn:focus-visible, .tab-pane:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .tab-pane:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .tab-pane.active {
     display: flex;
   }
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 1rem;
   }
   .glass-card {
     min-width: 0;
@@ -629,7 +582,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 1.5rem;
+    padding: clamp(1rem, 1.65vw, 1.4rem);
   }
   #pane-appearance .glass-card {
     padding: clamp(1rem, 2vw, 1.5rem);
@@ -653,7 +606,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     font-size: 1.15rem;
   }
   .card-desc {
-    font-size: 0.825rem;
+    font-size: .875rem;
     color: var(--text-muted);
     margin: 0 0 1.25rem 0;
   }
@@ -686,69 +639,6 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     color: var(--text-muted);
     margin: 0 0 0.75rem 0;
     line-height: 1.35;
-  }
-  .extension-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .extension-list li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.6rem 0.8rem;
-    border-radius: var(--radius-sm);
-    background: rgba(255,255,255,0.02);
-    border: 1px solid var(--border);
-  }
-  .extension-list strong {
-    font-size: 0.875rem;
-  }
-  .extension-list p {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin: 0;
-  }
-  .learning-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-  }
-  .learning-icon {
-    font-size: 2rem;
-  }
-  .pipeline-step {
-    display: flex;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-    padding: 0.6rem;
-    border-radius: var(--radius-sm);
-    background: rgba(255,255,255,0.015);
-  }
-  .step-num {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #0b0d14;
-    font-weight: 700;
-    font-size: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .pipeline-step strong {
-    font-size: 0.875rem;
-  }
-  .pipeline-step p {
-    font-size: 0.775rem;
-    color: var(--text-muted);
-    margin: 0.15rem 0 0 0;
   }
   .repo-box {
     display: flex;
@@ -912,6 +802,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
   async function loadNemoFoldCandidates() {
     const tbody = document.getElementById('nemofold-candidates-tbody');
     if (!tbody) return;
+    void loadNemoFoldStats();
     try {
       const res = await fetch('/api/learning/nemofold/candidates?status=all');
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -952,7 +843,6 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
           </td>
         </tr>
       `).join('');
-      loadNemoFoldStats();
     } catch (e) {
       tbody.innerHTML = `<tr><td colspan="7" style="color:var(--error-text); text-align:center; padding:1rem;">Fehler: ${e.message}</td></tr>`;
     }
@@ -1016,8 +906,14 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     grid.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">Prüfe Artefakt-Bestand...</p>';
     try {
       const res = await fetch('/api/system/external-artifacts');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      grid.innerHTML = Object.values(data).map(art => `
+      const artifacts = Object.values(data);
+      if (!artifacts.length) {
+        grid.textContent = 'Keine externen Artefakte gefunden.';
+        return;
+      }
+      grid.innerHTML = artifacts.map(art => `
         <div style="background:var(--bg-dark);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
@@ -1182,6 +1078,16 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     }
   }
 
+  // Only an available, activated panel receives this event, including deep links.
+  for (const [tab, load] of [
+    ['ocean-map', loadOceanMap],
+    ['learning', loadNemoFoldCandidates],
+    ['installer', loadExternalArtifacts],
+    ['core', loadSettingsModelsResources],
+    ['core', loadSettingsOpenRouter],
+  ]) {
+    document.getElementById('pane-' + tab).addEventListener('bach:settings-open', load, {once: true});
+  }
   document.addEventListener('bach:workspace-host-ready', (event) => {
     const localOnly = ['mile201', 'signed-out'].includes(event.detail);
     const themeSelect = document.getElementById('theme-select');
@@ -1194,13 +1100,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
       if (theme === 'custom') window.applyTheme?.('dark', false);
       status.textContent = 'Das Farbschema gilt in diesem Browser.';
     } else {
-      loadOceanMap();
       loadTheme();
-      loadNemoFoldStats();
-      loadNemoFoldCandidates();
-      loadExternalArtifacts();
-      loadSettingsModelsResources();
-      loadSettingsOpenRouter();
       document.getElementById('theme-save').addEventListener('click', saveTheme);
     }
     themeSelect.addEventListener('change', () => {
@@ -1220,7 +1120,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
 </script>
 
 <script>
-  import { describeBackendOrigin, setupSettingsTabs } from '../lib/settings-connections.mjs';
+  import { describeBackendOrigin, setupSettingsTabs, whenSettingsOpen } from '../lib/settings-connections.mjs';
   import { nativeGuiFacts } from '../lib/gui-capabilities.mjs';
   import { getWorkspace } from '../lib/workspace-host.mjs';
   import {
@@ -1242,9 +1142,20 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
       allowed: localOnly ? ['connections', 'appearance'] : undefined,
       onUnavailable: (tab) => {
         fallback.hidden = tab === null;
-        fallback.textContent = tab === null ? '' : 'Dieser Einstellungsbereich ist in dieser Sitzung nicht verfügbar. Verbindungen & Gerät wurde geöffnet.';
+        fallback.textContent = tab === null ? '' : 'Dieser Bereich ist in dieser Sitzung nicht verfügbar. Du siehst stattdessen die Verbindungen.';
       },
     });
+
+    const mounts = document.getElementById('cloud-mounts') as HTMLDetailsElement;
+    const revealMounts = () => {
+      if (!localOnly && location.hash === '#cloud-mounts' && !document.getElementById('pane-connections').hidden) {
+        mounts.open = true;
+        mounts.scrollIntoView({block: 'nearest'});
+      }
+    };
+    revealMounts();
+    window.addEventListener('hashchange', revealMounts);
+    window.addEventListener('popstate', revealMounts);
 
     if (host === 'mile201') {
       const facts = nativeGuiFacts(capabilities);
@@ -1297,7 +1208,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
       }
     }
     refresh.addEventListener('click', loadBackendOrigin);
-    loadBackendOrigin();
+    whenSettingsOpen('connections', loadBackendOrigin);
 
     const uiPresetSelect = document.getElementById('ui-preset-select');
     const uiPresetStatus = document.getElementById('ui-preset-status');
@@ -1546,7 +1457,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     const tuningStatus = document.getElementById('settings-model-tuning-status');
     const tuningList = document.getElementById('settings-model-tuning-list');
     const tuningRefreshBtn = document.getElementById('settings-model-tuning-refresh');
-    const resourceReservePanel = mountResourceReservePanel(document);
+    let resourceReservePanel: ReturnType<typeof mountResourceReservePanel>;
 
     async function saveModelTuning(modelMeta, payload, rowStatusEl, buttons) {
       for (const b of buttons) if (b) b.disabled = true;
@@ -1696,6 +1607,9 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     }
 
     tuningRefreshBtn?.addEventListener('click', loadLocalModelTuning);
-    loadLocalModelTuning();
+    whenSettingsOpen('core', () => {
+      resourceReservePanel = mountResourceReservePanel(document);
+      void loadLocalModelTuning();
+    });
   });
 </script>

@@ -6,40 +6,43 @@ const sidebar = (page) => page.locator('#app-sidebar');
 const activeNav = (page) => sidebar(page).locator('.nav-preset:not([hidden])');
 const current = (page) => sidebar(page).locator('[aria-current="page"]');
 
-test('both compact presets limit the sidebar to five direct links plus More and fixed Settings', async (t) => {
+test('both compact presets show the consolidated roots and keep exactly one active destination', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
-  for (const [preset, expected] of [
-    ['standard', ['Start', 'Chat', 'Aufgaben', 'Nachrichten', 'Deine Agenten']],
-    ['classic', ['Dashboard', 'Persönlicher Assistent', 'Aufgaben', 'Nachrichten', 'Living & Running']],
-  ]) {
+  for (const [preset, home] of [['standard', 'Start'], ['classic', 'Dashboard']]) {
     const page = await open(t, '/settings?tab=core&from=governance', {preset});
     const nav = activeNav(page);
-    const more = nav.locator('[data-workspace-more]');
-    assert.deepEqual(await nav.locator('.sidebar-home .nav-label, [data-workspace-direct] .nav-label').allTextContents(), expected);
-    assert.equal(await more.getAttribute('open'), null);
-    assert.equal(await more.locator('[data-workspace-current]').textContent(), 'Modelle & Ressourcen');
+    const roots = nav.locator('[data-workspace-home] .nav-label, [data-workspace-root] > li > .workspace-nav-row .nav-label, [data-workspace-settings-tree] > li > .workspace-nav-row .nav-label');
+    assert.deepEqual(await roots.allTextContents(), [
+      home, 'Chat', 'Aufgaben', 'Nachrichten', 'Persönlicher Assistent', 'Agenten', 'Domänen', 'Einstellungen',
+    ]);
+    assert.equal(await nav.getByText('Mehr', {exact: true}).count(), 0);
     assert.equal(await current(page).count(), 1);
-    assert.equal(await current(page).getAttribute('href'), '/settings?tab=core');
-    await more.locator(':scope > summary').click();
-    await current(page).waitFor();
-    assert.equal(await current(page).isVisible(), true);
-    assert.equal(await sidebar(page).getByRole('link', {name: 'Einstellungen', exact: true}).isVisible(), true);
-    await sidebar(page).getByRole('link', {name: 'Aufgaben', exact: true}).click();
-    await page.waitForURL(origin + '/tasks');
+    assert.equal(await current(page).getAttribute('href'), '/settings');
+    const settings = nav.getByRole('button', {name: 'Unterseiten von Einstellungen'});
+    await settings.press('Enter');
+    const governance = nav.getByRole('button', {name: 'Unterseiten von Governance & Control'});
+    await governance.press('Space');
+    await nav.getByRole('link', {name: 'Regeln & Entscheidungen'}).click();
+    await page.waitForURL(origin + '/governance/regeln');
+    await current(page).filter({hasText: 'Regeln & Entscheidungen'}).waitFor();
+    assert.equal(await current(page).count(), 1);
+    assert.equal(await settings.getAttribute('aria-expanded'), 'true');
+    assert.equal(await governance.getAttribute('aria-expanded'), 'true');
     await page.goBack();
     await page.waitForURL(origin + '/settings?tab=core&from=governance');
-    await current(page).filter({hasText: 'Modelle & Ressourcen'}).waitFor({state: 'attached'});
+    await current(page).filter({hasText: 'Einstellungen'}).waitFor();
     assert.equal(await current(page).count(), 1);
   }
 });
 
-test('All restores every configured link, and an exact domain pin is the sole current link', async (t) => {
+test('All opens every available branch and an exact pin is current within Domänen', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/domains?domain=foerderplaner', {scope: 'all', theme: 'warm'});
   const nav = activeNav(page);
-  assert.equal(await nav.locator('[data-workspace-more] > summary').isVisible(), false);
-  assert.equal(await nav.locator('[data-nav-group]:not([open])').count(), 0);
+  assert.equal(await nav.locator('[data-workspace-toggle]:visible[aria-expanded="false"]').count(), 0);
   assert.ok(await nav.locator('[data-nav-id]:visible').count() >= 30);
+  const domain = nav.locator('[data-workspace-branch="other-domains"]');
+  await domain.locator('#domain-pins-menu').getByRole('link', {name: /Förderplaner/}).waitFor();
   await current(page).filter({hasText: 'Förderplaner'}).waitFor();
   assert.equal(await current(page).count(), 1);
   assert.equal(await page.locator('.quick-nav-actions a[aria-label="Kalender"]').isVisible(), true);
@@ -159,6 +162,27 @@ test('mobile drawer and search share focus correctly at a narrow viewport', asyn
   assert.equal(await toggle.evaluate((element) => element === document.activeElement), true);
 });
 
+test('a narrow drawer navigates nested destinations with separate keyboard disclosures', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {width: 320, height: 640});
+  const toggle = page.getByRole('button', {name: 'Navigation öffnen'});
+  await toggle.click();
+  const nav = activeNav(page);
+  const agents = nav.getByRole('button', {name: 'Unterseiten von Agenten', exact: true});
+  await agents.press('Enter');
+  assert.equal(await agents.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.url(), origin + '/');
+  const skills = nav.getByRole('button', {name: 'Unterseiten von Skills & Software', exact: true});
+  await skills.press('Space');
+  const software = nav.getByRole('link', {name: 'Software', exact: true});
+  await software.press('Enter');
+  await page.waitForURL(origin + '/skills/software');
+  await toggle.click();
+  await current(page).filter({hasText: 'Software'}).waitFor();
+  assert.equal(await skills.getAttribute('aria-expanded'), 'true');
+  assert.equal(await current(page).count(), 1);
+});
+
 test('a pointer opening search without focusing the button still returns to that button', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/', {width: 390, height: 844});
@@ -237,16 +261,16 @@ test('opening a drawer preserves an early Shift+Tab destination', async (t) => {
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     toggle.focus();
     toggle.click();
-    // Tab can reach the last link before the drawer finishes setting initial focus.
+    // The Settings disclosure follows its link and is the last focusable control.
     await frame();
     const back = new KeyboardEvent('keydown', {key: 'Tab', shiftKey: true, bubbles: true, cancelable: true});
     document.activeElement.dispatchEvent(back);
     const target = document.activeElement;
     await frame();
     await frame();
-    return {handled: back.defaultPrevented, href: target.getAttribute('href'), retained: document.activeElement === target};
+    return {handled: back.defaultPrevented, label: target.getAttribute('aria-label'), retained: document.activeElement === target};
   });
-  assert.deepEqual(result, {handled: true, href: '/settings', retained: true});
+  assert.deepEqual(result, {handled: true, label: 'Unterseiten von Einstellungen', retained: true});
   await page.keyboard.press('Escape');
   await page.locator('#nav-toggle:focus').waitFor();
 });
@@ -275,44 +299,47 @@ test('closing a drawer retries lost focus once without overriding a new keyboard
   }
 });
 
-test('custom shortcuts survive a reload and preserve a separate selection for each preset', async (t) => {
+test('custom shortcuts move to direct access without duplicates and persist separately per preset', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
-  const page = await open(t, '/help');
-  const more = activeNav(page).locator('[data-workspace-more]');
-  await more.locator(':scope > summary').press('Enter');
-  await more.getByRole('link', {name: 'Menü anpassen'}).press('Enter');
+  const page = await open(t, '/');
+  const nav = activeNav(page);
+  const direct = nav.locator('[data-workspace-direct]');
+  await nav.getByRole('button', {name: 'Unterseiten von Einstellungen'}).press('Enter');
+  await nav.getByRole('link', {name: 'Menü anpassen'}).press('Enter');
   await page.waitForURL(origin + '/settings?tab=appearance');
-  await page.locator('#pane-appearance').waitFor();
   const editor = page.locator('[data-workspace-preferences]');
-  const choices = page.locator('#ui-nav-scope-select');
-  await choices.selectOption('custom');
+  await page.locator('#ui-nav-scope-select').selectOption('custom');
   await editor.locator('summary').click();
-  const initial = editor.getByRole('checkbox', {name: 'Chat', exact: true});
-  await initial.uncheck();
   await editor.getByRole('checkbox', {name: 'Notizen', exact: true}).check();
-  assert.equal(await editor.getByRole('checkbox', {name: 'Chat', exact: true}).isDisabled(), true);
+  await direct.getByRole('link', {name: 'Notizen'}).waitFor();
+  assert.equal(await nav.locator('a[href="/notizen"]').count(), 1);
   await page.reload();
-  await activeNav(page).locator('[data-workspace-direct]').getByRole('link', {name: 'Notizen'}).waitFor();
+  await direct.getByRole('link', {name: 'Notizen'}).waitFor();
   await page.locator('#ui-preset-select').selectOption('classic');
-  await activeNav(page).locator('[data-workspace-direct]').getByRole('link', {name: 'Persönlicher Assistent'}).waitFor();
+  await nav.getByRole('link', {name: 'Dashboard', exact: true}).waitFor();
+  assert.equal(await direct.isVisible(), false);
   await page.locator('#ui-preset-select').selectOption('standard');
-  await activeNav(page).locator('[data-workspace-direct]').getByRole('link', {name: 'Notizen'}).waitFor();
+  await direct.getByRole('link', {name: 'Notizen'}).waitFor();
   await editor.locator('summary').click();
-  await editor.getByRole('button', {name: 'Standard-Direktziele laden'}).click();
-  await activeNav(page).locator('[data-workspace-direct]').getByRole('link', {name: 'Chat', exact: true}).waitFor();
+  await editor.getByRole('button', {name: 'Auswahl zurücksetzen'}).click();
+  assert.equal(await direct.isVisible(), false);
+  await nav.getByRole('button', {name: 'Unterseiten von Persönlicher Assistent'}).click();
+  await nav.getByRole('link', {name: 'Notizen', exact: true}).waitFor();
 });
 
 const triedLegacyService = (paths) => paths.some((path) =>
   path === '/api/system/cluster-cockpit' || path === '/api/domains/pins' || /^\/api\/(talk|voice)\//.test(path));
 
-test('native navigation promotes Modules and suppresses unavailable legacy controls', async (t) => {
+test('native navigation keeps Agenten and puts Modules under Settings without legacy controls', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const calls = [];
   const page = await open(t, '/domains', {host: 'mile201', calls});
   const nav = activeNav(page);
-  assert.deepEqual(await nav.locator('.sidebar-home .nav-label, [data-workspace-direct] .nav-label').allTextContents(),
-    ['Start', 'Chat', 'Aufgaben', 'Deine Agenten', 'Module']);
-  assert.equal(await nav.locator('[data-workspace-more] a[href="/user-inbox"]').count(), 1);
+  assert.deepEqual(await nav.locator('[data-workspace-home] .nav-label, [data-workspace-root] > li:not([hidden]) > .workspace-nav-row .nav-label').allTextContents(),
+    ['Start', 'Chat', 'Aufgaben', 'Agenten']);
+  assert.equal(await nav.getByRole('link', {name: 'Nachrichten', exact: true}).count(), 0);
+  assert.equal(await nav.getByRole('link', {name: 'Domänen', exact: true}).count(), 0);
+  await nav.getByRole('button', {name: 'Unterseiten von Einstellungen'}).click();
   await page.locator('.domain-card[data-domain-id="foerderplaner"]').waitFor();
   await page.locator('footer [data-gui-brand-label]').filter({hasText: 'mile201'}).waitFor({state: 'attached'});
   assert.equal(await page.locator('footer [data-gui-brand-detail]').isVisible(), false);
@@ -320,7 +347,9 @@ test('native navigation promotes Modules and suppresses unavailable legacy contr
   assert.equal(await page.locator('[data-pin-id]').count(), 0);
   assert.equal(await page.locator('#stat-count-pins').isVisible(), false);
   assert.equal(await page.locator('#domain-pins-menu').isVisible(), false);
-  assert.equal(await page.locator('#header-ram-claim-btn').isVisible(), false);
+  assert.equal(await page.locator('#header-ram-claim-btn').isVisible(), true);
+  await page.locator('#header-ram-claim-label').filter({hasText: 'RAM-Status nicht verfügbar'}).waitFor({state: 'attached'});
+  assert.equal(await page.locator('#header-resource-status-action').getAttribute('href'), '/agenten/running');
   assert.equal(await page.locator('#header-talk-radio-wrap').isVisible(), false);
   assert.equal(await page.locator('.ellmos-voice-mic-btn').count(), 0);
   assert.ok(calls.includes('/api/gui/capabilities'));
@@ -337,9 +366,11 @@ test('the signed-out shell distinguishes login from offline and keeps page searc
   const page = await open(t, '/help', {host: 'signed-out', calls});
   assert.equal(await page.locator('html').getAttribute('data-workspace-host'), 'signed-out');
   const badge = page.locator('#backend-origin-badge');
-  await badge.filter({hasText: 'Anmeldung erforderlich'}).waitFor();
+  await page.locator('#header-backend-summary').filter({hasText: 'Anmeldung erforderlich'}).waitFor({state: 'attached'});
   assert.equal(await badge.getAttribute('data-verified'), 'false');
-  assert.equal(await page.locator('#header-ram-claim-btn').isVisible(), false);
+  assert.equal(await page.locator('#header-ram-claim-btn').isVisible(), true);
+  await page.locator('#header-ram-claim-label').filter({hasText: 'Anmeldung erforderlich'}).waitFor({state: 'attached'});
+  assert.equal(await page.locator('#header-resource-status-action').getAttribute('href'), '/settings?tab=connections');
   assert.equal(await page.locator('#header-talk-radio-wrap').isVisible(), false);
   await sidebar(page).getByRole('button', {name: 'Seite suchen'}).click();
   await page.getByRole('combobox', {name: 'Seitenname eingeben'}).waitFor();
@@ -393,39 +424,41 @@ test('native Settings verifies the backend, falls back from unavailable tabs and
 test('custom mode restores legacy expanded groups and saves only manual changes', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/', {scope: 'custom'});
-  const more = activeNav(page).locator('[data-workspace-more]');
-  const group = more.locator('[data-nav-group="library"]');
+  const nav = activeNav(page);
+  const agents = nav.getByRole('button', {name: 'Unterseiten von Agenten', exact: true});
+  const skills = nav.getByRole('button', {name: 'Unterseiten von Skills & Software', exact: true});
   await page.evaluate(() => localStorage.setItem('bach-ui-nav-open-groups', '["library", "other-preset"]'));
   await page.reload();
-  await more.locator(':scope > summary').click();
-  assert.equal(await group.evaluate((node) => node.open), true);
-  await group.locator('summary').click();
+  assert.equal(await agents.getAttribute('aria-expanded'), 'true');
+  assert.equal(await skills.getAttribute('aria-expanded'), 'true');
+  await skills.click();
   await page.waitForFunction(() => localStorage.getItem('bach-ui-nav-open-groups') === '["other-preset"]');
   await page.reload();
-  await more.locator(':scope > summary').click();
-  assert.equal(await group.evaluate((node) => node.open), false);
-  await group.locator('summary').press('Enter');
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('bach-ui-nav-open-groups')).includes('library'));
+  assert.equal(await agents.getAttribute('aria-expanded'), 'false');
+  await agents.press('Enter');
+  assert.equal(await skills.getAttribute('aria-expanded'), 'false');
+  await skills.press('Space');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('bach-ui-nav-open-groups')).includes('skills'));
   await page.reload();
-  await more.locator(':scope > summary').click();
-  assert.equal(await group.evaluate((node) => node.open), true);
+  assert.equal(await skills.getAttribute('aria-expanded'), 'true');
 });
 
 test('native search, classic shortcuts and settings agree on supported pages', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/settings?tab=appearance', {host: 'mile201', preset: 'classic'});
   const nav = activeNav(page);
-  await nav.locator('[data-workspace-direct] a[href="/chat"]').waitFor();
+  await nav.locator('[data-workspace-root] a[href="/chat"]').waitFor();
   assert.equal(await page.locator('.quick-action-btn[href="/kontakte"]').isVisible(), false);
   assert.equal(await page.locator('.quick-action-btn[href="/life?tab=kalender"]').isVisible(), false);
-  await nav.locator('[data-workspace-more] > summary').click();
   assert.equal(await nav.locator('a[href="/notizen"]').isVisible(), false);
-  await nav.locator('a[href="/user-inbox"]').waitFor();
+  assert.equal(await nav.locator('a[href="/user-inbox"]').isVisible(), false);
   await page.locator('#ui-nav-scope-select').selectOption('custom');
   const editor = page.locator('[data-workspace-preferences]');
   await editor.locator('summary').click();
   assert.equal(await editor.getByRole('checkbox', {name: 'Notizen'}).count(), 0);
-  assert.equal(await editor.getByRole('checkbox', {name: 'Chat', exact: true}).isChecked(), true);
+  await editor.getByRole('checkbox', {name: 'Module', exact: true}).check();
+  await nav.locator('[data-workspace-direct]').getByRole('link', {name: 'Module', exact: true}).waitFor();
+  assert.equal(await nav.locator('a[href="/modules"]').count(), 1);
   await sidebar(page).getByRole('button', {name: 'Seite suchen'}).click();
   const search = page.locator('#page-search');
   assert.equal(await search.locator('[href="/kontakte"]').count(), 0);
@@ -448,7 +481,7 @@ test('shared header fits narrow viewports with all quick actions and opens resou
     await page.setViewportSize({width, height: 844});
     const layout = await page.evaluate(() => {
       const header = document.querySelector('#main-header');
-      const elements = [...header.querySelectorAll('.quick-action-btn, .theme-btn, #lang-switcher, #header-ram-claim-btn')];
+      const elements = [...header.querySelectorAll('.quick-action-btn, .theme-btn, #lang-switcher, #backend-origin-badge, #header-ram-claim-btn')];
       const rects = elements.map(element => element.getBoundingClientRect());
       const buoy = header.querySelector('.header-paper-boat-hull').getBoundingClientRect();
       // innerWidth can include the scrollbar. Only excess content needs horizontal scrolling.
@@ -463,6 +496,8 @@ test('shared header fits narrow viewports with all quick actions and opens resou
     assert.deepEqual(layout, {scroll: 0, clipped: false, overlap: false}, String(width));
   }
   await resources.press('Enter');
+  assert.equal(await resources.getAttribute('aria-expanded'), 'true');
+  await page.locator('#header-resource-status-action').click();
   await page.waitForURL(origin + '/settings?tab=core');
   assert.equal(calls.includes('/api/fackel'), false);
   assert.equal(calls.includes('/api/slots'), false);
@@ -476,9 +511,9 @@ test('blocked storage keeps navigation and current-page choices usable without c
   await page.locator('#ui-nav-scope-select').selectOption('custom');
   const preferences = page.locator('[data-workspace-preferences]');
   await preferences.locator('summary').click();
-  const chat = preferences.getByRole('checkbox', {name: 'Chat', exact: true});
-  await chat.click();
-  assert.equal(await chat.isChecked(), true);
+  const module = preferences.getByRole('checkbox', {name: 'Module', exact: true});
+  await module.click();
+  assert.equal(await module.isChecked(), false);
   assert.match(await preferences.locator('[data-shortcut-status]').textContent(), /nicht gespeichert/);
   await page.locator('#ui-preset-select').selectOption('classic');
   await activeNav(page).getByRole('link', {name: 'Dashboard', exact: true}).waitFor();

@@ -160,16 +160,20 @@ test('talk section: three groups, no raw backticks, no emoji, nothing clipped, s
   } finally { await context.close(); }
 });
 
-test('header: backend and RAM pills are words with a dot, no emoji, one statement each', async t => {
+test('header indicators offer their verified status and model names on demand without emoji', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
   const {page, context} = await open('/agenten/running');
   try {
     const backendPill = page.locator('#backend-origin-badge');
-    await page.waitForFunction(() => document.getElementById('backend-origin-badge').textContent === 'Backend Server');
+    await page.waitForFunction(() => document.getElementById('header-backend-summary').textContent === 'Backend Server');
     assert.equal(await backendPill.getAttribute('data-tone'), 'ok');
     const ram = page.locator('#header-ram-claim-label');
-    await page.waitForFunction(() => document.getElementById('header-ram-claim-label').textContent.startsWith('Modell aktiv'));
-    assert.equal(await ram.innerText(), 'Modell aktiv · qwen3.8:27b-mlx');
+    await ram.filter({hasText: 'Lokale Inferenz aktiv'}).waitFor({state: 'attached'});
+    assert.equal(await ram.textContent(), 'Lokale Inferenz aktiv');
+    await page.locator('#header-ram-claim-btn').click();
+    const panel = page.locator('#header-resource-panel');
+    await panel.waitFor();
+    assert.match(await panel.innerText(), /qwen3\.8:27b-mlx/);
     assert.equal(await page.locator('#header-ram-claim-btn').getAttribute('data-tone'), 'busy');
     assert.doesNotMatch(await page.locator('.main-header .header-left').innerText(), /\p{Extended_Pictographic}/u);
     const dot = await page.locator('#backend-origin-badge').evaluate(n => getComputedStyle(n, '::before').backgroundColor);

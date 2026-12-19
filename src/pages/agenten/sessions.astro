@@ -36,7 +36,7 @@ import ReturnTimeline from "../../components/ReturnTimeline.astro";
     </section>
     <p id="history-status" role="status">Verlaufsquelle wird geprüft…</p>
     <div class="history-pager" id="history-pager">
-      <button id="history-prev" class="btn btn-secondary btn-sm" type="button" disabled>← Zurück</button>
+      <button id="history-prev" class="btn btn-secondary btn-sm" type="button" disabled>Vorherige Seite</button>
       <span id="history-count" aria-live="polite">Wird geprüft…</span>
       <button id="history-next" class="btn btn-secondary btn-sm" type="button" disabled>Weitere →</button>
     </div>
@@ -54,7 +54,7 @@ import ReturnTimeline from "../../components/ReturnTimeline.astro";
       <p id="inbox-error" class="history-error" role="alert" hidden></p>
       <div class="inbox-columns">
         <section aria-label="Nachrichten"><div id="inbox-list"></div>
-          <div class="history-pager"><button id="inbox-back" class="btn btn-secondary btn-sm" disabled type="button">← Zurück</button><span id="inbox-page" aria-live="polite"></span><button id="inbox-next" class="btn btn-secondary btn-sm" disabled type="button">Weitere →</button></div></section>
+          <div class="history-pager"><button id="inbox-back" class="btn btn-secondary btn-sm" disabled type="button">Vorherige Seite</button><span id="inbox-page" aria-live="polite"></span><button id="inbox-next" class="btn btn-secondary btn-sm" disabled type="button">Weitere →</button></div></section>
         <section class="history-card" aria-labelledby="inbox-detail-title"><h2 id="inbox-detail-title">Nachricht auswählen</h2><p id="inbox-detail-meta" class="text-muted"></p>
           <div id="inbox-actions" hidden><button id="inbox-toggle-read" class="btn btn-secondary" type="button"></button><button id="inbox-archive" class="btn btn-secondary" type="button">Archivieren</button><button id="inbox-make-task" class="btn btn-secondary" type="button">Als Task anlegen</button></div>
           <div id="inbox-body"></div></section>

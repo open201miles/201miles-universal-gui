@@ -36,14 +36,17 @@ test('layout reads are declared once, optional, and not repeated per page', () =
     for (const entry of entries) assert.ok(!['/api/gui/brand', '/api/domains/pins'].includes(entry.path), `${page} repeats a layout read`);
 });
 
-test('every board page requires exactly the inventory of its board', () => {
+test('every board requires its inventory and the skill library also needs the catalog', () => {
   const manifest = loadManifest(root);
   const pages = {'/skills': 'skills', '/skills/plugins': 'plugins', '/skills/mcp': 'mcp', '/skills/software': 'software', '/skills/ocean': 'ocean'};
   for (const [page, board] of Object.entries(pages)) {
     const file = page === '/skills' ? 'src/pages/skills.astro' : `src/pages${page}.astro`;
     assert.match(read(file), new RegExp(`board="${board}"`), `${file} does not show board ${board}`);
     const required = manifest.pages[page].filter(e => e.required).map(e => e.path);
-    assert.deepEqual(required, [INVENTORIES[board]], page);
+    const expected = board === 'skills' ? [INVENTORIES[board], '/api/capabilities/catalog'] : [INVENTORIES[board]];
+    assert.deepEqual(required, expected, page);
+    assert.ok(!manifest.pages[page].some(e => e.path === '/api/skills-board/hierarchy'), page);
+    if (board === 'ocean') assert.ok(!manifest.pages[page].some(e => e.path === '/api/capabilities/skills/library'));
   }
 });
 

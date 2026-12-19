@@ -1,68 +1,81 @@
-import { matchesExact, resolveSidebarActive } from './area-nav.mjs';
+import { matchesExact, pathOf, resolveSidebarActive } from './area-nav.mjs';
 
 export const shortcutLimit = 4;
-const shortcutKey = (presetId, preset) => 'bach-ui-shortcuts-v1:' + presetId + (preset?.nativeLinks ? ':mile201' : '');
+const shortcutKey = (presetId, preset) => 'bach-ui-shortcuts-v1:' + presetId + (preset?.native ? ':mile201' : '');
+const shortcutAliases = { 'skills-software': 'skill-keeper', 'governance-control': 'overview' };
 
-export function sectionLinks(preset) {
-  const links = preset.sections.flatMap((section) => section.items.flatMap((item) =>
-    (item.children ?? [item]).map((link) => ({
-      ...link,
-      context: item.children ? `${section.label} / ${item.label}` : section.label,
-    })),
-  ));
-  if (!preset.nativeLinks) return links;
-  return links.filter((link) => Object.hasOwn(preset.nativeLinks, link.id))
-    .map((link) => ({...link, ...preset.nativeLinks[link.id]}));
-}
-
-export function workspaceSettings(config) {
-  return sectionLinks(config.presets.standard).find((link) => link.id === 'settings');
-}
-
-export function workspaceLinks(preset, settings) {
-  return [preset.home, ...sectionLinks(preset).filter((link) => link.id !== settings.id), settings];
+function catalogueLinks(preset) {
+  return preset.sections.flatMap((section) => section.items.flatMap((item) => item.children ?? [item]));
 }
 
 export function workspacePreset(config, presetId, host) {
+  const native = host === 'mile201' || host === 'signed-out';
   const preset = config.presets[presetId];
-  return host === 'mile201' && preset.native_compact_order
-    ? {...preset, nativeLinks: config.native_links, compact_order: preset.native_compact_order}
-    : preset;
+  const catalogue = new Map([
+    ...Object.entries(config.presets).filter(([id]) => id !== presetId).flatMap(([, alternate]) => catalogueLinks(alternate)),
+    ...catalogueLinks(preset),
+    ...Object.values(config.workspace_extra_entries),
+  ].map((link) => [link.id, link]));
+  const structure = native ? config.native_workspace_structure : config.workspace_structure;
+  function build(entry) {
+    const branch = typeof entry === 'string' ? {link: entry} : entry;
+    const link = catalogue.get(branch.link);
+    if (!link) throw new Error('Unbekannter Menüeintrag: ' + branch.link);
+    return {
+      ...link,
+      ...(native ? config.native_links[link.id] : undefined),
+      label: branch.label ?? (native ? config.native_links[link.id]?.label : null) ?? link.label,
+      keywords: [link.keywords, link.label, link.compact_label].filter(Boolean).join(' '),
+      group: branch.group ?? link.id,
+      children: (branch.children ?? []).map(build),
+    };
+  }
+  return {...preset, native, nodes: structure.map(build)};
 }
 
-export function shortcutOptions(preset, settings) {
-  return sectionLinks(preset).filter((link) => link.id !== settings.id);
+function flatten(nodes, context = '') {
+  return nodes.flatMap(({children, ...item}) => [
+    {...item, context, hasChildren: children.length > 0},
+    ...flatten(children, context ? context + ' / ' + item.label : item.label),
+  ]);
 }
 
-export function sanitizeShortcuts(preset, settings, value) {
-  const allowed = new Set(shortcutOptions(preset, settings).map((link) => link.id));
-  const selected = Array.isArray(value) ? value : preset.compact_order;
-  return [...new Set(selected.filter((id) => allowed.has(id)))].slice(0, shortcutLimit);
+export function workspaceLinks(preset) {
+  return [preset.home, ...flatten(preset.nodes)];
 }
 
-export function readShortcuts(storage, presetId, preset, settings) {
+export function shortcutOptions(preset) {
+  return flatten(preset.nodes).filter((link) => link.context && !link.hasChildren && link.id !== 'appearance');
+}
+
+export function sanitizeShortcuts(preset, value) {
+  const allowed = new Set(shortcutOptions(preset).map((link) => link.id));
+  const selected = Array.isArray(value) ? value : [];
+  return [...new Set(selected.map((id) => typeof id === 'string' ? shortcutAliases[id] ?? id : id)
+    .filter((id) => allowed.has(id)))].slice(0, shortcutLimit);
+}
+
+export function readShortcuts(storage, presetId, preset) {
   let saved;
   try {
-    // Inherit compatible legacy choices, but keep both profiles on a host change.
     const local = storage.getItem(shortcutKey(presetId, preset));
-    saved = JSON.parse(local ?? (preset.nativeLinks ? storage.getItem(shortcutKey(presetId)) : null));
+    saved = JSON.parse(local ?? (preset.native ? storage.getItem(shortcutKey(presetId)) : null));
   } catch {
-    // Older, corrupt or inaccessible storage uses the preset defaults.
+    // Older, corrupt or inaccessible storage uses the standard tree.
   }
-  return sanitizeShortcuts(preset, settings, saved);
+  return sanitizeShortcuts(preset, saved);
 }
 
 export function shortcutStorage() {
   try {
     return globalThis.localStorage;
   } catch {
-    // The accessor itself can throw when storage is disabled.
     return null;
   }
 }
 
-export function writeShortcuts(storage, presetId, preset, settings, ids) {
-  const value = JSON.stringify(sanitizeShortcuts(preset, settings, ids));
+export function writeShortcuts(storage, presetId, preset, ids) {
+  const value = JSON.stringify(sanitizeShortcuts(preset, ids));
   try {
     const key = shortcutKey(presetId, preset);
     storage.setItem(key, value);
@@ -75,8 +88,9 @@ export function writeShortcuts(storage, presetId, preset, settings, ids) {
 export function activeWorkspaceLink(preset, config, pins, pathname, search) {
   const pin = pins.find((item) => matchesExact(item.href, pathname, search));
   if (pin) return pin;
-  const links = workspaceLinks(preset, workspaceSettings(config));
-  const activeId = resolveSidebarActive(links, config.area_navs, pathname, search);
+  const links = workspaceLinks(preset);
+  const activeId = resolveSidebarActive(links, config.area_navs, pathname, search)
+    ?? config.workspace_route_aliases[pathOf(pathname)];
   return links.find((link) => link.id === activeId) ?? null;
 }
 
@@ -104,28 +118,24 @@ export function searchWorkspace(entries, query) {
 }
 
 export function workspaceSearchEntries(config, presetId, pins, host) {
-  const settings = workspaceSettings(config);
   const preset = workspacePreset(config, presetId, host);
-  const directIds = new Set([preset.home.id, ...preset.compact_order]);
-  const homeAndSections = (source) => workspaceLinks(source, settings).map((link) => ({
-    ...link, label: link.compact_label ?? link.label, keywords: [link.label, link.description].filter(Boolean).join(' '),
-  }));
-  const main = homeAndSections(preset);
-  const preferred = [...main.filter((link) => directIds.has(link.id)), settings, ...main, ...pins];
-  const alternate = Object.entries(config.presets)
-    .filter(([id]) => id !== presetId)
-    .flatMap(([id]) => homeAndSections(workspacePreset(config, id, host)));
-  const areas = config.area_navs.flatMap((area) => area.entries.map((entry) => ({...entry, context: area.label})));
+  const main = workspaceLinks(preset);
+  const directIds = new Set([preset.home.id, ...preset.nodes.map((item) => item.id)]);
+  const areas = preset.native ? [] : config.area_navs.flatMap((area) =>
+    area.entries.filter((entry) => entry.href !== '/settings?tab=connections').map((entry) => ({...entry, context: area.label})));
+  const extra = preset.native
+    ? config.workspace_search_links.filter((entry) => entry.href === '/token-dashboard')
+    : config.workspace_search_links;
+  const alternate = Object.keys(config.presets).filter((id) => id !== presetId)
+    .flatMap((id) => workspaceLinks(workspacePreset(config, id, host)));
   const entries = new Map();
-  const extra = preset.nativeLinks
-    ? config.workspace_search_links.filter((link) => link.href === '/settings?tab=appearance')
-    : [...areas, ...config.workspace_search_links];
-  for (const link of [...preferred, ...alternate, ...extra]) {
+  for (const link of [...main.filter((item) => directIds.has(item.id)), ...main, ...pins, ...areas, ...extra, ...alternate]) {
     const existing = entries.get(link.href);
+    const keywords = [link.keywords, link.description].filter(Boolean).join(' ');
     if (existing) {
-      if (existing.label !== link.label) existing.keywords = [existing.keywords, link.label].filter(Boolean).join(' ');
+      if (existing.label !== link.label) existing.keywords += ' ' + link.label;
     } else {
-      entries.set(link.href, {...link});
+      entries.set(link.href, {...link, label: link.search_label ?? link.label, keywords});
     }
   }
   return [...entries.values()];
@@ -139,62 +149,80 @@ export function initializeWorkspaceNavigation(config) {
   const input = dialog.querySelector('input');
   const resultList = dialog.querySelector('[role="listbox"]');
   const searchStatus = dialog.querySelector('[data-search-status]');
-  const settingsLink = sidebar.querySelector('[data-workspace-settings]');
   const pinMenu = sidebar.querySelector('#domain-pins-menu');
-  const settings = workspaceSettings(config);
-  const panels = [...sidebar.querySelectorAll('.nav-preset')].map((panel) => {
-    const id = panel.dataset.uiPreset;
-    const entries = [...panel.querySelectorAll('[data-nav-section] [data-nav-id]')].map((link) => {
-      const origin = document.createComment(link.dataset.navId);
-      link.before(origin);
-      return {link, origin};
-    });
-    return {
-      id, panel, entries,
-      direct: panel.querySelector('[data-workspace-direct]'),
-      more: panel.querySelector('[data-workspace-more]'),
-    };
-  });
+  const pinSection = pinMenu.closest('.sidebar-domain-pins');
+  const panels = [...sidebar.querySelectorAll('.nav-preset')].map((panel) => ({
+    panel,
+    id: panel.dataset.uiPreset,
+    direct: panel.querySelector('[data-workspace-direct]'),
+    root: panel.querySelector('[data-workspace-root]'),
+    settings: panel.querySelector('[data-workspace-settings-tree]'),
+    branches: new Map([...panel.querySelectorAll('[data-workspace-branch]')].map((element) => [
+      element.dataset.workspaceBranch, {
+        element,
+        row: element.querySelector(':scope > .workspace-nav-row'),
+        link: element.querySelector(':scope > .workspace-nav-row a'),
+        toggle: element.querySelector(':scope > .workspace-nav-row button'),
+        children: element.querySelector(':scope > [data-workspace-children]'),
+      },
+    ])),
+  }));
+  const currentPreset = () => document.documentElement.dataset.uiPreset === 'classic' ? 'classic' : 'standard';
+  const currentHost = () => document.documentElement.dataset.workspaceHost;
 
-  // Only deliberate changes in Custom should affect saved groups. The group of
-  // the current page can also be opened automatically by refreshActiveNavigation.
   const groupKey = sidebar.dataset.openGroupsKey;
   function savedGroups() {
     try {
-      const ids = JSON.parse(localStorage.getItem(groupKey) || '[]');
-      return new Set(Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []);
+      const ids = JSON.parse(shortcutStorage()?.getItem(groupKey) ?? '[]');
+      return new Set(Array.isArray(ids) ? ids.filter((id) => typeof id === 'string').map((id) => id === 'library' ? 'skills' : id) : []);
     } catch {
       return new Set();
     }
   }
-  for (const group of sidebar.querySelectorAll('[data-nav-group]')) {
-    group.querySelector('summary').addEventListener('click', (event) => {
-      // The summary's default action takes place after the click.
-      setTimeout(() => {
-        if (event.defaultPrevented || renderedScope !== 'custom' || group.closest('.nav-preset').hidden) return;
+
+  function setOpen(branch, open) {
+    if (!branch?.toggle || branch.toggle.hidden) return;
+    branch.toggle.setAttribute('aria-expanded', String(open));
+    branch.children.hidden = !open;
+  }
+
+  for (const {branches} of panels) {
+    for (const branch of branches.values()) {
+      branch.toggle?.addEventListener('click', () => {
+        const opening = branch.toggle.getAttribute('aria-expanded') === 'false';
+        setOpen(branch, opening);
+        if (document.documentElement.dataset.uiNavScope !== 'custom') return;
+        const id = branch.toggle.dataset.workspaceToggle;
         const ids = savedGroups();
-        if (group.open) ids.add(group.dataset.navGroup);
-        else ids.delete(group.dataset.navGroup);
-        try {
-          localStorage.setItem(groupKey, JSON.stringify([...ids]));
-        } catch {
-          // Storage may be disabled. The open group still works on this page.
+        if (opening) ids.add(id);
+        else {
+          ids.delete(id);
+          branch.children.querySelectorAll('[data-workspace-toggle]').forEach((toggle) => ids.delete(toggle.dataset.workspaceToggle));
         }
-      }, 0);
+        try {
+          shortcutStorage()?.setItem(groupKey, JSON.stringify([...ids]));
+        } catch {
+          // The click still expands the branch for the current page.
+        }
+      });
+    }
+  }
+
+  function pinEntries(preset = workspacePreset(config, currentPreset(), currentHost())) {
+    if (preset.native || pinSection.hidden) return [];
+    const links = workspaceLinks(preset);
+    const seen = new Set();
+    return [...pinMenu.querySelectorAll('a[href]')].flatMap((link) => {
+      const href = link.getAttribute('href');
+      const target = new URL(href, location.origin);
+      const duplicate = seen.has(target.href) || links.some((item) => matchesExact(item.href, target.pathname, target.search));
+      link.hidden = duplicate;
+      seen.add(target.href);
+      return duplicate ? [] : [{
+        link, href, label: link.querySelector('.dropdown-item-title')?.textContent.trim() || link.textContent.trim(),
+        context: 'Angepinnte Domänen',
+      }];
     });
-  }
-
-  function currentPreset() {
-    return document.documentElement.dataset.uiPreset === 'classic' ? 'classic' : 'standard';
-  }
-
-  function pinEntries() {
-    return [...pinMenu.querySelectorAll('a[href]')].map((link) => ({
-      link,
-      href: link.getAttribute('href'),
-      label: link.querySelector('.dropdown-item-title')?.textContent.trim() || link.textContent.trim(),
-      context: 'Angepinnte Domänen',
-    }));
   }
 
   function mark(link, active) {
@@ -203,25 +231,25 @@ export function initializeWorkspaceNavigation(config) {
     else link.removeAttribute('aria-current');
   }
 
-  function refreshActiveNavigation() {
-    const pins = pinEntries();
+  let previousActive;
+  function refreshActiveNavigation(forceOpen = false) {
     const presetId = currentPreset();
-    const preset = workspacePreset(config, presetId, document.documentElement.dataset.workspaceHost);
+    const preset = workspacePreset(config, presetId, currentHost());
+    const pins = pinEntries(preset);
     const active = activeWorkspaceLink(preset, config, pins, location.pathname, location.search);
-    mark(settingsLink, active?.id === settings.id);
-    pins.forEach((pin) => mark(pin.link, active === pin));
-    for (const {id, panel, more} of panels) {
-      for (const link of panel.querySelectorAll('[data-nav-id]')) {
-        mark(link, id === presetId && link.dataset.navId === active?.id);
+    const activeKey = [presetId, location.pathname, active?.id, active?.href].join('|');
+    const openPath = forceOpen === true || previousActive !== activeKey;
+    previousActive = activeKey;
+    pinMenu.querySelectorAll('a[href]').forEach((link) => mark(link, active?.link === link));
+    for (const {id, panel, branches} of panels) {
+      const shown = id === presetId;
+      mark(panel.querySelector('[data-workspace-home]'), shown && active?.id === preset.home.id);
+      for (const [linkId, branch] of branches) mark(branch.link, shown && active?.id === linkId);
+      for (const branch of branches.values()) {
+        const containsCurrent = shown && Boolean(branch.children?.querySelector('[aria-current="page"]'));
+        branch.row.classList.toggle('workspace-current-within', containsCurrent);
+        if (containsCurrent && openPath) setOpen(branch, true);
       }
-      for (const group of panel.querySelectorAll('[data-nav-group]')) {
-        const selected = Boolean(group.querySelector('[aria-current="page"]'));
-        group.classList.toggle('active', selected);
-        if (selected) group.open = true;
-      }
-      const current = more.querySelector('[aria-current="page"] .nav-label');
-      more.classList.toggle('active', Boolean(current));
-      more.querySelector('[data-workspace-current]').textContent = current?.textContent || '';
     }
   }
 
@@ -231,48 +259,53 @@ export function initializeWorkspaceNavigation(config) {
     if (document.documentElement.lang === 'de') label.textContent = text;
   }
 
-  let renderedScope;
+  let previousLayout;
   function refreshWorkspaceLayout() {
     const scope = document.documentElement.dataset.uiNavScope || 'compact';
-    const modeChanged = renderedScope !== scope;
-    const expanded = modeChanged && scope === 'custom' ? savedGroups() : null;
-    for (const {id, panel, entries, direct, more} of panels) {
-      const preset = workspacePreset(config, id, document.documentElement.dataset.workspaceHost);
-      const selected = scope === 'all' ? [] : scope === 'custom'
-        ? readShortcuts(shortcutStorage(), id, preset, settings) : preset.compact_order;
-      const titleById = new Map(shortcutOptions(preset, settings).map((link) => [link.id, link]));
-      for (const {link, origin} of entries) {
-        const item = titleById.get(link.dataset.navId);
-        link.hidden = !item;
-        if (item) {
-          link.setAttribute('href', item.href);
-          if (item.description) link.title = item.description;
-        }
-        if (selected.includes(link.dataset.navId)) continue;
-        if (link.previousSibling !== origin) origin.after(link);
-        if (item) setGermanLabel(link, item.label);
+    const host = currentHost();
+    const selectedPreset = currentPreset();
+    const layoutKey = [scope, host, selectedPreset].join('|');
+    const reset = previousLayout !== layoutKey;
+    previousLayout = layoutKey;
+    const expanded = scope === 'custom' ? savedGroups() : new Set();
+    const hasExpanded = (item) => expanded.has(item.group) || item.children.some(hasExpanded);
+
+    for (const {id, panel, branches, root, direct, settings} of panels) {
+      const preset = workspacePreset(config, id, host);
+      const chosen = scope === 'custom' ? readShortcuts(shortcutStorage(), id, preset) : [];
+      const shortcuts = new Map(shortcutOptions(preset).map((item) => [item.id, item]));
+      const visible = new Set(workspaceLinks(preset).map((item) => item.id));
+      for (const [linkId, branch] of branches) branch.element.hidden = !visible.has(linkId);
+
+      function place(source, target) {
+        source.forEach((item, index) => {
+          const branch = branches.get(item.id);
+          if (target.children[index] !== branch.element) target.insertBefore(branch.element, target.children[index] ?? null);
+          setGermanLabel(branch.link, item.label);
+          if (!branch.children) return;
+          const children = (item.children ?? []).filter((child) => !chosen.includes(child.id));
+          const hasChildren = children.length > 0 || item.group === 'domains';
+          const wasOpen = branch.toggle.getAttribute('aria-expanded') === 'true';
+          branch.toggle.hidden = !hasChildren;
+          branch.children.hidden = !hasChildren;
+          if (hasChildren) {
+            place(children, branch.children);
+            setOpen(branch, reset ? scope === 'all' || hasExpanded(item) : wasOpen);
+          }
+        });
       }
-      selected.forEach((linkId, index) => {
-        const entry = entries.find(({link}) => link.dataset.navId === linkId);
-        if (!entry) return;
-        const {link} = entry;
-        if (direct.children[index] !== link) direct.insertBefore(link, direct.children[index] ?? null);
-        const title = titleById.get(linkId);
-        setGermanLabel(link, title.compact_label ?? title.label);
-      });
-      more.classList.toggle('workspace-more-all', scope === 'all');
-      more.open = scope === 'all' || (!modeChanged && more.open);
-      for (const group of more.querySelectorAll('[data-nav-group]')) {
-        group.hidden = !group.querySelector('[data-nav-id]:not([hidden])');
-        if (modeChanged) group.open = scope === 'all' || Boolean(expanded?.has(group.dataset.navGroup));
-      }
-      for (const section of more.querySelectorAll('[data-nav-section]')) {
-        section.hidden = !section.querySelector('[data-nav-id]:not([hidden])');
-      }
+
+      place(preset.nodes.filter((item) => item.id !== 'settings'), root);
+      place(preset.nodes.filter((item) => item.id === 'settings'), settings);
+      place(chosen.map((id) => shortcuts.get(id)), direct);
+      direct.hidden = !chosen.length;
       panel.dataset.workspaceScope = scope;
     }
-    renderedScope = scope;
-    refreshActiveNavigation();
+
+    const panel = panels.find(({id}) => id === selectedPreset);
+    const domainChildren = panel?.branches.get('other-domains')?.children;
+    if (domainChildren && pinSection.parentElement !== domainChildren) domainChildren.append(pinSection);
+    refreshActiveNavigation(reset);
   }
 
   let returnFocus;
@@ -391,7 +424,10 @@ export function initializeWorkspaceNavigation(config) {
   });
   window.addEventListener('bach-locale-change', refreshActiveNavigation);
   window.addEventListener('bach-ui-nav-scope-change', refreshWorkspaceLayout);
-  window.addEventListener('bach-ui-preset-change', refreshActiveNavigation);
+  window.addEventListener('bach-ui-preset-change', () => {
+    refreshWorkspaceLayout();
+    if (dialog.open) renderSearch(true);
+  });
   window.addEventListener('bach-ui-shortcuts-change', refreshWorkspaceLayout);
   window.addEventListener('storage', (event) => {
     if (!event.key || event.key.startsWith('bach-ui-shortcuts-v1:')) refreshWorkspaceLayout();

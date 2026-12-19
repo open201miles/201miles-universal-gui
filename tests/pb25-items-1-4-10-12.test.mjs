@@ -110,7 +110,7 @@ test('PB-25 Punkt (11): Saubere Trennung zwischen Dokumentation und Interaktion'
 
   // Links zu den operativen Ansichten
   assert.match(helpAstro, /href="\/memory"/);
-  assert.match(helpAstro, /href="\/skills#skill-keeper"/);
+  assert.match(helpAstro, /href="\/skills#skill-gardener"/);
   assert.match(helpAstro, /href="\/skills"/);
   assert.match(helpAstro, /href="\/notizen"/);
   assert.match(helpAstro, /href="\/routinen"/);

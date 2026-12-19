@@ -1,5 +1,6 @@
 import {INVENTORIES, SKILL_ID, loadSkill, saveSkill, requestJson, parseSkillInventory, confirmSkillReplacement, describeSourceError} from './capability-board-client.mjs';
 import {createSymbol,mountSymbolPicker,withSkillSymbol} from './ticket-symbol.mjs';
+import {SKILLS_TAB_CHANGE, skillsTabForHash} from './skills-tabs.mjs';
 
 import {catalogMatches, publicationLabel, safePublicationUrl} from './software-catalog.mjs';
 import {plugCableElement} from './plugin-plug-ui.mjs';
@@ -74,6 +75,10 @@ if (board) {
   const flag = value => value === true ? 'Aktivierung eingestellt' : value === false ? 'Deaktivierung eingestellt' : 'Aktivierung nicht erfasst';
   let items = [], inventoryGeneration = 0, fetchedAt = new Date();
   let skillsLoaded = false;
+  let inventoryRequest = null;
+  const skillsPanel = kind === 'skills' ? byId('skills-panel') : null;
+  const inventory = kind === 'skills' ? byId('skill-inventory') : null;
+  const inSkillsPanel = () => !skillsPanel || skillsTabForHash(window.location.hash) === 'anleitungen';
 
   function renderItems() {
     if (kind === 'skills' && !skillsLoaded) {
@@ -193,7 +198,7 @@ if (board) {
   }
 
   function focusRequestedComponent() {
-    if (!requestedComponentId || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(requestedComponentId)) return;
+    if (!inSkillsPanel() || !requestedComponentId || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(requestedComponentId)) return;
     const cards = [...byId('board-items').querySelectorAll('.capability-card')];
     const card = cards.find(element => element.dataset.id === requestedComponentId);
     if (!card) {
@@ -210,11 +215,15 @@ if (board) {
   }
 
   async function refresh() {
+    if (!inSkillsPanel()) return;
+    inventoryRequest?.abort();
+    const request = new AbortController();
+    inventoryRequest = request;
     const generation = ++inventoryGeneration;
     byId('board-status').textContent = 'Host-Quellen werden gelesen …';
     byId('board-refresh').disabled = true;
     try {
-      const data = await requestJson(INVENTORIES[kind]);
+      const data = await requestJson(INVENTORIES[kind], {signal: request.signal});
       if (generation !== inventoryGeneration) return;
       if (!catalogMatches(kind, data)) throw new Error(kind === 'plugins'
         ? 'Die Antwort ist kein Plugin-Inventar (erwartet: Schema bach.capability-inventory.v1, Art plugins).'
@@ -255,7 +264,12 @@ if (board) {
         ? 'Skill-Bibliothek konnte nicht geladen werden. '
         : 'Quelle nicht geladen: ';
       byId('board-status').textContent = statusPrefix + describeSourceError(error);
-    } finally { if (generation === inventoryGeneration) byId('board-refresh').disabled = false; }
+    } finally {
+      if (generation === inventoryGeneration) {
+        inventoryRequest = null;
+        byId('board-refresh').disabled = false;
+      }
+    }
   }
 
   const editor = byId('skill-editor');
@@ -307,6 +321,7 @@ if (board) {
     if (history.truncated) byId('skill-editor-status').textContent = 'Die Historie ist wegen der Lesegrenze unvollständig.';
   }
   async function openSkill(id) {
+    if (!inSkillsPanel()) return;
     const generation = ++editorGeneration;
     currentSource = null; originalContent = '';
     byId('skill-editor-title').textContent = 'Skill bearbeiten'; byId('skill-id').value = id;
@@ -329,6 +344,9 @@ if (board) {
   byId('skill-close').addEventListener('click', closeEditor);
   editor.addEventListener('cancel', event => { event.preventDefault(); closeEditor(); });
   byId('skill-create')?.addEventListener('click', () => {
+    if (!inSkillsPanel()) return;
+    if (!byId('skill-resume').hidden && !window.confirm('Bisherigen Entwurf verwerfen und einen neuen Skill anlegen?')) return;
+    byId('skill-resume').hidden = true;
     ++editorGeneration; currentSource = {id:'',source_version:'0'};
     selectedHistory = '';
     originalContent = '---\nname: neuer-skill\ndescription: Aufgabe und Einsatz der Anleitung\nversion: 1.0.0\n---\n\n# Neuer Skill\n\n## Vorgehen\n\n1. Beschreibe die Arbeitsschritte.\n';
@@ -367,7 +385,7 @@ if (board) {
     finally { busy(false); }
   });
   byId('skill-save').addEventListener('click', async () => {
-    if (!currentSource || editorBusy) return;
+    if (!currentSource || editorBusy || !inSkillsPanel()) return;
     const id = byId('skill-id').value.trim();
     if (!SKILL_ID.test(id)) { byId('skill-editor-status').textContent = 'Eine gültige Kennung ist erforderlich.'; return; }
     busy(true); byId('skill-editor-status').textContent = 'Quelle wird gespeichert und erneut gelesen …';
@@ -422,5 +440,37 @@ if (board) {
   byId('board-category')?.addEventListener('change', renderItems);
   byId('board-lang-filter')?.addEventListener('change', renderItems);
   byId('board-refresh').addEventListener('click', refresh);
-  refresh(); if (kind === 'mcp') loadRecipes();
+  if (inventory) {
+    const resume = byId('skill-resume');
+    resume.addEventListener('click', () => {
+      if (!inSkillsPanel()) return;
+      editor.showModal();
+      resume.hidden = true;
+      byId('skill-content').focus();
+    });
+    function syncInventory() {
+      if (!inSkillsPanel()) {
+        if (inventoryRequest) {
+          ++inventoryGeneration;
+          inventoryRequest.abort();
+          inventoryRequest = null;
+          byId('board-refresh').disabled = false;
+        }
+        if (editor.open) {
+          editor.close();
+          resume.hidden = false;
+        }
+        return;
+      }
+      if (requestedComponentId || ['#skill-inventory', '#board-items'].includes(location.hash)) inventory.open = true;
+      if (inventory.open && !skillsLoaded && !inventoryRequest) void refresh();
+    }
+    inventory.addEventListener('toggle', syncInventory);
+    document.addEventListener(SKILLS_TAB_CHANGE, syncInventory);
+    window.addEventListener('hashchange', syncInventory);
+    syncInventory();
+  } else {
+    refresh();
+    if (kind === 'mcp') loadRecipes();
+  }
 }

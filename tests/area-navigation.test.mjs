@@ -204,7 +204,7 @@ test('every page of one area gets the identical, ordered entry list', () => {
   }
 });
 
-test('B-11: a link into another area can carry a way back that only points to known areas', () => {
+test('B-11: known area ids may expose a browser back action, but never override its destination', () => {
   assert.deepEqual(breadcrumbFor(areas, 'betrieb'), {id: 'betrieb', label: 'Betrieb', href: area('betrieb').home});
   assert.deepEqual(breadcrumbFor(areas, 'governance').label, 'Governance');
   assert.equal(breadcrumbFor(areas, 'https://evil.example'), null);
@@ -212,7 +212,9 @@ test('B-11: a link into another area can carry a way back that only points to kn
   assert.equal(breadcrumbFor(areas, null), null);
   const layout = readFileSync(join(root, 'src', 'layouts', 'BachLayout.astro'), 'utf8');
   assert.match(layout, /data-breadcrumb/);
-  assert.match(layout, /zurück zu/);
+  assert.match(layout, /<BackButton kind="context"/);
+  assert.match(layout, /areaIds\.includes\(from\)/);
+  assert.doesNotMatch(layout, /breadcrumbFor|zurück zu/);
 });
 
 test('the sidebar governance group links to the real sub routes', () => {
@@ -266,20 +268,13 @@ test('every area navigation entry is also reachable from the standard sidebar (o
   }
 });
 
-test('one navigation (A12 N2/N3): the area bar is not drawn beside a permanent sidebar, except in a style whose sidebar lacks area entries', () => {
+test('the area bar is a narrow no-script fallback only, in both sidebar layouts', () => {
+  const layout = readFileSync(join(root, 'src', 'layouts', 'BachLayout.astro'), 'utf8');
+  assert.match(layout, /<noscript><AreaNav [^>]+\/><\/noscript>/);
   const css = readFileSync(join(root, 'src', 'styles', 'main.css'), 'utf8');
-  const drawer = css.match(/@media \(max-width: (\d+)px\) \{\s*:root \{\s*--shell-header-height: 104px;/);
+  const drawer = css.match(/@media \(max-width: (\d+)px\) \{\s*:root \{\s*--shell-header-height:/);
   assert.ok(drawer, 'the narrow layout turns the sidebar into a drawer');
-  const rule = css.match(new RegExp(`@media \\(min-width: ${Number(drawer[1]) + 1}px\\) \\{\\s*html((?::not\\(\\[data-ui-preset="[a-z-]+"\\]\\))*) \\.area-nav \\{\\s*display: none;`));
-  assert.ok(rule, 'the area bar is hidden exactly where the sidebar is permanent (one pixel above the drawer breakpoint)');
-  const kept = [...rule[1].matchAll(/data-ui-preset="([a-z-]+)"/g)].map((m) => m[1]).sort();
-  const flat = (items) => items.flatMap((item) => (item.href ? [item.href] : flat(item.children || [])));
-  const lacking = Object.entries(nav.presets)
-    .filter(([, preset]) => {
-      const hrefs = new Set([preset.home.href, ...preset.sections.flatMap((section) => flat(section.items))]);
-      return nav.area_navs.some((area) => area.entries.some((entry) => !hrefs.has(entry.href)));
-    })
-    .map(([id]) => id)
-    .sort();
-  assert.deepEqual(kept, lacking, 'exactly the styles whose sidebar lacks an area entry keep the bar (else an entry becomes unreachable)');
+  const desktop = css.match(/@media \(min-width: (\d+)px\) \{\s*\.area-nav \{\s*display: none;/);
+  assert.ok(desktop, 'the permanent sidebar replaces the area bar in both presets');
+  assert.equal(Number(desktop[1]), Number(drawer[1]) + 1);
 });

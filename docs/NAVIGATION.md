@@ -1,12 +1,15 @@
 # Navigation (PB-5a, BACH #3989)
 
-Eine gemeinsame Bereichsnavigation für alle Seiten eines Bereichs. Sie steht in `src/config/nav_config.json` unter `area_navs` (Agenten-Bibliothek, Betrieb, Governance), wird von `src/components/AreaNav.astro` gerendert und über `BachLayout` automatisch eingebaut: eine Seite braucht dafür nur ihren `currentPath`. Seiten bauen keine eigene Reiterleiste.
+Die Konfiguration in `src/config/nav_config.json` ordnet die Seiten der Agenten-Bibliothek, des Betriebs und der Governance über `area_navs` ihren Bereichen zu. `areaForPath` und `resolveActiveItem` werten Pfade und Query-Parameter aus.
 
-- **Zuordnung:** `areaForPath` (`src/lib/area-nav.mjs`) ordnet einen Pfad über die Einträge und die Präfixe `paths` genau einem Bereich zu. Ein Eintrag führt nie in einen anderen Bereich.
-- **Aktiv-Markierung:** `resolveActiveItem` wertet Pfad, Pfadpräfix und passende Query-Parameter aus. Die Seitenleiste nutzt `resolveSidebarActive`. Eine Seite ohne eigenen Seitenleisteneintrag markiert den Heimeintrag ihres Bereichs.
-- **Rückweg:** Ein Link in einen anderen Bereich hängt `?from=<bereichs-id>` an. Die Zielseite zeigt dann „← zurück zu <Bereich>“ (nur bekannte Bereiche aus `area_navs`).
-- **Weiterleitungen:** `redirects` in der Konfiguration (`/agenten/fabrika`, `/agenten/bibliothek` → `/agenten/blueprints`); die Altlink-Parameter (`?load=`, `?blueprint=`, `?tab=teams`) bleiben über `src/lib/library-redirect.mjs` erhalten.
-- **Governance:** jede Teilroute hat eigenen Inhalt und eine eigene Datenquelle (`data-source`): `/governance` (Kennzahlen), `/governance/regeln`, `/governance/sperren`, `/governance/hooks` (`GET /api/governance/hooks`), `/governance/rechte` (`GET /api/governance/permission-matrix`), `/governance/funk`, `/governance/logs`. Die alten Adressen `/governance?tab=…` leiten weiter.
-- **Tests:** `npm test` prüft den Vertrag an den Quellen (`tests/area-navigation.test.mjs`); `npm run test:dist` prüft dasselbe an einem fertigen Build (`GUI_DIST=<dir>` oder `dist/`).
+Die Seitenleiste führt zu allen Bereichen. Bis 860 Pixel Breite öffnet der Menüknopf sie als Schublade. Nur wenn JavaScript abgeschaltet ist und die Schublade geschlossen bleibt, erscheinen auf schmalen Bereichsseiten zusätzliche Links. Auf `/settings` und `/skills` gibt es in jeder Breite nur die eigenen Reiter.
+
+- Die Einstellungen verwenden `?tab=`. Bei knappen Platzverhältnissen blätterst du mit den seitlichen Pfeilen durch die Reiter. Pfeiltasten, Pos1 und Ende wechseln zum gewählten Reiter.
+- Die Skill-Bibliothek liegt unter `/skills`. Die weiteren Reiter verwenden `#persona-routing` und `#skill-gardener`. Alte Links wie `#zuordnung`, `#skill-keeper` und `/memory?tab=learn` bleiben erreichbar.
+- Eine bekannte Bereichskennung in `?from=` blendet einen Rückweg ein. `BackButton.astro` verwendet bei einem verlässlichen internen Vorgänger `history.back()`. Beim Direkteinstieg zeigt die Seite ein benanntes internes Ziel. Der Wert von `from` wird nie als Zieladresse verwendet.
+- Die Weiterleitungen von `/agenten/fabrika` und `/agenten/bibliothek` nach `/agenten/blueprints` erhalten die Parameter `?load=`, `?blueprint=` und `?tab=teams` über `src/lib/library-redirect.mjs`.
+- Jede Governance-Seite hat eigenen Inhalt und eine eigene Datenquelle. Die alten Adressen mit `/governance?tab=…` leiten zu den jeweiligen Unterseiten weiter.
+
+`npm test` prüft die Routen und die Browserbedienung. `npm run test:dist` prüft den erzeugten HTML-Stand in `dist/` oder dem über `GUI_DIST` gesetzten Verzeichnis.
 
 Die [Shell-Dokumentation](GUI-SHELL-NAVIGATION.md) beschreibt Direktziele, Bereichsauswahl und die Seitensuche.

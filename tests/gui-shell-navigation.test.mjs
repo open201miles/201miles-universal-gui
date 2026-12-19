@@ -38,7 +38,7 @@ test('the shared matcher keeps exact path and exact query selections for pinned 
 
 test('the sidebar shares its active-link model between static rendering and browser navigation', () => {
   assert.match(navigation, /activeWorkspaceLink\(/);
-  assert.match(workspace, /workspacePreset\(config, presetId, document\.documentElement\.dataset\.workspaceHost\)/);
+  assert.match(workspace, /workspacePreset\(config, presetId, currentHost\(\)\)/);
   assert.match(workspace, /activeWorkspaceLink\(preset, config, pins, location\.pathname, location\.search\)/);
   assert.match(workspace, /window\.addEventListener\('popstate', refreshActiveNavigation\)/);
   assert.match(workspace, /document\.addEventListener\('bach:nav-refresh', refreshActiveNavigation\)/);
@@ -64,8 +64,8 @@ test('both approved navigation presets expose their complete templates', () => {
     ...preset.sections.flatMap((section) => flattenLinks(section.items)),
   ]);
   assert.ok(configuredLinks.length >= 50);
-  assert.match(navigation, /item\.children\.map\(\(child\)/);
-  assert.doesNotMatch(navigation, /children\.filter\(/);
+  assert.match(navigation, /<Astro\.self nodes=\{entry\.children\}/);
+  assert.doesNotMatch(navigation, /data-workspace-more|>Mehr</);
   assert.match(navigation, /data-nav-link/);
   assert.match(navigation, /id="domain-pins-menu"/);
   assert.match(header, /initializeDomainMenu\(\)/);
@@ -87,8 +87,9 @@ test('mobile navigation exposes keyboard controls and returns focus when dismiss
   assert.match(header, /trapMobileNavigationTab\(event\)/);
   assert.match(header, /id="sidebar-close"/);
   assert.match(header, /sidebar-backdrop/);
-  assert.match(navigation, /<summary class="sidebar-group-title">/);
-  assert.match(navigation, /aria-current=\{presetId === defaultPreset && activeId === child\.id \? "page" : undefined\}/);
+  assert.match(navigation, /aria-controls=\{branchId\}/);
+  assert.match(navigation, /data-workspace-toggle=\{entry\.group\}/);
+  assert.match(navigation, /aria-current=\{current \? "page" : undefined\}/);
 });
 
 test('mobile drawer makes background controls inert and restores them on close', () => {

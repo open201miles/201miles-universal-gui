@@ -8,7 +8,7 @@ export const MAX_SOURCE_BYTES = 200000; // same limit as skill_source_service.MA
 const LIBRARY_URL = '/api/capabilities/skills/library';
 const byteLength = text => new TextEncoder().encode(text).length;
 
-export function createSkillReader({fetcher = globalThis.fetch, clipboard = globalThis.navigator?.clipboard} = {}) {
+export function createSkillReader({signal, fetcher = globalThis.fetch, clipboard = globalThis.navigator?.clipboard} = {}) {
   let rows = [];
   let resolution = null;
   let libraryPromise = null;
@@ -16,7 +16,7 @@ export function createSkillReader({fetcher = globalThis.fetch, clipboard = globa
 
   const library = () => {
     if (!libraryPromise) {
-      libraryPromise = requestJson(LIBRARY_URL, {}, fetcher).then(data => {
+      libraryPromise = requestJson(LIBRARY_URL, {signal}, fetcher).then(data => {
         if (!data || !Array.isArray(data.skills)) throw new Error('Die Skill-Bibliothek liefert keine lesbare Liste.');
         return new Set(data.skills.map(skill => skill && skill.id).filter(id => typeof id === 'string'));
       }).catch(error => { libraryPromise = null; throw error; });
@@ -38,7 +38,7 @@ export function createSkillReader({fetcher = globalThis.fetch, clipboard = globa
       catch (error) { resolution = null; return {state: 'error', message: error.message}; }
       if (!match.id) return {state: 'disabled', reason: match.reason};
       if (!sources.has(match.id)) {
-        sources.set(match.id, loadSkill(match.id, fetcher).then(source => {
+        sources.set(match.id, loadSkill(match.id, fetcher, signal).then(source => {
           if (byteLength(source.content) > MAX_SOURCE_BYTES) throw new Error('Der Volltext überschreitet ' + MAX_SOURCE_BYTES + ' Byte und wird nicht angezeigt.');
           return source;
         }).catch(error => { sources.delete(match.id); throw error; }));

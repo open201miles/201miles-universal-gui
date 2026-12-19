@@ -1,11 +1,11 @@
 ---
-// Ocean catalog views (#2018): bundle/stack cards, skill library with lazy full text, source status.
+// Ocean catalog views: bundle and stack composition cards.
 // Data: GET /api/capabilities/catalog (bach.catalog.v1). Internal component, no iframe.
 ---
 <section id="catalog-views" aria-labelledby="cv-title">
   <header class="cv-head">
     <div>
-      <h2 id="cv-title">Bundles, Stacks und Skills</h2>
+      <h2 id="cv-title">Bundles und Stacks</h2>
       <p class="cv-muted">mile201-Fähigkeiten aus dem gemeinsamen Katalog. Deklarierte Bestandteile und Messwerte stehen getrennt.</p>
     </div>
     <button type="button" class="btn" data-part="refresh">Katalog neu laden</button>
@@ -18,18 +18,8 @@
   <div data-part="bundles" class="cv-grid"></div>
   <h3>Stacks</h3>
   <div data-part="stacks" class="cv-grid"></div>
+  <p id="skill-library"><a href="/skills#skill-library">Skill-Bibliothek und Katalogquellen öffnen</a></p>
 
-  <h3>Skill-Bibliothek</h3>
-  <div class="cv-toolbar">
-    <label>Skills suchen<input type="search" data-part="skill-search" placeholder="Name, Kennung oder Beschreibung" autocomplete="off" /></label>
-    <span data-part="skill-hits" class="cv-muted"></span>
-  </div>
-  <div data-part="skills" class="cv-skills"></div>
-
-  <details class="cv-source-box">
-    <summary>Katalogquellen und Fehler</summary>
-    <div data-part="sources"></div>
-  </details>
 </section>
 <style>
   #catalog-views {margin-top:2.4rem;border-top:1px solid var(--border);padding-top:1.6rem;--cv-muted:var(--text-muted)}
@@ -58,17 +48,6 @@
   #catalog-views :global(.cv-badge) {display:inline-block;padding:.12rem .55rem;border:1px solid var(--border-hover);border-radius:999px;font-size:.74rem;background:var(--bg-elevated);color:var(--text)}
   #catalog-views :global(.cv-unknown) {border-style:dashed;color:var(--cv-muted)}
   #catalog-views :global(.cv-bad) {border-color:var(--error)}
-  .cv-toolbar {display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.8rem}
-  .cv-toolbar label {display:flex;flex-direction:column;gap:.35rem;font-size:.8rem;color:var(--cv-muted);min-width:min(100%,260px)}
-  .cv-toolbar input {background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.6rem;font:inherit}
-  .cv-skills {display:flex;flex-direction:column;gap:.5rem}
-  #catalog-views :global(.cv-skill) {background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.6rem .9rem}
-  #catalog-views :global(.cv-skill summary) {cursor:pointer}
-  #catalog-views :global(.cv-actions) {display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
-  #catalog-views :global(.cv-fulltext) {white-space:pre-wrap;overflow-wrap:anywhere;max-height:26rem;overflow:auto;font-size:.82rem;background:var(--bg-dark);color:var(--text);padding:.8rem;border-radius:var(--radius-sm)}
-  .cv-source-box {margin-top:1.6rem;font-size:.84rem}
-  #catalog-views :global(.cv-sources) {padding-left:1.1rem}
-  #catalog-views :global(.cv-sources li) {margin:.3rem 0}
 </style>
 <script>
   import '../lib/catalog-views-ui.mjs';

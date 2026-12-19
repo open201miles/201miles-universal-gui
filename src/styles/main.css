@@ -1617,36 +1617,6 @@ body {
     -webkit-text-fill-color: var(--shell-text);
 }
 
-.main-header .backend-origin-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    max-width: min(34vw, 260px);
-    padding: 0.24rem 0.7rem 0.24rem 0.6rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    border: 1px solid var(--shell-border);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--shell-text);
-    font-size: 0.74rem;
-    font-weight: 600;
-}
-
-.main-header span.backend-origin-badge::before {
-    content: "";
-    width: 0.5rem;
-    height: 0.5rem;
-    flex: none;
-    border-radius: 50%;
-    background: var(--pill-tone, #8aa3b8);
-}
-
-.main-header span.backend-origin-badge[data-tone="ok"] { --pill-tone: #5fd08f; }
-.main-header span.backend-origin-badge[data-tone="busy"] { --pill-tone: #7cb6ff; }
-.main-header span.backend-origin-badge[data-tone="error"] { --pill-tone: #ff8f8c; }
-
 .main-header .quick-action-btn {
     width: 36px;
     height: 36px;
@@ -2076,11 +2046,9 @@ body > footer {
     display: none;
 }
 
-/* One navigation (A12 N2/N3, variant A): where the sidebar is a permanent column, the area bar is not drawn - every
-   area entry of the standard style is a sidebar entry (tests/area-navigation.test.mjs). On narrow screens the sidebar
-   is a drawer and the bar stays. The classic style lists only the area homes, so it keeps the bar. */
+/* With scripting disabled, the area links are a fallback for the closed drawer only. */
 @media (min-width: 861px) {
-    html:not([data-ui-preset="classic"]) .area-nav {
+    .area-nav {
         display: none;
     }
 }
@@ -2123,11 +2091,6 @@ body > footer {
 
     .main-header .logo-text {
         white-space: nowrap;
-    }
-
-    .main-header .backend-origin-badge {
-        max-width: 34vw;
-        font-size: 0.67rem;
     }
 
     .nav-toggle {
@@ -2218,8 +2181,4 @@ body > footer {
     }
 }
 
-/* B-11: way back on pages reached from another area (?from=<area>) */
-.origin-crumb { margin: 0 0 0.75rem; font-size: 0.85rem; }
-.origin-crumb[hidden] { display: none; }
-.origin-crumb a { color: var(--text-muted); text-decoration: none; }
-.origin-crumb a:hover, .origin-crumb a:focus-visible { color: var(--text); text-decoration: underline; }
+.context-back[hidden] { display: none; }

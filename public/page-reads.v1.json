@@ -1795,17 +1795,12 @@
    },
    {
     "method": "GET",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "PUT",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
+    "path": "/api/capabilities/catalog",
+    "required": true
    },
    {
     "method": "GET",
-    "path": "/api/gui/capabilities",
+    "path": "/api/capabilities/skills/library",
     "required": false
    },
    {
@@ -1889,21 +1884,6 @@
    },
    {
     "method": "GET",
-    "path": "/api/gui/capabilities",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "PUT",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "GET",
     "path": "/api/capabilities/skills/{id}/history",
     "required": false,
     "dynamic": true,
@@ -1951,21 +1931,6 @@
    },
    {
     "method": "GET",
-    "path": "/api/gui/capabilities",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "PUT",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "GET",
     "path": "/api/capabilities/skills/{id}/history",
     "required": false,
     "dynamic": true,
@@ -2000,21 +1965,6 @@
     "required": true,
     "dynamic": true,
     "found_in": "src/lib/capability-board-ui.mjs#refresh"
-   },
-   {
-    "method": "GET",
-    "path": "/api/gui/capabilities",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "PUT",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
    },
    {
     "method": "GET",
@@ -2060,21 +2010,6 @@
    },
    {
     "method": "GET",
-    "path": "/api/gui/capabilities",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "PUT",
-    "path": "/api/skills-board/hierarchy",
-    "required": false
-   },
-   {
-    "method": "GET",
     "path": "/api/capabilities/skills/{id}/history",
     "required": false,
     "dynamic": true,
@@ -2109,11 +2044,6 @@
    {
     "method": "GET",
     "path": "/api/capabilities/catalog",
-    "required": false
-   },
-   {
-    "method": "GET",
-    "path": "/api/capabilities/skills/library",
     "required": false
    }
   ],
@@ -2368,21 +2298,6 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/scripts/installation-updates.mjs#loadSource"
-   },
-   {
-    "method": "POST",
-    "path": "/api/fackel",
-    "required": false
-   },
-   {
-    "method": "POST",
-    "path": "/api/slots",
-    "required": false
-   },
-   {
-    "method": "POST",
-    "path": "/api/talk/config",
-    "required": false
    },
    {
     "method": "GET",
