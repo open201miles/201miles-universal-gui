@@ -30,6 +30,21 @@ Agenten, Modelle oder Jobs. Es gibt keine Sidecars, Shell-Commands oder
 Dienstinstallation. Eine zweite Appinstanz fokussiert das vorhandene Fenster.
 Popupfenster werden abgewiesen; Navigation bleibt am exakten gewählten Origin.
 
+### Windows-Paket mit eigener Laufzeit
+
+Das Buildfeature `windows-integrated-runtime` erzeugt die Variante für das
+Windows-App-Paket (MSIX). Sie startet beim Öffnen die Laufzeit aus dem eigenen
+Paketordner `ocean-runtime` und beendet sie beim Schließen. Den Paketordner nennt
+Windows selbst (`GetCurrentPackagePath`); ohne installiertes Paket startet nichts.
+Die Anschlussseite bietet dort weder eine freie Adresse noch den Update-Weg der
+Companion-App an, Aktualisierungen kommen über Windows. Daten liegen im lokalen
+App-Datenordner unter `mile201`.
+
+Nach `Verbindung → Lokale Laufzeit beenden` startet die Laufzeit nur auf
+ausdrücklichen Klick neu. Die Laufzeit meldet genau eine lokale Adresse; jede
+andere Antwort bricht den Start ab. Die normale Companion-App bleibt unverändert
+und startet weiterhin keine Dienste.
+
 ## Berechtigungsgrenze und Belege
 
 Nur das gebündelte Fenster `connection` erhält `allow-attach` und

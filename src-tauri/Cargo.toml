@@ -27,3 +27,4 @@ reqwest-updater = { package = "reqwest", version = "=0.13.5", default-features =
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 macos-native-smoke = []
+windows-integrated-runtime = []

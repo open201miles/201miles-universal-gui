@@ -1,14 +1,17 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+#[cfg(not(all(windows, feature = "windows-integrated-runtime")))]
 mod desktop_updates;
 mod local_tool;
 #[cfg(all(target_os = "macos", feature = "macos-native-smoke"))]
 mod macos_native_smoke;
+#[cfg(any(test, all(windows, feature = "windows-integrated-runtime")))]
+mod packaged_runtime;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use tauri::menu::{MenuBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::webview::{NewWindowResponse, WebviewWindowBuilder};
 use tauri::{Manager, Url, WebviewUrl, WebviewWindow, WindowEvent};
@@ -16,12 +19,25 @@ use tauri::{Manager, Url, WebviewUrl, WebviewWindow, WindowEvent};
 const CONNECTION: &str = "connection";
 const BACKEND: &str = "backend";
 const MAX_METADATA_BYTES: usize = 1024 * 1024;
+const INTEGRATED_RUNTIME: bool = cfg!(all(windows, feature = "windows-integrated-runtime"));
 
 #[derive(Default)]
 struct DesktopState {
     attaching: AtomicBool,
     connection_epoch: AtomicU64,
     backend_displayed: AtomicBool,
+    automatic_runtime_attempted: AtomicBool,
+    #[cfg(all(windows, feature = "windows-integrated-runtime"))]
+    packaged_runtime: packaged_runtime::PackagedRuntime,
+}
+
+impl DesktopState {
+    fn interrupt_connection(&self) {
+        self.connection_epoch.fetch_add(1, Ordering::AcqRel);
+        self.automatic_runtime_attempted.store(true, Ordering::Release);
+        #[cfg(all(windows, feature = "windows-integrated-runtime"))]
+        self.packaged_runtime.stop(None);
+    }
 }
 
 struct AttachPermit<'a>(&'a AtomicBool);
@@ -32,7 +48,8 @@ impl Drop for AttachPermit<'_> {
     }
 }
 
-#[derive(Deserialize)]
+#[cfg(not(all(windows, feature = "windows-integrated-runtime")))]
+#[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct AttachRequest {
     url: String,
@@ -58,6 +75,15 @@ fn local_document(url: &Url) -> bool {
         && url.password().is_none()
 }
 
+fn require_connection_document(window: &WebviewWindow) -> Result<(), String> {
+    // Keep the caller boundary explicit in addition to the Tauri capability.
+    if window.label() != CONNECTION || !local_document(&window.url().map_err(|_| "Lokale Anschlussseite nicht verfügbar.")?) {
+        return Err("Nur die lokale Anschlussseite darf eine Verbindung öffnen.".into());
+    }
+    Ok(())
+}
+
+#[cfg(not(all(windows, feature = "windows-integrated-runtime")))]
 fn target_url(request: &AttachRequest) -> Result<Url, String> {
     if request.url.len() > 2048 || request.url.chars().any(char::is_control) {
         return Err("Die Backendadresse ist ungültig.".into());
@@ -133,6 +159,7 @@ async fn observe_contract(target: &Url) -> Result<&'static str, String> {
     Ok("schema_observed_instance_unverified")
 }
 
+#[cfg(not(all(windows, feature = "windows-integrated-runtime")))]
 #[tauri::command]
 async fn attach(
     app: tauri::AppHandle,
@@ -140,10 +167,7 @@ async fn attach(
     state: tauri::State<'_, DesktopState>,
     request: AttachRequest,
 ) -> Result<AttachReceipt, String> {
-    // The ACL is also checked by Tauri. Keep the caller boundary explicit here.
-    if window.label() != CONNECTION || !local_document(&window.url().map_err(|_| "Lokale Anschlussseite nicht verfügbar.")?) {
-        return Err("Nur die lokale Anschlussseite darf eine Verbindung öffnen.".into());
-    }
+    require_connection_document(&window)?;
     if state.attaching.compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed).is_err() {
         return Err("Eine Verbindung wird bereits vorbereitet.".into());
     }
@@ -155,12 +179,78 @@ async fn attach(
     state.backend_displayed.store(false, Ordering::Release);
     let target = target_url(&request)?;
     let contract = observe_contract(&target).await?;
+    open_backend_window(&app, &window, &state, epoch, target, contract, false)
+}
+
+#[tauri::command]
+fn local_runtime_mode(window: WebviewWindow, state: tauri::State<'_, DesktopState>) -> Result<&'static str, String> {
+    require_connection_document(&window)?;
+    if !INTEGRATED_RUNTIME {
+        return Ok("companion");
+    }
+    // Reloading the connection screen after a stop must not restart the backend.
+    Ok(if state.automatic_runtime_attempted.swap(true, Ordering::AcqRel) { "packaged_manual" } else { "packaged_autostart" })
+}
+
+#[cfg(all(windows, feature = "windows-integrated-runtime"))]
+#[tauri::command]
+async fn start_packaged_runtime(
+    app: tauri::AppHandle,
+    window: WebviewWindow,
+    state: tauri::State<'_, DesktopState>,
+) -> Result<AttachReceipt, String> {
+    require_connection_document(&window)?;
+    if state.attaching.compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed).is_err() {
+        return Err("Eine Verbindung wird bereits vorbereitet.".into());
+    }
+    let _permit = AttachPermit(&state.attaching);
+    let epoch = state.connection_epoch.load(Ordering::Acquire);
+    if app.get_webview_window(BACKEND).is_some() {
+        return Err("Bitte die lokale Laufzeit zuerst über das Menü beenden.".into());
+    }
+    state.backend_displayed.store(false, Ordering::Release);
+    state.automatic_runtime_attempted.store(true, Ordering::Release);
+    let data_root = app.path().app_local_data_dir()
+        .map_err(|_| "Der lokale App-Datenordner ist nicht verfügbar.".to_string())?;
+    let receiver = state.packaged_runtime.start(&data_root, epoch, ||
+        state.connection_epoch.load(Ordering::Acquire) == epoch)?;
+    let result = async {
+        let waiting_app = app.clone();
+        let target = tauri::async_runtime::spawn_blocking(move || {
+            packaged_runtime::wait_until_ready(receiver, packaged_runtime::START_TIMEOUT, || {
+                waiting_app.state::<DesktopState>().connection_epoch.load(Ordering::Acquire) == epoch
+            })
+        }).await.map_err(|_| "Die mitgelieferte Laufzeit konnte nicht überwacht werden.".to_string())??;
+        if state.connection_epoch.load(Ordering::Acquire) != epoch {
+            return Err("Der Start wurde abgebrochen.".into());
+        }
+        let contract = observe_contract(&target).await?;
+        if contract != "schema_observed_instance_unverified" {
+            return Err("Die mitgelieferte Laufzeit lieferte keinen bestätigten GUI-Vertrag.".into());
+        }
+        open_backend_window(&app, &window, &state, epoch, target, contract, true)
+    }.await;
+    if result.is_err() {
+        state.packaged_runtime.stop(Some(epoch));
+    }
+    result
+}
+
+fn open_backend_window(
+    app: &tauri::AppHandle,
+    window: &WebviewWindow,
+    state: &DesktopState,
+    epoch: u64,
+    target: Url,
+    contract: &'static str,
+    backend_started: bool,
+) -> Result<AttachReceipt, String> {
     if state.connection_epoch.load(Ordering::Acquire) != epoch {
         return Err("Der Verbindungsaufbau wurde abgebrochen.".into());
     }
     let origin = target.origin().ascii_serialization();
     let allowed_origin = origin.clone();
-    let backend = WebviewWindowBuilder::new(&app, BACKEND, WebviewUrl::External(target.clone()))
+    let backend = WebviewWindowBuilder::new(app, BACKEND, WebviewUrl::External(target.clone()))
         .title("mile201")
         .visible(false)
         .inner_size(1280.0, 840.0)
@@ -177,24 +267,26 @@ async fn attach(
     // connection screen without a late hide racing its Destroyed handler.
     if window.hide().is_err() || backend.show().is_err() {
         let _ = backend.close();
-        show_connection(&app);
+        show_connection(app);
         return Err("Das App-Fenster konnte nicht angezeigt werden.".into());
     }
     state.backend_displayed.store(true, Ordering::Release);
     if state.connection_epoch.load(Ordering::Acquire) != epoch {
         state.backend_displayed.store(false, Ordering::Release);
         let _ = backend.close();
-        show_connection(&app);
+        show_connection(app);
         return Err("Der Verbindungsaufbau wurde abgebrochen.".into());
     }
     let _ = backend.set_focus();
     Ok(AttachReceipt {
         schema: "ellmos-system-gui.desktop-attach.v1",
         origin,
-        transport: if target.scheme() == "https" { "https_certificate_checked" } else { "explicit_loopback_http" },
+        transport: if backend_started { "packaged_loopback_http" } else if target.scheme() == "https" {
+            "https_certificate_checked"
+        } else { "explicit_loopback_http" },
         contract,
         instance_verified: false,
-        backend_started: false,
+        backend_started,
     })
 }
 
@@ -218,7 +310,7 @@ fn reset_connection(app: &tauri::AppHandle) {
 }
 
 fn main() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if app.state::<DesktopState>().attaching.load(Ordering::Acquire) {
                 show_connection(app);
@@ -232,17 +324,24 @@ fn main() {
                 show_connection(app);
             }
         }))
+        .manage(DesktopState::default());
+    // MSIX updates belong to Windows package servicing, so this build has no companion update IPC or plugin.
+    #[cfg(all(windows, feature = "windows-integrated-runtime"))]
+    let builder = builder.invoke_handler(tauri::generate_handler![local_runtime_mode, start_packaged_runtime]);
+    #[cfg(not(all(windows, feature = "windows-integrated-runtime")))]
+    let builder = builder
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(DesktopState::default())
         .manage(desktop_updates::DesktopUpdates::default())
         .invoke_handler(tauri::generate_handler![
             attach,
+            local_runtime_mode,
             desktop_updates::check_desktop_update,
             desktop_updates::install_desktop_update
-        ])
+        ]);
+    let app = builder
         .setup(|app| {
             let connection = SubmenuBuilder::new(app, "Verbindung")
-                .text("connection", "Verbindung wechseln …")
+                .text("connection", if INTEGRATED_RUNTIME { "Lokale Laufzeit beenden" } else { "Verbindung wechseln …" })
                 .text("reload", "Ansicht neu laden")
                 .separator()
                 .text("quit", "App schließen")
@@ -268,7 +367,7 @@ fn main() {
             app.set_menu(menu)?;
             app.on_menu_event(|app, event| match event.id().as_ref() {
                 "connection" => {
-                    app.state::<DesktopState>().connection_epoch.fetch_add(1, Ordering::AcqRel);
+                    app.state::<DesktopState>().interrupt_connection();
                     if let Some(window) = app.get_webview_window(BACKEND) {
                         let _ = window.close();
                         // Destroyed resets the page after an actual display.
@@ -283,7 +382,10 @@ fn main() {
                         let _ = window.eval("window.location.reload()");
                     }
                 }
-                "quit" => app.exit(0),
+                "quit" => {
+                    app.state::<DesktopState>().interrupt_connection();
+                    app.exit(0);
+                }
                 "local-tool" => local_tool::open(app),
                 _ => {}
             });
@@ -307,7 +409,7 @@ fn main() {
             WindowEvent::Destroyed if window.label() == BACKEND => {
                 let app = window.app_handle();
                 let state = app.state::<DesktopState>();
-                state.connection_epoch.fetch_add(1, Ordering::AcqRel);
+                state.interrupt_connection();
                 if state.backend_displayed.swap(false, Ordering::AcqRel) {
                     reset_connection(app);
                 } else {
@@ -315,9 +417,18 @@ fn main() {
                     show_connection(app);
                 }
             }
-            WindowEvent::CloseRequested { .. } if window.label() == CONNECTION => window.app_handle().exit(0),
+            WindowEvent::CloseRequested { .. } if window.label() == CONNECTION => {
+                let app = window.app_handle();
+                app.state::<DesktopState>().interrupt_connection();
+                app.exit(0);
+            }
             _ => {}
         })
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("desktop runtime failed");
+    app.run(|app, event| {
+        if matches!(event, tauri::RunEvent::Exit) {
+            app.state::<DesktopState>().interrupt_connection();
+        }
+    });
 }

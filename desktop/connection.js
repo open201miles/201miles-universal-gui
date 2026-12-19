@@ -11,7 +11,7 @@ try {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (button.disabled) return;
+  if (form.hidden || button.disabled) return;
   button.disabled = true;
   status.textContent = 'Verbindung wird vorbereitet …';
   status.dataset.state = 'connecting';
@@ -35,6 +35,54 @@ form.addEventListener('submit', async (event) => {
     button.disabled = false;
   }
 });
+
+const packagedStart = document.getElementById('start-packaged-runtime');
+
+async function openPackagedRuntime() {
+  if (packagedStart.disabled) return;
+  packagedStart.disabled = true;
+  status.dataset.state = 'connecting';
+  status.textContent = 'Die mitgelieferte mile201-Laufzeit wird geprüft und gestartet …';
+  try {
+    const receipt = await window.__TAURI__.core.invoke('start_packaged_runtime');
+    if (receipt?.schema !== 'ellmos-system-gui.desktop-attach.v1' || receipt.backend_started !== true) {
+      throw new Error('Der Start der mitgelieferten Laufzeit wurde nicht bestätigt.');
+    }
+    status.dataset.state = 'connected';
+    status.textContent = 'Die lokale Oberfläche ist geöffnet.';
+  } catch (error) {
+    status.dataset.state = 'error';
+    status.textContent = typeof error === 'string' ? error
+      : error?.message || 'Die mitgelieferte Laufzeit konnte nicht geöffnet werden.';
+  } finally {
+    packagedStart.disabled = false;
+  }
+}
+
+packagedStart.addEventListener('click', openPackagedRuntime);
+
+async function setupConnectionMode() {
+  try {
+    const mode = await window.__TAURI__.core.invoke('local_runtime_mode');
+    if (mode === 'companion') return;
+    if (mode !== 'packaged_autostart' && mode !== 'packaged_manual') {
+      throw new Error('Der Startmodus dieser App konnte nicht bestätigt werden.');
+    }
+    for (const id of ['connection-form', 'companion-details', 'companion-updates']) {
+      document.getElementById(id).hidden = true;
+    }
+    document.getElementById('connection-intro').textContent = 'Öffne deinen lokalen Arbeitsraum mit der mitgelieferten mile201-Laufzeit.';
+    document.getElementById('packaged-connection').hidden = false;
+    status.textContent = 'Bereit zum lokalen Start.';
+    if (mode === 'packaged_autostart') await openPackagedRuntime();
+  } catch (error) {
+    status.dataset.state = 'error';
+    status.textContent = typeof error === 'string' ? error
+      : error?.message || 'Der Startmodus dieser App konnte nicht bestätigt werden.';
+  }
+}
+
+void setupConnectionMode();
 
 const updateStatus = document.getElementById('desktop-update-status');
 const checkUpdate = document.getElementById('check-desktop-update');

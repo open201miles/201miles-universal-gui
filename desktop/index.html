@@ -12,7 +12,7 @@
     <main>
       <div class="identity"><span class="mark">≈</span> mile201</div>
       <h1>Dein Arbeitsraum.</h1>
-      <p class="intro">Öffne die gemeinsame Oberfläche deiner mile201- oder mile200-Instanz.</p>
+      <p class="intro" id="connection-intro">Öffne die gemeinsame Oberfläche deiner mile201- oder mile200-Instanz.</p>
       <form id="connection-form">
         <label for="backend-url">Backendadresse</label>
         <input id="backend-url" name="backend-url" type="url" placeholder="https://backend.example.org/" autocomplete="url" spellcheck="false" required maxlength="2048" aria-describedby="address-help">
@@ -20,12 +20,17 @@
         <label class="check"><input id="allow-loopback-http" type="checkbox"> HTTP für diese lokale Loopbackadresse erlauben</label>
         <button id="connect" type="submit">Verbinden <span aria-hidden="true">↗</span></button>
       </form>
+      <section id="packaged-connection" hidden>
+        <p class="help">Die lokale Laufzeit wird beim Schließen der App beendet.</p>
+        <p class="help">Updates für dieses App-Paket werden über Windows bereitgestellt.</p>
+        <button id="start-packaged-runtime" type="button">Lokale Laufzeit starten</button>
+      </section>
       <p id="connection-status" role="status" aria-live="polite">Bereit zum Verbinden.</p>
-      <div class="details">
+      <div class="details" id="companion-details">
         <p>Die Anmeldung erfolgt in deiner gewählten Instanz.</p>
         <p>Agenten und Hintergrundaufgaben werden dort verwaltet und laufen unabhängig vom App-Fenster weiter.</p>
       </div>
-      <details class="details">
+      <details class="details" id="companion-updates">
         <summary>Desktop-App aktualisieren</summary>
         <p id="desktop-update-status" role="status" aria-live="polite">App-Updates werden auf Anfrage geprüft.</p>
         <button type="button" id="check-desktop-update">Nach App-Updates suchen</button>

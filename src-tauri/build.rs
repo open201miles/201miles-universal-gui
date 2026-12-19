@@ -3,6 +3,8 @@ fn main() {
         tauri_build::Attributes::new()
             .app_manifest(tauri_build::AppManifest::new().commands(&[
                 "attach",
+                "local_runtime_mode",
+                "start_packaged_runtime",
                 "check_desktop_update",
                 "install_desktop_update",
             ])),
