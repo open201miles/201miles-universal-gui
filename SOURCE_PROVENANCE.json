@@ -9676,6 +9676,23 @@
           "sha256": "fa71d07e7fc38a076448f388139a0154f40df7b249643a86a713c20f978792dd"
         }
       ]
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "Restricted inbox navigation",
+      "summary": "Keep the visible Agents link selected when a compact host omits the dedicated Messages destination. Cover all three host modes before deferred scripts run.",
+      "files": [
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "80fa8caa72d4dc21dac5e75c19ef957fc7895f3eeab67ecb733b9e0a68f25133",
+          "sha256": "875cecc20b21c6c3d7ccef0ecb86fc55d5bc4e50af85656421e4823a73d0947c"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "fa71d07e7fc38a076448f388139a0154f40df7b249643a86a713c20f978792dd",
+          "sha256": "1ac1b2ee1151a66da31ef3472eca79b6e7fa48d9a324bac6a790bd5dff3184e7"
+        }
+      ]
     }
   ],
   "readme_banner": {
