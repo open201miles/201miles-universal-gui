@@ -34,7 +34,8 @@
   outline-offset: 3px;
 }
 
-html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"]) [data-shared-shortcut] {
+/* The short menu's preview also covers the moment before the host has answered. */
+html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"], :has([data-narrow-preview])) [data-shared-shortcut] {
   display: none;
 }
 

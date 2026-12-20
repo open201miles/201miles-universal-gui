@@ -39,6 +39,7 @@ async function checkFirstMenu(t, options, target, setup) {
     await route.fallback();
   });
   const snapshot = () => sidebar(page).evaluate((menu) => {
+    // Also compare the header: its calendar and contacts must not flash up and vanish.
     const visible = (el) => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
     const links = [...menu.querySelectorAll('[data-nav-id]')].filter(visible);
     return {
@@ -47,6 +48,7 @@ async function checkFirstMenu(t, options, target, setup) {
       open: [...menu.querySelectorAll('[data-workspace-children]')].filter(visible).map((ul) => ul.id),
       top: Math.round(links[0]?.getBoundingClientRect().top),
       search: Boolean(visible(menu.querySelector('[data-page-search-open]'))),
+      shortcuts: [...document.querySelectorAll('[data-shared-shortcut]')].filter(visible).length,
     };
   });
 
@@ -70,6 +72,7 @@ async function checkFirstMenu(t, options, target, setup) {
   const settled = await snapshot();
   assert.deepEqual(settled.current, [target]);
   assert.ok(settled.search);
+  assert.equal(settled.shortcuts, ['mile201', 'signed-out'].includes(options.host) ? 0 : 2);
   assert.deepEqual(first, settled);
   const painted = await page.evaluate(() => [...window.paintedMenu]);
   assert.ok(painted.length);
