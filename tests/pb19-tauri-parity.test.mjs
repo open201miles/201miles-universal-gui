@@ -126,22 +126,41 @@ function assertLocalToolPolicy(toolSource) {
     'no arguments and no environment from the file',
   );
   assert.doesNotMatch(tool, /\b(sh|bash|cmd\.exe|powershell)\b/i, 'no shell text');
+  if (tool.includes('MessageBoxW')) {
+    assert.match(tool, /#\[cfg\(windows\)\]\s*fn notify_failure\(/, 'MessageBoxW must stay inside #[cfg(windows)] notify_failure');
+    assert.match(tool, /MessageBoxW\(\s*std::ptr::null_mut\(\),/, 'MessageBoxW must pass a null hwnd');
+    assert.match(tool, /#\[cfg\(windows\)\]\s*std::thread::spawn\(move \|\| notify_failure\(&reason\)\)/, 'Windows error dialog must run on a background thread');
+  }
 }
 
 test('Local tool menu branch starts a program natively and never talks to a window', () => {
   assertMainLocalToolPolicy(readText('src-tauri/src/main.rs'));
-  assertLocalToolPolicy(readText('src-tauri/src/local_tool.rs'));
+  const localTool = readText('src-tauri/src/local_tool.rs');
+  assertLocalToolPolicy(localTool);
+  assert.match(withoutComments(localTool), /MessageBoxW\(/, 'Windows failure dialog must be present');
 
   for (const [name, text] of rustSources().filter(([name]) => !['local_tool.rs', 'packaged_runtime.rs'].includes(name))) {
     assert.doesNotMatch(withoutComments(text), /Command::new\(/, `${name} must not start processes`);
   }
 });
 
-test('Local tool static guard rejects raw_arg, env_remove and emits inside main.rs setup', () => {
+test('Local tool static guard rejects raw_arg, env_remove, emits inside main.rs setup, and unsafe MessageBoxW usage', () => {
   const validTool = 'Command::new(&path).current_dir(dir);';
   assert.doesNotThrow(() => assertLocalToolPolicy(validTool));
   assert.throws(() => assertLocalToolPolicy(`${validTool} command.raw_arg("--flag");`), /no arguments/);
   assert.throws(() => assertLocalToolPolicy(`${validTool} command.env_remove("PATH");`), /no arguments/);
+  assert.throws(
+    () => assertLocalToolPolicy(`${validTool}\n#[cfg(windows)]\nfn notify_failure(reason: &str) {\n  MessageBoxW(hwnd, a, b, 0);\n}`),
+    /null hwnd/,
+  );
+  assert.throws(
+    () => assertLocalToolPolicy(`${validTool}\nfn notify_failure(reason: &str) {\n  MessageBoxW(std::ptr::null_mut(), a, b, 0);\n}`),
+    /#\[cfg\(windows\)\]/,
+  );
+  assert.throws(
+    () => assertLocalToolPolicy(`${validTool}\n#[cfg(windows)]\nfn notify_failure(reason: &str) {\n  MessageBoxW(std::ptr::null_mut(), a, b, 0);\n}`),
+    /background thread/,
+  );
 
   const validMain = '.setup(|app| {\n  .text("local-tool", "x")\n  "local-tool" => local_tool::open(app),\n})\n.on_window_event(|w, e| {})';
   assert.doesNotThrow(() => assertMainLocalToolPolicy(validMain));

@@ -55,11 +55,52 @@ pub fn configured(app: &AppHandle) -> bool {
     config_dir(app).is_some_and(|dir| program(&dir).is_ok())
 }
 
-/// Re-reads and re-checks the file, then starts the program without arguments. Failure only
-/// prints one line to stderr.
+/// Re-reads and re-checks the file, then starts the program without arguments. Failure prints
+/// one line to stderr and, on Windows, shows a native error dialog on a background thread without
+/// binding to or notifying any webview window.
 pub fn open(app: &AppHandle) {
     if let Err(reason) = launch(app) {
         eprintln!("local tool not started: {reason}");
+        #[cfg(windows)]
+        std::thread::spawn(move || notify_failure(&reason));
+    }
+}
+
+#[cfg(any(windows, test))]
+fn format_failure_message(reason: &str) -> String {
+    let clean = reason.replace('\0', "");
+    format!("Das lokale Werkzeug konnte nicht gestartet werden.\n\nGrund: {clean}")
+}
+
+#[cfg(windows)]
+fn notify_failure(reason: &str) {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn MessageBoxW(hwnd: *mut std::ffi::c_void, text: *const u16, caption: *const u16, kind: u32) -> i32;
+    }
+
+    const MB_OK: u32 = 0x0000_0000;
+    const MB_ICONERROR: u32 = 0x0000_0010;
+    const MB_SETFOREGROUND: u32 = 0x0001_0000;
+
+    fn wide(value: &str) -> Vec<u16> {
+        OsStr::new(value).encode_wide().chain(std::iter::once(0)).collect()
+    }
+
+    let message = wide(&format_failure_message(reason));
+    let caption = wide("mile201");
+    // SAFETY: Both pointers reference null-terminated UTF-16 buffers alive for the synchronous call.
+    // hwnd is null, so no window handle is passed or exposed.
+    unsafe {
+        MessageBoxW(
+            std::ptr::null_mut(),
+            message.as_ptr(),
+            caption.as_ptr(),
+            MB_OK | MB_ICONERROR | MB_SETFOREGROUND,
+        );
     }
 }
 
@@ -177,5 +218,17 @@ mod tests {
         std::fs::write(dir.join(FILE_NAME), " ".repeat(MAX_BYTES as usize + 1)).unwrap();
         assert_eq!(program(&dir), Err("file too large"));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn formats_failure_message_and_strips_nul() {
+        assert_eq!(
+            format_failure_message("file not readable"),
+            "Das lokale Werkzeug konnte nicht gestartet werden.\n\nGrund: file not readable"
+        );
+        assert_eq!(
+            format_failure_message("bad\0reason"),
+            "Das lokale Werkzeug konnte nicht gestartet werden.\n\nGrund: badreason"
+        );
     }
 }
