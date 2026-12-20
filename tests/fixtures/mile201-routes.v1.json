@@ -1,10 +1,11 @@
 {
   "source_repository": "open201miles/mile201",
-  "source_commit": "6eb5d0e",
+  "source_commit": "2e429a0eaf4adb5df522f83fd013b16f8f8efc4c",
   "export": "mile201.app.create_app().routes, /api/ methods and paths with parameters normalized to {}",
   "routes": [
     "DELETE /api/agent-studio/blueprints/{}",
     "DELETE /api/agent-triggers/{}",
+    "DELETE /api/agents/{}/memory/{}",
     "DELETE /api/chat-provider",
     "GET /api/agent-studio/blueprints",
     "GET /api/agent-studio/blueprints/{}",
@@ -15,6 +16,7 @@
     "GET /api/agent-triggers",
     "GET /api/agent-triggers/{}",
     "GET /api/agenten/library",
+    "GET /api/agents/{}/memory",
     "GET /api/backends",
     "GET /api/chat-control/history",
     "GET /api/chat-control/readiness",
@@ -46,6 +48,7 @@
     "POST /api/agent-studio/blueprints/{}/start",
     "POST /api/agent-studio/synthesize-prompt",
     "POST /api/agent-triggers",
+    "POST /api/agents/{}/memory",
     "POST /api/backend",
     "POST /api/chat",
     "POST /api/chat-control/chat",

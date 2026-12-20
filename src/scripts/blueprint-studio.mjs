@@ -2,6 +2,8 @@
 // One editor for the former factory and the real blueprint/controller contracts.
 import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
+import {createMemoryDialog,hostKeepsAgentMemory} from '../lib/agent-memory.mjs';
+import {getWorkspace} from '../lib/workspace-host.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
 import {createAvatar,mountAvatarPicker} from '../lib/agent-avatar.mjs';
 import {createSymbol,mountSymbolPicker} from '../lib/ticket-symbol.mjs';
@@ -120,6 +122,7 @@ function initializeStudio() {
     return data;
   }
   const post = (path,payload) => api(path,{method:"POST",body:JSON.stringify(payload)});
+  const memory=createMemoryDialog({document});
   const revisions=createRevisionDialog({document,onRestored:async saved=>{
     await loadData();const current=byId(saved.id);
     if(!current||current.version!==saved.version)throw new Error('Die neue Vorlagenversion ist gespeichert, ihr Readback ist noch nicht bestätigt. Bitte neu laden.');
@@ -181,6 +184,7 @@ function initializeStudio() {
         (!bp.is_template?'<button class="btn" data-edit="'+id+'">Bearbeiten</button>':"")+
         (canExecute?'<button class="btn" data-instance="'+id+'">'+(slot?"Agent aktualisieren":"Als Agent einrichten")+'</button>':"")+
         (slot?'<a class="btn" href="/tasks?assigned_slot='+encodeURIComponent(slot.id)+'">Aufgaben</a>':"")+
+        (slot&&state.memorySupported?'<button class="btn" data-memory="'+id+'">Merksätze</button>':"")+
         (slot&&slot.runtime_verified===true&&slot.running===false&&slot.enabled!==false?'<button class="btn btn-primary" data-start="'+id+'">'+startLabel(slot)+'</button>':"")+
         (!bp.is_template&&(!slot||(slot.deletable===true&&slot.running!==true))?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
     }).join("") || '<div class="studio-empty">'+(query||(!showRoles&&kind)?"Keine passenden Blueprints.":showRoles?"Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
@@ -204,6 +208,7 @@ function initializeStudio() {
     state.blueprints=[...(data.templates||[]),...(data.blueprints||[])];
     state.colorSupported=data.color_contract==="bach.agent-colors.v1";
     state.revisionContract=data.blueprint_revision_contract;
+    state.memorySupported=hostKeepsAgentMemory((await getWorkspace()).capabilities);
     const requests=[["teams","/api/agenten/teams","teams"],["skills","/api/capabilities/skills","skills"],
       ["tools","/api/agent-studio/tools","tools"],["contracts","/api/agent-studio/contractus-presets","presets"],
       ["governance","/api/agent-studio/governance-presets","presets"],["core","/api/system/core-agents",null],
@@ -395,9 +400,9 @@ function initializeStudio() {
   });
   handle("studio-search","input",render);handle("studio-kind","change",render);
   const handleBlueprintGridClick=async event=>{
-    const button=event.target.closest("[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions]");if(!button)return;
-    const attr=Object.keys(button.dataset).find(key=>["edit","copy","instance","start","delete","revisions"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
-    if(attr==="revisions")await revisions.open(bp,state.revisionContract);else if(attr==="edit")openEditor(bp);else if(attr==="copy")openEditor(bp,true);else if(attr==="instance")await openInstance(bp);else if(attr==="start")await runBlueprint(bp,button);
+    const button=event.target.closest("[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions],[data-memory]");if(!button)return;
+    const attr=Object.keys(button.dataset).find(key=>["edit","copy","instance","start","delete","revisions","memory"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
+    if(attr==="revisions")await revisions.open(bp,state.revisionContract);else if(attr==="memory")await memory.open({id:bp.instance.id,name:bp.title||bp.name});else if(attr==="edit")openEditor(bp);else if(attr==="copy")openEditor(bp,true);else if(attr==="instance")await openInstance(bp);else if(attr==="start")await runBlueprint(bp,button);
     else if(confirm("Blueprint „"+(bp.title||bp.name)+"“"+(bp.instance?" und den eingerichteten Agenten „"+(bp.instance.name||bp.instance.id)+"“":"")+" entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
   };
   handle("studio-grid","click",handleBlueprintGridClick);
