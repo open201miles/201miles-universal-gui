@@ -14,16 +14,20 @@ const FILE_NAME: &str = "local-tool.json";
 const MAX_BYTES: u64 = 4096;
 
 // Pure check of the file content. Anything but `{"program": "<absolute path of an existing file>"}`
-// counts as "not set up".
+// counts as "not set up". A single leading UTF-8 BOM (e.g. from Windows PowerShell 5.1) is tolerated.
 fn check(bytes: &[u8]) -> Result<PathBuf, &'static str> {
     if bytes.len() as u64 > MAX_BYTES {
         return Err("file too large");
     }
+    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
     let value: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| "not JSON")?;
     let object = value.as_object().filter(|o| o.len() == 1).ok_or("not an object with exactly one key")?;
     let text = object.get("program").and_then(|v| v.as_str()).ok_or("no program text")?;
-    if text.is_empty() || text.contains('\0') {
+    if text.is_empty() {
         return Err("empty program text");
+    }
+    if text.contains('\0') {
+        return Err("program path contains NUL");
     }
     let path = Path::new(text);
     if !path.is_absolute() {
@@ -129,7 +133,22 @@ mod tests {
     fn rejects_empty_text_and_nul() {
         assert_eq!(check(json!({"program": ""}).to_string().as_bytes()), Err("empty program text"));
         let with_nul = json!({"program": format!("{}\0", exe().display())}).to_string();
-        assert_eq!(check(with_nul.as_bytes()), Err("empty program text"));
+        assert_eq!(check(with_nul.as_bytes()), Err("program path contains NUL"));
+    }
+
+    #[test]
+    fn accepts_leading_utf8_bom_and_rejects_double_bom() {
+        let bom = [0xEF, 0xBB, 0xBF];
+        let body = json!({"program": exe()}).to_string();
+        let mut with_bom = Vec::with_capacity(bom.len() + body.len());
+        with_bom.extend_from_slice(&bom);
+        with_bom.extend_from_slice(body.as_bytes());
+        assert_eq!(check(&with_bom), Ok(exe()));
+
+        let mut double_bom = Vec::with_capacity(bom.len() + with_bom.len());
+        double_bom.extend_from_slice(&bom);
+        double_bom.extend_from_slice(&with_bom);
+        assert_eq!(check(&double_bom), Err("not JSON"));
     }
 
     #[test]
