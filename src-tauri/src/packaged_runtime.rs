@@ -378,6 +378,30 @@ mod tests {
     }
 
     #[test]
+    fn only_the_gui_contract_or_the_device_sign_in_opens_the_packaged_runtime() {
+        for (head, body, accepted) in [
+            ("401 Unauthorized\r\nX-GUI-Auth-Mode: device", "", true),
+            ("401 Unauthorized", "", false),
+            ("403 Forbidden\r\nX-GUI-Auth-Mode: device", "", false),
+            ("302 Found\r\nLocation: /login", "", false),
+            ("200 OK", r#"{"schema":"ellmos.gui.capabilities.v1"}"#, true),
+        ] {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let target = Url::parse(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
+            let server = std::thread::spawn(move || {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = io::BufReader::new(stream.try_clone().unwrap()).lines();
+                while request.next().is_some_and(|line| !line.unwrap().is_empty()) {}
+                io::Write::write_all(&mut stream, format!(
+                    "HTTP/1.1 {head}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).as_bytes()).unwrap();
+            });
+            let contract = tauri::async_runtime::block_on(crate::observe_contract(&target)).unwrap();
+            server.join().unwrap();
+            assert_eq!(crate::packaged_contract(contract), accepted, "{head}");
+        }
+    }
+
+    #[test]
     fn readiness_wait_has_a_deadline_and_can_be_cancelled() {
         let (_sender, receiver) = mpsc::channel();
         assert!(wait_until_ready(receiver, Duration::from_millis(5), || true)

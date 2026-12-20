@@ -136,6 +136,9 @@ async fn observe_contract(target: &Url) -> Result<&'static str, String> {
         }
         return Ok("authentication_required");
     }
+    if status.as_u16() == 401 && response.headers().get("X-GUI-Auth-Mode").is_some_and(|mode| mode == "device") {
+        return Ok("device_sign_in_required");
+    }
     if matches!(status.as_u16(), 401 | 403) {
         return Ok("authentication_required");
     }
@@ -157,6 +160,13 @@ async fn observe_contract(target: &Url) -> Result<&'static str, String> {
         return Err("Das Backend unterstützt den gemeinsamen GUI-Vertrag nicht.".into());
     }
     Ok("schema_observed_instance_unverified")
+}
+
+/// Until a device is paired, mile201 asks for its sign-in here, and its page offers it.
+/// Any other refusal would block that page as well.
+#[cfg(any(test, all(windows, feature = "windows-integrated-runtime")))]
+fn packaged_contract(contract: &str) -> bool {
+    matches!(contract, "schema_observed_instance_unverified" | "device_sign_in_required")
 }
 
 #[cfg(not(all(windows, feature = "windows-integrated-runtime")))]
@@ -227,7 +237,7 @@ async fn start_packaged_runtime(
             return Err("Der Start wurde abgebrochen.".into());
         }
         let contract = observe_contract(&target).await?;
-        if contract != "schema_observed_instance_unverified" {
+        if !packaged_contract(contract) {
             return Err("Die mitgelieferte Laufzeit lieferte keinen bestätigten GUI-Vertrag.".into());
         }
         open_backend_window(&app, &window, &state, epoch, target, contract, true)
