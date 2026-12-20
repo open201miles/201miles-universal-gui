@@ -147,10 +147,37 @@ export function mountMile201Chat(root, capabilities) {
     item.dataset.role = role;
     item.querySelector('[data-author]').textContent = role === 'user' ? 'Du' : 'Lokales Modell';
     const message = item.querySelector('[data-message]');
-    if (role === 'assistant') showAnswer(message, content);
-    else message.textContent = content;
+    const report = item.querySelector('[data-report]');
+    if (role === 'assistant') {
+      showAnswer(message, content);
+      report.addEventListener('click', () => openReport(content));
+    } else {
+      message.textContent = content;
+      report.remove();
+    }
     target.append(item);
   }
+
+  // The Microsoft Store requires a way to report AI answers (policy 11.16). Nothing is sent from here:
+  // the desktop app opens no external links, and the privacy notice promises that chats stay on the device.
+  const reportText = el('report-text');
+  function openReport(answer) {
+    const question = 'Meldung zu einer KI-Antwort in mile201\n\nWas ist daran unpassend?\n';
+    reportText.value = question + '\n\nAntwort des Modells:\n' + answer;
+    el('report-status').textContent = '';
+    el('report-dialog').showModal();
+    reportText.setSelectionRange(question.length, question.length);
+    reportText.scrollTop = 0;
+  }
+  el('report-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(reportText.value);
+      el('report-status').textContent = 'Kopiert.';
+    } catch {
+      reportText.select();
+      el('report-status').textContent = 'Der Text ist markiert. Kopiere ihn mit Strg+C.';
+    }
+  });
 
   // Keep the last reply in view as the transcript reflows. Leave the scroll
   // position alone when the reader has moved up to earlier messages.
