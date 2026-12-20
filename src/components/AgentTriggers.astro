@@ -1,6 +1,7 @@
 <section id="startregeln" class="card agent-trigger-panel" data-agent-triggers aria-label="Automatische Startregeln & Zeitpläne">
   <h2>Automatische Startregeln & Zeitpläne</h2>
   <p>Hier legst du fest, nach welchem Zeitplan oder Ereignis ein Agent künftig automatisch angestoßen werden soll – das Speichern einer Regel startet noch keinen Agenten.</p>
+  <p data-trigger-inactive hidden>Dieser Host speichert Startregeln, führt sie aber noch nicht aus.</p>
   <p data-trigger-status role="status" aria-live="polite">Quelle wird geprüft…</p>
   <div class="agent-trigger-actions">
     <button type="button" class="btn btn-sm" data-trigger-refresh>Aktualisieren</button>
@@ -27,7 +28,13 @@
 </section>
 <script>
   import {mountAgentTriggers} from '../lib/agent-triggers-ui.mjs';
+  import {getWorkspaceHost} from '../lib/workspace-host.mjs';
   document.querySelectorAll('[data-agent-triggers]').forEach(panel => mountAgentTriggers(panel));
+  if (await getWorkspaceHost() === 'mile201') {
+    const status = await fetch('/api/scheduler/status', {cache: 'no-store', redirect: 'error'})
+      .then(response => response.ok ? response.json() : null).catch(() => null);
+    document.querySelectorAll('[data-trigger-inactive]').forEach(note => { note.hidden = status?.execution_enabled !== false; });
+  }
 </script>
 <style is:global>
   .agent-trigger-panel{padding:1rem;margin:1rem 0}.agent-trigger-panel form{display:grid;gap:.7rem;margin-top:1rem}

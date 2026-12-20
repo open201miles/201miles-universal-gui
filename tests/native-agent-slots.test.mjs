@@ -19,6 +19,17 @@ test("native slots describe saved settings without claiming runtime activity", (
   ]);
 });
 
+test("native slots show the name of an agent the host reports", () => {
+  const names = slots => parseNativeAgentSlots({ ok: true, slots }).map(slot => slot.name);
+  assert.deepEqual(names({
+    "system-blueprint-3": { name: " Rechercheur " },
+    "system-blueprint-4": { name: "" },
+    "system-blueprint-5": { name: { text: "x" } },
+    "system-blueprint-6": { name: "a".repeat(400) },
+    assistant_primary: { name: "Fremder Name" },
+  }), ["Rechercheur", "system-blueprint-4", "system-blueprint-5", "a".repeat(200), "Hauptassistent"]);
+});
+
 test("native slots omit unlisted config fields and reject endpoint-like values", () => {
   const [slot] = parseNativeAgentSlots({
     ok: true,

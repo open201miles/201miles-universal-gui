@@ -1058,6 +1058,11 @@
    },
    {
     "method": "GET",
+    "path": "/api/scheduler/status",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/agent-triggers/{id}",
     "required": false,
     "dynamic": true,
