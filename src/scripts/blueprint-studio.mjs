@@ -398,7 +398,7 @@ function initializeStudio() {
     const button=event.target.closest("[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions]");if(!button)return;
     const attr=Object.keys(button.dataset).find(key=>["edit","copy","instance","start","delete","revisions"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
     if(attr==="revisions")await revisions.open(bp,state.revisionContract);else if(attr==="edit")openEditor(bp);else if(attr==="copy")openEditor(bp,true);else if(attr==="instance")await openInstance(bp);else if(attr==="start")await runBlueprint(bp,button);
-    else if(confirm("Blueprint „"+(bp.title||bp.name)+"“ entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
+    else if(confirm("Blueprint „"+(bp.title||bp.name)+"“"+(bp.instance?" und den eingerichteten Agenten „"+(bp.instance.name||bp.instance.id)+"“":"")+" entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
   };
   handle("studio-grid","click",handleBlueprintGridClick);
   handle("studio-role-grid","click",handleBlueprintGridClick);

@@ -326,7 +326,7 @@
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "4d77723a7cb05b951fb37cef3a8d66597026af51c97e4cecf920e63f2b885c43",
+    "src/scripts/blueprint-studio.mjs": "eb9a8b153239d3f94f9d76dd985ba98d7b21387cbc5ad41c8d24a9f7d5cbcec6",
     "src/scripts/domain-studio.mjs": "cd742e4a4a9a61b6de52296c4c86537aa1df18cd847a1e3b7cfab9e0344dcd14",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79",
@@ -9740,6 +9740,18 @@
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "bb616d56ad9f95b2dec368dc2f11daab6b3c47eb7c8a21f7337ab15ea1c95d6f",
           "sha256": "6fd2ec730255e4171807f1da1e4f403127d4dca6ba7934133be6019d24f3a791"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "agent removal prompt and task search",
+      "summary": "Name the attached agent before removal, match a complete agent id in the task search, and skip overlong heading lines in chat replies",
+      "files": [
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "4d77723a7cb05b951fb37cef3a8d66597026af51c97e4cecf920e63f2b885c43",
+          "sha256": "eb9a8b153239d3f94f9d76dd985ba98d7b21387cbc5ad41c8d24a9f7d5cbcec6"
         }
       ]
     }

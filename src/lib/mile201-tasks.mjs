@@ -41,7 +41,10 @@ export function mile201TaskPageSearch(tasks, input) {
   return tasks.filter(task => {
     const text = [task.title, task.description, task.assignee, String(task.id), '#' + task.id]
       .join(' ').toLocaleLowerCase('de-DE');
-    return terms.every(term => text.includes(term));
+    // "system-blueprint-3" is a complete id and must not also find "system-blueprint-31".
+    return terms.every(term => /-[0-9]+$/.test(term)
+      ? text.split(term).slice(1).some(rest => !/^[0-9]/.test(rest))
+      : text.includes(term));
   });
 }
 
