@@ -98,7 +98,9 @@ unterhalb der App-ID `ai.ellmos.system-gui.desktop`). Der Inhalt hat genau diese
 ```
 
 Unter Windows steht der Pfad mit doppelten Backslashes, etwa
-`"C:\\Example\\tool.exe"`. Die Datei gilt nur dann als eingerichtet, wenn sie
+`"C:\\Example\\tool.exe"`. Die Datei wird als UTF-8 gelesen (ein einzelnes
+führendes UTF-8-BOM, etwa aus Windows PowerShell 5.1, wird toleriert; empfohlen
+ist UTF-8 ohne BOM). Die Datei gilt nur dann als eingerichtet, wenn sie
 höchstens 4 KiB groß ist, ein JSON-Objekt mit genau dem einen Schlüssel `program`
 enthält und dessen Wert ein nicht leerer, absoluter Pfad ohne NUL-Zeichen ist, der
 auf eine vorhandene reguläre Datei zeigt. Jede andere Datei gilt als „nicht
@@ -124,10 +126,11 @@ Was die Shell zusagt:
 
 Unter Windows startet die Shell das Programm mit `CREATE_NO_WINDOW`, damit bei
 einer `.bat`- oder `.cmd`-Datei kein Konsolenfenster aufblitzt. Rusts
-`std::process::Command` führt solche Dateien derzeit über `cmd.exe` aus; die
-Rust-Dokumentation weist darauf hin, dass dieses Verhalten künftig entfallen kann.
-Eine `.exe` ist daher die robustere Wahl. Der Start einer `.bat` unter Windows ist
-in der CI nicht belegt.
+`std::process::Command` führt solche Dateien derzeit über `cmd.exe` aus; ein
+Dateipfad mit `%NAME%` kann dabei von `cmd.exe` als Umgebungsvariable expandiert
+werden, und die Rust-Dokumentation weist darauf hin, dass dieses Verhalten
+künftig entfallen kann. Eine `.exe` ohne `%NAME%` im Pfad ist daher die
+robustere Wahl. Der Start einer `.bat` unter Windows ist in der CI nicht belegt.
 
 Wer die Datei `local-tool.json` schreiben kann, kann als dieser Nutzer ohnehin
 beliebige Programme starten. Der Menüpunkt erweitert dessen Rechte nicht; er

@@ -99,21 +99,60 @@ test('Desktop shell exposes exactly the known commands per build and one capabil
   assert.deepEqual(readJson('src-tauri/tauri.conf.json').app.security.capabilities, ['local-connection']);
 });
 
-test('Local tool menu branch starts a program natively and never talks to a window', () => {
-  const main = withoutComments(readText('src-tauri/src/main.rs'));
+function assertMainLocalToolPolicy(mainSource) {
+  const main = withoutComments(mainSource).replace(/\r\n/g, '\n');
   assert.equal(main.match(/"local-tool" => ([^,\n]+),/)?.[1], 'local_tool::open(app)');
   assert.equal((main.match(/"local-tool"/g) || []).length, 2, 'menu id only in the item and its handler arm');
+  const setupStart = main.indexOf('.setup(|app| {');
+  assert.ok(setupStart >= 0, 'main.rs setup block not found');
+  const setupEnd = main.indexOf('.on_window_event(', setupStart);
+  assert.ok(setupEnd > setupStart, 'main.rs setup block end not found');
+  const setupBody = main.slice(setupStart, setupEnd);
+  assert.equal(
+    setupBody.match(/\b(emit|emit_to|emit_filter|Emitter)\b/)?.[0],
+    undefined,
+    'main.rs setup block must not emit events to any window',
+  );
+}
 
-  const tool = withoutComments(readText('src-tauri/src/local_tool.rs'));
+function assertLocalToolPolicy(toolSource) {
+  const tool = withoutComments(toolSource);
   const forbidden = /\b(emit|emit_to|emit_filter|Emitter|eval|invoke|Webview\w*|get_webview_window|get_window|webview_windows)\b|\.windows\(\)|tauri::command|ipc|Channel/;
   assert.equal(tool.match(forbidden)?.[0], undefined, 'local_tool.rs must not reach a webview or add IPC');
   assert.equal((tool.match(/Command::new\(/g) || []).length, 1);
-  assert.doesNotMatch(tool, /\.(arg|args|env|envs|env_clear)\(/, 'no arguments and no environment from the file');
+  assert.doesNotMatch(
+    tool,
+    /\.(arg|args|raw_arg|env|envs|env_clear|env_remove)\(/,
+    'no arguments and no environment from the file',
+  );
   assert.doesNotMatch(tool, /\b(sh|bash|cmd\.exe|powershell)\b/i, 'no shell text');
+}
+
+test('Local tool menu branch starts a program natively and never talks to a window', () => {
+  assertMainLocalToolPolicy(readText('src-tauri/src/main.rs'));
+  assertLocalToolPolicy(readText('src-tauri/src/local_tool.rs'));
 
   for (const [name, text] of rustSources().filter(([name]) => !['local_tool.rs', 'packaged_runtime.rs'].includes(name))) {
     assert.doesNotMatch(withoutComments(text), /Command::new\(/, `${name} must not start processes`);
   }
+});
+
+test('Local tool static guard rejects raw_arg, env_remove and emits inside main.rs setup', () => {
+  const validTool = 'Command::new(&path).current_dir(dir);';
+  assert.doesNotThrow(() => assertLocalToolPolicy(validTool));
+  assert.throws(() => assertLocalToolPolicy(`${validTool} command.raw_arg("--flag");`), /no arguments/);
+  assert.throws(() => assertLocalToolPolicy(`${validTool} command.env_remove("PATH");`), /no arguments/);
+
+  const validMain = '.setup(|app| {\n  .text("local-tool", "x")\n  "local-tool" => local_tool::open(app),\n})\n.on_window_event(|w, e| {})';
+  assert.doesNotThrow(() => assertMainLocalToolPolicy(validMain));
+  assert.throws(
+    () => assertMainLocalToolPolicy(validMain.replace('.text("local-tool", "x")', '.text("local-tool", "x");\n  app.emit("tool-opened", "x");')),
+    /must not emit events/,
+  );
+  assert.throws(
+    () => assertMainLocalToolPolicy(validMain.replace('.text("local-tool", "x")', '.text("local-tool", "x");\n  app.emit_to("connection", "tool-opened", "x");')),
+    /must not emit events/,
+  );
 });
 
 test('Packaged runtime starts only the interpreter of the installed Windows package', () => {
