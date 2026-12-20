@@ -143,7 +143,7 @@ function assertLocalToolPolicy(toolSource) {
     // Every mention, not just one: a second call elsewhere in the module must fail.
     const [start, end] = functionSpan(tool, 'notify_failure') ?? [0, 0];
     assert.doesNotMatch(tool.slice(0, start) + tool.slice(end), /MessageBoxW/, 'MessageBoxW must stay inside #[cfg(windows)] notify_failure');
-    const owners = [...tool.slice(start, end).matchAll(/(?<!fn\s)MessageBoxW\(\s*([^,]*),/g)].map(call => call[1].trim());
+    const owners = [...tool.slice(start, end).matchAll(/(?<!fn\s)MessageBoxW\s*\(\s*([^,]*),/g)].map(call => call[1].trim());
     assert.ok(owners.length > 0 && owners.every(owner => owner === 'std::ptr::null_mut()'), 'MessageBoxW must pass a null hwnd');
     assert.match(tool, /#\[cfg\(windows\)\]\s*std::thread::spawn\(move \|\| notify_failure\(&reason\)\)/, 'Windows error dialog must run on a background thread');
   }
@@ -186,6 +186,10 @@ test('Local tool static guard rejects raw_arg, env_remove, emits inside main.rs 
   );
   assert.throws(
     () => assertLocalToolPolicy(validDialog.replace('0); }', '0); MessageBoxW(hwnd, a, b, 0); }')),
+    /null hwnd/,
+  );
+  assert.throws(
+    () => assertLocalToolPolicy(validDialog.replace('0); }', '0); MessageBoxW (hwnd, a, b, 0); }')),
     /null hwnd/,
   );
 
