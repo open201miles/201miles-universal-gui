@@ -69,7 +69,7 @@ mod windows_runtime {
     use super::*;
     use std::ffi::OsString;
     use std::fs;
-    use std::io::{self, BufReader};
+    use std::io::{self, BufReader, Write};
     use std::os::windows::ffi::OsStringExt;
     use std::os::windows::fs::MetadataExt;
     use std::os::windows::process::CommandExt;
@@ -82,6 +82,7 @@ mod windows_runtime {
     const APPMODEL_ERROR_NO_PACKAGE: i32 = 15700;
     const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const DEVICE_CODE_REQUEST: &[u8] = b"P";
 
     #[link(name = "kernel32")]
     extern "system" {
@@ -196,6 +197,18 @@ mod windows_runtime {
             Ok(receiver)
         }
 
+        /// Ask the running backend for its console with a device code; the code never returns here.
+        pub fn request_device_code(&self, epoch: u64) -> Result<(), String> {
+            let unavailable = || "mile201 läuft nicht mehr. Starte es neu und wähle den Menüpunkt dann erneut.".to_string();
+            let mut slot = self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            let process = slot.as_mut().filter(|process| process.epoch == epoch).ok_or_else(unavailable)?;
+            if !matches!(process.child.try_wait(), Ok(None)) {
+                return Err(unavailable());
+            }
+            process.ownership.as_mut().ok_or_else(unavailable)?
+                .write_all(DEVICE_CODE_REQUEST).map_err(|_| unavailable())
+        }
+
         pub fn stop(&self, epoch: Option<u64>) {
             let mut slot = self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
             if let Some(process) = slot.as_mut().filter(|process| epoch.is_none_or(|epoch| process.epoch == epoch)) {
@@ -208,7 +221,6 @@ mod windows_runtime {
     #[cfg(test)]
     mod tests {
         use super::*;
-        use std::io::Write;
 
         #[test]
         fn unpackaged_windows_process_has_no_runtime_authority() {
@@ -217,17 +229,17 @@ mod windows_runtime {
 
         #[test]
         fn wait_for_owner_eof() {
-            if std::env::var_os("MILE201_TEST_OWNERSHIP_PIPE").is_some() {
+            if let Ok(expected) = std::env::var("MILE201_TEST_OWNERSHIP_PIPE") {
                 println!("ownership pipe ready");
                 io::stdout().flush().unwrap();
-                assert_eq!(io::copy(&mut io::stdin(), &mut io::sink()).unwrap(), 0);
+                assert_eq!(io::copy(&mut io::stdin(), &mut io::sink()).unwrap().to_string(), expected);
             }
         }
 
-        fn fixture_process(epoch: u64) -> OwnedProcess {
+        fn fixture_process(epoch: u64, expected_bytes: &str) -> OwnedProcess {
             let mut child = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "packaged_runtime::windows_runtime::tests::wait_for_owner_eof", "--nocapture"])
-                .env("MILE201_TEST_OWNERSHIP_PIPE", "1")
+                .env("MILE201_TEST_OWNERSHIP_PIPE", expected_bytes)
                 .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
             let ownership = child.stdin.take();
             let mut lines = BufReader::new(child.stdout.as_mut().unwrap()).lines();
@@ -236,9 +248,21 @@ mod windows_runtime {
         }
 
         #[test]
+        fn device_code_request_reaches_only_the_current_running_backend() {
+            let runtime = PackagedRuntime(Mutex::new(Some(fixture_process(42, "1"))));
+            assert!(runtime.request_device_code(41).is_err());
+            runtime.request_device_code(42).unwrap();
+            runtime.stop(Some(42));
+            assert!(runtime.request_device_code(42).is_err());
+            let mut own = runtime.0.into_inner().unwrap().unwrap();
+            assert!(own.child.wait().unwrap().success());
+            assert!(PackagedRuntime::default().request_device_code(0).is_err());
+        }
+
+        #[test]
         fn only_the_current_owned_pipe_is_closed() {
-            let runtime = PackagedRuntime(Mutex::new(Some(fixture_process(42))));
-            let mut other = fixture_process(43);
+            let runtime = PackagedRuntime(Mutex::new(Some(fixture_process(42, "0"))));
+            let mut other = fixture_process(43, "0");
             runtime.stop(Some(41));
             assert!(runtime.0.lock().unwrap().as_ref().unwrap().ownership.is_some());
             runtime.stop(Some(42));
