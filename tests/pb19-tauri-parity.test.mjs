@@ -155,13 +155,15 @@ test('Local tool static guard rejects raw_arg, env_remove and emits inside main.
   );
 });
 
-test('Packaged runtime starts only the interpreter of the installed Windows package', () => {
+test('Packaged runtime starts only the interpreter of the installed Windows package and Explorer on its data', () => {
   const source = withoutComments(readText('src-tauri/src/packaged_runtime.rs')).replace(/\r\n/g, '\n');
   const [, windowsOnly] = source.split('#[cfg(all(windows, feature = "windows-integrated-runtime"))]\nmod windows_runtime {');
   assert.ok(windowsOnly, 'the process start belongs to the Windows package build');
   const shipped = windowsOnly.split('#[cfg(test)]')[0];
-  assert.equal((source.match(/Command::new\(/g) || []).length, 2, 'one start, one test fixture');
-  assert.deepEqual([...shipped.matchAll(/Command::new\(([^)]*)\)/g)].map(match => match[1]), ['python']);
+  assert.equal((source.match(/Command::new\(/g) || []).length, 3, 'one start, one folder window, one test fixture');
+  assert.deepEqual([...shipped.matchAll(/Command::new\(([^)]*)\)/g)].map(match => match[1]), ['explorer', 'python']);
+  assert.match(shipped, /let folder = package_data\(local_data\)\?;\s*let explorer = system_root\(\)\?\.join\("explorer\.exe"\);/);
+  assert.match(shipped, /Command::new\(explorer\)\.arg\(folder\)\.spawn\(\)/);
   assert.match(shipped, /let \(resources, python, backend\) = resources\(\)\?;/);
   assert.match(shipped, /fn resources\(\)[^{]*\{\s*let root = package_root\(\)\?;/);
   assert.match(shipped, /\.env_clear\(\)/);
