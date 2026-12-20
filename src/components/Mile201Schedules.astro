@@ -1,0 +1,242 @@
+---
+import Icon from './Icon.astro';
+import {WEEKDAYS} from '../lib/mile201-schedules.mjs';
+import '../styles/native-agent-slots.css';
+import '../styles/mile201-tasks.css';
+---
+
+<section class="native-agent-slots" data-mile201-schedules aria-labelledby="routine-board-title" hidden>
+  <header class="native-agent-slots-intro">
+    <div>
+      <p>Ein Zeitplan gibt einem Agenten zu festen Zeiten eine Aufgabe. Das Ergebnis steht danach in der Aufgabe und wartet auf deine Prüfung. 201miles muss zu dieser Zeit laufen. Einen verpassten Termin holt es beim nächsten Start einmal nach.</p>
+    </div>
+    <div class="native-agent-slots-links">
+      <a href="/agenten/running" class="btn"><Icon name="robot" /> Agenten</a>
+      <a href="/tasks" class="btn"><Icon name="checklist" /> Aufgaben</a>
+    </div>
+  </header>
+
+  <section class="native-agent-slots-panel" aria-labelledby="mile201-schedules-list-title">
+    <header>
+      <h2 id="mile201-schedules-list-title"><Icon name="clock" size={20} /> Deine Zeitpläne</h2>
+      <button class="native-agent-slots-refresh" type="button" data-schedules-refresh><Icon name="refresh" /> <span>Aktualisieren</span></button>
+    </header>
+    <p class="native-agent-slots-status" role="status"><span data-schedules-status>Zeitpläne werden geladen …</span></p>
+    <p class="native-agent-slots-status mile-agents-error" role="alert"><span data-schedules-error></span></p>
+    <div class="mile-schedule-new" data-schedules-new hidden>
+      <button class="btn btn-primary" type="button" data-schedules-add><Icon name="plus" /> Zeitplan anlegen</button>
+      <button class="btn" type="button" data-schedules-briefing><Icon name="sun" /> Vorlage: Morgenbriefing</button>
+    </div>
+    <div class="mile-agents-empty" data-schedules-agentless hidden>
+      <p>Ein Zeitplan braucht einen Agenten. Wähle eine Rolle aus und richte sie als Agent ein.</p>
+      <a class="btn btn-primary" href="/agenten/blueprints?tab=roles"><Icon name="users" /> Rolle auswählen</a>
+    </div>
+    <ul class="mile-agents-list mile-schedule-list" data-schedules-list aria-label="Zeitpläne"></ul>
+  </section>
+
+  <dialog class="mile-task-dialog" aria-labelledby="mile201-schedule-title" data-schedules-dialog>
+    <header class="mile-task-dialog-head">
+      <h2 id="mile201-schedule-title">Zeitplan</h2>
+      <button class="btn" type="button" data-schedules-close aria-label="Dialog schließen"><Icon name="x" /></button>
+    </header>
+    <form data-schedules-form>
+      <fieldset class="mile-task-fields mile-schedule-fields" data-schedules-fields>
+        <label>Name <input name="title" maxlength="160" required /></label>
+        <label>Agent <select name="agent" required></select></label>
+        <label class="mile-task-wide">Was soll der Agent tun?
+          <textarea name="text" rows="5" maxlength="4000" required></textarea>
+        </label>
+        <label class="mile-task-wide mile-schedule-check"><input name="include_tasks" type="checkbox" /> Liste der offenen Aufgaben mitgeben</label>
+        <label>Wann
+          <select name="kind">
+            <option value="daily">Jeden Tag</option>
+            <option value="weekly">An bestimmten Wochentagen</option>
+            <option value="interval">In festen Abständen</option>
+            <option value="once">Einmalig</option>
+            <option value="cron">Nach Cron-Ausdruck</option>
+          </select>
+        </label>
+        <label data-when="daily weekly">Uhrzeit <input name="time" type="time" required /></label>
+        <fieldset class="mile-task-wide mile-schedule-days" data-when="weekly">
+          <legend>Wochentage</legend>
+          {WEEKDAYS.map(([day, label]) => <label class="mile-schedule-check"><input name="days" type="checkbox" value={day} /> {label}</label>)}
+        </fieldset>
+        <label data-when="interval">Abstand
+          <span class="mile-schedule-interval">
+            <input name="amount" type="number" min="1" step="1" required aria-label="Anzahl" />
+            <select name="unit" aria-label="Einheit"><option value="hours">Stunden</option><option value="minutes">Minuten</option></select>
+          </span>
+        </label>
+        <label data-when="once">Zeitpunkt <input name="at" type="datetime-local" required /></label>
+        <label data-when="cron">Cron-Ausdruck <input name="expression" maxlength="120" required placeholder="0 7 1 * *" /></label>
+      </fieldset>
+      <p class="mile-task-error" role="alert" data-schedules-form-error hidden></p>
+      <footer class="mile-task-dialog-actions">
+        <button class="btn btn-primary" type="submit"><Icon name="device-floppy" /> Speichern</button>
+      </footer>
+    </form>
+  </dialog>
+</section>
+
+<script>
+  import {loadMile201Agents, mile201AgentMessage} from '../lib/mile201-agents.mjs';
+  import {badge, button, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
+  import {
+    createSchedules, describeTrigger, formFromSchedule, loadScheduleStatus, MORNING_BRIEFING, scheduleFromForm,
+  } from '../lib/mile201-schedules.mjs';
+  import {placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+
+  const view = document.querySelector<HTMLElement>('[data-mile201-schedules]')!;
+  const el = <T extends HTMLElement = HTMLElement>(name: string) => view.querySelector<T>(`[data-schedules-${name}]`)!;
+  const list = el('list'), status = el('status'), error = el('error'), formError = el('form-error');
+  const dialog = el<HTMLDialogElement>('dialog'), form = el<HTMLFormElement>('form');
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const days = [...form.querySelectorAll<HTMLInputElement>('[name=days]')];
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const schedules = createSchedules();
+  let agents: any[] = [], edited: any = null, busy = false, timer = 0;
+
+  const own = (trigger: any) => agents.find(agent => agent.id === trigger.agent_id);
+
+  function row(trigger: any, appointment: any) {
+    const {title, state, rows} = describeTrigger(trigger, appointment, timezone);
+    const agent = own(trigger);
+    const item = node('li'), body = node('div', 'mile-agent-body'), head = node('div', 'mile-agent-head');
+    head.append(node('h3', '', title), badge(state.id, state.label, state.icon));
+    body.append(head);
+    if (trigger.executor === 'agent' && !agent) {
+      body.append(node('p', 'mile-agent-reason', 'Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.'));
+    } else if (agent?.runtime_reason_code && trigger.enabled) {
+      body.append(node('p', 'mile-agent-reason', mile201AgentMessage({code: agent.runtime_reason_code})));
+    }
+    const facts = node('dl');
+    if (agent) facts.append(...fact({label: 'Agent', text: agent.name}, trigger.id));
+    for (const line of rows) facts.append(...fact(line, trigger.id));
+    const actions = node('div', 'mile-agent-actions');
+    if (agent || trigger.executor !== 'agent') {
+      actions.append(button('edit' + trigger.id, 'Bearbeiten', 'pencil', () => open(trigger)));
+    }
+    if (agent && state.id !== 'ended') {
+      actions.append(button('pause' + trigger.id, trigger.enabled ? 'Pausieren' : 'Fortsetzen', trigger.enabled ? 'player-pause' : 'player-play',
+        () => change(() => schedules.update(trigger, {enabled: !trigger.enabled}), trigger.enabled ? `${title} ist pausiert.` : `${title} läuft wieder.`)));
+    }
+    actions.append(button('remove' + trigger.id, 'Löschen', 'trash', () => {
+      if (confirm(`Zeitplan „${title}“ löschen? Bisherige Aufgaben bleiben erhalten.`)) {
+        void change(() => schedules.remove(trigger), `${title} ist gelöscht.`);
+      }
+    }));
+    body.append(facts, actions);
+    item.append(body);
+    return item;
+  }
+
+  async function load() {
+    clearTimeout(timer);
+    try {
+      const [triggers, now, mine] = await Promise.all([schedules.list(), loadScheduleStatus(), loadMile201Agents()]);
+      if (!now) throw new Error('no schedule status');
+      agents = mine.agents;
+      replaceRows(list, triggers.map(trigger => row(trigger, now.appointments[trigger.id])));
+      el('new').hidden = agents.length === 0;
+      el('agentless').hidden = agents.length > 0;
+      const text = triggers.length === 0 ? 'Du hast noch keinen Zeitplan.' : triggers.length === 1 ? '1 Zeitplan' : `${triggers.length} Zeitpläne`;
+      if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
+      error.textContent = now.execution_reason_code ? 'Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.' : '';
+      const waiting = Object.values<any>(now.appointments).some(item => ['open', 'in_progress'].includes(item.last?.task_status));
+      timer = window.setTimeout(() => { if (!busy && !dialog.open) void load(); }, waiting ? 5000 : 60000);
+      return true;
+    } catch {
+      list.replaceChildren();
+      status.textContent = '';
+      error.textContent = 'Die Zeitpläne konnten nicht geladen werden. Versuche es mit „Aktualisieren“ noch einmal.';
+      return false;
+    }
+  }
+
+  async function change(action: () => Promise<unknown>, done: string) {
+    if (busy) return;
+    busy = true;
+    list.setAttribute('aria-busy', 'true');
+    try {
+      await action();
+      if (await load()) status.textContent = done;
+    } catch (caught) {
+      if (await load()) error.textContent = (caught as Error).message;
+    } finally {
+      busy = false;
+      list.removeAttribute('aria-busy');
+    }
+  }
+
+  function showWhen() {
+    for (const part of form.querySelectorAll<HTMLElement>('[data-when]')) {
+      const shown = part.dataset.when!.split(' ').includes(field('kind').value);
+      part.hidden = !shown;
+      for (const input of part.querySelectorAll<HTMLInputElement>('input, select')) input.disabled = !shown;
+    }
+  }
+
+  function open(trigger: any, template: any = {title: '', text: '', include_tasks: false}) {
+    edited = trigger;
+    const order = trigger?.executor === 'agent' ? trigger.payload : template;
+    const when: any = trigger ? formFromSchedule(trigger.schedule) : {kind: 'daily'};
+    form.reset();
+    field('agent').replaceChildren(...agents.map(agent => new Option(agent.name, agent.id)));
+    if (trigger && own(trigger)) field('agent').value = trigger.agent_id;
+    field('title').value = order.title;
+    field('text').value = order.text;
+    field('include_tasks').checked = order.include_tasks === true;
+    for (const [name, value] of Object.entries({time: '07:00', amount: 1, unit: 'hours', at: '', expression: '', ...when})) {
+      if (name !== 'days') field(name).value = String(value);
+    }
+    for (const day of days) day.checked = (when.days ?? ['1', '2', '3', '4', '5']).includes(day.value);
+    showWhen();
+    formError.hidden = true;
+    view.querySelector('#mile201-schedule-title')!.textContent = trigger ? 'Zeitplan bearbeiten' : 'Neuer Zeitplan';
+    dialog.showModal();
+  }
+
+  async function save() {
+    const value = (name: string) => field(name).value;
+    const schedule = scheduleFromForm({
+      kind: value('kind'), time: value('time'), amount: value('amount'), unit: value('unit'), at: value('at'), expression: value('expression'),
+      days: days.filter(day => day.checked).map(day => day.value),
+    }, timezone);
+    const config = {agent_id: value('agent'), executor: 'agent', schedule, authorities: [],
+      payload: {title: value('title').trim(), text: value('text').trim(), include_tasks: field('include_tasks').checked}};
+    if (edited) await schedules.update(edited, edited.executor === 'agent' ? config : {...config, enabled: true});
+    else await schedules.create({id: crypto.randomUUID(), ...config, enabled: true});
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy) return;
+    busy = true;
+    formError.hidden = true;
+    const fields = el<HTMLFieldSetElement>('fields');
+    try {
+      const saving = save();
+      fields.disabled = true;
+      await saving;
+      dialog.close();
+      if (await load()) status.textContent = 'Der Zeitplan ist gespeichert.';
+    } catch (caught) {
+      formError.textContent = (caught as Error).message;
+      formError.hidden = false;
+    } finally {
+      fields.disabled = false;
+      busy = false;
+    }
+  });
+  field('kind').addEventListener('change', showWhen);
+  el('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => void load());
+  el('add').addEventListener('click', () => open(null));
+  el('briefing').addEventListener('click', () => open(null, MORNING_BRIEFING));
+  el('refresh').addEventListener('click', load);
+  view.addEventListener('schedules:open', () => {
+    placeWorkspaceHeading('routine-board-title', view.querySelector('.native-agent-slots-intro > div'), 'Zeitpläne');
+    view.hidden = false;
+    void load();
+  }, {once: true});
+</script>

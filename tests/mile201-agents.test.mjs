@@ -28,6 +28,7 @@ test('an agent offers the one step that makes sense now', () => {
   assert.equal(action({next_task: {id: 1, title: 'x'}, last_run: run('running')}), 'stop');
   assert.equal(action({runtime_reason_code: 'gui_chat_provider_not_configured'}), 'model');
   assert.equal(action({runtime_reason_code: 'agent_run_role_not_permitted'}), 'role');
+  assert.equal(action({runtime_reason_code: 'gui_chat_library_unavailable'}), 'none');
   // A run that goes on can be stopped even when the model has been taken away.
   assert.equal(action({runtime_reason_code: 'gui_chat_provider_not_configured', last_run: run('running')}), 'stop');
 });
@@ -93,7 +94,7 @@ test('an agent is started and stopped on the page and keeps the focus on its but
     endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  let current = agent({next_task: {id: 8, title: 'Notizen <b>ordnen</b>'}}), busy = true;
+  let current = agent({next_task: {id: 8, title: 'Notizen <b>ordnen</b>'}}), busy = true, quick = false;
   await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {agents: [current], configuration_version: 'v'}}));
   await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
   await page.route(origin + '/api/agent-studio/blueprints/3/**', route => {
@@ -103,7 +104,7 @@ test('an agent is started and stopped on the page and keeps the focus on its but
       return route.fulfill({json: {execution: {generation: RUN, terminal: true}}});
     }
     if (busy) return route.fulfill({status: 409, json: {detail: 'agent_run_already_active: …'}});
-    current = agent({last_run: run('running')});
+    current = agent({last_run: run(quick ? 'completed' : 'running')});
     return route.fulfill({json: {execution: {worker_id: 'system-blueprint-3',
       start_request_id: route.request().postDataJSON().start_request_id}}});
   });
@@ -125,7 +126,11 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   assert.equal(await view.locator('[data-agents-error]').textContent(), '');
   await stop.click();
   await view.getByText('Die Aufgabe ist wieder offen').waitFor();
-  await start.waitFor();
+  quick = true;  // The button goes away, the focus stays with the agent.
+  await start.focus();
+  await page.keyboard.press('Enter');
+  await view.getByText('Fertig, wartet auf deine Prüfung:').waitFor();
+  assert.equal(await view.locator('[data-agents-list] > li').evaluate(row => row.contains(document.activeElement)), true);
   assert.deepEqual(errors, []);
 });
 

@@ -1063,6 +1063,16 @@
    },
    {
     "method": "GET",
+    "path": "/api/system/core-agents",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/agent-triggers/{id}",
     "required": false,
     "dynamic": true,

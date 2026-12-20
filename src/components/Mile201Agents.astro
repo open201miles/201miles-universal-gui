@@ -13,6 +13,7 @@ import '../styles/mile201-tasks.css';
     </div>
     <div class="native-agent-slots-links">
       <a href="/agenten/blueprints?tab=roles" class="btn"><Icon name="users" /> Rollen</a>
+      <a href="/routinen" class="btn"><Icon name="clock" /> Zeitpläne</a>
       <a href="/tasks" class="btn"><Icon name="checklist" /> Aufgaben</a>
     </div>
   </header>
@@ -56,10 +57,10 @@ import '../styles/mile201-tasks.css';
 <script>
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory} from '../lib/agent-memory.mjs';
-  import {createIconElement} from '../lib/icons.mjs';
   import {
     describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, startMile201Agent, stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
+  import {badge, button, fact, link, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
   type State = Awaited<ReturnType<typeof loadMile201Agents>>;
@@ -69,37 +70,7 @@ import '../styles/mile201-tasks.css';
   const el = (name: string) => view.querySelector<HTMLElement>(`[data-agents-${name}]`)!;
   const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
   const memory = createMemoryDialog({document});
-  let state: State | null = null, shown = '', keepsMemory = false, busy = false, timer = 0;
-
-  function node(tag: string, className = '', text = '') {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    element.textContent = text;
-    return element;
-  }
-
-  // The key names the place of a control, so the focus survives a new list.
-  function control(tag: 'a' | 'button', key: string, label: string, icon: string, primary = false) {
-    const element = node(tag, primary ? 'btn btn-primary' : 'btn');
-    const graphic = createIconElement(document, icon, {size: 16});
-    if (graphic) element.append(graphic);
-    element.append(' ' + label);
-    element.dataset.key = key;
-    return element;
-  }
-
-  function link(key: string, label: string, icon: string, href: string, primary = false) {
-    const element = control('a', key, label, icon, primary) as HTMLAnchorElement;
-    element.href = href;
-    return element;
-  }
-
-  function button(key: string, label: string, icon: string, action: () => unknown, primary = false) {
-    const element = control('button', key, label, icon, primary) as HTMLButtonElement;
-    element.type = 'button';
-    element.addEventListener('click', action);
-    return element;
-  }
+  let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
 
   function agentRow(agent: Agent) {
     const {state: now, rows, reason, action} = describeMile201Agent(agent);
@@ -109,28 +80,13 @@ import '../styles/mile201-tasks.css';
 
     const body = node('div', 'mile-agent-body');
     const head = node('div', 'mile-agent-head');
-    const badge = node('span', 'mile-agent-state');
-    badge.dataset.state = now.id;
-    const graphic = createIconElement(document, now.icon, {size: 14});
-    if (graphic) badge.append(graphic);
-    badge.append(now.label);
-    head.append(node('h3', '', agent.name), badge);
+    head.append(node('h3', '', agent.name), badge(now.id, now.label, now.icon));
     body.append(head);
     if (agent.description) body.append(node('p', 'mile-agent-description', agent.description));
     if (reason) body.append(node('p', 'mile-agent-reason', reason));
 
     const facts = node('dl');
-    for (const {label, text, task, note} of rows) {
-      const value = node('dd', '', text ? text + ' ' : '');
-      if (task) {
-        const target = node('a', '', task.title) as HTMLAnchorElement;
-        target.href = '/tasks?task=' + task.id;
-        target.dataset.key = label + agent.id;
-        value.append(target);
-      }
-      if (note) value.append(node('small', '', note));
-      facts.append(node('dt', '', label), value);
-    }
+    for (const line of rows) facts.append(...fact(line, agent.id));
     body.append(facts);
 
     const role = '/agenten/blueprints?tab=roles&edit=' + agent.blueprint_id;
@@ -151,7 +107,10 @@ import '../styles/mile201-tasks.css';
     }
     if (action !== 'role') actions.append(link('assign' + agent.id, 'Aufgabe geben', 'plus', assign, action === 'assign'));
     if (keepsMemory) {
-      actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => memory.open({id: agent.id, name: agent.name})));
+      actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => {
+        opener = 'memory' + agent.id;
+        memory.open({id: agent.id, name: agent.name});
+      }));
     }
     actions.append(link('role' + agent.id, 'Rolle bearbeiten', 'pencil', role, action === 'role'));
     body.append(actions);
@@ -165,9 +124,7 @@ import '../styles/mile201-tasks.css';
     const running = agents.filter(agent => agent.last_run?.state === 'running');
     const signature = JSON.stringify(agents);
     if (signature !== shown) {
-      const focused = (document.activeElement as HTMLElement | null)?.dataset?.key;
-      list.replaceChildren(...agents.map(agentRow));
-      if (focused) list.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus();
+      replaceRows(list, agents.map(agentRow));
       shown = signature;
     }
     empty.hidden = agents.length > 0;
@@ -218,8 +175,10 @@ import '../styles/mile201-tasks.css';
       return;
     }
     keepsMemory = hostKeepsAgentMemory(capabilities);
-    view.querySelector('[data-memory-close]')!.addEventListener('click', event =>
-      (event.currentTarget as HTMLElement).closest('dialog')!.close());
+    const dialog = view.querySelector('dialog')!;
+    view.querySelector('[data-memory-close]')!.addEventListener('click', () => dialog.close());
+    // The list may have been built anew behind the dialog.
+    dialog.addEventListener('close', () => list.querySelector<HTMLElement>(`[data-key="${opener}"]`)?.focus());
     el('refresh').addEventListener('click', load);
     await load();
   }

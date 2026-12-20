@@ -269,6 +269,46 @@
   color: var(--error-text);
 }
 
+.mile-schedule-list > li {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mile-schedule-new,
+.mile-schedule-days,
+.mile-schedule-interval {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem .8rem;
+}
+
+.mile-schedule-new {
+  padding: 0 var(--slot-inset) 1.25rem;
+}
+
+.mile-schedule-interval > * {
+  flex: 1 1 5rem;
+  min-width: 0;
+}
+
+.mile-schedule-days {
+  margin: 0;
+  padding: .6rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.mile-schedule-fields .mile-schedule-check {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.mile-schedule-fields [hidden],
+.routine-board[hidden],
+.agent-trigger-panel[hidden] {
+  display: none;
+}
+
 .native-agent-slots-panel h2 {
   display: flex;
   align-items: center;

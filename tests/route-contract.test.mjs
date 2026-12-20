@@ -15,7 +15,7 @@ const nativeRoutes = new Set(native.routes);
 // A native handler never satisfies a missing call in a shared-only page.
 const nativeCallers = new Map([
   ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
-  ['src/components/AgentTriggers.astro', new Set(['GET /api/scheduler/status'])],
+  ['src/lib/mile201-schedules.mjs', new Set(['GET /api/scheduler/status'])],
   ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh'])],
   ['src/lib/agent-memory.mjs', new Set(['GET /api/agents/{}/memory',
     'POST /api/agents/{}/memory', 'DELETE /api/agents/{}/memory/{}'])],
