@@ -45,6 +45,13 @@ ausdrücklichen Klick neu. Die Laufzeit meldet genau eine lokale Adresse; jede
 andere Antwort bricht den Start ab. Die normale Companion-App bleibt unverändert
 und startet weiterhin keine Dienste.
 
+`Verbindung → Gerät mit Einmalcode verbinden …` öffnet ein eigenes Konsolenfenster.
+Nach einer Rückfrage zeigt es den Einmalcode, der dann auf der Anmeldeseite von
+mile201 eingegeben wird. Die App schickt der Laufzeit dafür nur ein Zeichen über
+den privaten Steuerkanal. Der Code selbst erreicht weder das App-Fenster noch ein
+Protokoll, und keine Webseite kann das Fenster öffnen. Beim Schließen der App
+schließt sich auch die Konsole.
+
 ## Berechtigungsgrenze und Belege
 
 Nur das gebündelte Fenster `connection` erhält `allow-attach` und

@@ -309,6 +309,28 @@ fn reset_connection(app: &tauri::AppHandle) {
     show_connection(app);
 }
 
+/// The code appears only in a console that the packaged runtime opens; no page and no IPC command can ask for it.
+#[cfg(all(windows, feature = "windows-integrated-runtime"))]
+fn request_device_code(app: &tauri::AppHandle) {
+    let state = app.state::<DesktopState>();
+    let result = if state.backend_displayed.load(Ordering::Acquire) {
+        state.packaged_runtime.request_device_code(state.connection_epoch.load(Ordering::Acquire))
+    } else {
+        Err("mile201 läuft noch nicht. Starte es zuerst und wähle den Menüpunkt dann erneut.".into())
+    };
+    if let Err(message) = result {
+        #[link(name = "user32")]
+        extern "system" {
+            fn MessageBoxW(owner: *mut std::ffi::c_void, text: *const u16, title: *const u16, flags: u32) -> i32;
+        }
+        const MB_ICONWARNING: u32 = 0x30;
+        let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let (text, title) = (wide(&message), wide("Gerät verbinden"));
+        // Both buffers end with a null and live until the dialog closes.
+        unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONWARNING) };
+    }
+}
+
 fn main() {
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -342,7 +364,10 @@ fn main() {
         .setup(|app| {
             let connection = SubmenuBuilder::new(app, "Verbindung")
                 .text("connection", if INTEGRATED_RUNTIME { "Lokale Laufzeit beenden" } else { "Verbindung wechseln …" })
-                .text("reload", "Ansicht neu laden")
+                .text("reload", "Ansicht neu laden");
+            #[cfg(all(windows, feature = "windows-integrated-runtime"))]
+            let connection = connection.text("device-code", "Gerät mit Einmalcode verbinden …");
+            let connection = connection
                 .separator()
                 .text("quit", "App schließen")
                 .build()?;
@@ -382,6 +407,8 @@ fn main() {
                         let _ = window.eval("window.location.reload()");
                     }
                 }
+                #[cfg(all(windows, feature = "windows-integrated-runtime"))]
+                "device-code" => request_device_code(app),
                 "quit" => {
                     app.state::<DesktopState>().interrupt_connection();
                     app.exit(0);
