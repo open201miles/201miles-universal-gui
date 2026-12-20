@@ -42,7 +42,8 @@ App-Datenordner unter `mile201`.
 
 Nach `Verbindung → Lokale Laufzeit beenden` startet die Laufzeit nur auf
 ausdrücklichen Klick neu. Die Laufzeit meldet genau eine lokale Adresse; jede
-andere Antwort bricht den Start ab. Die normale Companion-App bleibt unverändert
+andere Antwort bricht den Start ab. Endet sie später von selbst, schließt die App
+das leere Fenster, zeigt die Startseite und meldet das. Die normale Companion-App bleibt unverändert
 und startet weiterhin keine Dienste.
 
 `Verbindung → Gerät mit Einmalcode verbinden …` öffnet ein eigenes Konsolenfenster.

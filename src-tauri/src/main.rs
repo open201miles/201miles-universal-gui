@@ -212,8 +212,10 @@ async fn start_packaged_runtime(
     state.automatic_runtime_attempted.store(true, Ordering::Release);
     let data_root = app.path().app_local_data_dir()
         .map_err(|_| "Der lokale App-Datenordner ist nicht verfügbar.".to_string())?;
+    let ended_app = app.clone();
     let receiver = state.packaged_runtime.start(&data_root, epoch, ||
-        state.connection_epoch.load(Ordering::Acquire) == epoch)?;
+        state.connection_epoch.load(Ordering::Acquire) == epoch,
+        move || packaged_runtime_ended(&ended_app, epoch))?;
     let result = async {
         let waiting_app = app.clone();
         let target = tauri::async_runtime::spawn_blocking(move || {
@@ -319,16 +321,36 @@ fn request_device_code(app: &tauri::AppHandle) {
         Err("mile201 läuft noch nicht. Starte es zuerst und wähle den Menüpunkt dann erneut.".into())
     };
     if let Err(message) = result {
-        #[link(name = "user32")]
-        extern "system" {
-            fn MessageBoxW(owner: *mut std::ffi::c_void, text: *const u16, title: *const u16, flags: u32) -> i32;
-        }
-        const MB_ICONWARNING: u32 = 0x30;
-        let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
-        let (text, title) = (wide(&message), wide("Gerät verbinden"));
-        // Both buffers end with a null and live until the dialog closes.
-        unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONWARNING) };
+        native_warning("Gerät verbinden", &message);
     }
+}
+
+/// The runtime stopped without the user asking for it: replace the dead page by the start page and say so.
+#[cfg(all(windows, feature = "windows-integrated-runtime"))]
+fn packaged_runtime_ended(app: &tauri::AppHandle, epoch: u64) {
+    let state = app.state::<DesktopState>();
+    // A changed epoch means that the user stopped it or closed the app.
+    if state.connection_epoch.compare_exchange(epoch, epoch + 1, Ordering::AcqRel, Ordering::Acquire).is_err() {
+        return;
+    }
+    state.packaged_runtime.stop(Some(epoch));
+    if let Some(window) = app.get_webview_window(BACKEND) {
+        let _ = window.close();
+    }
+    native_warning("mile201", "mile201 wurde unerwartet beendet. Du kannst es auf der Startseite neu starten.");
+}
+
+#[cfg(all(windows, feature = "windows-integrated-runtime"))]
+fn native_warning(title: &str, message: &str) {
+    #[link(name = "user32")]
+    extern "system" {
+        fn MessageBoxW(owner: *mut std::ffi::c_void, text: *const u16, title: *const u16, flags: u32) -> i32;
+    }
+    const MB_ICONWARNING: u32 = 0x30;
+    let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (text, title) = (wide(message), wide(title));
+    // Both buffers end with a null and live until the dialog closes.
+    unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONWARNING) };
 }
 
 fn main() {
