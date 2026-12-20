@@ -115,6 +115,18 @@ function assertMainLocalToolPolicy(mainSource) {
   );
 }
 
+// Start and end of a Rust function, from `fn name(` to its closing brace.
+function functionSpan(source, name) {
+  const start = source.search(new RegExp(`fn ${name}\\(`));
+  if (start < 0) return null;
+  let depth = 0;
+  for (let index = source.indexOf('{', start); index > 0 && index < source.length; index += 1) {
+    if (source[index] === '{') depth += 1;
+    else if (source[index] === '}' && --depth === 0) return [start, index + 1];
+  }
+  return null;
+}
+
 function assertLocalToolPolicy(toolSource) {
   const tool = withoutComments(toolSource);
   const forbidden = /\b(emit|emit_to|emit_filter|Emitter|eval|invoke|Webview\w*|get_webview_window|get_window|webview_windows)\b|\.windows\(\)|tauri::command|ipc|Channel/;
@@ -128,7 +140,11 @@ function assertLocalToolPolicy(toolSource) {
   assert.doesNotMatch(tool, /\b(sh|bash|cmd\.exe|powershell)\b/i, 'no shell text');
   if (tool.includes('MessageBoxW')) {
     assert.match(tool, /#\[cfg\(windows\)\]\s*fn notify_failure\(/, 'MessageBoxW must stay inside #[cfg(windows)] notify_failure');
-    assert.match(tool, /MessageBoxW\(\s*std::ptr::null_mut\(\),/, 'MessageBoxW must pass a null hwnd');
+    // Every mention, not just one: a second call elsewhere in the module must fail.
+    const [start, end] = functionSpan(tool, 'notify_failure') ?? [0, 0];
+    assert.doesNotMatch(tool.slice(0, start) + tool.slice(end), /MessageBoxW/, 'MessageBoxW must stay inside #[cfg(windows)] notify_failure');
+    const owners = [...tool.slice(start, end).matchAll(/(?<!fn\s)MessageBoxW\(\s*([^,]*),/g)].map(call => call[1].trim());
+    assert.ok(owners.length > 0 && owners.every(owner => owner === 'std::ptr::null_mut()'), 'MessageBoxW must pass a null hwnd');
     assert.match(tool, /#\[cfg\(windows\)\]\s*std::thread::spawn\(move \|\| notify_failure\(&reason\)\)/, 'Windows error dialog must run on a background thread');
   }
 }
@@ -160,6 +176,17 @@ test('Local tool static guard rejects raw_arg, env_remove, emits inside main.rs 
   assert.throws(
     () => assertLocalToolPolicy(`${validTool}\n#[cfg(windows)]\nfn notify_failure(reason: &str) {\n  MessageBoxW(std::ptr::null_mut(), a, b, 0);\n}`),
     /background thread/,
+  );
+  const validDialog = `${validTool}\n#[cfg(windows)]\nstd::thread::spawn(move || notify_failure(&reason));\n`
+    + '#[cfg(windows)]\nfn notify_failure(reason: &str) {\n  unsafe { MessageBoxW(std::ptr::null_mut(), a, b, 0); }\n}';
+  assert.doesNotThrow(() => assertLocalToolPolicy(validDialog));
+  assert.throws(
+    () => assertLocalToolPolicy(`${validDialog}\nfn other() {\n  MessageBoxW(std::ptr::null_mut(), a, b, 0);\n}`),
+    /stay inside/,
+  );
+  assert.throws(
+    () => assertLocalToolPolicy(validDialog.replace('0); }', '0); MessageBoxW(hwnd, a, b, 0); }')),
+    /null hwnd/,
   );
 
   const validMain = '.setup(|app| {\n  .text("local-tool", "x")\n  "local-tool" => local_tool::open(app),\n})\n.on_window_event(|w, e| {})';
