@@ -186,6 +186,79 @@ test('slot errors clear stale data and module refresh only runs on request', asy
   assert.deepEqual(methods[1], ['POST', '/api/modules/refresh']);
 });
 
+test('an AI answer can be reported without anything leaving the app', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const chatId = 'slot:buddha_chat:' + 'd'.repeat(32);
+  const page = await nativePage(t, {endpoints: [{method: 'GET', path: '/api/chat-control/history', available: true}]});
+  const requests = [];
+  await page.route(origin + '/api/chat-control/**', route => {
+    const {pathname, searchParams} = new URL(route.request().url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === '/api/chat-control/readiness') {
+      return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+    }
+    return route.fulfill({json: chat_id
+      ? {ok: true, chat_id, has_more: false, turns: [{sequence: 1, prompt: 'Meine Frage', answer: '**Schlimme** Antwort'}]}
+      : {ok: true, has_more: false, sessions: [{chat_id: chatId, title: 'Verlauf', turn_count: 1, updated_at: null}]}});
+  });
+  await page.goto(origin + '/chat');
+  const chat = page.locator('[data-mile201-chat]');
+  await chat.locator('[data-sessions]').getByText('Verlauf', {exact: true}).click();
+  await page.evaluate(() => {
+    window.copied = [];
+    Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+      writeText: async text => { if (window.copied.length) throw new Error('blocked'); window.copied.push(text); },
+    }});
+  });
+  page.on('request', request => requests.push(request.url()));
+
+  const report = chat.getByRole('button', {name: 'Antwort melden', exact: true});
+  await report.click(); // strict: there is one for the answer and none for the question
+  const dialog = page.getByRole('dialog', {name: 'Antwort melden'});
+  const text = dialog.getByRole('textbox', {name: 'Meldung'});
+  await page.keyboard.type('Beleidigend');
+  assert.equal(await text.inputValue(),
+    'Meldung zu einer KI-Antwort in mile201\n\nWas ist daran unpassend?\nBeleidigend\n\nAntwort des Modells:\n**Schlimme** Antwort');
+  const copy = dialog.getByRole('button', {name: 'Text kopieren'});
+  await copy.click();
+  await dialog.getByText('Kopiert.', {exact: true}).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.copied), [await text.inputValue()]);
+  await copy.click();
+  await dialog.getByText('Der Text ist markiert. Kopiere ihn mit Strg+C.').waitFor();
+  await dialog.getByRole('button', {name: 'Dialog schließen'}).click();
+  await dialog.waitFor({state: 'hidden'});
+  assert.deepEqual(requests, []);
+});
+
+test('an agent answer in a task can be reported, without the text of the user', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t);
+  const answer = '--- Koch · 2026-12-20 14:05 UTC ---\nSchlimme Antwort';
+  const row = {id: 1, version: 1, title: 'Mit Antwort', description: 'Mein Auftrag\n\n' + answer,
+    status: 'review', priority: 'normal', assignee: ''};
+  const tasks = [row, {...row, id: 2, title: 'Ohne Antwort', description: 'Mein Auftrag'}];
+  await page.route(origin + '/api/tasks**', route => {
+    const id = Number(new URL(route.request().url()).pathname.split('/')[3]);
+    return route.fulfill({json: id ? {ok: true, task: tasks.find(task => task.id === id)} : {ok: true, tasks}});
+  });
+  await page.goto(origin + '/tasks?task=2');
+  const task = page.getByRole('dialog', {name: 'Aufgabe #2'});
+  await page.waitForFunction(() => document.querySelector('[data-mile201-tasks] [name=title]').value === 'Ohne Antwort');
+  const report = page.getByRole('button', {name: 'Antwort des Agenten melden'});
+  assert.equal(await report.count(), 0);
+  await task.getByRole('button', {name: 'Dialog schließen'}).click();
+
+  await page.getByRole('link', {name: /Mit Antwort/}).click();
+  await report.click();
+  const dialog = page.getByRole('dialog', {name: 'Antwort melden'});
+  const text = await dialog.getByRole('textbox', {name: 'Meldung'}).inputValue();
+  assert.ok(text.endsWith('Antwort des Modells:\n' + answer));
+  assert.ok(!text.includes('Mein Auftrag'));
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state: 'hidden'});
+  await page.getByRole('dialog', {name: 'Aufgabe #1'}).waitFor(); // only the report closes
+});
+
 test('an uncertain chat stays blocked across a switch and a failed readback, retaining the draft', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const history = '/api/chat-control/history';

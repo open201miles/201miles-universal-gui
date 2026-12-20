@@ -1,4 +1,5 @@
 ---
+import AiReportDialog from './AiReportDialog.astro';
 import Icon from './Icon.astro';
 import {mile201TaskPriorities, mile201TaskStatuses} from '../lib/mile201-tasks.mjs';
 import '../styles/mile201-tasks.css';
@@ -75,6 +76,7 @@ const statuses = Object.entries(mile201TaskStatuses);
         <label class="mile-task-wide">Beschreibung
           <textarea name="description" rows="5" maxlength="20000"></textarea>
         </label>
+        <button class="ai-report mile-task-wide" type="button" data-report hidden>Antwort des Agenten melden</button>
       </fieldset>
       <p class="mile-task-confirmation" data-confirmation role="status"></p>
       <p class="mile-task-error" data-detail-error role="alert" tabindex="-1" hidden>
@@ -90,8 +92,10 @@ const statuses = Object.entries(mile201TaskStatuses);
       </footer>
     </form>
   </dialog>
+  <AiReportDialog />
 </section>
 <script>
+  import {agentAnswers, mountAiReport} from '../lib/ai-report.mjs';
   import {prependIcon} from '../lib/icons.mjs';
   import {getWorkspaceHost, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
   import {
@@ -120,6 +124,8 @@ const statuses = Object.entries(mile201TaskStatuses);
     const reload = element('reload');
     const close = element('close');
     const confirmation = element('confirmation');
+    const report = element('report');
+    const openReport = mountAiReport(element('report-dialog'));
     const fieldNames = ['title', 'status', 'priority', 'assignee', 'description'];
     const isClosedTask = (task) => task.status === 'done' || task.status === 'cancelled';
     let page = pageLink.page;
@@ -249,6 +255,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       } else {
         form.elements.namedItem('assignee').value = pageLink.assignee;
       }
+      report.hidden = !task || !agentAnswers(task.description);
     }
 
     async function openTask(id, trigger = document.activeElement) {
@@ -351,6 +358,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       form.elements.namedItem('title').setCustomValidity('');
       syncDialogActions();
     });
+    report.addEventListener('click', () => openReport(agentAnswers(activeTask.description)));
     reload.addEventListener('click', () => void openTask(detailId));
     toggle.addEventListener('click', () => void saveTask({status: isClosedTask(activeTask) ? 'open' : 'done'}));
     form.addEventListener('submit', event => {

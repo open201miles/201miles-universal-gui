@@ -294,3 +294,20 @@
     padding: 0.75rem;
   }
 }
+
+[data-report-dialog] p {
+  margin: 0 0 0.75rem;
+}
+
+.ai-report {
+  justify-self: start;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

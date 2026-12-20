@@ -1,4 +1,5 @@
 ---
+import AiReportDialog from './AiReportDialog.astro';
 import Icon from './Icon.astro';
 import '../styles/mile201-chat.css';
 ---
@@ -57,6 +58,7 @@ import '../styles/mile201-chat.css';
     <li><button type="button"><strong data-session-title></strong><span data-session-count></span></button></li>
   </template>
   <template data-message-template>
-    <li><span data-author></span><p data-message></p></li>
+    <li><span data-author></span><p data-message></p><button type="button" class="ai-report" data-report>Antwort melden</button></li>
   </template>
+  <AiReportDialog />
 </section>

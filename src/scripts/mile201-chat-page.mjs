@@ -1,3 +1,4 @@
+import {mountAiReport} from '../lib/ai-report.mjs';
 import {
   checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatNeedsModelChoice, mile201ChatTitle,
   newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
@@ -147,10 +148,18 @@ export function mountMile201Chat(root, capabilities) {
     item.dataset.role = role;
     item.querySelector('[data-author]').textContent = role === 'user' ? 'Du' : 'Lokales Modell';
     const message = item.querySelector('[data-message]');
-    if (role === 'assistant') showAnswer(message, content);
-    else message.textContent = content;
+    const report = item.querySelector('[data-report]');
+    if (role === 'assistant') {
+      showAnswer(message, content);
+      report.addEventListener('click', () => openReport(content));
+    } else {
+      message.textContent = content;
+      report.remove();
+    }
     target.append(item);
   }
+
+  const openReport = mountAiReport(el('report-dialog'));
 
   // Keep the last reply in view as the transcript reflows. Leave the scroll
   // position alone when the reader has moved up to earlier messages.
