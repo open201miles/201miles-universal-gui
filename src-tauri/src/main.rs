@@ -210,10 +210,10 @@ async fn start_packaged_runtime(
     }
     state.backend_displayed.store(false, Ordering::Release);
     state.automatic_runtime_attempted.store(true, Ordering::Release);
-    let data_root = app.path().app_local_data_dir()
+    let local_data = app.path().local_data_dir()
         .map_err(|_| "Der lokale App-Datenordner ist nicht verfügbar.".to_string())?;
     let ended_app = app.clone();
-    let receiver = state.packaged_runtime.start(&data_root, epoch, ||
+    let receiver = state.packaged_runtime.start(&local_data, epoch, ||
         state.connection_epoch.load(Ordering::Acquire) == epoch,
         move || packaged_runtime_ended(&ended_app, epoch))?;
     let result = async {
@@ -321,7 +321,7 @@ fn request_device_code(app: &tauri::AppHandle) {
         Err("mile201 läuft noch nicht. Starte es zuerst und wähle den Menüpunkt dann erneut.".into())
     };
     if let Err(message) = result {
-        native_warning("Gerät verbinden", &message);
+        native_warning(app, "Gerät verbinden", &message);
     }
 }
 
@@ -334,14 +334,18 @@ fn packaged_runtime_ended(app: &tauri::AppHandle, epoch: u64) {
         return;
     }
     state.packaged_runtime.stop(Some(epoch));
+    // Before the window is on screen, the start page itself reports the failed start.
+    let displayed = state.backend_displayed.load(Ordering::Acquire);
     if let Some(window) = app.get_webview_window(BACKEND) {
         let _ = window.close();
     }
-    native_warning("mile201", "mile201 wurde unerwartet beendet. Du kannst es auf der Startseite neu starten.");
+    if displayed {
+        native_warning(app, "mile201", "mile201 wurde unerwartet beendet. Du kannst es auf der Startseite neu starten.");
+    }
 }
 
 #[cfg(all(windows, feature = "windows-integrated-runtime"))]
-fn native_warning(title: &str, message: &str) {
+fn native_warning(app: &tauri::AppHandle, title: &str, message: &str) {
     #[link(name = "user32")]
     extern "system" {
         fn MessageBoxW(owner: *mut std::ffi::c_void, text: *const u16, title: *const u16, flags: u32) -> i32;
@@ -349,8 +353,11 @@ fn native_warning(title: &str, message: &str) {
     const MB_ICONWARNING: u32 = 0x30;
     let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
     let (text, title) = (wide(message), wide(title));
+    // An owner keeps the dialog in front of the app. The start page outlives the backend window.
+    let owner = app.get_webview_window(CONNECTION).and_then(|window| window.hwnd().ok())
+        .map_or(std::ptr::null_mut(), |handle| handle.0);
     // Both buffers end with a null and live until the dialog closes.
-    unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONWARNING) };
+    unsafe { MessageBoxW(owner, text.as_ptr(), title.as_ptr(), MB_ICONWARNING) };
 }
 
 fn main() {
