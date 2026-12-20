@@ -23,9 +23,9 @@ export function mountAiReport(dialog) {
 }
 
 // mile201 appends each agent run to the task description under "--- <agent> · <time> UTC ---".
-// The text above the first run is the user's own, and a blocked run holds no model text.
+// The text above the first run is the user's own. Blocked runs stay in: an answer may start like one.
 export function agentAnswers(description) {
   return description.split(/^(?=--- .+ · \d{4}-\d\d-\d\d \d\d:\d\d UTC ---$)/m)
-    .filter(block => /^--- .+ UTC ---\r?\n(?!Blockiert: )/.test(block))
+    .filter(block => /^--- .+ UTC ---\r?\n/.test(block))
     .join('').trim();
 }
