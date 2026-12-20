@@ -142,6 +142,22 @@ mod windows_runtime {
         Ok(local_data.join("Packages").join(family).join("LocalState"))
     }
 
+    fn system_root() -> Result<PathBuf, String> {
+        std::env::var_os("SystemRoot").map(PathBuf::from)
+            .filter(|root| root.is_absolute())
+            .ok_or_else(|| "Der Windows-Systemordner ist nicht verfügbar.".to_string())
+    }
+
+    /// Let Explorer show the folder with the user's data. This also works when the runtime does not start.
+    pub fn open_data_folder(local_data: &Path) -> Result<(), String> {
+        let folder = package_data(local_data)?;
+        let explorer = system_root()?.join("explorer.exe");
+        let mut child = Command::new(explorer).arg(folder).spawn()
+            .map_err(|_| "Der Datenordner konnte nicht geöffnet werden.".to_string())?;
+        thread::spawn(move || child.wait());
+        Ok(())
+    }
+
     fn is_package_entry(path: &Path, directory: bool) -> bool {
         fs::symlink_metadata(path).is_ok_and(|metadata| {
             metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0
@@ -185,9 +201,7 @@ mod windows_runtime {
             ended: impl FnOnce() + Send + 'static,
         ) -> Result<Receiver<Result<Url, String>>, String> {
             let (resources, python, backend) = resources()?;
-            let system_root = std::env::var_os("SystemRoot").map(PathBuf::from)
-                .filter(|root| root.is_absolute())
-                .ok_or_else(|| "Der Windows-Systemordner ist nicht verfügbar.".to_string())?;
+            let system_root = system_root()?;
             let workspace = package_data(local_data)?.join("mile201");
             let mut slot = self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
             if !still_current() {
@@ -247,6 +261,7 @@ mod windows_runtime {
         fn unpackaged_windows_process_has_no_runtime_authority() {
             assert!(package_root().unwrap_err().contains("installierte Windows-App-Paket"));
             assert!(package_data(&std::env::temp_dir()).unwrap_err().contains("installierte Windows-App-Paket"));
+            assert!(open_data_folder(&std::env::temp_dir()).unwrap_err().contains("installierte Windows-App-Paket"));
         }
 
         #[test]
@@ -306,7 +321,7 @@ mod windows_runtime {
 }
 
 #[cfg(all(windows, feature = "windows-integrated-runtime"))]
-pub use windows_runtime::PackagedRuntime;
+pub use windows_runtime::{open_data_folder, PackagedRuntime};
 
 #[cfg(test)]
 mod tests {

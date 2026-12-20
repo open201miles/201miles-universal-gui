@@ -325,6 +325,21 @@ fn request_device_code(app: &tauri::AppHandle) {
     }
 }
 
+/// Windows deletes the data together with the app and does not say so.
+#[cfg(all(windows, feature = "windows-integrated-runtime"))]
+fn open_data_folder(app: &tauri::AppHandle) {
+    native_warning(app, "Daten sichern", "Beim Deinstallieren löscht Windows alle Daten von mile201.\n\n\
+        So sicherst du sie: Schließe mile201 und kopiere den Ordner „mile201“ an einen anderen Ort. \
+        Zum Wiederherstellen schließt du mile201 und ersetzt den Ordner durch deine Kopie.\n\n\
+        Nach OK öffnet sich der Datenordner.");
+    let opened = app.path().local_data_dir()
+        .map_err(|_| "Der lokale App-Datenordner ist nicht verfügbar.".to_string())
+        .and_then(|local_data| packaged_runtime::open_data_folder(&local_data));
+    if let Err(message) = opened {
+        native_warning(app, "Daten sichern", &message);
+    }
+}
+
 /// The runtime stopped without the user asking for it: replace the dead page by the start page and say so.
 #[cfg(all(windows, feature = "windows-integrated-runtime"))]
 fn packaged_runtime_ended(app: &tauri::AppHandle, epoch: u64) {
@@ -395,7 +410,9 @@ fn main() {
                 .text("connection", if INTEGRATED_RUNTIME { "Lokale Laufzeit beenden" } else { "Verbindung wechseln …" })
                 .text("reload", "Ansicht neu laden");
             #[cfg(all(windows, feature = "windows-integrated-runtime"))]
-            let connection = connection.text("device-code", "Gerät mit Einmalcode verbinden …");
+            let connection = connection
+                .text("device-code", "Gerät mit Einmalcode verbinden …")
+                .text("data-folder", "Daten sichern …");
             let connection = connection
                 .separator()
                 .text("quit", "App schließen")
@@ -438,6 +455,8 @@ fn main() {
                 }
                 #[cfg(all(windows, feature = "windows-integrated-runtime"))]
                 "device-code" => request_device_code(app),
+                #[cfg(all(windows, feature = "windows-integrated-runtime"))]
+                "data-folder" => open_data_folder(app),
                 "quit" => {
                     app.state::<DesktopState>().interrupt_connection();
                     app.exit(0);
