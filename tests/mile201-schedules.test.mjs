@@ -21,6 +21,8 @@ test('a schedule survives the way through the form', () => {
     [{kind: 'interval', seconds: 7200}, 'Alle 2 Stunden'],
     [{kind: 'interval', seconds: 3600}, 'Jede Stunde'],
     [{kind: 'interval', seconds: 5400}, 'Alle 90 Minuten'],
+    [{kind: 'interval', seconds: 450}, 'Alle 7,5 Minuten'],
+    [{kind: 'interval', seconds: 1000}, 'Alle 16,667 Minuten'],
   ]) {
     assert.deepEqual(scheduleFromForm(formFromSchedule(schedule), ZONE), schedule);
     assert.equal(describeSchedule(schedule, ZONE), text);
@@ -75,9 +77,11 @@ test('the schedule form saves an order for an agent and shows it', async t => {
     schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available', triggers, ...extra}});
   await page.route(origin + '/api/agent-triggers**', route => {
     const request = route.request();
-    if (request.method() === 'POST') {
+    if (request.method() !== 'GET') {
       posted.push(request.postDataJSON());
-      saved.push({deleted: false, version: 1, revision: 1, ...posted.at(-1)});
+      const version = posted.length;
+      saved[0] = request.method() === 'POST' ? {deleted: false, version, revision: version, ...posted[0]}
+        : {...saved[0], ...posted.at(-1).changes, version, revision: version};
       return answer(route, [], {trigger: saved[0], ack: {configuration_saved: true, readback_verified: true, worker_started: false}});
     }
     const id = decodeURIComponent(new URL(request.url()).pathname.split('/')[3] ?? '');
@@ -104,6 +108,20 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   assert.equal(posted[0].executor, 'agent');
   assert.equal(posted[0].payload.include_tasks, true);
   assert.equal(posted[0].schedule.expression, '0 7 * * 1');
+  // The close event waits for the next frame and can arrive after everything else. It must not replace the message.
+  await view.locator('dialog').evaluate(dialog => dialog.dispatchEvent(new Event('close')));
+  await page.waitForTimeout(300);
+  assert.equal(await view.locator('[data-schedules-status]').textContent(), 'Der Zeitplan ist gespeichert.');
+
+  saved[0].schedule = {kind: 'daily', time: '07:00', timezone: 'America/New_York'};
+  await view.getByRole('button', {name: 'Aktualisieren'}).click();
+  await view.getByText('Täglich um 07:00 Uhr (America/New_York)').waitFor();
+  await view.getByRole('button', {name: 'Bearbeiten'}).click();
+  await form.getByText('Zeitzone: America/New_York').waitFor();
+  await form.locator('[name=title]').fill('Neuer Name');
+  await form.getByRole('button', {name: 'Speichern'}).click();
+  await view.getByRole('heading', {name: 'Neuer Name'}).waitFor();
+  assert.equal(posted[1].changes.schedule.timezone, 'America/New_York');
   await page.setViewportSize({width: 320, height: 640});
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });

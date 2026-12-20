@@ -56,14 +56,14 @@ import '../styles/mile201-tasks.css';
             <option value="cron">Nach Cron-Ausdruck</option>
           </select>
         </label>
-        <label data-when="daily weekly">Uhrzeit <input name="time" type="time" required /></label>
+        <label data-when="daily weekly">Uhrzeit <input name="time" type="time" required /> <small data-schedules-zone></small></label>
         <fieldset class="mile-task-wide mile-schedule-days" data-when="weekly">
           <legend>Wochentage</legend>
           {WEEKDAYS.map(([day, label]) => <label class="mile-schedule-check"><input name="days" type="checkbox" value={day} /> {label}</label>)}
         </fieldset>
         <label data-when="interval">Abstand
           <span class="mile-schedule-interval">
-            <input name="amount" type="number" min="1" step="1" required aria-label="Anzahl" />
+            <input name="amount" type="number" min="0" step="any" required aria-label="Anzahl" />
             <select name="unit" aria-label="Einheit"><option value="hours">Stunden</option><option value="minutes">Minuten</option></select>
           </span>
         </label>
@@ -93,6 +93,8 @@ import '../styles/mile201-tasks.css';
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const days = [...form.querySelectorAll<HTMLInputElement>('[name=days]')];
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // A saved schedule keeps its own time zone.
+  const zone = () => edited?.schedule.timezone ?? timezone;
   const schedules = createSchedules();
   let agents: any[] = [], edited: any = null, busy = false, timer = 0;
 
@@ -190,8 +192,10 @@ import '../styles/mile201-tasks.css';
       if (name !== 'days') field(name).value = String(value);
     }
     for (const day of days) day.checked = (when.days ?? ['1', '2', '3', '4', '5']).includes(day.value);
+    el('zone').textContent = zone() === timezone ? '' : `Zeitzone: ${zone()}`;
     showWhen();
     formError.hidden = true;
+    dialog.returnValue = '';
     view.querySelector('#mile201-schedule-title')!.textContent = trigger ? 'Zeitplan bearbeiten' : 'Neuer Zeitplan';
     dialog.showModal();
   }
@@ -201,7 +205,7 @@ import '../styles/mile201-tasks.css';
     const schedule = scheduleFromForm({
       kind: value('kind'), time: value('time'), amount: value('amount'), unit: value('unit'), at: value('at'), expression: value('expression'),
       days: days.filter(day => day.checked).map(day => day.value),
-    }, timezone);
+    }, zone());
     const config = {agent_id: value('agent'), executor: 'agent', schedule, authorities: [],
       payload: {title: value('title').trim(), text: value('text').trim(), include_tasks: field('include_tasks').checked}};
     if (edited) await schedules.update(edited, edited.executor === 'agent' ? config : {...config, enabled: true});
@@ -218,7 +222,7 @@ import '../styles/mile201-tasks.css';
       const saving = save();
       fields.disabled = true;
       await saving;
-      dialog.close();
+      dialog.close('saved');
       if (await load()) status.textContent = 'Der Zeitplan ist gespeichert.';
     } catch (caught) {
       formError.textContent = (caught as Error).message;
@@ -230,7 +234,8 @@ import '../styles/mile201-tasks.css';
   });
   field('kind').addEventListener('change', showWhen);
   el('close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => void load());
+  // Saving loads the list itself. This event comes a frame later, so only the dialog can tell why it closed.
+  dialog.addEventListener('close', () => { if (dialog.returnValue !== 'saved') void load(); });
   el('add').addEventListener('click', () => open(null));
   el('briefing').addEventListener('click', () => open(null, MORNING_BRIEFING));
   el('refresh').addEventListener('click', load);
