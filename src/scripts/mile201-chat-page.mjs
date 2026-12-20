@@ -1,12 +1,12 @@
 import {
-  checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage,
+  checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatTitle,
   newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
 } from '../lib/mile201-chat.mjs';
 
-// Support simple emphasis and inline code in model replies. Never parse markup
-// as HTML, create links or reinterpret user input and fenced code examples.
+// Support headings, dividers, simple emphasis and inline code in model replies. Never
+// parse markup as HTML, create links or reinterpret user input and fenced code examples.
 function showAnswer(target, text) {
-  if (text.length > 64000 || (!text.includes('**') && !text.includes('`'))) {
+  if (text.length > 64000 || !/\*\*|`|^ {0,3}(?:#{1,6} |-{3,}\s*$)/m.test(text)) {
     target.textContent = text;
     return;
   }
@@ -18,6 +18,16 @@ function showAnswer(target, text) {
     if (marker) {
       if (!fence) fence = marker;
       else if (marker.startsWith(fence) && !line.trim().slice(marker.length)) fence = '';
+    } else if (!fence && /^ {0,3}(?:#{1,6} +\S|-{3,}\s*$)/.test(line)) {
+      if (++count > 256) {
+        target.textContent = text;
+        return;
+      }
+      const heading = /^ {0,3}#{1,6} +(.*?)(?: +#+)?\s*$/.exec(line);
+      const segment = document.createElement(heading ? 'strong' : 'hr');
+      if (heading) segment.textContent = heading[1].replace(/\*\*|`/g, '');
+      nodes.append(text.slice(cursor, offset), segment);
+      cursor = offset + line.length + (heading ? 0 : 1); // a divider is a block of its own
     } else if (!fence && !line.includes('``')) {
       for (const match of line.matchAll(tokens)) {
         const value = match[1] ?? match[2];
@@ -115,8 +125,8 @@ export function mountMile201Chat(root, capabilities) {
       button.dataset.session = id;
       if (id === active?.id) button.setAttribute('aria-current', 'true');
       button.disabled = sending;
-      row.querySelector('[data-session-title]').textContent = chat?.title || server?.title ||
-        (chat?.draft ? Array.from(chat.draft.trim().replace(/\s+/g, ' ')).slice(0, 64).join('') : 'Entwurf');
+      row.querySelector('[data-session-title]').textContent = chat?.title ||
+        mile201ChatTitle(server?.title || chat?.draft || '') || 'Entwurf';
       const count = chat?.title && chat.turns.length ? Math.max(chat.turns.length, server?.turn_count ?? 0) : server?.turn_count ?? 0;
       const replyCount = count === 1 ? '1 Antwort' : count + ' Antworten';
       row.querySelector('[data-session-count]').textContent = chat?.uncertain ? 'Senden prüfen'
@@ -219,7 +229,7 @@ export function mountMile201Chat(root, capabilities) {
       chat.hasOlder = result.hasMore && result.turns.length > 0;
       chat.needsTranscript = false;
       message.textContent = '';
-      if (!chat.title && chat.turns.length) chat.title = Array.from(chat.turns[0].prompt.trim()).slice(0, 64).join('');
+      if (!chat.title && chat.turns.length) chat.title = mile201ChatTitle(chat.turns[0].prompt);
       if (!appendOlder && ready && !chat.uncertain) status('');
       renderTranscript({preserveScroll: appendOlder});
       return true;
@@ -276,7 +286,7 @@ export function mountMile201Chat(root, capabilities) {
     const server = archiveRows.find(row => row.chat_id === id);
     if (!conversations.has(id)) {
       conversations.set(id, {
-        id, title: server?.title || '', draft: '', turns: [], hasOlder: false,
+        id, title: mile201ChatTitle(server?.title || ''), draft: '', turns: [], hasOlder: false,
         historyOffset: 0, needsTranscript: Boolean(server), uncertain: false,
       });
     }
@@ -343,7 +353,7 @@ export function mountMile201Chat(root, capabilities) {
       }
       chat.turns.push({prompt, answer: result.answer});
       if (chat.historyOffset) chat.historyOffset += 1;
-      if (!chat.title) chat.title = Array.from(prompt.trim().replace(/\s+/g, ' ')).slice(0, 64).join('');
+      if (!chat.title) chat.title = mile201ChatTitle(prompt);
       input.value = '';
       chat.draft = '';
       chat.uncertain = false;

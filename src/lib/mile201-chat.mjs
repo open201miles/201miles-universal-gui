@@ -15,6 +15,13 @@ export function mile201ChatHasHistory(capabilities) {
     && entry.path === '/api/chat-control/history' && entry.available === true);
 }
 
+// The host sends up to 100 characters of the first prompt. Shorten its titles and
+// the ones made here alike, so a title does not change when the page is reloaded.
+export function mile201ChatTitle(text) {
+  const characters = Array.from(text.trim().replace(/\s+/g, ' '));
+  return characters.length > 80 ? characters.slice(0, 79).join('').trimEnd() + '…' : characters.join('');
+}
+
 class Mile201ChatError extends Error {
   constructor(code, status = 0, uncertain = false) {
     super(code);

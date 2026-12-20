@@ -359,6 +359,20 @@ test('model emphasis stays inert and user text, code and unfinished markers stay
   assert.equal(await reply.textContent(), 'Es ist Dienstag. <img src=x> sowie 2**3**4 und **Wortlaut**.\n```md\n**Beispiel**\n```\n**unvollständig');
 });
 
+test('headings and dividers of a reply lose their marks, code and long titles stay readable', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const prompt = 'Schreibe mir einen Wochenplan mit drei Terminen und einer kurzen Begründung für jeden einzelnen Tag';
+  const answer = '# Woche **51** #\nText\n\n---\n\n### Montag\n#1 bleibt, 3 - 2 auch\n```sh\n# Kommentar\n---\n```\n- Punkt';
+  const {chat} = await reopenModelReply(t, [{sequence: 1, prompt, answer}]);
+  const reply = chat.locator('[data-role=assistant] [data-message]');
+  assert.deepEqual(await reply.locator('strong').allTextContents(), ['Woche 51', 'Montag']);
+  assert.equal(await reply.locator('hr').count(), 1);
+  assert.equal(await reply.textContent(), 'Woche 51\nText\n\n\nMontag\n#1 bleibt, 3 - 2 auch\n```sh\n# Kommentar\n---\n```\n- Punkt');
+  const title = prompt.slice(0, 79) + '…';
+  assert.equal(await chat.locator('[data-current]').textContent(), title);
+  assert.equal(await chat.locator('[data-session-title]').first().textContent(), title);
+});
+
 test('a resumed conversation keeps Send and the latest answer in view on a phone', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const turns = [
