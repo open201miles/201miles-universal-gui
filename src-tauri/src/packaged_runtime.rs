@@ -1,5 +1,5 @@
-use std::io::{BufRead, Read};
-use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::io::{self, BufRead, Read};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender};
 use std::time::{Duration, Instant};
 
 use serde::Deserialize;
@@ -40,6 +40,18 @@ fn read_ready(reader: &mut impl BufRead) -> Result<Url, String> {
     Ok(url)
 }
 
+/// Report the first line, then follow the output to its end: that is when the runtime has stopped.
+fn follow(mut reader: impl BufRead, sender: SyncSender<Result<Url, String>>, ended: impl FnOnce()) {
+    let ready = read_ready(&mut reader);
+    let started = ready.is_ok();
+    let _ = sender.send(ready);
+    // Also keeps the child from blocking if it writes again after READY.
+    let _ = io::copy(&mut reader, &mut io::sink());
+    if started {
+        ended();
+    }
+}
+
 pub fn wait_until_ready(
     receiver: Receiver<Result<Url, String>>,
     timeout: Duration,
@@ -69,7 +81,7 @@ mod windows_runtime {
     use super::*;
     use std::ffi::OsString;
     use std::fs;
-    use std::io::{self, BufReader, Write};
+    use std::io::{BufReader, Write};
     use std::os::windows::ffi::OsStringExt;
     use std::os::windows::fs::MetadataExt;
     use std::os::windows::process::CommandExt;
@@ -154,6 +166,7 @@ mod windows_runtime {
             data_root: &Path,
             epoch: u64,
             still_current: impl FnOnce() -> bool,
+            ended: impl FnOnce() + Send + 'static,
         ) -> Result<Receiver<Result<Url, String>>, String> {
             let (resources, python, backend) = resources()?;
             let system_root = std::env::var_os("SystemRoot").map(PathBuf::from)
@@ -188,12 +201,7 @@ mod windows_runtime {
                 .ok_or_else(|| "Der Bereitschaftskanal konnte nicht geöffnet werden.".to_string())?;
             *slot = Some(OwnedProcess { epoch, child, ownership: Some(ownership) });
             let (sender, receiver) = mpsc::sync_channel(1);
-            thread::spawn(move || {
-                let mut reader = BufReader::new(stdout);
-                let _ = sender.send(read_ready(&mut reader));
-                // Keep the child from blocking even if it writes again after READY.
-                let _ = io::copy(&mut reader, &mut io::sink());
-            });
+            thread::spawn(move || follow(BufReader::new(stdout), sender, ended));
             Ok(receiver)
         }
 
@@ -328,6 +336,16 @@ mod tests {
         let mut reader = Cursor::new(long);
         assert!(read_ready(&mut reader).is_err());
         assert_eq!(reader.position(), READY_LIMIT + 1);
+    }
+
+    #[test]
+    fn the_end_is_reported_once_and_only_for_a_runtime_that_was_ready() {
+        for (line, expected) in [(record("http://127.0.0.1:49153"), 1), (b"{}\n".to_vec(), 0), (Vec::new(), 0)] {
+            let (sender, receiver) = mpsc::sync_channel(1);
+            let mut ended = 0;
+            follow(Cursor::new([line, b"later output\n".to_vec()].concat()), sender, || ended += 1);
+            assert_eq!((ended, receiver.recv().unwrap().is_ok()), (expected, expected == 1));
+        }
     }
 
     #[test]
