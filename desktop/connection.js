@@ -24,7 +24,7 @@ form.addEventListener('submit', async (event) => {
     }
     try { localStorage.setItem('ellmos-desktop-last-url', input.value.trim()); } catch (_) {}
     status.dataset.state = 'connected';
-    status.textContent = receipt.contract === 'authentication_required'
+    status.textContent = ['authentication_required', 'device_sign_in_required'].includes(receipt.contract)
       ? 'Die Anmeldung ist im App-Fenster geöffnet. Die Backendinstanz ist noch nicht verifiziert.'
       : 'Die Oberfläche ist geöffnet. Die Backend-Herkunft wird dort angezeigt.';
   } catch (error) {
