@@ -246,6 +246,8 @@ const statuses = Object.entries(mile201TaskStatuses);
       form.reset();
       if (task) {
         for (const name of fieldNames) form.elements.namedItem(name).value = task[name];
+      } else {
+        form.elements.namedItem('assignee').value = pageLink.assignee;
       }
     }
 
@@ -320,6 +322,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     }
 
     statusFilter.value = pageLink.status;
+    search.value = pageLink.assignee;
     statusFilter.addEventListener('change', () => setPage(1));
     search.addEventListener('input', () => { if (!listRequest && feedback.dataset.error !== 'true') renderList(); });
     previous.addEventListener('click', () => setPage(page - 1));

@@ -25,9 +25,11 @@ export function readMile201TaskLink(search) {
   const validId = /^\d+$/.test(target) && Number.isSafeInteger(id) && id > 0;
   const page = Number(params.get('page'));
   const status = params.get('status');
+  const agent = params.get('assigned_slot') ?? '';
   return {
     create: params.get('new') === '1' || params.get('create') === '1',
     id: validId ? id : null,
+    assignee: /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(agent) ? agent : '',
     invalidId: !validId && (params.has('task') || params.has('id')),
     status: Object.hasOwn(mile201TaskStatuses, status) ? status : '',
     page: Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / MILE201_PAGE_SIZE) ? page : 1,

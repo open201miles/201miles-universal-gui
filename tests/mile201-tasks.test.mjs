@@ -17,13 +17,13 @@ const ok = (payload, status = 200) => Response.json({ok: true, ...payload}, {sta
 
 test('URL handles a native detail or create link and falls back on invalid filters', () => {
   assert.deepEqual(readMile201TaskLink('?task=32&status=in_progress&page=2'), {
-    create: false, id: 32, invalidId: false, status: 'in_progress', page: 2,
+    create: false, id: 32, invalidId: false, status: 'in_progress', page: 2, assignee: '',
   });
   assert.equal(readMile201TaskLink('?new=1').create, true);
   assert.equal(readMile201TaskLink('?create=1').create, true);
   assert.equal(readMile201TaskLink('?id=8').id, 8);
   assert.deepEqual(readMile201TaskLink('?task=32oops&status=__proto__&page=-2'), {
-    create: false, id: null, invalidId: true, status: '', page: 1,
+    create: false, id: null, invalidId: true, status: '', page: 1, assignee: '',
   });
 });
 
@@ -138,4 +138,10 @@ test('a successful HTTP status with a mismatched task or unchanged version canno
   await assert.rejects(updateMile201Task(fixtureTask(8), {status: 'done'}, async () => ok({
     task: fixtureTask(8, {status: 'done'}),
   })), error => mile201TaskNeedsReadback(error));
+});
+
+test('a link from an agent carries its id into the task page', () => {
+  assert.equal(readMile201TaskLink('?assigned_slot=system-blueprint-3').assignee, 'system-blueprint-3');
+  assert.equal(readMile201TaskLink('').assignee, '');
+  assert.equal(readMile201TaskLink('?assigned_slot=%3Cb%3E').assignee, '');
 });

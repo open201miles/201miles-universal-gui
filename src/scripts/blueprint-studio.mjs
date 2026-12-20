@@ -182,7 +182,7 @@ function initializeStudio() {
         (canExecute?'<button class="btn" data-instance="'+id+'">'+(slot?"Agent aktualisieren":"Als Agent einrichten")+'</button>':"")+
         (slot?'<a class="btn" href="/tasks?assigned_slot='+encodeURIComponent(slot.id)+'">Aufgaben</a>':"")+
         (slot&&slot.runtime_verified===true&&slot.running===false&&slot.enabled!==false?'<button class="btn btn-primary" data-start="'+id+'">'+startLabel(slot)+'</button>':"")+
-        (!bp.is_template&&!slot?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
+        (!bp.is_template&&(!slot||(slot.deletable===true&&slot.running!==true))?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
     }).join("") || '<div class="studio-empty">'+(query||(!showRoles&&kind)?"Keine passenden Blueprints.":showRoles?"Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
     for (const card of grid.querySelectorAll("[data-color-blueprint]")) {
       const bp = byId(card.dataset.colorBlueprint);

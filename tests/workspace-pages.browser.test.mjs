@@ -79,6 +79,43 @@ test('tasks handle edits, a version conflict and a readback at the sidebar cutof
   await checkPage(page, 'Aufgaben');
 });
 
+test('an agent links to its own tasks, can be removed when the host allows it, and stored schedules say that nothing runs', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201'});
+  const task = (id, assignee) => ({id, version: 1, title: 'Aufgabe ' + id, description: '', status: 'open', priority: 'normal', assignee});
+  await page.route(origin + '/api/tasks**', route => route.fulfill({json: {ok: true, tasks: [task(1, 'system-blueprint-3'), task(2, '')]}}));
+  await page.goto(origin + '/tasks?assigned_slot=system-blueprint-3');
+  const board = page.locator('[data-mile201-tasks]');
+  await board.locator('[data-task-link="1"]').waitFor();
+  assert.equal(await board.locator('[data-task-link="2"]').count(), 0);
+  await board.locator('[data-new]').click();
+  assert.equal(await board.locator('dialog[open] [name=assignee]').inputValue(), 'system-blueprint-3');
+
+  const role = (id, instance) => ({id, instance, version: 1, kind: 'role', name: 'rolle-' + id, title: 'Rolle ' + id, description: '', persona_role: 'task_worker', contractus: {}});
+  const agent = (id, changes) => ({id: 'system-blueprint-' + id, blueprint_id: id, name: 'Rolle ' + id, ...changes});
+  await page.route(origin + '/api/agent-studio/**', route => route.fulfill({json: {blueprints: [role(3, agent(3, {deletable: true, running: false})), role(4, agent(4, {deletable: true, running: true})), role(5, agent(5, {running: false}))], templates: [], tools: [], presets: []}}));
+  await page.route(origin + '/api/agenten/teams', route => route.fulfill({json: {teams: []}}));
+  await page.route(origin + '/api/capabilities/skills', route => route.fulfill({json: {skills: []}}));
+  await page.route(origin + '/api/system/**', route => route.fulfill({json: {configuration_version: 'v', prompts: {}, agents: []}}));
+  await page.goto(origin + '/agenten/blueprints?tab=roles');
+  await page.locator('[data-instance="3"]').waitFor();
+  assert.deepEqual(await page.locator('[data-delete]').evaluateAll(items => items.map(item => item.dataset.delete)), ['3']);
+
+  await page.route(origin + '/api/agent-triggers**', route => route.fulfill({json: {
+    schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available', triggers: []}}));
+  let execution_enabled = false;
+  await page.route(origin + '/api/scheduler/status', route => route.fulfill({json: {execution_enabled}}));
+  await page.goto(origin + '/routinen');
+  const note = page.locator('[data-trigger-inactive]');
+  await note.waitFor();
+  execution_enabled = true;
+  const answered = page.waitForResponse('**/api/scheduler/status');
+  await page.reload();
+  await answered;
+  await page.locator('[data-trigger-status]').filter({hasText: 'Noch keine Startregel'}).waitFor();
+  assert.equal(await note.isVisible(), false);
+});
+
 test('native chat opens a stored conversation and continues it with the original id', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const history = '/api/chat-control/history';

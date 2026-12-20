@@ -30,7 +30,7 @@ export function parseNativeAgentSlots(payload) {
     const model = identifier(slot.model, /^(?!.*:\/\/)[A-Za-z0-9][A-Za-z0-9_.:/@ -]{0,159}$/);
     return {
       id,
-      name: SLOT_NAMES.get(id) || id,
+      name: SLOT_NAMES.get(id) || (typeof slot.name === "string" && slot.name.trim().slice(0, 200)) || id,
       backend: BACKEND_NAMES.get(backend) || backend,
       model,
       enabled: typeof slot.enabled === "boolean" ? slot.enabled : null,
