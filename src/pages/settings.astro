@@ -5,6 +5,7 @@ import Icon from "../components/Icon.astro";
 import SystemClusterStatus from "../components/SystemClusterStatus.astro";
 import WorkerPolicySettings from "../components/WorkerPolicySettings.astro";
 import AbortNoticeSettings from "../components/AbortNoticeSettings.astro";
+import ChatModelSettings from "../components/ChatModelSettings.astro";
 import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPreferences.astro";
 ---
 
@@ -42,6 +43,10 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
           <p id="settings-ui-origin">Adresse der Oberfläche wird gelesen…</p>
           <p class="card-desc">Bei einer Tunnelverbindung kann das Backend auf einem anderen Rechner laufen. Betriebssystemzugriffe sind hier nicht geprüft.</p>
           <a class="btn btn-secondary" href="/token-dashboard">Geräteanmeldung verwalten <Icon name="arrow-up-right" size={15} /></a>
+        </section>
+        <section class="glass-card chat-model-card" id="chat-model" data-chat-model aria-labelledby="chat-model-title" hidden>
+          <h2 id="chat-model-title"><Icon name="cpu" size={18} /> Lokales Chatmodell</h2>
+          <ChatModelSettings />
         </section>
       </div>
       <details class="glass-card settings-provenance" id="settings-native-provenance" hidden>
@@ -504,6 +509,9 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
     color: var(--text-muted);
   }
   .connections-grid .btn { margin-top: auto; }
+  .connections-grid .chat-model-card { grid-column: 1 / -1; }
+  /* The card and button styles set display, which would show hidden elements. */
+  .chat-model-card[hidden], .chat-model-card :global([hidden]) { display: none !important; }
   .connection-details { margin-block-start: .25rem; overflow-wrap: anywhere; }
   .settings-actions, .learning-buttons {
     display: flex;

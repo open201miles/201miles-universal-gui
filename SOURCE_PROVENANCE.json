@@ -24,7 +24,7 @@
     "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
     "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
-    "public/page-reads.v1.json": "27ef9aafc859864349936639bbee82073c3b08eaa354fa6f41e0ccff697cf763",
+    "public/page-reads.v1.json": "e48f6100555a5cee6be9a0ffd28f7fc910f40e01918adb2961e92fd20b33aa06",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "ec20e41f37bec0a5bd52b52c2acb17081556c6a57e3db1ec1cec04dc29484e47",
@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
     "src/pages/sensation.astro": "170ec96af05044f38f2931201fbf7d9e3bdaec54e1177982f38886769646f395",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "6b50b9261d2e623a67800237fcd84ceedb422f8546097072a2f0657e9f49ee6d",
+    "src/pages/settings.astro": "c541f92a22bece8b1e00a772f355f68ba5bdb3e1070bb6d5acda111bcfe9186d",
     "src/pages/skills.astro": "e44d7e24e15b1e54421259f11ff91e17566f7e85ef74b516815e0ff7c00403d2",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "6fd2ec730255e4171807f1da1e4f403127d4dca6ba7934133be6019d24f3a791",
+    "tests/route-contract.test.mjs": "d6c6b299e6d3bc56d0614a98e17bc20337ea0b98d40aa9c6918c983bc7a129d8",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -9752,6 +9752,28 @@
           "path": "src/scripts/blueprint-studio.mjs",
           "previous_sha256": "4d77723a7cb05b951fb37cef3a8d66597026af51c97e4cecf920e63f2b885c43",
           "sha256": "eb9a8b153239d3f94f9d76dd985ba98d7b21387cbc5ad41c8d24a9f7d5cbcec6"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "mile201 chat model choice",
+      "summary": "Adds a settings card that lists the models offered by Ollama or LM Studio on this computer and saves the choice on the mile201 host; the chat page links to it when no usable model is set.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "27ef9aafc859864349936639bbee82073c3b08eaa354fa6f41e0ccff697cf763",
+          "sha256": "e48f6100555a5cee6be9a0ffd28f7fc910f40e01918adb2961e92fd20b33aa06"
+        },
+        {
+          "path": "src/pages/settings.astro",
+          "previous_sha256": "6b50b9261d2e623a67800237fcd84ceedb422f8546097072a2f0657e9f49ee6d",
+          "sha256": "c541f92a22bece8b1e00a772f355f68ba5bdb3e1070bb6d5acda111bcfe9186d"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "6fd2ec730255e4171807f1da1e4f403127d4dca6ba7934133be6019d24f3a791",
+          "sha256": "d6c6b299e6d3bc56d0614a98e17bc20337ea0b98d40aa9c6918c983bc7a129d8"
         }
       ]
     }

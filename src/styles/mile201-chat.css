@@ -265,7 +265,7 @@
   background: var(--bg-card);
   font: inherit;
 }
-.mile-chat-recovery a { color: var(--accent-blue-text); text-decoration: underline; }
+.mile-chat-recovery a:not(.btn) { color: var(--accent-blue-text); text-decoration: underline; }
 .mile-chat-history > .mile-chat-feedback:not(:empty) {
   padding: 0.375rem;
 }

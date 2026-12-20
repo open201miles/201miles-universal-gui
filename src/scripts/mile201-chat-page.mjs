@@ -1,5 +1,5 @@
 import {
-  checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatTitle,
+  checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatNeedsModelChoice, mile201ChatTitle,
   newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
 } from '../lib/mile201-chat.mjs';
 
@@ -264,6 +264,7 @@ export function mountMile201Chat(root, capabilities) {
       const result = await checkMile201Chat(chat.id, {signal: request.signal});
       if (readinessRequest !== request || active !== chat) return;
       ready = result.ready;
+      el('choose-model').hidden = !mile201ChatNeedsModelChoice(result);
       if (ready && chat.uncertain) status('Die letzte Antwort ist unbestätigt. Prüfe den Verlauf erneut.', true);
       else if (ready) status(chat.needsTranscript ? 'Lade den Gesprächsverlauf vor dem Senden.' : '');
       else status(mile201ChatMessage(result), true);

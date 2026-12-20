@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+---
+<p data-status role="status">Modelle werden gesucht …</p>
+<form class="chat-model-form" data-form hidden>
+  <label>Modell
+    <select data-models></select>
+  </label>
+  <p class="text-muted">Die Auswahl gilt für alle Geräte, die mit diesem mile201 verbunden sind. Gespräche gehören zu ihrem Modell: Nach einem Wechsel beginnst du einen neuen Chat. Frühere Gespräche erscheinen wieder, wenn du zurückwechselst. Rollen und Agenten mit einem anderen Modell stellst du danach dort um.</p>
+</form>
+<div class="chat-model-actions">
+  <button class="btn btn-primary" type="button" data-save hidden><Icon name="check" size={16} /> Modell übernehmen</button>
+  <button class="btn btn-secondary" type="button" data-refresh><Icon name="refresh" size={16} /> Modelle erneut suchen</button>
+  <button class="btn btn-secondary" type="button" data-clear hidden><Icon name="x" size={16} /> Auswahl entfernen</button>
+</div>
+
+<style>
+  .chat-model-form { margin-block: .75rem; }
+  .chat-model-form label { display: grid; gap: .35rem; max-width: 32rem; }
+  .chat-model-form select { min-width: 0; width: 100%; }
+  .chat-model-form p { font-size: .875rem; margin-block: .75rem 0; max-width: 68ch; }
+  .chat-model-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: .5rem; }
+</style>
+
+<script>
+  import {getWorkspaceHost} from '../lib/workspace-host.mjs';
+  import {
+    chatProviderErrorMessage, chatProviderNames, clearChatProvider, describeChatProvider, loadChatProvider, saveChatProvider,
+  } from '../lib/chat-provider.mjs';
+
+  async function mountChatModel() {
+    const root = document.querySelector<HTMLElement>('[data-chat-model]');
+    if (!root || await getWorkspaceHost() !== 'mile201') return;
+    const element = (name: string) => root.querySelector<any>('[data-' + name + ']');
+    const [status, form, models, save, refresh, clear] =
+      ['status', 'form', 'models', 'save', 'refresh', 'clear'].map(element);
+
+    function show(state) {
+      const {selected, editable, backends} = state;
+      models.replaceChildren();
+      for (const {id, models: names} of backends) {
+        if (!names.length) continue;
+        const group = document.createElement('optgroup');
+        group.label = chatProviderNames[id];
+        for (const name of names) {
+          const option = new Option(name, name);
+          option.dataset.backend = id;
+          option.selected = selected?.backend === id && selected.model === name;
+          group.append(option);
+        }
+        models.append(group);
+      }
+      form.hidden = save.hidden = !editable || !models.options.length;
+      clear.hidden = !editable || !selected;
+      status.textContent = describeChatProvider(state);
+    }
+
+    async function run(action, busyText: string) {
+      const focused = document.activeElement as HTMLElement | null;
+      const controls = [models, save, refresh, clear];
+      controls.forEach(control => { control.disabled = true; });
+      status.textContent = busyText;
+      try {
+        show(await action());
+      } catch (error) {
+        if (error?.status === 404) root.hidden = true; // An older host without this choice.
+        status.textContent = chatProviderErrorMessage(error);
+      } finally {
+        controls.forEach(control => { control.disabled = false; });
+        // A disabled or hidden button loses the focus; keep keyboard users in this card.
+        if (controls.includes(focused)) (focused.hidden ? refresh : focused).focus();
+      }
+    }
+
+    const load = () => run(loadChatProvider, 'Modelle werden gesucht …');
+    refresh.addEventListener('click', load);
+    save.addEventListener('click', () => {
+      const option = models.selectedOptions[0];
+      if (option) run(() => saveChatProvider({backend: option.dataset.backend, model: option.value}), 'Auswahl wird gespeichert …');
+    });
+    clear.addEventListener('click', () => run(clearChatProvider, 'Auswahl wird entfernt …'));
+    form.addEventListener('submit', event => event.preventDefault());
+
+    root.hidden = false;
+    await load();
+    if (location.hash === '#chat-model' && !root.hidden) root.scrollIntoView({block: 'nearest'});
+  }
+
+  mountChatModel();
+</script>

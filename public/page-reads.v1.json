@@ -1229,6 +1229,21 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/lib/model-resource-reserve.mjs#saveResourceReserve"
+   },
+   {
+    "method": "GET",
+    "path": "/api/chat-provider",
+    "required": false
+   },
+   {
+    "method": "PUT",
+    "path": "/api/chat-provider",
+    "required": false
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/chat-provider",
+    "required": false
    }
   ],
   "/agenten/blueprints": [
