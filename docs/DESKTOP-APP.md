@@ -37,8 +37,13 @@ Windows-App-Paket (MSIX). Sie startet beim Öffnen die Laufzeit aus dem eigenen
 Paketordner `ocean-runtime` und beendet sie beim Schließen. Den Paketordner nennt
 Windows selbst (`GetCurrentPackagePath`); ohne installiertes Paket startet nichts.
 Die Anschlussseite bietet dort weder eine freie Adresse noch den Update-Weg der
-Companion-App an, Aktualisierungen kommen über Windows. Daten liegen im lokalen
-App-Datenordner unter `mile201`.
+Companion-App an, Aktualisierungen kommen über Windows.
+
+Die Daten liegen im Datenordner des Pakets:
+`%LOCALAPPDATA%\Packages\<Paketfamilie>\LocalState\mile201`. Windows leitet neue
+Dateien an anderen Stellen unter `AppData\Local` in eine private Kopie um, deshalb
+nutzt die App diesen Ordner direkt. **Beim Deinstallieren löscht Windows ihn
+mit allen Daten.** Wer sie behalten will, beendet vorher die App und kopiert den Ordner.
 
 Nach `Verbindung → Lokale Laufzeit beenden` startet die Laufzeit nur auf
 ausdrücklichen Klick neu. Die Laufzeit meldet genau eine lokale Adresse; jede

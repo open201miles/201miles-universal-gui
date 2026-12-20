@@ -7,7 +7,8 @@ use tauri::Url;
 
 const READY_SCHEMA: &str = "ellmos.ocean-desktop-runtime.v1";
 const READY_LIMIT: u64 = 4096;
-pub const START_TIMEOUT: Duration = Duration::from_secs(180);
+// On a slow computer the runtime may take 120 seconds to check its packages and another 120 to become healthy.
+pub const START_TIMEOUT: Duration = Duration::from_secs(300);
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -99,13 +100,14 @@ mod windows_runtime {
     #[link(name = "kernel32")]
     extern "system" {
         fn GetCurrentPackagePath(path_length: *mut u32, path: *mut u16) -> i32;
+        fn GetCurrentPackageFamilyName(name_length: *mut u32, name: *mut u16) -> i32;
     }
 
-    fn package_root() -> Result<PathBuf, String> {
+    fn package_value(query: unsafe extern "system" fn(*mut u32, *mut u16) -> i32) -> Result<OsString, String> {
         let unavailable = || "Die Identität des installierten Windows-App-Pakets konnte nicht geprüft werden.".to_string();
         let mut length = 0;
         // Windows reports the required UTF-16 capacity when the buffer is null.
-        let status = unsafe { GetCurrentPackagePath(&mut length, std::ptr::null_mut()) };
+        let status = unsafe { query(&mut length, std::ptr::null_mut()) };
         if status == APPMODEL_ERROR_NO_PACKAGE {
             return Err("Die mitgelieferte Laufzeit benötigt das installierte Windows-App-Paket.".into());
         }
@@ -114,16 +116,30 @@ mod windows_runtime {
         }
         let mut buffer = vec![0; length as usize];
         // The allocation matches the size passed to Windows, in UTF-16 code units.
-        let status = unsafe { GetCurrentPackagePath(&mut length, buffer.as_mut_ptr()) };
+        let status = unsafe { query(&mut length, buffer.as_mut_ptr()) };
         if status != 0 {
             return Err(unavailable());
         }
         let used = buffer.iter().position(|&unit| unit == 0).filter(|&end| end > 0).ok_or_else(unavailable)?;
-        let root = PathBuf::from(OsString::from_wide(&buffer[..used]));
+        Ok(OsString::from_wide(&buffer[..used]))
+    }
+
+    fn package_root() -> Result<PathBuf, String> {
+        let root = PathBuf::from(package_value(GetCurrentPackagePath)?);
         if !root.is_absolute() {
-            return Err(unavailable());
+            return Err("Der Ordner des installierten Windows-App-Pakets ist nicht verfügbar.".into());
         }
         Ok(root)
+    }
+
+    /// The package's own data folder. Windows redirects new files elsewhere under AppData\Local to a private copy,
+    /// and the runtime refuses a workspace that turns out to be somewhere else than it was told.
+    fn package_data(local_data: &Path) -> Result<PathBuf, String> {
+        let family = package_value(GetCurrentPackageFamilyName)?;
+        if !local_data.is_absolute() {
+            return Err("Der lokale App-Datenordner ist nicht verfügbar.".into());
+        }
+        Ok(local_data.join("Packages").join(family).join("LocalState"))
     }
 
     fn is_package_entry(path: &Path, directory: bool) -> bool {
@@ -163,7 +179,7 @@ mod windows_runtime {
     impl PackagedRuntime {
         pub fn start(
             &self,
-            data_root: &Path,
+            local_data: &Path,
             epoch: u64,
             still_current: impl FnOnce() -> bool,
             ended: impl FnOnce() + Send + 'static,
@@ -172,10 +188,7 @@ mod windows_runtime {
             let system_root = std::env::var_os("SystemRoot").map(PathBuf::from)
                 .filter(|root| root.is_absolute())
                 .ok_or_else(|| "Der Windows-Systemordner ist nicht verfügbar.".to_string())?;
-            if !data_root.is_absolute() {
-                return Err("Der lokale App-Datenordner ist nicht verfügbar.".into());
-            }
-            let workspace = data_root.join("mile201");
+            let workspace = package_data(local_data)?.join("mile201");
             let mut slot = self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
             if !still_current() {
                 return Err("Der Start wurde abgebrochen.".into());
@@ -233,6 +246,7 @@ mod windows_runtime {
         #[test]
         fn unpackaged_windows_process_has_no_runtime_authority() {
             assert!(package_root().unwrap_err().contains("installierte Windows-App-Paket"));
+            assert!(package_data(&std::env::temp_dir()).unwrap_err().contains("installierte Windows-App-Paket"));
         }
 
         #[test]
