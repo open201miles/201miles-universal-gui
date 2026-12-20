@@ -19,6 +19,7 @@ const nativeCallers = new Map([
   ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh'])],
   ['src/lib/agent-memory.mjs', new Set(['GET /api/agents/{}/memory',
     'POST /api/agents/{}/memory', 'DELETE /api/agents/{}/memory/{}'])],
+  ['src/lib/mile201-agents.mjs', new Set(['POST /api/agent-studio/blueprints/{}/runs/{}/stop'])],
   ['src/lib/chat-provider.mjs', new Set(['GET /api/chat-provider', 'PUT /api/chat-provider', 'DELETE /api/chat-provider'])],
   ['src/lib/mile201-tasks.mjs', new Set(['GET /api/tasks', 'POST /api/tasks', 'GET /api/tasks/{}', 'PATCH /api/tasks/{}'])],
 ]);

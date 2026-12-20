@@ -94,7 +94,7 @@ test('actual blueprint submit handler keeps draft open when color reload differs
     const readback={id:7,version:2,persona_prompt:'role',color:mismatch?null:'#aabbcc',contractus};
     const context=vm.createContext({editorPayload:()=>payload,$:()=>button,post:async()=>({id:7}),
       loadData:async()=>{loaded=true;},byId:()=>readback,colorReadbackMatches,modelBindingMatches,sameModuleRoleOrigin,
-      close:()=>{closed=true;},state:{library:'templates'},render(){},notify(){}});
+      close:()=>{closed=true;},state:{library:'templates'},render(){},notify(){},noun:()=>'Blueprint'});
     const handler=vm.runInContext('('+handlerSource+')',context);
     if(mismatch) await assert.rejects(handler({preventDefault(){}}),/Version nicht bestätigt/);
     else await handler({preventDefault(){}});

@@ -56,7 +56,7 @@ function nodes(root) {
 function assertStaticElements(root) {
   for (const node of nodes(root).filter(node => node.nodeType === 1)) {
     assert.ok(['div','strong','span','code','button'].includes(node.tagName), node.tagName);
-    assert.deepEqual(node.attributes, {});
+    assert.deepEqual(Object.entries(node.attributes).filter(([name, value]) => name !== 'data-shared-only' || value !== ''), []);
     assert.equal(node.events.size, node.tagName === 'button' ? 1 : 0);
     if (node.tagName === 'button') assert.ok(node.events.has('click'));
     assert.ok(node.className === undefined || ['studio-state','btn'].includes(node.className));

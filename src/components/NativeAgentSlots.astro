@@ -3,44 +3,34 @@ import Icon from "./Icon.astro";
 import "../styles/native-agent-slots.css";
 ---
 
-<section class="native-agent-slots" data-native-agent-slots aria-labelledby="native-agent-slots-title" hidden>
-  <header class="native-agent-slots-intro">
-    <div>
-      <p>Hier siehst du die Agentenplätze dieses Hosts. Ob ein Agent gerade läuft, ist auf diesem Host nicht abrufbar.</p>
-    </div>
-    <div class="native-agent-slots-links">
-      <a href="/chat" class="btn"><Icon name="message-circle" /> Chat öffnen</a>
-      <a href="/modules" class="btn"><Icon name="package" /> Verfügbare Module</a>
-    </div>
-  </header>
-
-  <section class="native-agent-slots-panel" aria-labelledby="native-agent-slots-list-title">
-    <header>
-      <h2 id="native-agent-slots-list-title"><Icon name="robot" size={20} /> Agentenplätze</h2>
-      <button class="native-agent-slots-refresh" type="button" data-slots-retry aria-disabled="true">
-        <Icon name="refresh" /> <span>Aktualisieren</span>
-      </button>
-    </header>
-    <p class="native-agent-slots-status" data-slots-status role="status"><Icon name="clock" /> <span>Agentenplätze werden geladen …</span></p>
-    <div class="native-agent-slots-columns" data-slots-columns aria-hidden="true" hidden>
-      <span>Platz</span><span>Backend und Modell</span><span>Konfiguration</span>
-    </div>
-    <ul class="native-agent-slots-list" data-slots-list aria-busy="true" aria-label="Agentenplätze"></ul>
-  </section>
-</section>
+<details class="native-agent-slots-panel" data-native-agent-slots>
+  <summary><Icon name="settings" size={18} /> Systemplätze</summary>
+  <div class="native-agent-slots-note">
+    <p>Feste Plätze dieses Hosts, zum Beispiel für den Chat. Hier musst du nichts einstellen.</p>
+    <button class="native-agent-slots-refresh" type="button" data-slots-retry aria-disabled="true">
+      <Icon name="refresh" /> <span>Aktualisieren</span>
+    </button>
+  </div>
+  <p class="native-agent-slots-status" data-slots-status role="status"><Icon name="clock" /> <span>Systemplätze werden geladen …</span></p>
+  <div class="native-agent-slots-columns" data-slots-columns aria-hidden="true" hidden>
+    <span>Platz</span><span>Backend und Modell</span><span>Konfiguration</span>
+  </div>
+  <ul class="native-agent-slots-list" data-slots-list aria-busy="true" aria-label="Systemplätze"></ul>
+</details>
 
 <script>
-  import { getWorkspaceHost, placeWorkspaceHeading } from "../lib/workspace-host.mjs";
+  import { getWorkspace } from "../lib/workspace-host.mjs";
+  import { hostRunsAgents } from "../lib/mile201-agents.mjs";
   import { parseNativeAgentSlots } from "../lib/native-agent-slots.mjs";
   import { createIconElement } from "../lib/icons.mjs";
 
-  const view = document.querySelector<HTMLElement>("[data-native-agent-slots]")!;
+  const view = document.querySelector<HTMLDetailsElement>("[data-native-agent-slots]")!;
   const list = view.querySelector<HTMLElement>("[data-slots-list]")!;
   const columns = view.querySelector<HTMLElement>("[data-slots-columns]")!;
   const status = view.querySelector<HTMLElement>("[data-slots-status]")!;
   const retry = view.querySelector<HTMLButtonElement>("[data-slots-retry]")!;
   const retryLabel = retry.querySelector("span")!;
-  let pending = false;
+  let pending = false, agentsListed = false;
 
   function message(icon: string, text: string) {
     const graphic = createIconElement(document, icon, { size: 16 });
@@ -86,28 +76,30 @@ import "../styles/native-agent-slots.css";
     pending = true;
     retry.setAttribute("aria-disabled", "true");
     list.setAttribute("aria-busy", "true");
-    message("clock", "Agentenplätze werden geladen …");
+    message("clock", "Systemplätze werden geladen …");
     try {
       const response = await fetch("/api/slots", {cache: "no-store", redirect: "error"});
       if (!response.ok) {
         const unavailable = response.status === 404 || response.status === 501;
         const signedOut = response.status === 401 || response.status === 403;
-        const text = signedOut ? "Für die Agentenplätze ist eine Anmeldung erforderlich."
-          : unavailable ? "Dieser Host stellt keine Agentenplätze bereit."
-          : "Agentenplätze konnten nicht geladen werden.";
+        const text = signedOut ? "Für die Systemplätze ist eine Anmeldung erforderlich."
+          : unavailable ? "Dieser Host stellt keine Systemplätze bereit."
+          : "Systemplätze konnten nicht geladen werden.";
         showLoadFailure(text);
         return;
       }
 
-      const slots = parseNativeAgentSlots(await response.json());
+      // The agents of the user have their own list above.
+      const slots = parseNativeAgentSlots(await response.json())
+        .filter(slot => !agentsListed || !slot.id.startsWith("system-blueprint-"));
       list.replaceChildren(...slots.map(slotRow));
       columns.hidden = slots.length === 0;
       retryLabel.textContent = "Aktualisieren";
-      const text = slots.length === 0 ? "Dieser Host hat keine Agentenplätze gemeldet."
-        : slots.length === 1 ? "1 gemeldeter Agentenplatz" : slots.length + " gemeldete Agentenplätze";
+      const text = slots.length === 0 ? "Dieser Host hat keine Systemplätze gemeldet."
+        : slots.length === 1 ? "1 Systemplatz" : slots.length + " Systemplätze";
       message("robot", text);
     } catch {
-      showLoadFailure("Agentenplätze konnten nicht geladen werden.");
+      showLoadFailure("Systemplätze konnten nicht geladen werden.");
     } finally {
       pending = false;
       retry.removeAttribute("aria-disabled");
@@ -123,11 +115,12 @@ import "../styles/native-agent-slots.css";
   }
 
   async function openNativeAgentSlots() {
-    if (await getWorkspaceHost() !== "mile201") return;
-    placeWorkspaceHeading("native-agent-slots-title", view.querySelector(".native-agent-slots-intro > div"), "Deine Agenten");
-    view.hidden = false;
+    const {host, capabilities} = await getWorkspace();
+    if (host !== "mile201") return;
+    agentsListed = hostRunsAgents(capabilities);
     retry.addEventListener("click", loadSlots);
-    await loadSlots();
+    view.addEventListener("toggle", () => { if (view.open) void loadSlots(); });
+    view.open = !agentsListed;  // Without agents these places are all there is to see.
   }
 
   void openNativeAgentSlots();

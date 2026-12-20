@@ -19,7 +19,7 @@
   margin-bottom: 1rem;
 }
 
-.native-agent-slots :is(a, button):focus-visible {
+.native-agent-slots :is(a, button, summary, textarea):focus-visible {
   outline: 2px solid var(--accent-blue-text);
   outline-offset: 3px;
 }
@@ -86,6 +86,187 @@
   justify-content: space-between;
   padding: .625rem var(--slot-inset);
   border-bottom: 1px solid var(--border);
+}
+
+.native-agent-slots-panel > summary {
+  padding: .9rem var(--slot-inset);
+  color: var(--text-muted);
+  font-size: .95rem;
+  cursor: pointer;
+}
+
+.native-agent-slots-panel > summary .ui-icon {
+  vertical-align: -.2em;
+}
+
+.native-agent-slots-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem 1rem;
+  padding: 0 var(--slot-inset);
+  color: var(--text-muted);
+  font-size: .875rem;
+}
+
+.native-agent-slots-status:has(> :is([data-agents-status], [data-agents-error]):empty) {
+  margin: 0;
+}
+
+.mile-agents-error {
+  color: var(--error-text);
+}
+
+.mile-agents-empty {
+  display: grid;
+  justify-items: start;
+  gap: .85rem;
+  padding: 0 var(--slot-inset) 1.25rem;
+}
+
+.native-agent-slots .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  min-height: 2.75rem;
+}
+
+.mile-agents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mile-agents-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.15rem var(--slot-inset);
+  border-top: 1px solid var(--border);
+}
+
+.mile-agent-body {
+  display: grid;
+  gap: .6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.mile-agent-head,
+.mile-agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+}
+
+.mile-agent-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.mile-agent-state {
+  --state-tone: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .15rem .55rem;
+  border: 1px solid var(--state-tone);
+  border-radius: 999px;
+  color: var(--state-tone);
+  font-size: .8rem;
+}
+
+.mile-agent-state[data-state="running"] { --state-tone: var(--accent-blue-text); }
+.mile-agent-state[data-state="ready"] { --state-tone: var(--success-text); }
+.mile-agent-state[data-state="unavailable"] { --state-tone: var(--warning-text); }
+
+.mile-agent-description {
+  color: var(--text-muted);
+  font-size: .9rem;
+}
+
+.mile-agent-body dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .3rem 1rem;
+  margin: 0;
+  font-size: .9rem;
+}
+
+.mile-agent-body dt {
+  color: var(--text-muted);
+}
+
+.mile-agent-body dd {
+  margin: 0;
+}
+
+.mile-agent-body dd a {
+  color: var(--accent-blue-text);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.mile-agent-body dd small {
+  display: block;
+  color: var(--text-muted);
+  font-size: .8rem;
+}
+
+.mile-agent-memory,
+.mile-agent-memory form {
+  display: grid;
+  gap: .75rem;
+  font-size: .9rem;
+}
+
+.mile-agent-memory form .btn {
+  justify-self: end;
+}
+
+.mile-agent-memory label {
+  display: grid;
+  gap: .35rem;
+}
+
+.mile-agent-memory textarea {
+  resize: vertical;
+}
+
+.mile-agent-memory-entries {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mile-agent-memory-entries li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: .6rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.mile-agent-memory-entries span {
+  min-width: 0;
+  white-space: pre-wrap;
+}
+
+.mile-agent-memory-status {
+  min-height: 1.3em;
+  color: var(--text-muted);
+}
+
+.mile-agent-memory-status[data-error="true"] {
+  color: var(--error-text);
 }
 
 .native-agent-slots-panel h2 {
@@ -186,6 +367,24 @@
 }
 
 @media (max-width: 42rem) {
+  .mile-agents-list > li {
+    gap: .75rem;
+  }
+
+  .mile-agents-list .agent-avatar-preview {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .mile-agent-body dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .1rem;
+  }
+
+  .mile-agent-body dd {
+    margin-block-end: .4rem;
+  }
+
   .native-agent-slots-columns {
     display: none;
   }

@@ -1361,27 +1361,6 @@
    },
    {
     "method": "GET",
-    "path": "/api/agents/{id}/memory",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/lib/agent-memory.mjs#loadAgentMemory"
-   },
-   {
-    "method": "POST",
-    "path": "/api/agents/{id}/memory",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/lib/agent-memory.mjs#addAgentMemory"
-   },
-   {
-    "method": "DELETE",
-    "path": "/api/agents/{id}/memory/{entry}",
-    "required": false,
-    "dynamic": true,
-    "found_in": "src/lib/agent-memory.mjs#removeAgentMemory"
-   },
-   {
-    "method": "GET",
     "path": "/api/agent-studio/blueprints/{id}/revisions",
     "required": false,
     "dynamic": true,
@@ -1427,6 +1406,18 @@
     "method": "POST",
     "path": "/api/agent-studio/subscription-agents/compose",
     "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/chat-provider",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/scripts/blueprint-studio.mjs#setUpMile201Agent"
    }
   ],
   "/agenten/subscription-agents": [],
@@ -1741,6 +1732,41 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/lib/chat-client.mjs#resumeWorker"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/start",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-agents.mjs#startMile201Agent"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/runs/{run}/stop",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-agents.mjs#stopMile201Agent"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agents/{id}/memory",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-memory.mjs#loadAgentMemory"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agents/{id}/memory",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-memory.mjs#addAgentMemory"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/agents/{id}/memory/{entry}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-memory.mjs#removeAgentMemory"
    }
   ],
   "/agenten/sessions": [

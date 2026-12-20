@@ -66,6 +66,7 @@ test('role-socket-preview filters roles by query without HTML injection', () => 
         style: {},
         children: [],
         append(...items) { this.children.push(...items); },
+        setAttribute() {},
         replaceChildren(...items) { this.children = [...items]; },
       };
       nodes.push(node);

@@ -1,0 +1,228 @@
+---
+import Icon from './Icon.astro';
+import NativeAgentSlots from './NativeAgentSlots.astro';
+import portraitAtlas from '../assets/agent-portraits.png';
+import '../styles/native-agent-slots.css';
+import '../styles/mile201-tasks.css';
+---
+
+<section class="native-agent-slots" data-mile201-agents data-portrait-atlas={portraitAtlas.src} aria-labelledby="native-agent-slots-title" hidden>
+  <header class="native-agent-slots-intro">
+    <div>
+      <p>Ein Agent bearbeitet Aufgaben, die du ihm gibst, mit dem Modell auf diesem Rechner. Das Ergebnis steht danach in der Aufgabe und wartet auf deine Prüfung.</p>
+    </div>
+    <div class="native-agent-slots-links">
+      <a href="/agenten/blueprints?tab=roles" class="btn"><Icon name="users" /> Rollen</a>
+      <a href="/tasks" class="btn"><Icon name="checklist" /> Aufgaben</a>
+    </div>
+  </header>
+
+  <section class="native-agent-slots-panel" data-agents-panel aria-labelledby="mile201-agents-list-title">
+    <header>
+      <h2 id="mile201-agents-list-title"><Icon name="robot" size={20} /> Agenten</h2>
+      <button class="native-agent-slots-refresh" type="button" data-agents-refresh>
+        <Icon name="refresh" /> <span>Aktualisieren</span>
+      </button>
+    </header>
+    <p class="native-agent-slots-status" role="status"><span data-agents-status>Agenten werden geladen …</span></p>
+    <p class="native-agent-slots-status mile-agents-error" role="alert"><span data-agents-error></span></p>
+    <div class="mile-agents-empty" data-agents-empty hidden>
+      <p>Wähle eine Rolle aus oder schreibe eine eigene. Richte sie dann als Agent ein, und sie erscheint hier.</p>
+      <a class="btn btn-primary" href="/agenten/blueprints?tab=roles"><Icon name="users" /> Rolle auswählen</a>
+    </div>
+    <ul class="mile-agents-list" data-agents-list aria-label="Agenten"></ul>
+  </section>
+
+  <NativeAgentSlots />
+
+  <dialog id="memory-editor" class="mile-task-dialog" aria-labelledby="memory-title">
+    <header class="mile-task-dialog-head">
+      <h2 id="memory-title">Merksätze</h2>
+      <button class="btn" type="button" data-memory-close aria-label="Dialog schließen"><Icon name="x" /></button>
+    </header>
+    <div class="mile-agent-memory">
+      <p>An Merksätze hält sich der Agent bei jedem Lauf, zum Beispiel „Antworte in Stichpunkten“. Der Agent selbst kann sie nicht ändern.</p>
+      <ul id="memory-entries" class="mile-agent-memory-entries"></ul>
+      <p id="memory-empty" hidden>Noch keine Merksätze.</p>
+      <form id="memory-form" hidden>
+        <label>Neuer Merksatz<textarea id="memory-content" rows="3" required></textarea></label>
+        <button type="submit" class="btn btn-primary">Hinzufügen</button>
+      </form>
+      <p id="memory-status" class="mile-agent-memory-status" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import {createAvatar} from '../lib/agent-avatar.mjs';
+  import {createMemoryDialog, hostKeepsAgentMemory} from '../lib/agent-memory.mjs';
+  import {createIconElement} from '../lib/icons.mjs';
+  import {
+    describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, startMile201Agent, stopMile201Agent,
+  } from '../lib/mile201-agents.mjs';
+  import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+
+  type State = Awaited<ReturnType<typeof loadMile201Agents>>;
+  type Agent = State['agents'][number];
+
+  const view = document.querySelector<HTMLElement>('[data-mile201-agents]')!;
+  const el = (name: string) => view.querySelector<HTMLElement>(`[data-agents-${name}]`)!;
+  const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
+  const memory = createMemoryDialog({document});
+  let state: State | null = null, shown = '', keepsMemory = false, busy = false, timer = 0;
+
+  function node(tag: string, className = '', text = '') {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  // The key names the place of a control, so the focus survives a new list.
+  function control(tag: 'a' | 'button', key: string, label: string, icon: string, primary = false) {
+    const element = node(tag, primary ? 'btn btn-primary' : 'btn');
+    const graphic = createIconElement(document, icon, {size: 16});
+    if (graphic) element.append(graphic);
+    element.append(' ' + label);
+    element.dataset.key = key;
+    return element;
+  }
+
+  function link(key: string, label: string, icon: string, href: string, primary = false) {
+    const element = control('a', key, label, icon, primary) as HTMLAnchorElement;
+    element.href = href;
+    return element;
+  }
+
+  function button(key: string, label: string, icon: string, action: () => unknown, primary = false) {
+    const element = control('button', key, label, icon, primary) as HTMLButtonElement;
+    element.type = 'button';
+    element.addEventListener('click', action);
+    return element;
+  }
+
+  function agentRow(agent: Agent) {
+    const {state: now, rows, reason, action} = describeMile201Agent(agent);
+    const item = document.createElement('li');
+    const execution = agent.role?.contractus?.execution;
+    item.append(createAvatar(document, execution?.avatar, agent, view.dataset.portraitAtlas, 'agent-avatar-preview'));
+
+    const body = node('div', 'mile-agent-body');
+    const head = node('div', 'mile-agent-head');
+    const badge = node('span', 'mile-agent-state');
+    badge.dataset.state = now.id;
+    const graphic = createIconElement(document, now.icon, {size: 14});
+    if (graphic) badge.append(graphic);
+    badge.append(now.label);
+    head.append(node('h3', '', agent.name), badge);
+    body.append(head);
+    if (agent.description) body.append(node('p', 'mile-agent-description', agent.description));
+    if (reason) body.append(node('p', 'mile-agent-reason', reason));
+
+    const facts = node('dl');
+    for (const {label, text, task, note} of rows) {
+      const value = node('dd', '', text ? text + ' ' : '');
+      if (task) {
+        const target = node('a', '', task.title) as HTMLAnchorElement;
+        target.href = '/tasks?task=' + task.id;
+        target.dataset.key = label + agent.id;
+        value.append(target);
+      }
+      if (note) value.append(node('small', '', note));
+      facts.append(node('dt', '', label), value);
+    }
+    body.append(facts);
+
+    const role = '/agenten/blueprints?tab=roles&edit=' + agent.blueprint_id;
+    const assign = '/tasks?new=1&assigned_slot=' + encodeURIComponent(agent.id);
+    const main = 'main' + agent.id;
+    const actions = node('div', 'mile-agent-actions');
+    if (action === 'start') {
+      actions.append(button(main, 'Starten', 'player-play', () => change(agent, async () => {
+        await startMile201Agent(agent, state!.configurationVersion);
+      }), true));
+    } else if (action === 'stop') {
+      actions.append(button(main, 'Anhalten', 'player-stop', () => change(agent, async () => {
+        await stopMile201Agent(agent);
+        return `${agent.name} wurde angehalten. Die Aufgabe ist wieder offen.`;
+      })));
+    } else if (action === 'model') {
+      actions.append(link(main, 'Modell auswählen', 'cpu', '/settings#chat-model', true));
+    }
+    if (action !== 'role') actions.append(link('assign' + agent.id, 'Aufgabe geben', 'plus', assign, action === 'assign'));
+    if (keepsMemory) {
+      actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => memory.open({id: agent.id, name: agent.name})));
+    }
+    actions.append(link('role' + agent.id, 'Rolle bearbeiten', 'pencil', role, action === 'role'));
+    body.append(actions);
+    item.append(body);
+    return item;
+  }
+
+  function show(next: State) {
+    state = next;
+    const {agents} = next;
+    const running = agents.filter(agent => agent.last_run?.state === 'running');
+    const signature = JSON.stringify(agents);
+    if (signature !== shown) {
+      const focused = (document.activeElement as HTMLElement | null)?.dataset?.key;
+      list.replaceChildren(...agents.map(agentRow));
+      if (focused) list.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus();
+      shown = signature;
+    }
+    empty.hidden = agents.length > 0;
+    const text = agents.length === 0 ? 'Du hast noch keinen Agenten.'
+      : running.length ? `${running[0].name} arbeitet gerade.` : 'Gerade arbeitet kein Agent.';
+    if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
+    clearTimeout(timer);
+    if (running.length) timer = window.setTimeout(load, 4000);
+  }
+
+  async function load() {
+    clearTimeout(timer);
+    try {
+      show(await loadMile201Agents());
+      error.textContent = '';
+      return true;
+    } catch (caught) {
+      list.replaceChildren();
+      shown = status.textContent = '';
+      empty.hidden = true;
+      error.textContent = mile201AgentMessage(caught);
+      return false;
+    }
+  }
+
+  async function change(agent: Agent, action: () => Promise<string | void>) {
+    if (busy) return;
+    busy = true;
+    list.setAttribute('aria-busy', 'true');
+    try {
+      const done = await action();
+      if (await load() && done) status.textContent = done;
+    } catch (caught) {
+      if (await load()) error.textContent = `${agent.name}: ${mile201AgentMessage(caught)}`;
+    } finally {
+      busy = false;
+      list.removeAttribute('aria-busy');
+    }
+  }
+
+  async function openAgents() {
+    const {host, capabilities} = await getWorkspace();
+    if (host !== 'mile201') return;
+    placeWorkspaceHeading('native-agent-slots-title', view.querySelector('.native-agent-slots-intro > div'), 'Deine Agenten');
+    view.hidden = false;
+    if (!hostRunsAgents(capabilities)) {
+      el('panel').hidden = true;
+      return;
+    }
+    keepsMemory = hostKeepsAgentMemory(capabilities);
+    view.querySelector('[data-memory-close]')!.addEventListener('click', event =>
+      (event.currentTarget as HTMLElement).closest('dialog')!.close());
+    el('refresh').addEventListener('click', load);
+    await load();
+  }
+
+  void openAgents();
+</script>
