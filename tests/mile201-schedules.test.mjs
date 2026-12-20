@@ -108,7 +108,9 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   assert.equal(posted[0].executor, 'agent');
   assert.equal(posted[0].payload.include_tasks, true);
   assert.equal(posted[0].schedule.expression, '0 7 * * 1');
-  await page.waitForTimeout(300);  // The closing dialog must not load the list again and hide the message.
+  // The close event waits for the next frame and can arrive after everything else. It must not replace the message.
+  await view.locator('dialog').evaluate(dialog => dialog.dispatchEvent(new Event('close')));
+  await page.waitForTimeout(300);
   assert.equal(await view.locator('[data-schedules-status]').textContent(), 'Der Zeitplan ist gespeichert.');
 
   saved[0].schedule = {kind: 'daily', time: '07:00', timezone: 'America/New_York'};

@@ -195,6 +195,7 @@ import '../styles/mile201-tasks.css';
     el('zone').textContent = zone() === timezone ? '' : `Zeitzone: ${zone()}`;
     showWhen();
     formError.hidden = true;
+    dialog.returnValue = '';
     view.querySelector('#mile201-schedule-title')!.textContent = trigger ? 'Zeitplan bearbeiten' : 'Neuer Zeitplan';
     dialog.showModal();
   }
@@ -221,7 +222,7 @@ import '../styles/mile201-tasks.css';
       const saving = save();
       fields.disabled = true;
       await saving;
-      dialog.close();
+      dialog.close('saved');
       if (await load()) status.textContent = 'Der Zeitplan ist gespeichert.';
     } catch (caught) {
       formError.textContent = (caught as Error).message;
@@ -233,7 +234,8 @@ import '../styles/mile201-tasks.css';
   });
   field('kind').addEventListener('change', showWhen);
   el('close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { if (!busy) void load(); });  // Saving loads the list itself.
+  // Saving loads the list itself. This event comes a frame later, so only the dialog can tell why it closed.
+  dialog.addEventListener('close', () => { if (dialog.returnValue !== 'saved') void load(); });
   el('add').addEventListener('click', () => open(null));
   el('briefing').addEventListener('click', () => open(null, MORNING_BRIEFING));
   el('refresh').addEventListener('click', load);
