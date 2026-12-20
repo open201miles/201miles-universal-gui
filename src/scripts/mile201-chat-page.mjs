@@ -18,7 +18,7 @@ function showAnswer(target, text) {
     if (marker) {
       if (!fence) fence = marker;
       else if (marker.startsWith(fence) && !line.trim().slice(marker.length)) fence = '';
-    } else if (!fence && /^ {0,3}(?:#{1,6} +\S|-{3,}\s*$)/.test(line)) {
+    } else if (!fence && line.length <= 1000 && /^ {0,3}(?:#{1,6} +\S|-{3,}\s*$)/.test(line)) {
       if (++count > 256) {
         target.textContent = text;
         return;

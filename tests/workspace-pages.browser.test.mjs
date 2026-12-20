@@ -92,7 +92,7 @@ test('an agent links to its own tasks, can be removed when the host allows it, a
   assert.equal(await board.locator('dialog[open] [name=assignee]').inputValue(), 'system-blueprint-3');
 
   const role = (id, instance) => ({id, instance, version: 1, kind: 'role', name: 'rolle-' + id, title: 'Rolle ' + id, description: '', persona_role: 'task_worker', contractus: {}});
-  const agent = (id, changes) => ({id: 'system-blueprint-' + id, blueprint_id: id, name: 'Rolle ' + id, ...changes});
+  const agent = (id, changes) => ({id: 'system-blueprint-' + id, blueprint_id: id, name: 'Agent ' + id, ...changes});
   await page.route(origin + '/api/agent-studio/**', route => route.fulfill({json: {blueprints: [role(3, agent(3, {deletable: true, running: false})), role(4, agent(4, {deletable: true, running: true})), role(5, agent(5, {running: false}))], templates: [], tools: [], presets: []}}));
   await page.route(origin + '/api/agenten/teams', route => route.fulfill({json: {teams: []}}));
   await page.route(origin + '/api/capabilities/skills', route => route.fulfill({json: {skills: []}}));
@@ -100,6 +100,12 @@ test('an agent links to its own tasks, can be removed when the host allows it, a
   await page.goto(origin + '/agenten/blueprints?tab=roles');
   await page.locator('[data-instance="3"]').waitFor();
   assert.deepEqual(await page.locator('[data-delete]').evaluateAll(items => items.map(item => item.dataset.delete)), ['3']);
+  const question = page.waitForEvent('dialog');
+  const click = page.locator('[data-delete="3"]').click();
+  const dialog = await question;
+  assert.equal(dialog.message(), 'Blueprint „Rolle 3“ und den eingerichteten Agenten „Agent 3“ entfernen?');
+  await dialog.dismiss();
+  await click;
 
   await page.route(origin + '/api/agent-triggers**', route => route.fulfill({json: {
     schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available', triggers: []}}));
@@ -408,6 +414,14 @@ test('headings and dividers of a reply lose their marks, code and long titles st
   const title = prompt.slice(0, 79) + '…';
   assert.equal(await chat.locator('[data-current]').textContent(), title);
   assert.equal(await chat.locator('[data-session-title]').first().textContent(), title);
+});
+
+test('an overlong heading line does not block the page', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const answer = '# a' + ' '.repeat(60000) + 'b\n# Kurz';
+  const {chat} = await reopenModelReply(t, [{sequence: 1, prompt: 'Frage', answer}]);
+  const reply = chat.locator('[data-role=assistant] [data-message]');
+  assert.deepEqual(await reply.locator('strong').allTextContents(), ['Kurz']);
 });
 
 test('a resumed conversation keeps Send and the latest answer in view on a phone', async t => {

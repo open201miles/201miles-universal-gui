@@ -58,6 +58,9 @@ test('search combines terms across fields without claiming a backend result coun
   assert.deepEqual(mile201TaskPageSearch(tasks, 'pRÜfung #45 lena').map(task => task.id), [45]);
   assert.deepEqual(mile201TaskPageSearch(tasks, 'bestand nina').map(task => task.id), [54]);
   assert.equal(mile201TaskPageSearch(tasks, 'unbekannt').length, 0);
+  const agents = ['system-blueprint-31', 'system-blueprint-3'].map((assignee, index) => ({id: index + 1, title: '', description: '', assignee}));
+  assert.deepEqual(mile201TaskPageSearch(agents, 'system-blueprint-3').map(task => task.id), [2]);
+  assert.equal(mile201TaskPageSearch(agents, 'blueprint').length, 2);
 });
 
 test('writes send only native task fields and expected_version, and survive a new detail read', async () => {
