@@ -103,7 +103,7 @@ test('an agent links to its own tasks, can be removed when the host allows it, a
   const question = page.waitForEvent('dialog');
   const click = page.locator('[data-delete="3"]').click();
   const dialog = await question;
-  assert.equal(dialog.message(), 'Blueprint „Rolle 3“ und den eingerichteten Agenten „Agent 3“ entfernen?');
+  assert.equal(dialog.message(), 'Rolle „Rolle 3“ und den eingerichteten Agenten „Agent 3“ entfernen?');
   await dialog.dismiss();
   await click;
 

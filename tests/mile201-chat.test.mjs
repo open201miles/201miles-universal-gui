@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  checkMile201Chat, mile201ChatHasHistory, mile201ChatMessage,
+  checkMile201Chat, mile201ChatHasHistory, mile201ChatMessage, mile201ChatNeedsModelChoice,
   newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
 } from '../src/lib/mile201-chat.mjs';
 
@@ -11,6 +11,14 @@ const reply = (value, status = 200) => Response.json(value, {status});
 const readiness = (chatId, available = true) => reply({
   chat_id: chatId, ok: available, load_required: false, readiness_state: available ? 'ready' : 'unavailable',
   reason_code: available ? null : 'gui_chat_model_unavailable',
+});
+
+test('the model choice is offered only when it can help', () => {
+  for (const code of ['gui_chat_provider_not_configured', 'gui_chat_model_unavailable']) {
+    assert.equal(mile201ChatNeedsModelChoice({ready: false, code}), true);
+  }
+  assert.equal(mile201ChatNeedsModelChoice({ready: false, code: 'gui_chat_library_unavailable'}), false);
+  assert.equal(mile201ChatNeedsModelChoice({ready: true}), false);
 });
 
 test('native chat IDs match the host-supported slot, and unconfigured readiness never POSTs', async () => {

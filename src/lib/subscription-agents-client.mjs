@@ -1,3 +1,4 @@
+import {getWorkspaceHost} from './workspace-host.mjs';
 import {capabilityProvider} from './gui-capabilities.mjs';
 
 const CAPABILITIES_URL = '/api/gui/capabilities';
@@ -680,7 +681,8 @@ export function initSubscriptionAgentsPage() {
     event.currentTarget.blur();
   });
 
-  void refresh();
+  // mile201 has neither prompt agents nor the catalogues they need.
+  void getWorkspaceHost().then(host => host === 'mile201' ? null : refresh());
 }
 
 if (typeof document !== 'undefined') initSubscriptionAgentsPage();

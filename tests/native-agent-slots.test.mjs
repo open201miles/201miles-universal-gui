@@ -64,7 +64,7 @@ test("native slots use a read while the shared startup and lazy timeline follow 
   assert.match(sharedBoot, /if \(host === 'mile201'\) return;[\s\S]*shared\.dispatchEvent/);
   const sharedHandler = page.slice(page.indexOf(".addEventListener('agent-workspace:shared-ready'"));
   assert.match(sharedHandler, /return-timeline:set[\s\S]*refreshAll\(\)[\s\S]*setInterval\(loadBackgroundWorkers,/);
-  assert.match(component, /if \(await getWorkspaceHost\(\) !== "mile201"\) return/);
+  assert.match(component, /if \(host !== "mile201"\) return/);
   assert.match(component, /await fetch\("\/api\/slots", \{cache: "no-store", redirect: "error"\}\)/);
   assert.doesNotMatch(component, /method:\s*"POST"/);
 });

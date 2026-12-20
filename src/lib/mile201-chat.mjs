@@ -130,6 +130,11 @@ const reasonMessages = Object.freeze({
   gui_chat_store_unavailable: 'Der lokale Gesprächsspeicher ist gerade nicht erreichbar.',
 });
 
+/** Whether the model card in the settings helps with this readiness result. */
+export function mile201ChatNeedsModelChoice({ready, code}) {
+  return !ready && ['gui_chat_provider_not_configured', 'gui_chat_model_unavailable'].includes(code);
+}
+
 export function mile201ChatMessage(value) {
   if (value?.status === 401 || value?.code === 'device_credential_required') return 'Prüfe deine Geräteanmeldung.';
   const code = value?.code;

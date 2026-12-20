@@ -9,12 +9,12 @@ import '../../styles/agent-tile.css';
 import UiIcon from '../../components/UiIcon.astro';
 import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
 import ReturnTimeline from '../../components/ReturnTimeline.astro';
-import NativeAgentSlots from '../../components/NativeAgentSlots.astro';
+import Mile201Agents from '../../components/Mile201Agents.astro';
 ---
 
 <BachLayout title="Deine Agenten" currentPath="/agenten/running">
   <p class="muted" role="status" data-running-workspace-message>Verbindung zum Agentenbereich wird geprüft …</p>
-  <NativeAgentSlots />
+  <Mile201Agents />
   <div data-shared-agent-runtime hidden inert>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
     <div>

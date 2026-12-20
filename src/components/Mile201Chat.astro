@@ -44,10 +44,11 @@ import '../styles/mile201-chat.css';
       </div>
       <div class="mile-chat-recovery" data-recovery hidden>
         <button class="btn" type="button" data-retry><Icon name="refresh" /> Erneut prüfen</button>
+        <a class="btn" href="/settings#chat-model" data-choose-model hidden><Icon name="cpu" /> Modell auswählen</a>
         <details data-help>
           <summary>Hilfe zum lokalen Modell</summary>
-          <p>Öffne die <a href="/modules">Module</a> und prüfe, ob die Chat-Komponente verfügbar ist. Der Host benötigt ein geladenes Modell und einen lokalen, OpenAI-kompatiblen Dienst.</p>
-          <p>Beim Start von mile201 legen <code>--gui-chat-base-url</code> und <code>--gui-chat-model</code> die Adresse und den Modellnamen fest. Prüfe danach hier erneut die Verbindung.</p>
+          <p>Wähle in den <a href="/settings#chat-model">Einstellungen</a> ein Modell aus, das Ollama oder LM Studio auf diesem Rechner anbietet. Ob die Chat-Komponente verfügbar ist, siehst du unter <a href="/modules">Module</a>.</p>
+          <p>Für einen anderen Port legst du Adresse und Modell beim Start von mile201 mit <code>--gui-chat-base-url</code> und <code>--gui-chat-model</code> fest.</p>
         </details>
       </div>
     </section>

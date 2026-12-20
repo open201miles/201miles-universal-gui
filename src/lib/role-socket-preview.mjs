@@ -14,8 +14,9 @@ function element(document, tag, value) {
   return node;
 }
 
-function detail(document) {
+function detail(document, sharedOnly = false) {
   const node = element(document, 'div');
+  if (sharedOnly) node.setAttribute('data-shared-only', '');
   Object.assign(node.style, {marginTop: '0.25rem', color: 'var(--text-muted)'});
   return node;
 }
@@ -86,7 +87,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     badge.className = 'studio-state';
     heading.append(title, badge);
 
-    const route = detail(document);
+    const route = detail(document, true);
     const promptReference = text(template.prompt);
     if (isModuleRole(template)) {
       route.append('Prompt-Datei: ', element(document, 'code', promptReference));
@@ -97,7 +98,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
       route.append(text(template.semantic_route) ? 'Umbrella: ' : 'Prompt: ',
         element(document, 'code', text(template.semantic_route, promptReference || 'SKILL.md')));
     }
-    const binding = detail(document);
+    const binding = detail(document, true);
     binding.append('Modell-Profil ', element(document, 'code', socketId), ' → ',
       element(document, 'strong', text(model, 'Keine Modellbindung')));
     card.append(heading, route, binding);

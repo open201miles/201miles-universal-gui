@@ -10,23 +10,23 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
 <BachLayout title="Agenten-Bibliothek · Vorlagen" currentPath="/agenten/blueprints">
   <div class="workshop-scene">
   <header class="studio-header" data-portrait-atlas={portraitAtlas.src} data-ticket-symbols={JSON.stringify(TICKET_SYMBOL_URLS)} id="studio-portrait-source">
-    <div class="workshop-intro"><p class="studio-eyebrow">Agenten-Bibliothek · Reiter 1</p><h1><Icon name="robot" size={24} /> Agenten-Bibliothek · Vorlagen</h1><p class="studio-lead">Hier kannst du Vorlagen für Agenten und Rollen erstellen und versionieren.</p><p class="studio-note">Agenten zusammenstellen und aktivieren: <a href="/agenten/running">Living & Running</a>. Standard-Systemagenten auf Werkzustand zurücksetzen: <a href="/settings?tab=core#system-agent-restore">Systemeinstellungen</a>.</p></div>
+    <div class="workshop-intro"><p class="studio-eyebrow" data-shared-only>Agenten-Bibliothek · Reiter 1</p><h1><Icon name="robot" size={24} /> <span data-shared-only>Agenten-Bibliothek · Vorlagen</span><span data-mile201-only>Rollen</span></h1><p class="studio-lead" data-shared-only>Hier kannst du Vorlagen für Agenten und Rollen erstellen und versionieren.</p><p class="studio-lead" data-mile201-only>Eine Rolle beschreibt, wie ein Agent arbeitet. Wähle eine mitgelieferte aus oder schreibe eine eigene, und richte sie als Agent ein.</p><p class="studio-note" data-shared-only>Agenten zusammenstellen und aktivieren: <a href="/agenten/running">Living & Running</a>. Standard-Systemagenten auf Werkzustand zurücksetzen: <a href="/settings?tab=core#system-agent-restore">Systemeinstellungen</a>.</p></div>
     <div class="studio-actions">
       <button class="btn" id="studio-refresh">Aktualisieren</button>
-      <button class="btn" id="studio-prompts"><Icon name="file-text" size={16} /> System- &amp; Rollenprompts</button>
+      <button class="btn" id="studio-prompts" data-shared-only><Icon name="file-text" size={16} /> System- &amp; Rollenprompts</button>
       <button class="btn btn-primary" id="studio-new">Neue Vorlage</button>
       <a class="btn" href="/agenten/running">Deine Agenten</a>
     </div>
   </header>
   <p id="studio-status" class="studio-message" role="status" aria-live="polite">Vorlagen werden geladen…</p>
-  <div class="studio-tabs" role="tablist" aria-label="Agenten-Bibliothek">
+  <div class="studio-tabs" role="tablist" aria-label="Agenten-Bibliothek" data-shared-only>
     <button id="tab-templates" role="tab" type="button" aria-selected="true" aria-controls="studio-library-panel" data-library="templates">Mitgelieferte Vorlagen <span id="count-templates">–</span></button>
     <button id="tab-custom" role="tab" type="button" aria-selected="false" aria-controls="studio-library-panel" data-library="custom">Eigene Vorlagen <span id="count-custom">–</span></button>
     <button id="tab-roles" role="tab" type="button" aria-selected="false" aria-controls="studio-roles-panel" data-library="roles">Rollen <span id="count-roles">–</span></button>
     <button id="tab-prompt-agents" role="tab" type="button" aria-selected="false" aria-controls="studio-prompt-agents" data-library="prompt-agents">Prompt-Agenten</button>
     <button id="tab-teams" role="tab" type="button" aria-selected="false" aria-controls="studio-teams" data-library="teams">Teams <span id="count-teams">–</span></button>
   </div>
-  <div class="studio-toolbar" id="studio-toolbar">
+  <div class="studio-toolbar" id="studio-toolbar" data-shared-only>
     <label class="studio-search">Suchen<input id="studio-search" type="search" placeholder="Name, Rolle oder Beschreibung" /></label>
     <label>Typ<select id="studio-kind"><option value="">Alle Typen</option><option value="agent">Agenten</option><option value="skill">Skill-Vorlagen</option><option value="workflow">Workflow-Vorlagen</option><option value="service">Service-Vorlagen</option><option value="contractus">Arbeitsverträge</option></select></label>
   </div>
@@ -124,10 +124,10 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
     <div style="width:100%;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.5rem;">
         <div>
-          <p class="studio-eyebrow" style="margin:0;">mile201-Rollen · Dual-Routing &amp; Rollenvorlagen mit Modell-Profilen (<code>ellmos.role-socket-catalog.v1</code>)</p>
-          <h2 style="font-size:1.15rem;margin:0.15rem 0 0;"><Icon name="plug" size={18} /> 6 Koordinations-Rollen, Domänen-Experten &amp; <span id="ocean-module-role-count"></span>Modul-Rollen (<code>roles[]</code>)</h2>
+          <p class="studio-eyebrow" style="margin:0;" data-shared-only>mile201-Rollen · Dual-Routing &amp; Rollenvorlagen mit Modell-Profilen (<code>ellmos.role-socket-catalog.v1</code>)</p>
+          <h2 style="font-size:1.15rem;margin:0.15rem 0 0;"><Icon name="plug" size={18} /> <span data-shared-only>6 Koordinations-Rollen, Domänen-Experten &amp; <span id="ocean-module-role-count"></span>Modul-Rollen (<code>roles[]</code>)</span><span data-mile201-only>Mitgelieferte Rollen</span></h2>
         </div>
-        <label style="flex-direction:row;align-items:center;gap:0.45rem;margin:0;">
+        <label style="flex-direction:row;align-items:center;gap:0.45rem;margin:0;" data-shared-only>
           <span>Anbieter für Modellvorschau</span>
           <select id="ocean-socket-provider-select" style="width:auto;padding:0.35rem 0.65rem;">
             <option value="claude">Claude</option>
@@ -139,13 +139,13 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
           </select>
         </label>
       </div>
-      <p class="studio-note" style="margin:0 0 0.65rem 0;">
+      <p class="studio-note" style="margin:0 0 0.65rem 0;" data-shared-only>
         <strong>Semantisches Routing:</strong> Umbrella-Skills (<code>*-umbrella</code>) + <code>semantic-persona-routing</code> &middot;
         <strong>Deterministisches Routing:</strong> <code>ellmos-controlcenter-mcp</code> (<code>resolve_semantic_route</code> / <code>switch_profile</code>) &middot;
         <strong>Modell-Profile:</strong> <code>reasoning_coordinator</code> | <code>domain_specialist</code> | <code>fast_worker</code>.
       </p>
       <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;margin:0 0 0.65rem;">
-        <label style="flex-direction:row;align-items:center;gap:0.45rem;margin:0;">
+        <label style="flex-direction:row;align-items:center;gap:0.45rem;margin:0;" data-shared-only>
           <span>Rollenquelle</span>
           <select id="ocean-role-source-select" style="width:auto;">
             <option value="">Alle Rollen</option>
@@ -154,7 +154,7 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
         </label>
         <label style="flex-direction:row;align-items:center;gap:0.45rem;margin:0;flex:1;min-width:200px;">
           <span>Suchen</span>
-          <input id="ocean-role-search" type="search" placeholder="Rolle, Modul oder Umbrella filtern" style="max-width:300px;" />
+          <input id="ocean-role-search" type="search" placeholder="Rolle oder Modul suchen" style="max-width:300px;" />
         </label>
         <small id="ocean-role-socket-status" class="studio-note" role="status" aria-live="polite">Rollenkatalog wird geprüft…</small>
       </div>
@@ -162,7 +162,7 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
       <button type="button" class="btn" id="ocean-role-show-more" style="margin-top:0.65rem;" hidden>Weitere Rollen anzeigen</button>
     </div>
   </section>
-  <div class="studio-section-heading"><h2 id="studio-role-blueprints-title">Rollen-Blueprints <span id="studio-role-blueprint-count" class="studio-note"></span></h2></div>
+  <div class="studio-section-heading"><h2 id="studio-role-blueprints-title"><span data-shared-only>Rollen-Blueprints</span><span data-mile201-only>Deine Rollen</span> <span id="studio-role-blueprint-count" class="studio-note"></span></h2></div>
   <section id="studio-role-grid" class="studio-grid" aria-label="Rollen-Blueprints"></section>
   </section>
   <script>
@@ -192,24 +192,25 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
       <header class="studio-dialog-header"><div><p class="studio-eyebrow" id="editor-revision">Neuer Blueprint</p><h2 id="editor-title">Blueprint anlegen</h2></div><button type="button" class="btn" data-close="blueprint-editor" aria-label="Editor schließen">Schließen</button></header>
       <div class="studio-dialog-body">
         <div class="studio-fields">
-          <label>Name (ID)<input name="name" id="bp-name" required maxlength="80" pattern="[A-Za-z0-9._\-]+" placeholder="mein-assistent" /></label>
+          <label data-shared-only>Name (ID)<input name="name" id="bp-name" required maxlength="80" pattern="[A-Za-z0-9._\-]+" placeholder="mein-assistent" /></label>
           <label>Bezeichnung<input id="bp-title" required maxlength="120" /></label>
-          <label>Typ<select id="bp-kind"><option value="agent">Agent</option><option value="role">Rolle</option><option value="skill">Skill-Vorlage</option><option value="workflow">Workflow-Vorlage</option><option value="service">Service-Vorlage</option><option value="contractus">Arbeitsvertrag</option></select></label>
+          <label data-shared-only>Typ<select id="bp-kind"><option value="agent">Agent</option><option value="role">Rolle</option><option value="skill">Skill-Vorlage</option><option value="workflow">Workflow-Vorlage</option><option value="service">Service-Vorlage</option><option value="contractus">Arbeitsvertrag</option></select></label>
           <label>Beschreibung<input id="bp-description" maxlength="20000" /></label>
-          <label class="studio-check"><input id="bp-use-color" type="checkbox" /> Blueprint-Farbe verwenden</label>
-          <label>Farbe<input id="bp-color" type="color" value="#3b82f6" disabled /><span id="bp-color-status" class="studio-note">Farbvertrag wird geprüft.</span></label>
+          <label class="studio-check" data-shared-only><input id="bp-use-color" type="checkbox" /> Blueprint-Farbe verwenden</label>
+          <label data-shared-only>Farbe<input id="bp-color" type="color" value="#3b82f6" disabled /><span id="bp-color-status" class="studio-note">Farbvertrag wird geprüft.</span></label>
         </div>
         <details open class="studio-group">
-          <summary><span>01</span> Rolle & Systemprompt</summary>
+          <summary data-shared-only><span>01</span> Rolle & Systemprompt</summary>
           <div class="studio-group-body">
-            <label>Vorhandene Rolle<select id="bp-role"></select></label>
+            <label data-shared-only>Vorhandene Rolle<select id="bp-role"></select></label>
+            <p class="studio-note" data-mile201-only>Schreibe, wer der Agent ist, worauf er achtet und wie seine Antwort aussehen soll.</p>
             <label>Rollenprompt<textarea id="bp-persona" rows="7" required maxlength="20000"></textarea></label>
-            <label class="studio-check"><input id="bp-include-system" type="checkbox" checked /> Systemprompt verwenden</label>
-            <label>Eigener Systemprompt <span class="studio-note">(leer = aktive Systemvorlage)</span><textarea id="bp-system" rows="5" maxlength="20000"></textarea></label>
-            <details><summary>Aktiven Systemstandard anzeigen</summary><pre id="bp-system-default" class="studio-prompt-preview"></pre></details>
+            <label class="studio-check" data-shared-only><input id="bp-include-system" type="checkbox" checked /> Systemprompt verwenden</label>
+            <label data-shared-only>Eigener Systemprompt <span class="studio-note">(leer = aktive Systemvorlage)</span><textarea id="bp-system" rows="5" maxlength="20000"></textarea></label>
+            <details data-shared-only><summary>Aktiven Systemstandard anzeigen</summary><pre id="bp-system-default" class="studio-prompt-preview"></pre></details>
           </div>
         </details>
-        <details class="studio-group">
+        <details class="studio-group" data-shared-only>
           <summary><span>02</span> Skills & Tools</summary>
           <div class="studio-group-body">
             <p class="studio-note">Skills liefern Anleitungen. Die folgenden Toolfreigaben begrenzen die tatsächlich verfügbaren Werkzeuge.</p>
@@ -220,7 +221,7 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
             <p class="studio-note" id="bp-tools-source"></p>
           </div>
         </details>
-        <details class="studio-group">
+        <details class="studio-group" data-shared-only>
           <summary><span>03</span> Modell & Arbeitsvertrag</summary>
           <div class="studio-group-body">
             <div class="studio-fields">
@@ -240,13 +241,13 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
           </div>
         </details>
         <details class="studio-group">
-          <summary><span>04</span> Bild & Promptvorschau</summary>
+          <summary><span data-shared-only>04</span> Bild<span data-shared-only class="studio-group-part"> & Promptvorschau</span></summary>
           <div class="studio-group-body">
             <div class="studio-avatar-row"><span id="bp-avatar-preview"></span><label>Eigenes Bild hochladen<input id="bp-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" /></label><button type="button" class="btn" id="bp-avatar-clear">Standardbild</button></div>
             <div id="bp-avatar-presets" class="avatar-preset-picker" aria-label="Porträtvorlagen"></div>
-            <label>Symbol aus Ticket-Master<div id="bp-symbols" class="symbol-picker"></div></label>
+            <label data-shared-only>Symbol aus Ticket-Master<div id="bp-symbols" class="symbol-picker"></div></label>
             <p class="studio-note">PNG, JPEG oder WebP, maximal 180 KB.</p>
-            <button type="button" class="btn" id="bp-preview">Startprompt anzeigen</button>
+            <button type="button" class="btn" id="bp-preview" data-shared-only>Startprompt anzeigen</button>
             <pre id="bp-preview-text" class="studio-prompt-preview" hidden></pre>
           </div>
         </details>
@@ -321,9 +322,9 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
   .studio-actions{justify-content:flex-end}.studio-toolbar{justify-content:flex-start;padding:1rem 0;gap:1rem}.studio-search{flex:1;min-width:220px}.studio-toolbar>label{margin:0}
   label{display:flex;flex-direction:column;gap:.35rem;font-size:.8rem;color:var(--text-muted)}input,select,textarea{width:100%;padding:.65rem;background:var(--bg-dark);color:var(--text);border:1px solid var(--border);border-radius:6px;font:inherit}textarea{resize:vertical;line-height:1.55}input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
   .studio-tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--border);margin-bottom:1.4rem}.studio-tabs button{padding:.8rem 1rem;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-muted);cursor:pointer;font:inherit}.studio-tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}.studio-tabs span{margin-left:.4rem;font-size:.75rem;color:var(--text-muted)}
-  [hidden]{display:none!important}.studio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem}.studio-section-heading{margin-bottom:1rem}.studio-note{color:var(--text-muted);font-size:.78rem;line-height:1.6}.studio-message{font-size:.85rem;min-height:1.3rem;color:var(--text-muted)}.studio-message[data-error=true]{color:var(--error-text)}
+  [hidden]{display:none!important}.studio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem}.studio-section-heading{margin-bottom:1rem}.studio-note{color:var(--text-muted);font-size:.78rem;line-height:1.6}.studio-message{font-size:.85rem;min-height:1.3rem;color:var(--text-muted)}.studio-message[data-error=true]{color:var(--error-text)}.workshop-scene>.studio-message:empty{min-height:0;padding:0}#studio-roles-panel{margin-top:1.25rem}
   .studio-dialog{margin:auto;padding:0;width:min(880px,94vw);max-height:90vh;overflow:hidden;color:var(--text);background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 24px 80px #0008}.studio-dialog::backdrop{background:#020617b8;backdrop-filter:blur(3px)}.studio-dialog-small{width:min(620px,94vw)}.studio-dialog-header,.studio-dialog-footer{padding:1rem 1.4rem;border-bottom:1px solid var(--border)}.studio-dialog-footer{justify-content:flex-end;border-bottom:0;border-top:1px solid var(--border)}.studio-dialog h2{font-size:1.2rem}.studio-dialog-body{padding:1.2rem 1.4rem;max-height:66vh;overflow-y:auto;display:flex;flex-direction:column;gap:1rem}
-  .studio-fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.studio-group{border-top:1px solid var(--border);padding-top:.5rem}.studio-group>summary{font-weight:600;font-size:.9rem;padding:.6rem 0;cursor:pointer}.studio-group>summary span{color:var(--text-muted);font-size:.72rem;margin-right:.5rem}.studio-group-body{display:flex;flex-direction:column;gap:.9rem;padding:.4rem 0 .6rem}
+  .studio-fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.studio-group{border-top:1px solid var(--border);padding-top:.5rem}.studio-group>summary{font-weight:600;font-size:.9rem;padding:.6rem 0;cursor:pointer}.studio-group>summary span{color:var(--text-muted);font-size:.72rem;margin-right:.5rem}.studio-group>summary .studio-group-part{color:inherit;font-size:inherit;margin:0}.studio-group-body{display:flex;flex-direction:column;gap:.9rem;padding:.4rem 0 .6rem}
   .studio-check{flex-direction:row;align-items:center;gap:.5rem}.studio-check input{width:auto}.studio-options{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;max-height:240px;overflow:auto}.studio-avatar-row{justify-content:flex-start}.studio-avatar-row img{width:64px;height:64px;object-fit:cover;border-radius:10px}.studio-prompt-preview{padding:1rem;background:var(--bg-dark);border:1px solid var(--border);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;line-height:1.6;max-height:320px;overflow:auto}details>summary{cursor:pointer}
   :global(.studio-card){display:flex;flex-direction:column;gap:.8rem;border:1px solid var(--border);background:var(--bg-panel);padding:1.1rem;border-radius:10px;min-height:240px}:global(.studio-card-top){display:flex;align-items:center;justify-content:space-between;gap:.5rem}:global(.studio-card-avatar){width:44px;height:44px;object-fit:cover;border-radius:8px}:global(.studio-card-icon){font-size:1.7rem}:global(.studio-card h3){font-size:1.03rem}:global(.studio-card p){font-size:.8rem;color:var(--text-muted);line-height:1.5}:global(.studio-card-details){display:flex;flex-wrap:wrap;gap:.35rem;font-size:.73rem;color:var(--text-muted)}:global(.studio-card-actions){display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto}:global(.studio-card-actions .btn){font-size:.76rem;padding:.45rem .7rem}:global(.studio-empty){grid-column:1/-1;padding:2rem;border:1px dashed var(--border);border-radius:8px;color:var(--text-muted)}:global(.studio-state){padding:.25rem .45rem;border:1px solid var(--border);border-radius:4px;font-size:.72rem}:global(.studio-state[data-running=true]){border-color:var(--success);color:var(--success-text)}:global(.studio-option){display:flex;flex-direction:row;align-items:flex-start;gap:.45rem;color:var(--text);padding:.4rem}:global(.studio-option input){width:auto;margin-top:.15rem}:global(.studio-option small){display:block;font-size:.7rem;color:var(--text-muted)}
   .subscription-board{display:grid;gap:1rem;margin-top:.5rem}.subscription-header,.preview-heading,.subscription-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}

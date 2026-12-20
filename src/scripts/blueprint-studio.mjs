@@ -2,6 +2,8 @@
 // One editor for the former factory and the real blueprint/controller contracts.
 import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
+import {getWorkspace} from '../lib/workspace-host.mjs';
+import {loadChatProvider} from '../lib/chat-provider.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
 import {createAvatar,mountAvatarPicker} from '../lib/agent-avatar.mjs';
 import {createSymbol,mountSymbolPicker} from '../lib/ticket-symbol.mjs';
@@ -43,6 +45,9 @@ export function blueprintEditorErrorMessage(error) {
   const reason = error instanceof Error ? error.message : String(error ?? '');
   if (reason === 'module_role_origin_not_unique_or_current')
     return 'Die ausgewählte Modulrolle ist im aktuellen Katalog nicht mehr eindeutig verfügbar. Deine Eingaben bleiben erhalten. Bitte aktualisiere den Katalog und wähle eine aktuelle Rolle aus.';
+  if (reason === 'blueprint_version_conflict' || reason === 'agent_profile_configuration_conflict')
+    return 'Die Rolle wurde inzwischen an anderer Stelle geändert. Lade die Seite neu und versuche es noch einmal.';
+  if (reason === 'agent_run_active') return 'Der Agent arbeitet gerade. Halte ihn zuerst unter „Deine Agenten“ an.';
   if (reason === 'module_role_catalog_unavailable')
     return 'Der Modulrollenkatalog ist derzeit nicht erreichbar. Deine Eingaben bleiben erhalten. Bitte versuche es später erneut.';
   if (reason === 'module_role_origin_invalid')
@@ -65,6 +70,14 @@ function showModelFallbacks(note, fallbacks) {
 export function startLabel(slot) {
   const remoteModel = /:cloud(?:\s|$)/i.test([slot.model,slot.resolved_model].filter(Boolean).join(" "));
   return ["ollama","lmstudio"].includes(slot.backend) && !remoteModel ? "Lokal starten" : "Cloud/API starten";
+}
+/** An unused name for a role whose author only wrote a title. */
+export function roleName(title, taken) {
+  const base = title.toLocaleLowerCase('de').replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue').replaceAll('ß','ss')
+    .replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70) || 'rolle';
+  let name = base;
+  for (let i = 2; taken.includes(name); i++) name = base + '-' + i;
+  return name;
 }
 export function normalizeTools(names) {
   const aliases = {
@@ -102,10 +115,11 @@ function initializeStudio() {
     : (typeof location !== "undefined" && location.hash === "#ocean-role-socket-panel"
       ? "roles"
       : (typeof location !== "undefined" && location.hash === "#prompt-agents" ? "prompt-agents" : "templates"));
-  const state = {colorSupported:false,blueprints:[], teams:[], skills:[], tools:[], contracts:[], governance:[], core:null,
+  const state = {mile201:false,colorSupported:false,blueprints:[], teams:[], skills:[], tools:[], contracts:[], governance:[], core:null,
     prompts:null, library:initialLibrary, edit:null, instance:null, instanceVersion:null, instanceConfig:null, promptVersion:null,
     team:null, copy:null, revisionContract:null, avatar:"", symbol:"", modelRequest:0};
   state.pendingModuleRoleOrigin=null;
+  const noun = () => state.mile201?"Rolle":"Blueprint";
   const labels = {agent:"Agent",role:"Rolle",skill:"Skill-Vorlage",workflow:"Workflow-Vorlage",service:"Service-Vorlage",contractus:"Arbeitsvertrag"};
   const notify = (id,text,error=false) => { $(id).textContent=text; $(id).dataset.error=String(error); };
   const close = id => $(id).close();
@@ -141,6 +155,7 @@ function initializeStudio() {
   function render() {
     const custom=state.blueprints.filter(bp=>!bp.is_template&&bp.kind!=="role"), templates=state.blueprints.filter(bp=>bp.is_template&&bp.kind!=="role");
     const roles=state.blueprints.filter(bp=>bp.kind==="role");
+    if(state.mile201)state.library="roles";
     $("count-custom").textContent=custom.length; $("count-templates").textContent=templates.length; $("count-roles").textContent=roles.length; $("count-teams").textContent=state.teams.length;
     const showTeams=state.library==="teams", showPromptAgents=state.library==="prompt-agents", showRoles=state.library==="roles";
     document.querySelectorAll("[data-library]").forEach(button=>{
@@ -162,8 +177,9 @@ function initializeStudio() {
     const grid=showRoles?$("studio-role-grid"):$("studio-grid");
     const items=(showRoles?roles:(state.library==="templates"?templates:custom)).filter(bp=>(showRoles||!kind||bp.kind===kind)&&
       [bp.title,bp.name,bp.description,bp.persona_role,bp.module_id,bp.module_role_origin?.module_id,bp.module_role_origin?.role_id].join(" ").toLocaleLowerCase("de").includes(query));
-    if(showRoles)$("studio-role-blueprint-count").textContent=roles.length+" gespeichert";
+    if(showRoles)$("studio-role-blueprint-count").textContent=state.mile201?"":roles.length+" gespeichert";
     grid.innerHTML=items.map(bp=>{
+      if(state.mile201)return mile201Card(bp);
       const id=Number(bp.id), slot=bp.instance, canExecute=["agent","role"].includes(bp.kind);
       const image=canExecute?'<span data-portrait-blueprint="'+id+'"></span>':'<span data-symbol-blueprint="'+id+'"></span>';
       const model=slot?.model||bp.contractus?.execution?.model;
@@ -182,8 +198,8 @@ function initializeStudio() {
         (canExecute?'<button class="btn" data-instance="'+id+'">'+(slot?"Agent aktualisieren":"Als Agent einrichten")+'</button>':"")+
         (slot?'<a class="btn" href="/tasks?assigned_slot='+encodeURIComponent(slot.id)+'">Aufgaben</a>':"")+
         (slot&&slot.runtime_verified===true&&slot.running===false&&slot.enabled!==false?'<button class="btn btn-primary" data-start="'+id+'">'+startLabel(slot)+'</button>':"")+
-        (!bp.is_template&&(!slot||(slot.deletable===true&&slot.running!==true))?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
-    }).join("") || '<div class="studio-empty">'+(query||(!showRoles&&kind)?"Keine passenden Blueprints.":showRoles?"Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
+        (!bp.is_template&&deletable(slot)?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
+    }).join("") || '<div class="studio-empty">'+(state.mile201?"Du hast noch keine Rolle. Wähle unten eine mitgelieferte aus oder schreibe eine eigene.":query||(!showRoles&&kind)?"Keine passenden Blueprints.":showRoles?"Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
     for (const card of grid.querySelectorAll("[data-color-blueprint]")) {
       const bp = byId(card.dataset.colorBlueprint);
       applyAgentColor(card, bp.instance || {color:bp.color,color_source:"blueprint"});
@@ -198,7 +214,38 @@ function initializeStudio() {
         {skill:'wissen',workflow:'scripts',service:'server',contractus:'office'}[bp.kind]||'topics_ai'));
     }
   }
+  const deletable = slot => !slot||(slot.deletable===true&&slot.running!==true);
+  function mile201Card(bp) {
+    const id=Number(bp.id),slot=bp.instance,outdated=slot&&slot.blueprint_version!==bp.version;
+    return '<article class="studio-card" data-color-blueprint="'+id+'"><div class="studio-card-top"><span data-portrait-blueprint="'+id+'"></span>'+
+      (slot?'<span class="studio-state">Als Agent eingerichtet</span>':"")+'</div>'+
+      '<div><h3>'+escapeHtml(bp.title||bp.name)+'</h3>'+(bp.description?'<p>'+escapeHtml(bp.description)+'</p>':"")+
+      (bp.module_role_origin?'<p class="studio-note">Aus dem Modul '+escapeHtml(bp.module_role_origin.module_id)+'</p>':"")+
+      (outdated?'<p class="studio-note">Der Agent arbeitet noch mit Version '+escapeHtml(slot.blueprint_version)+' dieser Rolle.</p>':"")+'</div>'+
+      '<div class="studio-card-details"><span>Version '+escapeHtml(bp.version)+'</span></div>'+
+      '<div class="studio-card-actions">'+
+      (!slot||outdated?'<button class="btn btn-primary" data-instance="'+id+'">'+(slot?"Agent aktualisieren":"Als Agent einrichten")+'</button>':"")+
+      (slot?'<a class="btn" href="/agenten/running">Zum Agenten</a>':"")+
+      '<button class="btn" data-edit="'+id+'">Bearbeiten</button><button class="btn" data-copy="'+id+'">Duplizieren</button>'+
+      '<button class="btn" data-revisions="'+id+'">Versionen</button>'+
+      (deletable(slot)?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
+  }
+  // The host has one local model, so there is nothing to choose here.
+  async function setUpMile201Agent(bp) {
+    const [core,{selected}]=await Promise.all([api("/api/system/core-agents"),loadChatProvider()]);
+    if(!selected){
+      notify("studio-status","Dafür braucht der Host ein lokales Chatmodell. ",true);
+      $("studio-status").append(Object.assign(document.createElement("a"),{href:"/settings#chat-model",textContent:"Modell auswählen"}));
+      return;
+    }
+    const result=await post("/api/agent-studio/blueprints/"+bp.id+"/materialize",{expected_version:bp.version,
+      configuration_version:core.configuration_version,execution:{backend:selected.backend,model:selected.model,mode:"safe"}});
+    if(result.slot_id!=="system-blueprint-"+bp.id)throw new Error("Der Agent wurde nicht bestätigt. Lade die Seite neu.");
+    location.assign("/agenten/running");
+  }
   async function loadData() {
+    state.mile201=(await getWorkspace()).host==="mile201";
+    if(state.mile201)return loadMile201Roles();
     notify("studio-status","Bibliothek wird geladen…");
     const data=await api("/api/agent-studio/blueprints");
     state.blueprints=[...(data.templates||[]),...(data.blueprints||[])];
@@ -211,6 +258,14 @@ function initializeStudio() {
     const results=await Promise.allSettled(requests.map(async([key,url,field])=>{const value=await api(url);state[key]=field?value[field]||[]:value;}));
     const unavailable=results.map((result,index)=>result.status==="rejected"?requests[index][0]:null).filter(Boolean);
     render(); notify("studio-status",unavailable.length?"Bibliothek geladen; nicht erreichbar: "+unavailable.join(", "):state.blueprints.length+" Blueprints · Änderungen werden mit ihrer aktuellen Version gespeichert.",!!unavailable.length);
+  }
+  async function loadMile201Roles() {
+    const panel=$("ocean-role-socket-panel");
+    panel.parentElement.append(panel); // Own roles come first.
+    $("bp-name").required=false;
+    const data=await api("/api/agent-studio/blueprints");
+    state.blueprints=data.blueprints||[];state.revisionContract=data.blueprint_revision_contract;
+    render();notify("studio-status","");
   }
   function renderRoles(value) {
     const roles=Object.keys(state.prompts?.prompts||{}).filter(key=>key.startsWith("role_")).map(key=>({value:key.slice(5),label:key.slice(5).replaceAll("_"," ")}));
@@ -229,7 +284,7 @@ function initializeStudio() {
       think:$("bp-think").checked,include_system_prompt:$("bp-include-system").checked,
       custom_system_prompt:$("bp-system").value,avatar:state.avatar,symbol:state.symbol,
       pause_after:$("bp-pause-basis").value==="none"?0:Number($("bp-pause-after").value),pause_minutes:Number($("bp-pause-minutes").value),pause_basis:$("bp-pause-basis").value==="tasks"?"tasks":"runs"};
-    return {name:$("bp-name").value.trim().toLowerCase(),title:$("bp-title").value.trim(),kind:$("bp-kind").value,
+    return {name:$("bp-name").value.trim().toLowerCase()||roleName($("bp-title").value.trim(),state.blueprints.map(bp=>bp.name)),title:$("bp-title").value.trim(),kind:$("bp-kind").value,
       description:$("bp-description").value,...(state.colorSupported?{color:$("bp-use-color").checked ? normalizeAgentColor($("bp-color").value) : null}:{}),persona_role:$("bp-role").value,persona_prompt:$("bp-persona").value,
       ...(state.copy?{derived_from:{blueprint_id:state.copy.id,version:state.copy.version,sha256:state.copy.content_sha256}}:{}),
       ...(state.pendingModuleRoleOrigin?{module_role_origin:state.pendingModuleRoleOrigin}:{}),
@@ -257,7 +312,8 @@ function initializeStudio() {
     $("bp-use-color").disabled = !state.colorSupported;
     $("bp-color").disabled = !state.colorSupported || !$("bp-use-color").checked;
     $("bp-color-status").textContent=state.colorSupported?"Akzent der Kachel; Status und Text bleiben unabhängig.":"Farbkonfiguration ist an diesem Backend noch nicht verfügbar.";
-    renderRoles(bp.persona_role);
+    if(state.mile201)$("bp-kind").value="role";
+    renderRoles(state.mile201?"task_worker":bp.persona_role);
     $("bp-persona").value=bp.persona_prompt||state.prompts?.prompts?.["role_"+$("bp-role").value]?.effective||"";
     $("bp-include-system").checked=config.include_system_prompt!==false;
     $("bp-system").value=config.custom_system_prompt||"";$("bp-system").disabled=!$("bp-include-system").checked;
@@ -279,10 +335,10 @@ function initializeStudio() {
     for(const name of selected)if(!toolItems.some(item=>item.id===name))toolItems.push({id:name,name,description:"Nicht im aktuellen Toolkatalog · Freigabe vor Instanziierung ändern"});
     optionList($("bp-tools"),toolItems,selected);
     $("bp-tools-source").textContent="Native Toolfreigaben werden bei Ankündigung und Ausführung geprüft. Hooker-Anbindung wird hier nicht als Laufnachweis ausgewiesen.";
-    $("editor-title").textContent=state.edit?"Blueprint bearbeiten":"Blueprint anlegen";
-    $("editor-revision").textContent=state.edit?"Version "+bp.version:copy?"Kopie einer Vorlage":"Neuer Blueprint";
+    $("editor-title").textContent=noun()+(state.edit?" bearbeiten":" anlegen");$("bp-save").textContent=noun()+" speichern";
+    $("editor-revision").textContent=state.edit?"Version "+bp.version:copy?(state.mile201?"Kopie":"Kopie einer Vorlage"):state.mile201?"":"Neuer Blueprint";
     $("bp-preview-text").hidden=true;notify("editor-status","");$("blueprint-editor").showModal();
-    loadModels("bp").catch(error=>notify("editor-status",error.message,true));
+    if(!state.mile201)loadModels("bp").catch(error=>notify("editor-status",error.message,true));
   }
   async function loadModels(prefix) {
     const backend=$(prefix+"-backend").value;
@@ -292,6 +348,7 @@ function initializeStudio() {
     list.replaceChildren(...(data.models||[]).filter(name=>typeof name==="string").map(name=>new Option(name,name)));
   }
   async function openInstance(bp) {
+    if(state.mile201)return setUpMile201Agent(bp);
     state.instance=bp;
     const core=await api("/api/system/core-agents");state.core=core;state.instanceVersion=core.configuration_version;
     const config=instanceSettings(bp,core);state.instanceConfig=config;
@@ -391,14 +448,15 @@ function initializeStudio() {
     $("bp-kind").value="role";
     $("bp-role").value="task_worker";
     $("bp-persona").value=role.prompt_text;
-    notify("editor-status","Vorschlag aus Modulrolle "+role.module_id+" · Prompt bleibt editierbar. Speichern erstellt einen eigenen Entwurf.");
+    notify("editor-status",state.mile201?"Du kannst alles ändern. Beim Speichern entsteht deine eigene Fassung.":
+      "Vorschlag aus Modulrolle "+role.module_id+" · Prompt bleibt editierbar. Speichern erstellt einen eigenen Entwurf.");
   });
   handle("studio-search","input",render);handle("studio-kind","change",render);
   const handleBlueprintGridClick=async event=>{
     const button=event.target.closest("[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions]");if(!button)return;
     const attr=Object.keys(button.dataset).find(key=>["edit","copy","instance","start","delete","revisions"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
     if(attr==="revisions")await revisions.open(bp,state.revisionContract);else if(attr==="edit")openEditor(bp);else if(attr==="copy")openEditor(bp,true);else if(attr==="instance")await openInstance(bp);else if(attr==="start")await runBlueprint(bp,button);
-    else if(confirm("Blueprint „"+(bp.title||bp.name)+"“"+(bp.instance?" und den eingerichteten Agenten „"+(bp.instance.name||bp.instance.id)+"“":"")+" entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
+    else if(confirm(noun()+" „"+(bp.title||bp.name)+"“"+(bp.instance?" und den eingerichteten Agenten „"+(bp.instance.name||bp.instance.id)+"“":"")+" entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
   };
   handle("studio-grid","click",handleBlueprintGridClick);
   handle("studio-role-grid","click",handleBlueprintGridClick);
@@ -428,7 +486,7 @@ function initializeStudio() {
          readback.derived_from.version!==payload.derived_from.version||
          readback.derived_from.sha256!==payload.derived_from.sha256))
          throw new Error("Herkunft der Kopie nicht bestätigt. Bitte die Bibliothek neu laden.");
-       close("blueprint-editor");state.library=payload.kind==="role"?"roles":"custom";render();notify("studio-status","Blueprint gespeichert · Version "+readback.version);
+       close("blueprint-editor");state.library=payload.kind==="role"?"roles":"custom";render();notify("studio-status",noun()+" gespeichert · Version "+readback.version);
     }finally{$("bp-save").disabled=false;}
   },"editor-status");
   handle("instance-backend","change",()=>loadModels("instance"),"instance-status");
