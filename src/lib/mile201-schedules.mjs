@@ -43,8 +43,8 @@ export function scheduleFromForm({kind, time, days = [], amount, unit, at, expre
     return {kind: 'cron', expression: `${minute} ${hour} * * ${days.join(',')}`, timezone};
   }
   if (kind === 'interval') {
-    const seconds = Number(amount) * (unit === 'hours' ? 3600 : 60);
-    if (!Number.isSafeInteger(seconds) || seconds < 300) throw new Error('Der Abstand muss mindestens fünf Minuten betragen.');
+    const seconds = Math.round(Number(amount) * (unit === 'hours' ? 3600 : 60));
+    if (!(seconds >= 300)) throw new Error('Der Abstand muss mindestens fünf Minuten betragen.');
     return {kind, seconds};
   }
   if (kind === 'once') {
@@ -80,7 +80,7 @@ export function describeSchedule(schedule, timezone) {
   }
   if (form.kind === 'interval') {
     const [one, many] = form.unit === 'hours' ? ['Jede Stunde', 'Stunden'] : ['Jede Minute', 'Minuten'];
-    return form.amount === 1 ? one : `Alle ${form.amount} ${many}`;
+    return form.amount === 1 ? one : `Alle ${form.amount.toLocaleString('de-DE')} ${many}`;
   }
   return form.kind === 'once' ? `Einmalig am ${formatWhen(schedule.at)} Uhr` : `Cron ${form.expression}${zone}`;
 }
