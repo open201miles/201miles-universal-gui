@@ -1,7 +1,7 @@
 ---
+import AiReportDialog from './AiReportDialog.astro';
 import Icon from './Icon.astro';
 import '../styles/mile201-chat.css';
-import '../styles/mile201-tasks.css';
 ---
 <section class="mile-chat" data-mile201-chat aria-labelledby="mile-chat-title" hidden>
   <header class="mile-chat-head">
@@ -58,25 +58,7 @@ import '../styles/mile201-tasks.css';
     <li><button type="button"><strong data-session-title></strong><span data-session-count></span></button></li>
   </template>
   <template data-message-template>
-    <li><span data-author></span><p data-message></p><button type="button" class="mile-chat-report" data-report>Antwort melden</button></li>
+    <li><span data-author></span><p data-message></p><button type="button" class="ai-report" data-report>Antwort melden</button></li>
   </template>
-  <dialog class="mile-task-dialog" aria-labelledby="mile-chat-report-title" data-report-dialog>
-    <form method="dialog">
-      <header class="mile-task-dialog-head">
-        <h2 id="mile-chat-report-title">Antwort melden</h2>
-        <button class="btn" aria-label="Dialog schließen"><Icon name="x" /></button>
-      </header>
-      <p>Hat das Modell etwas Unpassendes geschrieben? Ergänze, was dich stört, kopiere den Text und schicke ihn an den Support von mile201. Die Adresse steht im Microsoft Store auf der Seite von mile201.</p>
-      <p>mile201 verschickt nichts von selbst. Lösche vorher alles, was andere nicht sehen sollen.</p>
-      <div class="mile-task-fields">
-        <label class="mile-task-wide">Meldung
-          <textarea rows="10" data-report-text autofocus></textarea>
-        </label>
-      </div>
-      <footer class="mile-task-dialog-actions">
-        <span data-report-status role="status"></span>
-        <button class="btn btn-primary" type="button" data-report-copy>Text kopieren</button>
-      </footer>
-    </form>
-  </dialog>
+  <AiReportDialog />
 </section>

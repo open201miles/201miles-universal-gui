@@ -230,6 +230,35 @@ test('an AI answer can be reported without anything leaving the app', async t =>
   assert.deepEqual(requests, []);
 });
 
+test('an agent answer in a task can be reported, without the text of the user', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t);
+  const answer = '--- Koch · 2026-12-20 14:05 UTC ---\nSchlimme Antwort';
+  const row = {id: 1, version: 1, title: 'Mit Antwort', description: 'Mein Auftrag\n\n' + answer,
+    status: 'review', priority: 'normal', assignee: ''};
+  const tasks = [row, {...row, id: 2, title: 'Ohne Antwort', description: 'Mein Auftrag'}];
+  await page.route(origin + '/api/tasks**', route => {
+    const id = Number(new URL(route.request().url()).pathname.split('/')[3]);
+    return route.fulfill({json: id ? {ok: true, task: tasks.find(task => task.id === id)} : {ok: true, tasks}});
+  });
+  await page.goto(origin + '/tasks?task=2');
+  const task = page.getByRole('dialog', {name: 'Aufgabe #2'});
+  await page.waitForFunction(() => document.querySelector('[data-mile201-tasks] [name=title]').value === 'Ohne Antwort');
+  const report = page.getByRole('button', {name: 'Antwort des Agenten melden'});
+  assert.equal(await report.count(), 0);
+  await task.getByRole('button', {name: 'Dialog schließen'}).click();
+
+  await page.getByRole('link', {name: /Mit Antwort/}).click();
+  await report.click();
+  const dialog = page.getByRole('dialog', {name: 'Antwort melden'});
+  const text = await dialog.getByRole('textbox', {name: 'Meldung'}).inputValue();
+  assert.ok(text.endsWith('Antwort des Modells:\n' + answer));
+  assert.ok(!text.includes('Mein Auftrag'));
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state: 'hidden'});
+  await page.getByRole('dialog', {name: 'Aufgabe #1'}).waitFor(); // only the report closes
+});
+
 test('an uncertain chat stays blocked across a switch and a failed readback, retaining the draft', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const history = '/api/chat-control/history';
