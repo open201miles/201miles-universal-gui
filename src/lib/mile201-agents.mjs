@@ -15,9 +15,12 @@ const runReasons = Object.freeze({
   agent_run_model_requested_tools: 'Das Modell wollte Werkzeuge benutzen. Agenten arbeiten ohne Werkzeuge.',
   agent_run_model_failed: 'Das lokale Modell hat nicht geantwortet.',
   agent_run_timeout: 'Das lokale Modell hat nicht rechtzeitig geantwortet.',
+  agent_run_memory_unavailable: 'Die Merksätze des Agenten waren nicht lesbar.',
   agent_run_interrupted: 'Der Host wurde während des Laufs beendet.',
   agent_run_stopped: 'Der Lauf wurde angehalten.',
 });
+
+const roleReasons = ['agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];
 
 export function hostRunsAgents(capabilities) {
   return Array.isArray(capabilities?.endpoints)
@@ -111,7 +114,7 @@ export function describeMile201Agent(agent) {
   return {
     state, rows,
     reason: reason && !running ? mile201AgentMessage({code: reason}) : '',
-    action: running ? 'stop' : reason ? (mile201ChatNeedsModelChoice({ready: false, code: reason}) ? 'model' : 'role')
-      : next ? 'start' : 'assign',
+    action: running ? 'stop' : !reason ? (next ? 'start' : 'assign') : roleReasons.includes(reason) ? 'role'
+      : mile201ChatNeedsModelChoice({ready: false, code: reason}) ? 'model' : 'none',
   };
 }

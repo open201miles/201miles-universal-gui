@@ -79,7 +79,7 @@ test('tasks handle edits, a version conflict and a readback at the sidebar cutof
   await checkPage(page, 'Aufgaben');
 });
 
-test('an agent links to its own tasks, can be removed when the host allows it, and stored schedules say that nothing runs', async t => {
+test('an agent links to its own tasks and can be removed when the host allows it', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201'});
   const task = (id, assignee) => ({id, version: 1, title: 'Aufgabe ' + id, description: '', status: 'open', priority: 'normal', assignee});
@@ -106,20 +106,6 @@ test('an agent links to its own tasks, can be removed when the host allows it, a
   assert.equal(dialog.message(), 'Rolle „Rolle 3“ und den eingerichteten Agenten „Agent 3“ entfernen?');
   await dialog.dismiss();
   await click;
-
-  await page.route(origin + '/api/agent-triggers**', route => route.fulfill({json: {
-    schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available', triggers: []}}));
-  let execution_enabled = false;
-  await page.route(origin + '/api/scheduler/status', route => route.fulfill({json: {execution_enabled}}));
-  await page.goto(origin + '/routinen');
-  const note = page.locator('[data-trigger-inactive]');
-  await note.waitFor();
-  execution_enabled = true;
-  const answered = page.waitForResponse('**/api/scheduler/status');
-  await page.reload();
-  await answered;
-  await page.locator('[data-trigger-status]').filter({hasText: 'Noch keine Startregel'}).waitFor();
-  assert.equal(await note.isVisible(), false);
 });
 
 test('native chat opens a stored conversation and continues it with the original id', async t => {

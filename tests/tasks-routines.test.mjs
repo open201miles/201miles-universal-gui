@@ -48,6 +48,8 @@ test('Routinen page reads are declared and the old personal Life route stays ava
     'POST /api/routines/{id}/complete',
     'GET /api/agent-triggers',
     'GET /api/scheduler/status',
+    'GET /api/system/core-agents',
+    'GET /api/agent-studio/blueprints',
     'GET /api/agent-triggers/{id}',
     'POST /api/agent-triggers',
     'PUT /api/agent-triggers/{id}',

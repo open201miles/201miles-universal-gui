@@ -24,7 +24,7 @@
     "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
     "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
-    "public/page-reads.v1.json": "b623dd61309a367d18e46cb00422fe2bf6772e1560b03dacecd2f967a73e3381",
+    "public/page-reads.v1.json": "52ef64e7fb666e777d084c51f878187b94bcccbbe3e4479e0e9f919159e83220",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "ec20e41f37bec0a5bd52b52c2acb17081556c6a57e3db1ec1cec04dc29484e47",
@@ -309,7 +309,7 @@
     "src/pages/modules.astro": "0c4d05749a00751dcf93db9c6e52271a10c67dd848adfc9693f84eec13bd10f9",
     "src/pages/notizen.astro": "bf85ecb7b31bac75f69b8382b5bf820b98399acc259213ae030fc26050906d69",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
-    "src/pages/routinen.astro": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
+    "src/pages/routinen.astro": "7042654d719461111cb7ea25ca5827c2eb7eb12a94f7a180445488d27b7be2a9",
     "src/pages/sensation.astro": "170ec96af05044f38f2931201fbf7d9e3bdaec54e1177982f38886769646f395",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
     "src/pages/settings.astro": "c541f92a22bece8b1e00a772f355f68ba5bdb3e1070bb6d5acda111bcfe9186d",
@@ -368,7 +368,7 @@
     "tests/task-result-history.test.mjs": "5e2a69e9ba61d045802590e7f6de79640c26850a416ec01480f847ce72a19a17",
     "tests/task-result-source.test.mjs": "64dac5948aed094750fcac5c48820414c4a2bd6fb9cd758c298b940d0f1d6085",
     "tests/task-summary.test.mjs": "ca1ce956b29e345dff99b3138d150cd21788642b3cac88c92ddb9138829229d2",
-    "tests/tasks-routines.test.mjs": "d24a0f94507098a7a5d7ac41e5f273f71cc252e8ef240f66fb77828aa677e62d",
+    "tests/tasks-routines.test.mjs": "3782133f5fee8b32b80d47396c1c28edf7fe9f422689aadb82a625973391ee3d",
     "tests/theme-contrast.test.mjs": "5f5ddea20a24513a733aa970ba9f16875d54123ede3f3c16dbbc3298bd2317bb",
     "tests/ticket-symbol.test.mjs": "1d204018bedff9203c6a9c02efc29dae6ea1152acc2a0941ef5a50fe2959cafd",
     "tests/usecase-source.test.mjs": "5be932dcd97d3d4e18f9d83f5780eb67fcc4f83ee7db890d0a1ed6b7af4ef21b",
@@ -377,7 +377,7 @@
     "tests/worker-queue.test.mjs": "9a35203491037c61d905d4309c1e841239404fdc4b0eafb1b2a2649ffc48141f",
     "src/lib/voice-and-talk-contract.mjs": "1437d741d3b013711b5d7d39bbf66e5337c584b5cda27429a4a00495c3d36df6",
     "tests/voice-and-talk-contract.test.mjs": "4029b20acea02ea7ddd4e03b89acfff77f878b66c087771b9a8064311e3eaf09",
-    "src/components/AgentTriggers.astro": "b275927154832af407c7b53b80d84ad70751042809621e32a10b56daa93914a3",
+    "src/components/AgentTriggers.astro": "d96683b461c1bca4cbbb09cdd08757ea8c4f9bde311280d1df2a877eaad905fd",
     "src/lib/agent-triggers.mjs": "6717bcaf68c71701db9a80137fe5a01c4f2426893c7954d92fbf25995ffbb866",
     "src/lib/agent-triggers-ui.mjs": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595",
     "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "a1a1fa736120ead02f183430dcc871a2aa8712a65ab43815ea77fa58f06776dc",
+    "tests/route-contract.test.mjs": "8fef816f717e17fbb88f237498b84587bc31467653c262008d3419a8ef2f768d",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -9858,6 +9858,38 @@
           "path": "tests/gui-nav-memory-domains-maintenance.test.mjs",
           "previous_sha256": "5b7ecbd0aa9f00b91d6fb7e305ee1589a88f0e18c98d35c5ee29d9a676133d41",
           "sha256": "4e0cd2fc85d8fe9d776d339cda6a8c9183aeac84887397c6adf4e59eeab89ecb"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "src/components/AgentTriggers.astro, src/pages/routinen.astro",
+      "summary": "On mile201 the routines page shows schedules that start agents; the note about stored rules is gone.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "b623dd61309a367d18e46cb00422fe2bf6772e1560b03dacecd2f967a73e3381",
+          "sha256": "52ef64e7fb666e777d084c51f878187b94bcccbbe3e4479e0e9f919159e83220"
+        },
+        {
+          "path": "src/pages/routinen.astro",
+          "previous_sha256": "a96843e7f837824dec28031c34a31967fcf07206c85252ce6c7b22413af69442",
+          "sha256": "7042654d719461111cb7ea25ca5827c2eb7eb12a94f7a180445488d27b7be2a9"
+        },
+        {
+          "path": "tests/tasks-routines.test.mjs",
+          "previous_sha256": "d24a0f94507098a7a5d7ac41e5f273f71cc252e8ef240f66fb77828aa677e62d",
+          "sha256": "3782133f5fee8b32b80d47396c1c28edf7fe9f422689aadb82a625973391ee3d"
+        },
+        {
+          "path": "src/components/AgentTriggers.astro",
+          "previous_sha256": "b275927154832af407c7b53b80d84ad70751042809621e32a10b56daa93914a3",
+          "sha256": "d96683b461c1bca4cbbb09cdd08757ea8c4f9bde311280d1df2a877eaad905fd"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "a1a1fa736120ead02f183430dcc871a2aa8712a65ab43815ea77fa58f06776dc",
+          "sha256": "8fef816f717e17fbb88f237498b84587bc31467653c262008d3419a8ef2f768d"
         }
       ]
     }

@@ -1,8 +1,10 @@
 ---
 import BachLayout from "../layouts/BachLayout.astro";
 import AgentTriggers from '../components/AgentTriggers.astro';
+import Mile201Schedules from '../components/Mile201Schedules.astro';
 ---
 <BachLayout title="Routinen & Jobs" currentPath="/routinen">
+  <Mile201Schedules />
   <section class="routine-board" aria-labelledby="routine-board-title" data-routines>
     <header class="routine-header">
       <div>
@@ -63,8 +65,19 @@ import AgentTriggers from '../components/AgentTriggers.astro';
 </BachLayout>
 
 <script>
+  import {mountAgentTriggers} from '../lib/agent-triggers-ui.mjs';
+  import {loadScheduleStatus} from '../lib/mile201-schedules.mjs';
   import {mountRoutines} from '../lib/routines-ui.mjs';
-  mountRoutines(document.querySelector('[data-routines]'));
+  import {getWorkspaceHost} from '../lib/workspace-host.mjs';
+
+  const board = document.querySelector('[data-routines]'), triggers = document.querySelector('[data-agent-triggers]');
+  if (await getWorkspaceHost() === 'mile201' && await loadScheduleStatus()) {
+    document.querySelector('[data-mile201-schedules]').dispatchEvent(new Event('schedules:open'));
+    board.hidden = triggers.hidden = true;
+  } else {
+    mountRoutines(board);
+    mountAgentTriggers(triggers);
+  }
 </script>
 
 <!-- is:global: the rows are made by a script and carry no Astro scope attribute (scripts/verify-scoped-styles.mjs). Every rule is prefixed. -->
