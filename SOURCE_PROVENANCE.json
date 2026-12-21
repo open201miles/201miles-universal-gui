@@ -436,7 +436,7 @@
     "src/lib/provider-failure.mjs": "9b654c812f6420a5d36b400e4bf17662067b2f769eaef8cbdcc04098db900cfd",
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
     "src/lib/task-timeline.mjs": "67d246b170bd200425cc7cf0f2f07a131bbd4251df7106b8d305da45b07d0cd5",
-    "src/lib/catalog-projection.mjs": "df301f95c8c5d37021cc4e782c9df9806ded46c3588628e55607dd261bb17265",
+    "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b"
   },
