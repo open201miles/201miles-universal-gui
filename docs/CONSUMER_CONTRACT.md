@@ -44,6 +44,14 @@ Der Wächter (`scripts/page-reads-check.mjs`, Test `tests/page-reads.test.mjs`) 
 - Jeder Eintrag braucht mindestens eine passende Aufrufstelle auf seiner Seite; ein toter Eintrag ist rot. Gleiche Lesezugriffe aus verschiedenen Funktionen stehen als getrennte Einträge (verschiedenes `found_in`).
 Grenzen: Aufrufe in Astro-Template-Ausdrücken (`{...}` außerhalb von `<script>`), `EventSource`, `XMLHttpRequest`, Navigation auf `/api/`-Links und Pfadangaben, die nur zur Laufzeit entstehen und nirgends als Literal vorkommen, sieht der Test nicht; für letztere gilt zusätzlich die Literalprüfung (jedes `/api/`-Literal muss im Manifest stehen).
 
+## Modulverwaltung auf mile201
+
+`GET /api/modules/catalog` liefert `{ok, modules, blocked?}`. Ein Eintrag enthält die exakte `catalog_id`, `state`, `pin: {kind, value}`, `actions` und optional `name` und `reason`. Für `absent` kann der Adapter `install` freigeben, für `installed` kann er `remove` freigeben. `pending`, `blocked`, `modified` und `unmanaged` haben keine Aktionen. Bei `blocked: {reason: "workspace-locked", message}` zeigt die GUI die Meldung und sperrt alle Aktionen. Die GUI prüft den mile201-Hostnachweis und die verfügbaren Capabilities für Katalog, Vorschau und Ausführung anhand von Methode und Pfad.
+
+`POST /api/modules/{install,remove}/preview` nimmt `{catalog_id}` entgegen. Der Bericht enthält `module.id`, `action`, `result`, `pin.value` und `target`. Bei `noop` endet der Vorgang ohne Bestätigung. Für die Ausführung sendet die GUI `{catalog_id, preview_token}` an `POST /api/modules/{install,remove}/apply` und liest anschließend Hostübersicht und Katalog neu. Der Token ist einmalig, 300 Sekunden gültig und an Gerät, Aktion, ID und Commit gebunden. Der Browser erzeugt bei relativen POSTs den erforderlichen einzelnen `Origin`-Header mit dem Ursprung des Hosts. `device-fetch.js` ergänzt den Geräte-Bearer für gleichursprüngliche API-Anfragen.
+
+`401/403` erfordert eine Geräteanmeldung, `400/422` meldet eine abgelehnte Anfrage, `409` verlangt eine neue Vorschau, `423` meldet einen gesperrten Arbeitsbereich und `503` fehlende Verfügbarkeit. Bei `504` während Apply läuft der Vorgang weiter. Über „Module erneut prüfen“ sendet die GUI `POST /api/modules/refresh` und liest den Katalog erneut. Für das betroffene Modul bleiben Aktionen bis zu einer bestätigten Zustandsänderung gesperrt. Die GUI wiederholt keinen Apply-Aufruf mit demselben Token. Bei sonstigen Server- oder Transportfehlern während Apply meldet sie ein unklares Ergebnis.
+
 ## Aufgabenauswahl der Worker
 
 Die optionale Projektion `workers[].queue_status` verwendet `bach.worker-queue.v1`.

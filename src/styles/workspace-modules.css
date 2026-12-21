@@ -14,6 +14,45 @@
   display: none !important;
 }
 
+.workspace-modules-catalog-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .65rem var(--modules-inset);
+  border-top: 1px solid var(--border);
+}
+
+.workspace-modules-catalog-row .workspace-modules-identity {
+  flex: 1 1 15rem;
+}
+
+.workspace-modules-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  margin: auto;
+  padding: var(--modules-inset);
+  color: var(--shell-text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.workspace-modules-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.workspace-modules-dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+#module-catalog .workspace-modules-toolbar:not(:has(:not(:empty))),
+#module-catalog .workspace-modules-status:empty {
+  display: none;
+}
+
 .workspace-modules :is(a, button, input, summary):focus-visible {
   outline: 2px solid var(--modules-action);
   outline-offset: 3px;

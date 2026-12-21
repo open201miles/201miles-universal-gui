@@ -186,6 +186,124 @@ test('slot errors clear stale data and module refresh only runs on request', asy
   assert.deepEqual(methods[1], ['POST', '/api/modules/refresh']);
 });
 
+test('module actions confirm once, discard previews, and wait for catalog readback after a timeout', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const endpoints = [
+    {method: 'GET', path: '/api/modules/catalog', available: true},
+    ...['install', 'remove'].flatMap(action => ['preview', 'apply'].map(phase => ({
+      method: 'POST', path: `/api/modules/${action}/${phase}`, available: true,
+    }))),
+  ];
+  const page = await nativePage(t, {endpoints, width: 390, height: 844});
+  await page.addInitScript(() => localStorage.setItem('bach_device_token', 'browser-test-device'));
+  let state = 'absent', nextApply = 200, noop = false, incomplete = false, tokenCount = 0, refreshes = 0;
+  const posts = [];
+  const pin = {kind: 'commit', value: 'abc123'};
+  await page.route(origin + '/api/modules**', async route => {
+    const request = route.request();
+    const [, , , action, phase] = new URL(request.url()).pathname.split('/');
+    if (action === 'catalog') {
+      return route.fulfill({json: {ok: true, modules: [
+        {catalog_id: 'usmc', name: 'Testmodul', pin, state, actions: [state === 'absent' ? 'install' : 'remove']},
+        {catalog_id: 'other', state: 'modified', pin, actions: [], reason: 'Manuell verändert'},
+      ]}});
+    }
+    if (!phase) {
+      if (action === 'refresh') refreshes++;
+      return route.fulfill({json: {ok: true, modules: state === 'installed' ? [{id: 'usmc', status: 'available'}] : []}});
+    }
+    const headers = await request.allHeaders();
+    posts.push({action, phase, body: request.postDataJSON(), origin: headers.origin, auth: headers.authorization});
+    const report = {module: {id: 'usmc'}, action, pin, target: '<modules>/usmc',
+      receipt_path: '<workspace>/receipts/usmc.json', result: 'ready'};
+    if (phase === 'preview') {
+      return route.fulfill({json: noop ? {...report, result: 'noop'} :
+        {...report, preview_token: 'preview-' + ++tokenCount}});
+    }
+    if (nextApply !== 200) return route.fulfill({status: nextApply, json: {}});
+    if (incomplete) return route.fulfill({json: {...report, result: 'installed', receipt_path: undefined}});
+    state = action === 'install' ? 'installed' : 'absent';
+    return route.fulfill({json: {...report, result: action === 'install' ? 'installed' : 'removed'}});
+  });
+  await page.goto(origin + '/modules');
+  const row = page.locator('[data-catalog-id="usmc"]');
+  const install = row.getByRole('button', {name: 'Installieren', exact: true});
+  const remove = row.getByRole('button', {name: 'Entfernen', exact: true});
+  const dialog = page.getByRole('dialog');
+  await install.waitFor();
+  await page.locator('#module-query').fill('usmc');
+  await install.evaluate(button => { button.click(); button.click(); });
+  await dialog.getByRole('heading', {name: 'Installation prüfen'}).waitFor();
+  assert.equal(await dialog.getByText('<modules>/usmc', {exact: true}).textContent(), '<modules>/usmc');
+  assert.equal(await dialog.getByText(pin.value, {exact: true}).count(), 1);
+  assert.equal(await dialog.getByRole('button', {name: 'Abbrechen'}).evaluate(el => el === document.activeElement), true);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state: 'hidden'});
+  assert.equal(await install.evaluate(el => el === document.activeElement), true);
+  assert.equal(posts.length, 1);
+
+  noop = true;
+  await install.click();
+  await page.getByText('Bereits installiert', {exact: true}).waitFor();
+  assert.equal(await dialog.count(), 0);
+  noop = false;
+  nextApply = 409;
+  await install.click();
+  await dialog.getByRole('button', {name: 'Jetzt installieren'}).evaluate(button => { button.click(); button.click(); });
+  await page.getByText(/Erstelle eine neue Vorschau/).waitFor();
+  nextApply = 200;
+  await install.click();
+  await dialog.getByRole('button', {name: 'Jetzt installieren'}).click();
+  await remove.waitFor();
+  assert.equal(await page.locator('#module-query').inputValue(), 'usmc');
+  assert.equal(await page.locator('[data-catalog-id="other"]').count(), 0);
+  await page.locator('#module-list > li').waitFor();
+
+  nextApply = 504;
+  await remove.click();
+  await dialog.getByRole('heading', {name: 'Entfernen prüfen'}).waitFor();
+  await dialog.getByRole('button', {name: 'Jetzt entfernen'}).click();
+  const ongoing = 'Vorgang läuft weiter. Prüfe den Modulstatus erneut.';
+  await row.getByText(ongoing, {exact: true}).waitFor();
+  const recheck = async () => {
+    await page.getByRole('button', {name: 'Module erneut prüfen'}).click();
+    await page.locator('#module-catalog-list[aria-busy="false"]').waitFor();
+  };
+  await recheck();
+  await row.getByText(ongoing, {exact: true}).waitFor();
+  assert.equal(await remove.count(), 0);
+  state = 'absent';
+  await recheck();
+  await install.waitFor();
+  assert.equal(refreshes, 2);
+
+  // A 2xx answer without a complete receipt is never reported as success and keeps the module locked.
+  nextApply = 200;
+  incomplete = true;
+  await install.click();
+  await dialog.getByRole('button', {name: 'Jetzt installieren'}).click();
+  await row.getByText('Das Ergebnis ist unklar. Prüfe den Modulstatus erneut.', {exact: true}).waitFor();
+  assert.equal(await page.getByText('Modul wurde installiert.', {exact: true}).count(), 0);
+  assert.equal(await install.count(), 0);
+  incomplete = false;
+  state = 'installed';
+  await recheck();
+  await remove.waitFor();
+  state = 'absent';
+  await recheck();
+  await install.waitFor();
+
+  await install.click();
+  await dialog.getByRole('button', {name: 'Jetzt installieren'}).click();
+  await remove.click();
+  await dialog.getByRole('button', {name: 'Jetzt entfernen'}).click();
+  await install.waitFor();
+  assert.deepEqual(posts.filter(post => post.phase === 'apply').map(post => post.body.preview_token),
+    ['preview-2', 'preview-3', 'preview-4', 'preview-5', 'preview-6', 'preview-7']);
+  assert.ok(posts.every(post => post.origin === origin && post.auth === 'Bearer browser-test-device'));
+  assert.ok(posts.every(post => post.body.catalog_id === 'usmc'));
+});
+
 test('an AI answer can be reported without anything leaving the app', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const chatId = 'slot:buddha_chat:' + 'd'.repeat(32);

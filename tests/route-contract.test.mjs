@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {scan} from '../scripts/page-reads-scan.mjs';
+import {BINDINGS} from '../scripts/page-reads-bindings.mjs';
 
 // Every API call the pages make must exist in the backend route snapshot (tests/fixtures/backend-routes.v1.json, written by
 // BACH tools/export_gui_route_snapshot.py). B-02: /chat posted to /api/chat/send, a route the backend never had.
@@ -16,7 +17,9 @@ const nativeRoutes = new Set(native.routes);
 const nativeCallers = new Map([
   ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
   ['src/lib/mile201-schedules.mjs', new Set(['GET /api/scheduler/status'])],
-  ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh'])],
+  ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh',
+    'GET /api/modules/catalog', 'POST /api/modules/install/preview', 'POST /api/modules/install/apply',
+    'POST /api/modules/remove/preview', 'POST /api/modules/remove/apply'])],
   ['src/lib/agent-memory.mjs', new Set(['GET /api/agents/{}/memory',
     'POST /api/agents/{}/memory', 'DELETE /api/agents/{}/memory/{}'])],
   ['src/lib/mile201-agents.mjs', new Set(['POST /api/agent-studio/blueprints/{}/runs/{}/stop'])],
@@ -46,7 +49,11 @@ const KNOWN_MISSING = new Map([
 function calls() {
   const found = scan(root);
   return [...found.calls.layout, ...Object.values(found.calls.pages).flat()]
-    .map(c => ({key: `${c.method} ${c.pattern}`, file: c.file, line: c.line}));
+    // A native consumer's computed path stands for exactly the alternatives bound in page-reads-bindings.mjs.
+    // The binding must fit the detected method; page-reads-check.mjs guards stale and unused bindings.
+    .flatMap(c => (nativeCallers.has(c.file) && BINDINGS[c.id]?.every(key => key.startsWith(`${c.method} `))
+      ? BINDINGS[c.id] : [`${c.method} ${c.pattern}`])
+      .map(key => ({key, file: c.file, line: c.line})));
 }
 
 test('every API call in the pages exists in the relevant backend route snapshot', () => {

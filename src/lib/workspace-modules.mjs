@@ -17,6 +17,11 @@ const REASONS = new Map([
   ["installed_import_not_owned", "Das vorhandene Paket stellt den erwarteten Import nicht bereit."],
   ["web_bundle_not_configured", "Für die Oberfläche ist kein Build hinterlegt."],
   ["unsupported_requires_python", "Die Python-Anforderung ließ sich nicht auswerten."],
+  // Reason codes of `ocean module list` (GET /api/modules/catalog).
+  ["removal-pending", "Eine Entfernung ist noch nicht abgeschlossen."],
+  ["invalid-receipt", "Der Installationsbeleg ist ungültig oder gehört zu einem anderen Modul."],
+  ["placement-verification-failed", "Das Modul wurde seit der Installation verändert."],
+  ["no-installation-receipt", "Nicht über den Installer installiert."],
 ]);
 
 const NATIVE_STATES = new Map([
@@ -25,6 +30,80 @@ const NATIVE_STATES = new Map([
   ["unavailable", { label: "Nicht verfügbar", tone: "muted", icon: "alert-circle" }],
 ]);
 const UNKNOWN = { label: "Unbekannt", tone: "muted", icon: "help-circle" };
+
+const CATALOG_STATES = new Map([
+  ["absent", { label: "Nicht installiert", tone: "muted", icon: "package" }],
+  ["installed", { label: "Installiert", tone: "success", icon: "check" }],
+  ["pending", { label: "Entfernung offen", tone: "warning", icon: "clock" }],
+  ["blocked", { label: "Gesperrt", tone: "warning", icon: "lock" }],
+  ["modified", { label: "Verändert", tone: "warning", icon: "alert-triangle" }],
+  ["unmanaged", { label: "Nicht verwaltet", tone: "muted", icon: "package" }],
+]);
+
+export const MODULE_ACTIONS_UNAVAILABLE = "Modulverwaltung ist auf diesem Host nicht verfügbar.";
+export const MODULE_ACTION_RUNNING = "Vorgang läuft weiter. Prüfe den Modulstatus erneut.";
+export const MODULE_ACTION_ROUTES = {
+  install: { preview: "/api/modules/install/preview", apply: "/api/modules/install/apply" },
+  remove: { preview: "/api/modules/remove/preview", apply: "/api/modules/remove/apply" },
+};
+
+export function parseModuleCatalog(payload) {
+  if (payload?.ok !== true || !Array.isArray(payload.modules)) {
+    throw new Error("Unbekannter Modulkatalog");
+  }
+  const ids = new Set();
+  const blocked = payload.blocked == null ? "" : string(payload.blocked.message)
+    || "Der Arbeitsbereich ist gesperrt.";
+  const modules = payload.modules.map(module => {
+    const id = module?.catalog_id;
+    if (!string(id) || ids.has(id)) throw new Error("Ungültige Katalog-ID");
+    ids.add(id);
+    return {
+      id,
+      name: moduleName(id, module.name),
+      state: string(module.state),
+      status: CATALOG_STATES.get(module.state) || UNKNOWN,
+      pin: { kind: string(module.pin?.kind), value: string(module.pin?.value) },
+      actions: Array.isArray(module.actions) ? module.actions : [],
+      reason: reasonText(module.reason),
+      capabilities: [],
+    };
+  });
+  return { modules, blocked };
+}
+
+export function moduleRouteAvailable(endpoints, method, path) {
+  return Array.isArray(endpoints) && endpoints.some(endpoint =>
+    endpoint?.method === method && endpoint.path === path && endpoint.available === true);
+}
+
+export function decideModuleAction(module, { host, endpoints, blocked, awaitingChange } = {}) {
+  if (host !== "mile201") return { action: null, reason: MODULE_ACTIONS_UNAVAILABLE };
+  if (blocked) return { action: null, reason: blocked };
+  if (awaitingChange) return { action: null, reason: awaitingChange };
+  const action = module.state === "absent" ? "install" : module.state === "installed" ? "remove" : null;
+  if (!action || !module.actions.includes(action)) {
+    return { action: null, reason: module.reason || "Für diesen Zustand ist keine Aktion freigegeben." };
+  }
+  const available = Object.values(MODULE_ACTION_ROUTES[action]).every(path =>
+    moduleRouteAvailable(endpoints, "POST", path));
+  return available ? { action, reason: "" } : { action: null, reason: MODULE_ACTIONS_UNAVAILABLE };
+}
+
+export function moduleActionError(status, phase) {
+  switch (status) {
+    case 401: case 403: return "Melde dieses Gerät an, um die Module zu sehen.";
+    case 404: case 405: case 501: case 503: return MODULE_ACTIONS_UNAVAILABLE;
+    case 400: case 422: return "Die Modulanfrage wurde abgelehnt.";
+    case 409: return "Die Vorschau ist nicht mehr gültig. Erstelle eine neue Vorschau.";
+    case 423: return "Der Arbeitsbereich ist gesperrt. Prüfe den Modulstatus erneut.";
+    case 504: return phase === "apply" ? MODULE_ACTION_RUNNING
+      : "Die Anfrage hat zu lange gedauert. Versuche es erneut.";
+    default: return phase === "apply" ? "Das Ergebnis ist unklar. Prüfe den Modulstatus erneut."
+      : phase === "catalog" ? "Der Modulkatalog konnte nicht geladen werden."
+      : "Die Vorschau konnte nicht geladen werden.";
+  }
+}
 
 function string(value) {
   return typeof value === "string" ? value.trim() : "";

@@ -34,6 +34,25 @@ import "../styles/workspace-modules.css";
       <span>Modul</span><span>Status</span><span>Version</span><span></span>
     </div>
     <ul class="workspace-modules-list" id="module-list" aria-label="Module" aria-busy="true"></ul>
+    <section id="module-catalog" aria-labelledby="module-catalog-heading" hidden>
+      <div class="workspace-modules-heading">
+        <h2 id="module-catalog-heading">Verfügbare Module</h2>
+      </div>
+      <div class="workspace-modules-toolbar">
+        <p id="module-catalog-notice" class="workspace-modules-status" role="alert"></p>
+        <p id="module-action-status" class="workspace-modules-status" role="status"></p>
+        <p id="module-action-error" class="workspace-modules-status" role="alert"></p>
+      </div>
+      <ul class="workspace-modules-list" id="module-catalog-list" aria-labelledby="module-catalog-heading"></ul>
+    </section>
+    <dialog id="module-action-dialog" class="workspace-modules-dialog" aria-labelledby="module-action-title">
+      <h2 id="module-action-title"></h2>
+      <dl class="workspace-modules-details" id="module-preview-facts"></dl>
+      <div class="workspace-modules-dialog-buttons">
+        <button id="module-action-cancel" class="workspace-modules-action" type="button" autofocus>Abbrechen</button>
+        <button id="module-action-confirm" class="workspace-modules-action" type="button"></button>
+      </div>
+    </dialog>
   </section>
 
   <section class="workspace-modules-section" id="module-transfer-section" aria-labelledby="module-transfer-title" hidden>
@@ -57,8 +76,12 @@ import "../styles/workspace-modules.css";
 
 <script>
   import { createIconElement } from "../lib/icons.mjs";
-  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
-  import { filterContracts, filterModules, parseNativeModules, parseStackBindings, parseTransferContracts } from "../lib/workspace-modules.mjs";
+  import { getWorkspace } from "../lib/workspace-host.mjs";
+  import {
+    decideModuleAction, filterContracts, filterModules, moduleActionError, moduleRouteAvailable,
+    MODULE_ACTION_ROUTES, MODULE_ACTIONS_UNAVAILABLE, parseModuleCatalog, parseNativeModules, parseStackBindings,
+    parseTransferContracts,
+  } from "../lib/workspace-modules.mjs";
 
   const heading = document.querySelector<HTMLElement>("#workspace-module-heading span")!;
   const moduleList = document.getElementById("module-list")!;
@@ -68,6 +91,15 @@ import "../styles/workspace-modules.css";
   const moduleStatus = document.getElementById("module-status")!;
   const moduleReload = document.querySelector<HTMLButtonElement>("#module-reload")!;
   const moduleReloadLabel = moduleReload.querySelector("span")!;
+  const moduleCatalogSection = document.getElementById("module-catalog")!;
+  const moduleCatalogList = document.getElementById("module-catalog-list")!;
+  const catalogNotice = document.getElementById("module-catalog-notice")!;
+  const actionStatus = document.getElementById("module-action-status")!;
+  const actionError = document.getElementById("module-action-error")!;
+  const actionDialog = document.querySelector<HTMLDialogElement>("#module-action-dialog")!;
+  const cancelAction = document.querySelector<HTMLButtonElement>("#module-action-cancel")!;
+  const confirmAction = document.querySelector<HTMLButtonElement>("#module-action-confirm")!;
+  const previewFacts = document.querySelector<HTMLDListElement>("#module-preview-facts")!;
 
   const sharedLinks = document.getElementById("module-shared-links")!;
   const contractsSection = document.getElementById("module-transfer-section")!;
@@ -83,6 +115,20 @@ import "../styles/workspace-modules.css";
   let pendingModules = false;
   let pendingContracts = false;
   let moduleMessage: { text: string; tone: string } | null = null;
+  type CatalogModule = ReturnType<typeof parseModuleCatalog>["modules"][number];
+  type Action = "install" | "remove";
+  let endpoints: unknown;
+  let moduleCatalog: ReturnType<typeof parseModuleCatalog> | null = null;
+  // Page-local hint only: after a page reload the host itself blocks actions while an operation holds its lock.
+  const awaitingChange = new Map<string, { state: string; reason: string }>();
+  const actionCopy = {
+    install: { button: "Installieren", title: "Installation prüfen", confirm: "Jetzt installieren",
+      busy: "Modul wird installiert …", done: "Modul wurde installiert.", noop: "Bereits installiert" },
+    remove: { button: "Entfernen", title: "Entfernen prüfen", confirm: "Jetzt entfernen",
+      busy: "Modul wird entfernt …", done: "Modul wurde entfernt.", noop: "Bereits entfernt" },
+  };
+  let actionPending = false;
+  let preview: { module: CatalogModule; action: Action; commit: string; token: string; expires: number } | null = null;
 
   class ModuleRequestError extends Error {
     constructor(readonly status: number) {
@@ -166,7 +212,7 @@ import "../styles/workspace-modules.css";
     }
     moduleList.replaceChildren(fragment);
     modulesColumns.hidden = matching.length === 0;
-    moduleSearchLabel.hidden = modules.length === 0;
+    moduleSearchLabel.hidden = modules.length === 0 && !moduleCatalog?.modules.length;
 
     if (moduleMessage) {
       setStatus(moduleStatus, "alert-circle", moduleMessage.text, moduleMessage.tone);
@@ -179,6 +225,182 @@ import "../styles/workspace-modules.css";
       setStatus(moduleStatus, "package", matching.length === modules.length ? count : matching.length + " von " + count);
     }
   }
+
+  function renderModuleCatalog() {
+    moduleCatalogSection.hidden = host !== "mile201";
+    const matching = filterModules(moduleCatalog?.modules ?? [], moduleSearch.value);
+    if (moduleCatalog?.modules.length) moduleSearchLabel.hidden = false;
+    const rows = matching.map(module => {
+      const item = element("li", "", "workspace-modules-catalog-row");
+      item.dataset.catalogId = module.id;
+      item.tabIndex = -1;
+      const identity = element("span", "", "workspace-modules-identity");
+      identity.append(element("strong", module.name));
+      if (module.id !== module.name) identity.append(element("code", module.id));
+      item.append(identity, statusNode(module.status.icon, module.status.label, module.status.tone));
+      const { action, reason } = decideModuleAction(module, {
+        host, endpoints, blocked: moduleCatalog?.blocked, awaitingChange: awaitingChange.get(module.id)?.reason,
+      });
+      if (action) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "workspace-modules-action";
+        button.textContent = actionCopy[action].button;
+        button.addEventListener("click", () => void runModuleAction(module, action, "preview"));
+        item.append(button);
+      } else {
+        item.append(element("span", reason));
+      }
+      return item;
+    });
+    if (moduleCatalog && !rows.length) {
+      rows.push(element("li", moduleCatalog.modules.length ? "Keine Katalogmodule passen zur Suche."
+        : "Dieser Host hat keine Katalogmodule gemeldet.", "workspace-modules-catalog-row"));
+    }
+    moduleCatalogList.replaceChildren(...rows);
+    syncModuleControls();
+  }
+
+  function syncModuleControls() {
+    const busy = pendingModules || actionPending;
+    const disabled = busy || actionDialog.open;
+    moduleCatalogList.setAttribute("aria-busy", String(busy));
+    moduleReload.setAttribute("aria-disabled", String(disabled));
+    for (const button of moduleCatalogList.querySelectorAll("button")) button.disabled = disabled;
+  }
+
+  async function loadModuleCatalog() {
+    moduleCatalog = null;
+    catalogNotice.textContent = "";
+    if (host !== "mile201") return;
+    if (!moduleRouteAvailable(endpoints, "GET", "/api/modules/catalog")) {
+      catalogNotice.textContent = MODULE_ACTIONS_UNAVAILABLE;
+      return;
+    }
+    try {
+      moduleCatalog = parseModuleCatalog(await responseData(await fetch("/api/modules/catalog", { cache: "no-store" })));
+      catalogNotice.textContent = moduleCatalog.blocked;
+      for (const module of moduleCatalog.modules) {
+        const previous = awaitingChange.get(module.id);
+        if (previous && module.state !== previous.state) awaitingChange.delete(module.id);
+      }
+    } catch (error) {
+      catalogNotice.textContent = moduleActionError(error instanceof ModuleRequestError ? error.status : 0, "catalog");
+    }
+  }
+
+  function focusCatalogModule(id: string) {
+    const row = Array.from(moduleCatalogList.children).find(
+      (item): item is HTMLElement => item instanceof HTMLElement && item.dataset.catalogId === id);
+    (row?.querySelector<HTMLButtonElement>("button:not(:disabled)") ?? row ?? moduleReload).focus();
+  }
+
+  function closePreview() {
+    preview = null;
+    previewFacts.replaceChildren();
+    actionDialog.close();
+  }
+
+  async function runModuleAction(module: CatalogModule, action: Action, phase: "preview" | "apply") {
+    if (pendingModules || actionPending || (phase === "preview" && actionDialog.open)) return;
+    const body: { catalog_id: string; preview_token?: string } = { catalog_id: module.id };
+    let commit = "";
+    if (phase === "apply") {
+      if (!preview || !actionDialog.open) return;
+      if (Date.now() >= preview.expires) {
+        closePreview();
+        actionError.textContent = moduleActionError(409, phase);
+        syncModuleControls();
+        focusCatalogModule(module.id);
+        return;
+      }
+      body.preview_token = preview.token;
+      commit = preview.commit;
+      closePreview();
+    }
+    actionPending = true;
+    actionError.textContent = "";
+    const copy = actionCopy[action];
+    actionStatus.textContent = phase === "preview" ? "Vorschau wird geladen …" : copy.busy;
+    syncModuleControls();
+    const expires = Date.now() + 300_000;
+    try {
+      const result = await responseData(await fetch(MODULE_ACTION_ROUTES[action][phase], {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        mode: "same-origin",
+        redirect: "error",
+        referrerPolicy: "same-origin",
+        body: JSON.stringify(body),
+      }));
+      if (result?.module?.id !== module.id || result.action !== action) throw new Error("Ungültige Modulantwort");
+      // Report success only for a complete receipt of exactly the confirmed commit; anything else stays unclear.
+      if (phase === "apply" && (result.pin?.value !== commit || !result.target || !result.receipt_path
+        || !["noop", action === "install" ? "installed" : "removed"].includes(result.result))) {
+        throw new Error("Ungültige Modulantwort");
+      }
+      if (phase === "apply" || result.result === "noop") {
+        actionStatus.textContent = result.result === "noop" ? copy.noop
+          : result.env_required === true
+            ? copy.done + " Die Laufzeitumgebung muss noch eingerichtet werden." : copy.done;
+        await loadModules();
+      } else {
+        const id = result.module?.id;
+        const pin = result.pin?.value;
+        const target = result.target;
+        const token = result.preview_token;
+        if (![id, pin, target, token].every(value => typeof value === "string" && value.trim())
+          || id !== module.id) throw new Error("Ungültige Modulvorschau");
+        preview = { module, action, commit: pin, token, expires };
+        document.getElementById("module-action-title")!.textContent = copy.title;
+        confirmAction.textContent = copy.confirm;
+        appendDetail(previewFacts, "Modul-ID", id);
+        appendDetail(previewFacts, "Commit", pin);
+        appendDetail(previewFacts, "Ziel", target);
+        actionStatus.textContent = "";
+        actionDialog.showModal();
+        cancelAction.focus();
+      }
+    } catch (error) {
+      const status = error instanceof ModuleRequestError ? error.status : 0;
+      const message = moduleActionError(status, phase);
+      actionStatus.textContent = "";
+      actionError.textContent = message;
+      if ([401, 403, 404, 405, 501, 503].includes(status)) {
+        moduleCatalog = null;
+      } else if (status === 423 && moduleCatalog) {
+        moduleCatalog.blocked = message;
+        catalogNotice.textContent = message;
+        actionError.textContent = "";
+      } else if (phase === "apply" && (status === 504 || status === 0 || status >= 500)) {
+        awaitingChange.set(module.id, { state: module.state, reason: message });
+      }
+      renderModuleCatalog();
+    } finally {
+      actionPending = false;
+      syncModuleControls();
+      if (!actionDialog.open) focusCatalogModule(module.id);
+    }
+  }
+
+  function cancelPreview() {
+    const id = preview?.module.id;
+    closePreview();
+    syncModuleControls();
+    if (id) focusCatalogModule(id);
+  }
+
+  cancelAction.addEventListener("click", cancelPreview);
+  actionDialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    cancelPreview();
+  });
+  actionDialog.addEventListener("close", () => {
+    if (!actionDialog.open) preview = null;
+  });
+  confirmAction.addEventListener("click", () => {
+    if (preview) void runModuleAction(preview.module, preview.action, "apply");
+  });
 
   function renderContracts() {
     if (!catalog) return;
@@ -254,14 +476,18 @@ import "../styles/workspace-modules.css";
   async function loadModules(recheckHost = false, refresh = false) {
     if (pendingModules) return;
     pendingModules = true;
+    renderModuleCatalog();
     moduleReload.setAttribute("aria-disabled", "true");
     moduleList.setAttribute("aria-busy", "true");
     moduleMessage = null;
     setStatus(moduleStatus, "clock", refresh ? "Module werden erneut geprüft …" : "Module werden geladen …");
 
     try {
-      host = await getWorkspaceHost({ refresh: recheckHost });
+      const workspace = await getWorkspace({ refresh: recheckHost });
+      host = workspace.host;
+      endpoints = workspace.capabilities?.endpoints;
       if (host === "signed-out") {
+        moduleCatalog = null;
         modules = null;
         moduleList.replaceChildren();
         modulesColumns.hidden = true;
@@ -288,10 +514,17 @@ import "../styles/workspace-modules.css";
         modules = parseStackBindings(await responseData(await fetch("/api/ocean/stack-bindings")));
       }
       moduleReloadLabel.textContent = isNative ? "Module erneut prüfen" : "Aktualisieren";
+      await loadModuleCatalog();
       renderModules();
     } catch (error) {
       moduleMessage = moduleError(error, refresh);
       const accessDenied = error instanceof ModuleRequestError && [401, 403].includes(error.status);
+      if (accessDenied) {
+        moduleCatalog = null;
+        catalogNotice.textContent = moduleActionError(error.status, "catalog");
+      } else {
+        await loadModuleCatalog();
+      }
       if (refresh && modules && !accessDenied) {
         renderModules();
       } else {
@@ -314,15 +547,21 @@ import "../styles/workspace-modules.css";
       pendingModules = false;
       moduleList.setAttribute("aria-busy", "false");
       moduleReload.hidden = false;
-      moduleReload.removeAttribute("aria-disabled");
+      renderModuleCatalog();
     }
   }
 
-  moduleSearch.addEventListener("input", renderModules);
+  moduleSearch.addEventListener("input", () => {
+    renderModules();
+    renderModuleCatalog();
+  });
   contractSearch.addEventListener("input", renderContracts);
   moduleReload.addEventListener("click", () => {
+    if (actionPending || actionDialog.open) return;
     const refresh = host === "mile201" && modules !== null;
-    void loadModules(!refresh, refresh);
+    actionStatus.textContent = "";
+    actionError.textContent = "";
+    void loadModules(true, refresh);
   });
   contractReload.addEventListener("click", loadContracts);
 

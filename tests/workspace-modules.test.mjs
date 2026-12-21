@@ -1,12 +1,84 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  decideModuleAction,
   filterContracts,
   filterModules,
+  MODULE_ACTION_ROUTES,
+  MODULE_ACTION_RUNNING,
+  MODULE_ACTIONS_UNAVAILABLE,
+  moduleActionError,
+  parseModuleCatalog,
   parseNativeModules,
   parseStackBindings,
   parseTransferContracts,
 } from "../src/lib/workspace-modules.mjs";
+
+test("the module catalog preserves exact IDs, reported pins, states, reasons and locks", () => {
+  const states = ["absent", "installed", "pending", "blocked", "modified", "unmanaged", "future"];
+  const { modules, blocked } = parseModuleCatalog({
+    ok: true,
+    blocked: { reason: "workspace-locked", message: "Wartung läuft" },
+    modules: states.map(state => ({
+      catalog_id: "Modul-" + state, state, pin: { kind: "commit", value: "abcd" },
+      name: "Prüfmodul", reason: "Manuell verändert", actions: [],
+    })),
+  });
+  assert.equal(blocked, "Wartung läuft");
+  assert.deepEqual(modules.map(module => module.status.label), [
+    "Nicht installiert", "Installiert", "Entfernung offen", "Gesperrt", "Verändert", "Nicht verwaltet", "Unbekannt",
+  ]);
+  assert.equal(modules[0].id, "Modul-absent");
+  assert.equal(modules[0].name, "Prüfmodul");
+  assert.equal(modules[0].reason, "Manuell verändert");
+  assert.deepEqual(modules[0].pin, { kind: "commit", value: "abcd" });
+  for (const code of ["removal-pending", "invalid-receipt", "placement-verification-failed", "no-installation-receipt"]) {
+    const { reason } = parseModuleCatalog({ ok: true, modules: [{ catalog_id: "m", state: "blocked", pin: {}, actions: [], reason: code }] }).modules[0];
+    assert.notEqual(reason, code);
+  }
+  assert.throws(() => parseModuleCatalog({ ok: false, modules: [] }));
+  assert.throws(() => parseModuleCatalog({ ok: true, modules: [{ id: "registry-only" }] }));
+  assert.throws(() => parseModuleCatalog({ ok: true, modules: [{ catalog_id: "x" }, { catalog_id: "x" }] }));
+});
+
+test("module actions require compatible states, server permission and both exact capabilities", () => {
+  const endpoints = Object.values(MODULE_ACTION_ROUTES).flatMap(routes =>
+    Object.values(routes).map(path => ({ method: "POST", path, available: true })));
+  const context = { host: "mile201", endpoints };
+  const absent = { state: "absent", actions: ["install"] };
+  assert.equal(decideModuleAction(absent, context).action, "install");
+  assert.equal(decideModuleAction({ state: "installed", actions: ["remove"] }, context).action, "remove");
+  for (const state of ["pending", "blocked", "modified", "unmanaged", "unknown"]) {
+    assert.deepEqual(decideModuleAction({ ...absent, state, reason: "Prüfgrund" }, context),
+      { action: null, reason: "Prüfgrund" });
+  }
+  assert.equal(decideModuleAction({ ...absent, actions: ["remove"] }, context).action, null);
+  assert.equal(decideModuleAction(absent, { ...context, blocked: "Wartung" }).reason, "Wartung");
+  assert.equal(decideModuleAction(absent, { ...context, awaitingChange: MODULE_ACTION_RUNNING }).action, null);
+  for (const incomplete of [
+    { host: "shared" }, { host: "unknown" }, { endpoints: undefined },
+    { endpoints: [{ ...endpoints[0], method: "GET" }, endpoints[1]] },
+    { endpoints: [endpoints[0], { ...endpoints[1], available: false }] },
+    { endpoints: endpoints.slice(1) },
+  ]) {
+    assert.deepEqual(decideModuleAction(absent, { ...context, ...incomplete }),
+      { action: null, reason: MODULE_ACTIONS_UNAVAILABLE });
+  }
+});
+
+test("module HTTP errors distinguish authorization, rejection, conflict, lock and an ongoing apply", () => {
+  assert.match(moduleActionError(401, "catalog"), /Melde dieses Gerät/);
+  assert.equal(moduleActionError(403, "preview"), moduleActionError(401, "catalog"));
+  assert.match(moduleActionError(422, "catalog"), /abgelehnt/);
+  assert.equal(moduleActionError(400, "apply"), moduleActionError(422, "catalog"));
+  assert.match(moduleActionError(409, "apply"), /neue Vorschau/);
+  assert.match(moduleActionError(423, "apply"), /Arbeitsbereich ist gesperrt/);
+  assert.equal(moduleActionError(503, "catalog"), MODULE_ACTIONS_UNAVAILABLE);
+  assert.equal(moduleActionError(504, "apply"), MODULE_ACTION_RUNNING);
+  assert.match(moduleActionError(504, "catalog"), /zu lange gedauert/);
+  assert.match(moduleActionError(500, "catalog"), /Modulkatalog/);
+  assert.match(moduleActionError(500, "apply"), /Ergebnis ist unklar/);
+});
 
 test("native module status, version, capabilities and reasons reflect reported values", () => {
   const modules = parseNativeModules({ ok: true, modules: [

@@ -285,6 +285,39 @@
     "method": "POST",
     "path": "/api/modules/refresh",
     "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/modules/catalog",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/install/preview",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/install/apply",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/remove/preview",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
+   },
+   {
+    "method": "POST",
+    "path": "/api/modules/remove/apply",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/components/WorkspaceModules.astro#runModuleAction"
    }
   ],
   "/persoenlich": [
