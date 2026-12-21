@@ -127,7 +127,7 @@ import "../styles/workspace-modules.css";
       busy: "Modul wird entfernt …", done: "Modul wurde entfernt.", noop: "Bereits entfernt" },
   };
   let actionPending = false;
-  let preview: { module: CatalogModule; action: Action; token: string; expires: number } | null = null;
+  let preview: { module: CatalogModule; action: Action; commit: string; token: string; expires: number } | null = null;
 
   class ModuleRequestError extends Error {
     constructor(readonly status: number) {
@@ -303,6 +303,7 @@ import "../styles/workspace-modules.css";
   async function runModuleAction(module: CatalogModule, action: Action, phase: "preview" | "apply") {
     if (pendingModules || actionPending || (phase === "preview" && actionDialog.open)) return;
     const body: { catalog_id: string; preview_token?: string } = { catalog_id: module.id };
+    let commit = "";
     if (phase === "apply") {
       if (!preview || !actionDialog.open) return;
       if (Date.now() >= preview.expires) {
@@ -313,6 +314,7 @@ import "../styles/workspace-modules.css";
         return;
       }
       body.preview_token = preview.token;
+      commit = preview.commit;
       closePreview();
     }
     actionPending = true;
@@ -330,24 +332,29 @@ import "../styles/workspace-modules.css";
         referrerPolicy: "same-origin",
         body: JSON.stringify(body),
       }));
-      if (result?.ok === false || !result || typeof result !== "object") throw new Error("Ungültige Modulantwort");
+      if (result?.module?.id !== module.id || result.action !== action) throw new Error("Ungültige Modulantwort");
+      // Report success only for a complete receipt of exactly the confirmed commit; anything else stays unclear.
+      if (phase === "apply" && (result.pin?.value !== commit
+        || !["noop", action === "install" ? "installed" : "removed"].includes(result.result))) {
+        throw new Error("Ungültige Modulantwort");
+      }
       if (phase === "apply" || result.result === "noop") {
         actionStatus.textContent = result.result === "noop" ? copy.noop
-          : result.result === "env_required" || result.env_required === true
+          : result.env_required === true
             ? copy.done + " Die Laufzeitumgebung muss noch eingerichtet werden." : copy.done;
         await loadModules();
       } else {
         const id = result.module?.id;
-        const commit = result.pin?.value;
+        const pin = result.pin?.value;
         const target = result.target;
         const token = result.preview_token;
-        if (![id, commit, target, token].every(value => typeof value === "string" && value.trim())
-          || id !== module.id || result.action !== action) throw new Error("Ungültige Modulvorschau");
-        preview = { module, action, token, expires };
+        if (![id, pin, target, token].every(value => typeof value === "string" && value.trim())
+          || id !== module.id) throw new Error("Ungültige Modulvorschau");
+        preview = { module, action, commit: pin, token, expires };
         document.getElementById("module-action-title")!.textContent = copy.title;
         confirmAction.textContent = copy.confirm;
         appendDetail(previewFacts, "Modul-ID", id);
-        appendDetail(previewFacts, "Commit", commit);
+        appendDetail(previewFacts, "Commit", pin);
         appendDetail(previewFacts, "Ziel", target);
         actionStatus.textContent = "";
         actionDialog.showModal();

@@ -196,7 +196,7 @@ test('module actions confirm once, discard previews, and wait for catalog readba
   ];
   const page = await nativePage(t, {endpoints, width: 390, height: 844});
   await page.addInitScript(() => localStorage.setItem('bach_device_token', 'browser-test-device'));
-  let state = 'absent', nextApply = 200, noop = false, tokenCount = 0, refreshes = 0;
+  let state = 'absent', nextApply = 200, noop = false, incomplete = false, tokenCount = 0, refreshes = 0;
   const posts = [];
   const pin = {kind: 'commit', value: 'abc123'};
   await page.route(origin + '/api/modules**', async route => {
@@ -220,8 +220,9 @@ test('module actions confirm once, discard previews, and wait for catalog readba
         {...report, preview_token: 'preview-' + ++tokenCount}});
     }
     if (nextApply !== 200) return route.fulfill({status: nextApply, json: {}});
+    if (incomplete) return route.fulfill({json: {}});
     state = action === 'install' ? 'installed' : 'absent';
-    return route.fulfill({json: {...report, result: state}});
+    return route.fulfill({json: {...report, result: action === 'install' ? 'installed' : 'removed'}});
   });
   await page.goto(origin + '/modules');
   const row = page.locator('[data-catalog-id="usmc"]');
@@ -275,14 +276,29 @@ test('module actions confirm once, discard previews, and wait for catalog readba
   await install.waitFor();
   assert.equal(refreshes, 2);
 
+  // A 2xx answer without a complete receipt is never reported as success and keeps the module locked.
   nextApply = 200;
+  incomplete = true;
+  await install.click();
+  await dialog.getByRole('button', {name: 'Jetzt installieren'}).click();
+  await row.getByText('Das Ergebnis ist unklar. Prüfe den Modulstatus erneut.', {exact: true}).waitFor();
+  assert.equal(await page.getByText('Modul wurde installiert.', {exact: true}).count(), 0);
+  assert.equal(await install.count(), 0);
+  incomplete = false;
+  state = 'installed';
+  await recheck();
+  await remove.waitFor();
+  state = 'absent';
+  await recheck();
+  await install.waitFor();
+
   await install.click();
   await dialog.getByRole('button', {name: 'Jetzt installieren'}).click();
   await remove.click();
   await dialog.getByRole('button', {name: 'Jetzt entfernen'}).click();
   await install.waitFor();
   assert.deepEqual(posts.filter(post => post.phase === 'apply').map(post => post.body.preview_token),
-    ['preview-2', 'preview-3', 'preview-4', 'preview-5', 'preview-6']);
+    ['preview-2', 'preview-3', 'preview-4', 'preview-5', 'preview-6', 'preview-7']);
   assert.ok(posts.every(post => post.origin === origin && post.auth === 'Bearer browser-test-device'));
   assert.ok(posts.every(post => post.body.catalog_id === 'usmc'));
 });
