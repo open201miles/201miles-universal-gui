@@ -60,6 +60,30 @@ test('agents come with their roles and a list that breaks the contract is refuse
   }
 });
 
+test('only versioned device profiles identify their source and setup time independently of runs', async () => {
+  const configured = '2026-12-19T13:07:33.123456+00:00';
+  const profile = async (changes, schema = 'bach.core-system-agents.v1') => {
+    const state = await loadMile201Agents(answer(url => url.endsWith('core-agents')
+      ? {schema, agents: [agent({profile_version: 2, configured_at: configured, ...changes})], configuration_version: 'v'}
+      : {blueprints: []}));
+    return describeMile201Agent(state.agents[0]);
+  };
+  const expected = new Date(configured).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
+  const own = await profile({runtime_reason_code: 'gui_chat_library_unavailable'});
+  assert.equal(own.state.id, 'unavailable');
+  assert.deepEqual(own.rows.map(row => [row.label, row.text]), [
+    ['Profilquelle', 'Geräteprofil in mile201'], ['Eingerichtet', expected],
+  ]);
+  for (const configured_at of [undefined, null, 0, '2026-02-31T12:00:00Z', '2026-12-20', 'invalid']) {
+    const result = await profile({configured_at, last_run: run('completed')});
+    assert.equal(result.rows.at(-1).text, 'Zeitpunkt unbekannt');
+    assert.equal(result.rows[0].label, 'Zuletzt');
+  }
+  for (const result of [await profile({profile_version: 0}), await profile({deviceProfile: true}, 'unknown')]) {
+    assert.ok(!result.rows.some(row => ['Profilquelle', 'Eingerichtet'].includes(row.label)));
+  }
+});
+
 test('start and stop count only when the host confirms this very run', async () => {
   const own = {...agent({last_run: run('running')}), role: {id: 3, version: 4}};
   const confirm = (_url, {body}) => ({execution: {worker_id: own.id, start_request_id: JSON.parse(body).start_request_id}});
