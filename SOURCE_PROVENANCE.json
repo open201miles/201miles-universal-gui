@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "05ea3778e3e4316d5def3cc0d29bf27f8ae300e402cb5620e90fd4c469cd45e4",
+    "tests/route-contract.test.mjs": "a24b1b733132ad88de06c894b6e47fb1248a73b74bd7935c2265b65bd7b81ed9",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -9916,7 +9916,7 @@
         {
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "8fef816f717e17fbb88f237498b84587bc31467653c262008d3419a8ef2f768d",
-          "sha256": "05ea3778e3e4316d5def3cc0d29bf27f8ae300e402cb5620e90fd4c469cd45e4"
+          "sha256": "a24b1b733132ad88de06c894b6e47fb1248a73b74bd7935c2265b65bd7b81ed9"
         }
       ]
     }

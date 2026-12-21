@@ -50,7 +50,9 @@ function calls() {
   const found = scan(root);
   return [...found.calls.layout, ...Object.values(found.calls.pages).flat()]
     // A native consumer's computed path stands for exactly the alternatives bound in page-reads-bindings.mjs.
-    .flatMap(c => (nativeCallers.has(c.file) && BINDINGS[c.id] || [`${c.method} ${c.pattern}`])
+    // The binding must fit the detected method; page-reads-check.mjs guards stale and unused bindings.
+    .flatMap(c => (nativeCallers.has(c.file) && BINDINGS[c.id]?.every(key => key.startsWith(`${c.method} `))
+      ? BINDINGS[c.id] : [`${c.method} ${c.pattern}`])
       .map(key => ({key, file: c.file, line: c.line})));
 }
 
