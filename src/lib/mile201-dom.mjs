@@ -32,6 +32,21 @@ export function button(key, label, icon, action, primary = false) {
   return element;
 }
 
+/** A checkbox that shows only what the host has confirmed: `action` gets the wish, a new list brings the answer. */
+export function toggle(key, label, checked, action) {
+  const element = node('label', 'mile-agent-toggle'), box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = checked;
+  box.dataset.key = key;
+  box.addEventListener('change', () => {
+    const wish = box.checked;
+    box.checked = checked;
+    action(wish);
+  });
+  element.append(box, label);
+  return element;
+}
+
 export function badge(state, label, icon) {
   const element = node('span', 'mile-agent-state');
   element.dataset.state = state;

@@ -7,6 +7,7 @@ const errorMessages = Object.freeze({
   agent_run_task_changed: 'Die Aufgabe wurde gerade geändert. Versuche es noch einmal.',
   agent_profile_configuration_conflict: 'Der Agent wurde inzwischen geändert. Hier siehst du jetzt den neuen Stand. Versuche es noch einmal.',
   agent_not_set_up: 'Diesen Agenten gibt es nicht mehr.',
+  agent_profile_local_model_not_configured: 'Dafür braucht der Host ein lokales Chatmodell.',
   agent_run_role_not_permitted: 'Rollen dieser Art laufen auf diesem Host nicht. Speichere die Rolle neu und aktualisiere dann den Agenten.',
   blueprint_role_prompt_exceeds_chat_context: 'Der Rollentext ist für das Modell zu lang. Kürze ihn in der Rolle.',
 });
@@ -71,6 +72,17 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
     }),
   })) ?? {};
   if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId) throw new Error('agent start not confirmed');
+}
+
+/** Let an agent take its assigned tasks by itself, or stop that. The host saves it with the current version of the role. */
+export async function setMile201AutoWork(agent, configurationVersion, autoWork, fetchImpl = fetch) {
+  const saved = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/materialize`, {
+    method: 'POST', redirect: 'error', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+      expected_version: agent.role?.version, configuration_version: configurationVersion,
+      execution: {backend: agent.backend, model: agent.model, mode: 'safe', auto_work: autoWork},
+    }),
+  }));
+  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork) throw new Error('agent setting not confirmed');
 }
 
 export async function stopMile201Agent(agent, fetchImpl = fetch) {

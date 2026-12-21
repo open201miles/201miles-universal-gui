@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, startMile201Agent, stopMile201Agent,
+  describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
+  stopMile201Agent,
 } from '../src/lib/mile201-agents.mjs';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
@@ -74,6 +75,17 @@ test('start and stop count only when the host confirms this very run', async () 
   await assert.rejects(stopMile201Agent(own, answer({execution: {generation: RUN, terminal: false}})));
 });
 
+test('working by itself counts only when the host confirms it', async () => {
+  const own = {...agent({backend: 'ollama', model: 'm', auto_work: false}), role: {id: 3, version: 4}};
+  await setMile201AutoWork(own, 'v', true, answer({slot_id: own.id, auto_work: true}));
+  const sent = answer.calls.at(-1);
+  assert.equal(sent.url, '/api/agent-studio/blueprints/3/materialize');
+  assert.deepEqual(JSON.parse(sent.body), {expected_version: 4, configuration_version: 'v',
+    execution: {backend: 'ollama', model: 'm', mode: 'safe', auto_work: true}});
+  await assert.rejects(setMile201AutoWork(own, 'v', false, answer({slot_id: own.id, auto_work: true})));
+  await assert.rejects(setMile201AutoWork(own, 'v', true, answer({slot_id: own.id})));
+});
+
 test('errors are explained without showing a code', async () => {
   const failed = await loadMile201Agents(answer({detail: 'agent_run_already_active: Auf diesem Host …'}, 409)).catch(error => error);
   assert.match(mile201AgentMessage(failed), /Gerade arbeitet schon ein Agent/);
@@ -132,6 +144,41 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   await view.getByText('Fertig, wartet auf deine Prüfung:').waitFor();
   assert.equal(await view.locator('[data-agents-list] > li').evaluate(row => row.contains(document.activeElement)), true);
   assert.deepEqual(errors, []);
+});
+
+test('an agent is told to work by itself and the box shows only what the host confirmed', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 390, height: 844,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  const own = {backend: 'ollama', model: 'm', auto_work: false};
+  let agents = [agent(own), agent({id: 'system-blueprint-4', blueprint_id: 4, name: 'Alter Host'})], refuse = true;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {agents, configuration_version: 'v'}}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}, {id: 4, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/materialize', route => {
+    if (refuse) return route.fulfill({status: 409, json: {detail: 'agent_profile_configuration_conflict'}});
+    own.auto_work = route.request().postDataJSON().execution.auto_work;
+    agents = [agent(own), agents[1]];
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox', {name: 'Arbeitet zugewiesene Aufgaben selbst ab'});
+  await box.waitFor();
+  assert.equal(await box.count(), 1);  // The other host says nothing about it.
+  await box.click();
+  await view.getByRole('alert').getByText('Der Agent wurde inzwischen geändert').waitFor();
+  assert.equal(await box.isChecked(), false);
+  refuse = false;
+  await box.focus();
+  await page.keyboard.press('Space');
+  await view.getByText('nimmt sich jetzt selbst offene Aufgaben').waitFor();
+  assert.equal(await box.isChecked(), true);
+  assert.equal(await box.evaluate(input => input === document.activeElement), true);
+  agents = [agent({...own, last_run: run('running')}), agents[1]];  // The worker starts, nobody clicks.
+  await view.getByRole('button', {name: 'Anhalten'}).waitFor({timeout: 15000});
+  await box.click();
+  await view.getByText('fängt keine Aufgabe mehr von selbst an').waitFor();
+  assert.equal(await box.isChecked(), false);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
 test('the role page shows only what mile201 can do and sets up an agent in one step', async t => {

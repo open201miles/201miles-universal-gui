@@ -58,9 +58,10 @@ import '../styles/mile201-tasks.css';
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory} from '../lib/agent-memory.mjs';
   import {
-    describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, startMile201Agent, stopMile201Agent,
+    describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
+    stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
-  import {badge, button, fact, link, node, replaceRows} from '../lib/mile201-dom.mjs';
+  import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
   type State = Awaited<ReturnType<typeof loadMile201Agents>>;
@@ -88,6 +89,13 @@ import '../styles/mile201-tasks.css';
     const facts = node('dl');
     for (const line of rows) facts.append(...fact(line, agent.id));
     body.append(facts);
+    if (typeof agent.auto_work === 'boolean' && agent.role) {  // Older hosts have no worker.
+      body.append(toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', agent.auto_work, wish => change(agent, async () => {
+        await setMile201AutoWork(agent, state!.configurationVersion, wish);
+        return wish ? `${agent.name} nimmt sich jetzt selbst offene Aufgaben, die du ihm gibst.`
+          : `${agent.name} fängt keine Aufgabe mehr von selbst an.`;
+      })));
+    }
 
     const role = '/agenten/blueprints?tab=roles&edit=' + agent.blueprint_id;
     const assign = '/tasks?new=1&assigned_slot=' + encodeURIComponent(agent.id);
@@ -132,7 +140,8 @@ import '../styles/mile201-tasks.css';
       : running.length ? `${running[0].name} arbeitet gerade.` : 'Gerade arbeitet kein Agent.';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
-    if (running.length) timer = window.setTimeout(load, 4000);
+    // An agent that works by itself can start at any time.
+    if (running.length || agents.some(agent => agent.auto_work)) timer = window.setTimeout(refresh, running.length ? 4000 : 10000);
   }
 
   async function load() {
@@ -148,6 +157,12 @@ import '../styles/mile201-tasks.css';
       error.textContent = mile201AgentMessage(caught);
       return false;
     }
+  }
+
+  // A click that is still on its way brings its own answer.
+  function refresh() {
+    if (busy) timer = window.setTimeout(refresh, 4000);
+    else void load();
   }
 
   async function change(agent: Agent, action: () => Promise<string | void>) {
