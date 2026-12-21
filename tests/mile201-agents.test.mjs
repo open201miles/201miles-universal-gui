@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
+  autoWorkHint, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
   stopMile201Agent,
 } from '../src/lib/mile201-agents.mjs';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
@@ -84,6 +84,11 @@ test('working by itself counts only when the host confirms it', async () => {
     execution: {backend: 'ollama', model: 'm', mode: 'safe', auto_work: true}});
   await assert.rejects(setMile201AutoWork(own, 'v', false, answer({slot_id: own.id, auto_work: true})));
   await assert.rejects(setMile201AutoWork(own, 'v', true, answer({slot_id: own.id})));
+});
+
+test('the box says what it leaves alone and when it also changes the role', () => {
+  assert.match(autoWorkHint(agent({role: {id: 3, version: 1}})), /Aufgaben aus Zeitplänen beginnen zu ihrer Zeit.*startest du selbst\.$/);
+  assert.match(autoWorkHint(agent({role: {id: 3, version: 2}})), /übernimmt der Agent auch die neue Fassung der Rolle/);
 });
 
 test('errors are explained without showing a code', async () => {
@@ -170,7 +175,7 @@ test('an agent is told to work by itself and the box shows only what the host co
   refuse = false;
   await box.focus();
   await page.keyboard.press('Space');
-  await view.getByText('nimmt sich jetzt selbst offene Aufgaben').waitFor();
+  await view.getByText('beginnt neue Aufgaben jetzt von selbst').waitFor();
   assert.equal(await box.isChecked(), true);
   assert.equal(await box.evaluate(input => input === document.activeElement), true);
   agents = [agent({...own, last_run: run('running')}), agents[1]];  // The worker starts, nobody clicks.
@@ -179,6 +184,44 @@ test('an agent is told to work by itself and the box shows only what the host co
   await view.getByText('fängt keine Aufgabe mehr von selbst an').waitFor();
   assert.equal(await box.isChecked(), false);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('a late answer and a short outage leave the agents as they are', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.clock.install();
+  const own = {backend: 'ollama', model: 'm', auto_work: true};
+  let hold = false, down = false, release;
+  await page.route(origin + '/api/system/core-agents', async route => {
+    if (down) return route.fulfill({status: 500, json: {}});
+    const json = {agents: [agent(own)], configuration_version: 'v'};
+    if (hold) { hold = false; await new Promise(done => { release = done; }); }
+    return route.fulfill({json});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/materialize', route => {
+    own.auto_work = route.request().postDataJSON().execution.auto_work;
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox');
+  await box.waitFor();
+  down = true;
+  await page.clock.runFor(10000);
+  await view.getByRole('alert').getByText('nicht erreicht').waitFor();
+  assert.equal(await box.count(), 1);
+  down = false;
+  await page.clock.runFor(10000);
+  await page.waitForFunction(() => document.querySelector('[data-agents-error]').textContent === '');
+  hold = true;  // This read still says that the agent works by itself.
+  await view.getByRole('button', {name: 'Aktualisieren'}).click();
+  await box.click();
+  await view.getByText('fängt keine Aufgabe mehr von selbst an').waitFor();
+  const late = page.waitForResponse(origin + '/api/system/core-agents');
+  release();
+  await (await late).finished();
+  await page.clock.runFor(1000);
+  assert.equal(await box.isChecked(), false);
 });
 
 test('the role page shows only what mile201 can do and sets up an agent in one step', async t => {

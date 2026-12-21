@@ -98,6 +98,13 @@ function when(value) {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
+/** What the checkbox for working by itself does, and what it leaves alone. */
+export function autoWorkHint(agent) {
+  return 'Er beginnt offene Aufgaben, die du ihm zuweist. Aufgaben aus Zeitplänen beginnen zu ihrer Zeit. Eine Aufgabe, an der schon ein Agent gearbeitet hat, startest du selbst.'
+    + (agent.role && agent.role.version !== agent.blueprint_version
+      ? ' Wenn du das änderst, übernimmt der Agent auch die neue Fassung der Rolle. Ein laufender Auftrag behält die alte.' : '');
+}
+
 /** What the page says about one agent. `rows` are label, text, task to link (or null) and a note. */
 export function describeMile201Agent(agent) {
   const {last_run: run, next_task: next, runtime_reason_code: reason, role} = agent;

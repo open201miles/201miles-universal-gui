@@ -58,7 +58,7 @@ import '../styles/mile201-tasks.css';
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory} from '../lib/agent-memory.mjs';
   import {
-    describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
+    autoWorkHint, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
     stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
   import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
@@ -71,7 +71,7 @@ import '../styles/mile201-tasks.css';
   const el = (name: string) => view.querySelector<HTMLElement>(`[data-agents-${name}]`)!;
   const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
   const memory = createMemoryDialog({document});
-  let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
+  let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0, reads = 0;
 
   function agentRow(agent: Agent) {
     const {state: now, rows, reason, action} = describeMile201Agent(agent);
@@ -90,9 +90,9 @@ import '../styles/mile201-tasks.css';
     for (const line of rows) facts.append(...fact(line, agent.id));
     body.append(facts);
     if (typeof agent.auto_work === 'boolean' && agent.role) {  // Older hosts have no worker.
-      body.append(toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', agent.auto_work, wish => change(agent, async () => {
+      body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
         await setMile201AutoWork(agent, state!.configurationVersion, wish);
-        return wish ? `${agent.name} nimmt sich jetzt selbst offene Aufgaben, die du ihm gibst.`
+        return wish ? `${agent.name} beginnt neue Aufgaben jetzt von selbst.`
           : `${agent.name} fängt keine Aufgabe mehr von selbst an.`;
       })));
     }
@@ -144,13 +144,22 @@ import '../styles/mile201-tasks.css';
     if (running.length || agents.some(agent => agent.auto_work)) timer = window.setTimeout(refresh, running.length ? 4000 : 10000);
   }
 
-  async function load() {
+  async function load(quiet = false) {
     clearTimeout(timer);
+    const read = ++reads;  // Only the newest answer counts, whatever order they arrive in.
     try {
-      show(await loadMile201Agents());
+      const next = await loadMile201Agents();
+      if (read !== reads) return false;
+      show(next);
       error.textContent = '';
       return true;
     } catch (caught) {
+      if (read !== reads) return false;
+      if (quiet) {  // The agents go on without the page, so it keeps the list and tries again.
+        error.textContent = mile201AgentMessage(caught);
+        timer = window.setTimeout(refresh, 10000);
+        return false;
+      }
       list.replaceChildren();
       shown = status.textContent = '';
       empty.hidden = true;
@@ -162,12 +171,13 @@ import '../styles/mile201-tasks.css';
   // A click that is still on its way brings its own answer.
   function refresh() {
     if (busy) timer = window.setTimeout(refresh, 4000);
-    else void load();
+    else void load(true);
   }
 
   async function change(agent: Agent, action: () => Promise<string | void>) {
     if (busy) return;
     busy = true;
+    reads++;  // An answer from before the click would show the old state.
     list.setAttribute('aria-busy', 'true');
     try {
       const done = await action();
@@ -194,7 +204,7 @@ import '../styles/mile201-tasks.css';
     view.querySelector('[data-memory-close]')!.addEventListener('click', () => dialog.close());
     // The list may have been built anew behind the dialog.
     dialog.addEventListener('close', () => list.querySelector<HTMLElement>(`[data-key="${opener}"]`)?.focus());
-    el('refresh').addEventListener('click', load);
+    el('refresh').addEventListener('click', () => load());
     await load();
   }
 

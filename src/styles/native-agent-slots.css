@@ -163,6 +163,12 @@
   cursor: pointer;
 }
 
+.mile-agent-toggle-hint {
+  display: block;
+  max-width: 65ch;
+  color: var(--text-muted);
+}
+
 .mile-agent-actions {
   display: flex;
   flex-wrap: wrap;
