@@ -92,6 +92,8 @@ import '../styles/mile201-tasks.css';
     if (typeof agent.auto_work === 'boolean' && agent.role) {  // Older hosts have no worker.
       body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
         await setMile201AutoWork(agent, state!.configurationVersion, wish);
+        agent.auto_work = wish;  // Confirmed, so it shows even if the next read fails.
+        show(state!);
         return wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
           : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`;
       })));

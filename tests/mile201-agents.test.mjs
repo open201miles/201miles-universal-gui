@@ -225,7 +225,7 @@ test('a late answer and a short outage leave the agents as they are', async t =>
   down = true;  // The host saves the wish, then the list cannot be read.
   await box.click();
   await view.getByRole('alert').getByText('nicht erreicht').waitFor();
-  assert.equal(await box.count(), 1);
+  assert.equal(await box.isChecked(), true);
   down = false;
   await page.clock.runFor(10000);
   await page.waitForFunction(() => document.querySelector('[data-mile201-agents] input[type=checkbox]').checked);
