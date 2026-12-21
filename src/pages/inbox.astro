@@ -22,7 +22,7 @@ if (!route) throw new Error('Fallback-Konfiguration für /inbox fehlt.');
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem;margin-bottom:1.25rem;">
     <article class="card" style="padding:1.15rem;border:1px solid var(--accent);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <h2 style="margin:0;font-size:1.05rem;"><Icon name="device-floppy" size={17} /> 1. Artefakte &amp; Exporte</h2>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Alle erzeugten und hochgeladenen Arbeitsdateien, Vorschau, Download, Datei hinzufügen und direkte Übergabe an die Anonymisierung.</p>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Alle erzeugten und hochgeladenen Arbeitsdateien, Vorschau, Download, Datei hinzufügen und bei verfügbarem Dienst an die Anonymisierung übergeben.</p>
       <a href="/artefakte" class="btn btn-primary btn-sm" style="justify-self:start;">Artefakte &amp; Exporte öffnen →</a>
     </article>
 
@@ -30,19 +30,20 @@ if (!route) throw new Error('Fallback-Konfiguration für /inbox fehlt.');
       <h2 style="margin:0;font-size:1.05rem;"><Icon name="spy" size={17} /> 2. Datenschutz &amp; Anonymisierung</h2>
       <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Eigenständige Querschnitts-Domäne für Schwärzung, Pseudonymisierung und De-Anonymisierung sensibler Dokumente.</p>
       <a href="/anonymizer" class="btn btn-secondary btn-sm" style="justify-self:start;">Anonymizer öffnen →</a>
+      <span data-anonymizer-notice role="status">Verfügbarkeit der Anonymisierung noch nicht geprüft.</span>
       <a href="/foerderplaner" class="btn btn-secondary btn-sm" style="justify-self:start;"><Icon name="file-text" size={15} /> Förderbericht vorbereiten (pseudonymisiert) →</a>
     </article>
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <h2 style="margin:0;font-size:1.05rem;"><Icon name="settings" size={17} /> 3. Ordner-/Scan-Regeln &amp; n8n</h2>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Überwachte Eingangsordner, Verarbeitungsregeln und n8n-Automations-Trigger liegen in den Systemeinstellungen.</p>
-      <a href="/settings?tab=core#inbox-rules" class="btn btn-secondary btn-sm" style="justify-self:start;">Einstellungen › Dateieingang →</a>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);"><span data-shared-settings>Überwachte Eingangsordner, Verarbeitungsregeln und n8n-Automations-Trigger liegen in den Systemeinstellungen.</span><span data-settings-notice>Dateieingang und Scan-Regeln benötigen den gemeinsamen Dienst.</span></p>
+      <a data-shared-settings href="/settings?tab=core#inbox-rules" class="btn btn-secondary btn-sm" style="justify-self:start;">Einstellungen › Dateieingang →</a>
     </article>
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <h2 style="margin:0;font-size:1.05rem;"><Icon name="link" size={17} /> 4. Cloud &amp; Mounts</h2>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">OneDrive, Netzlaufwerke und Host-Brücken werden unter Betrieb › Verbindungen verwaltet.</p>
-      <a href="/settings?tab=connections#cloud-mounts" class="btn btn-secondary btn-sm" style="justify-self:start;">Verbindungen &amp; Mounts →</a>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);"><span data-shared-settings>OneDrive, Netzlaufwerke und Host-Brücken werden unter Betrieb › Verbindungen verwaltet.</span><span data-settings-notice>Die Verwaltung von Cloud-Laufwerken benötigt den gemeinsamen Dienst.</span></p>
+      <a data-shared-settings href="/settings?tab=connections#cloud-mounts" class="btn btn-secondary btn-sm" style="justify-self:start;">Verbindungen &amp; Mounts →</a>
     </article>
   </div>
 

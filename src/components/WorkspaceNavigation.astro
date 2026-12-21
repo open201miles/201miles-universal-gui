@@ -93,6 +93,10 @@ const homeActive = preset && activeId === preset.home.id;
 
     <nav class="nav-preset" data-ui-preset={defaultPreset} aria-label="Arbeitsbereiche">
       <div class="workspace-navigation-scroll">
+        <button type="button" class="nav-item workspace-current-page" data-current-page={currentPath} hidden>
+          <span class="nav-label"></span>
+          <span class="sr-only"> – Zum Seiteninhalt</span>
+        </button>
         <a
           href={preset.home.href}
           class:list={["nav-item", "sidebar-link", "sidebar-home", {active: homeActive}]}

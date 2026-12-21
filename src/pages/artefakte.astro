@@ -9,12 +9,13 @@ import Icon from "../components/Icon.astro";
     <div class="page-header">
       <div class="header-content">
         <h1><span class="icon"><Icon name="device-floppy" size={24} /></span> Artefakte &amp; Exporte (Dateizentrale)</h1>
-        <p class="subtitle">Ersetzt die frühere Dateieingangs-Altseite (#2483): Dateien im mile201-Exportverzeichnis, Datei hinzufügen und direkte Übergabe an Datenschutz &amp; Anonymisierung.</p>
+        <p class="subtitle">Ersetzt die frühere Dateieingangs-Altseite (#2483): Dateien im mile201-Exportverzeichnis, Datei hinzufügen und bei verfügbarem Dienst zur Anonymisierung übergeben.</p>
       </div>
       <div class="header-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <button class="btn btn-primary" type="button" onclick="document.getElementById('artefakt-upload-panel')?.toggleAttribute('hidden')"><Icon name="plus" size={16} /> Datei / Artefakt hinzufügen</button>
         <a href="/anonymizer" class="btn btn-secondary"><Icon name="spy" size={16} /> Datenschutz &amp; Anonymisierung</a>
-        <a href="/settings?tab=core#inbox-rules" class="btn btn-secondary"><Icon name="settings" size={16} /> Dateieingang &amp; Scan-Regeln</a>
+        <span data-anonymizer-notice role="status">Verfügbarkeit der Anonymisierung noch nicht geprüft.</span>
+        <a data-shared-settings href="/settings?tab=core#inbox-rules" class="btn btn-secondary"><Icon name="settings" size={16} /> Dateieingang &amp; Scan-Regeln</a>
         <button class="btn btn-secondary" onclick="loadArtefakte()"><Icon name="refresh" size={16} /> Aktualisieren</button>
       </div>
     </div>
@@ -22,7 +23,7 @@ import Icon from "../components/Icon.astro";
     <!-- Datei / Artefakt hinzufügen -->
     <section id="artefakt-upload-panel" class="card" hidden style="padding:1.15rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);">
       <h2 style="margin:0 0 0.5rem 0;font-size:1.05rem;"><Icon name="plus" size={17} /> Datei oder Text-Artefakt hinzufügen</h2>
-      <p style="margin:0 0 0.75rem 0;font-size:0.85rem;color:var(--text-muted);">Wähle eine lokale Datei zur Vorschau/Anonymisierung oder öffne direkt das Modul <a href="/anonymizer">Datenschutz &amp; Anonymisierung (/anonymizer)</a>.</p>
+      <p style="margin:0 0 0.75rem 0;font-size:0.85rem;color:var(--text-muted);">Wähle eine lokale Datei für die Vorschau.</p>
       <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
         <input id="artefakt-local-file" type="file" style="padding:0.4rem;border-radius:6px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text);font-size:0.84rem;" />
         <a href="/anonymizer" class="btn btn-primary btn-sm"><Icon name="spy" size={15} /> Im Anonymizer prüfen &amp; schwärzen →</a>
