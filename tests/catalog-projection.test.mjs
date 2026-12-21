@@ -219,6 +219,17 @@ test('BACH Ocean receipts require matching host, observation and installation ev
   assert.equal(installation(m => { m.host = 'OTHER'; }), null);
   assert.equal(installation((m, s) => { s.host = 'OTHER'; }), null);
   assert.equal(installation(m => { m.observed_at = '2020-01-01T00:00:00+00:00'; }), null);
+  for (const basis of ['absent', 'unparsable']) {
+    assert.equal(installation((m, s) => { s.generated_at_basis = basis; }), null);
+  }
+  const dated = value => installation((m, s) => { m.observed_at = s.generated_at = value; });
+  for (const value of ['2026-02-31T12:00:00Z', '2026-12-21T99:99:99Z', '2026-12-21T24:00:00Z',
+    '2026-02-29T12:00:00Z', '2026-12-21T23:59:60Z', '0000-01-01T00:00:00Z']) {
+    assert.equal(dated(value), null, value);
+  }
+  for (const value of ['2024-02-29T12:00Z', '2026-12-21T23:59:59.123456+00:00']) {
+    assert.equal(dated(value), true, value);
+  }
   assert.equal(installation(m => { m.evidence = 'ocean_install_receipt+pin_conflict'; }), null);
   assert.equal(installation(m => { m.evidence = null; }), null);
   assert.equal(installation((m, s, b) => { b.sources.push(s); }), null);

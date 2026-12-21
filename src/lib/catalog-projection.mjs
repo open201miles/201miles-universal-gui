@@ -200,6 +200,15 @@ function architectureRecord(arch) {
   return {basis: 'declared', sourceId: arch.source_id, available: arch.available, areas, edges, layers, icons: arch.icons, ui: arch.ui, edgesNote: arch.edges_note, adapterSupport: true};
 }
 
+// The parser already checks the UTC syntax. Date alone also accepts calendar rollovers.
+function validReceiptTime(source) {
+  const value = source.generatedAt;
+  if (!value || !['declared', 'file_mtime'].includes(source.generatedAtBasis)) return false;
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && date.getUTCFullYear() > 0
+    && date.toISOString().slice(0, 16) === value.slice(0, 16);
+}
+
 // BACH binds an Ocean receipt to one host and copies its timestamp to each measurement.
 // A contradictory receipt is unknown, never proof that the module is absent.
 function consistentInstallation(item, host, receipts) {
@@ -215,7 +224,7 @@ function consistentInstallation(item, host, receipts) {
       receipt.availability !== 'available' || receipt.error || receipt.schema !== 'ellmos.open-ocean-install-state.v1' ||
       !target || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(target) ||
       measured.host !== target || receipt.host !== target ||
-      !receipt.generatedAt || receipt.generatedAt !== measured.observedAt) return false;
+      !validReceiptTime(receipt) || receipt.generatedAt !== measured.observedAt) return false;
   if (item.id === 'ellmos-system-gui') return measured.evidence === (measured.installed
     ? 'ocean_install_receipt+host_generation+verified_gui_release' : 'ocean_install_receipt+gui_release_directory_absent');
   return measured.installed
