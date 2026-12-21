@@ -12,7 +12,7 @@
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
-    "docs/CONSUMER_CONTRACT.md": "63627b1b76fa929def138e5d1ef1ac064144aae7051eab82838df2e265cbae68",
+    "docs/CONSUMER_CONTRACT.md": "656a225f4b7c035e5b3b56fd8ad1cea0095469c7ab7ac2519a9366a408e2aaea",
     "docs/GUI-AGENTS-LIVING-RUNNING.md": "07a2b689aa26207c90c106752e70faeb57cd1d0cf0e4c65f47370b8e84673d8c",
     "docs/GUI-LEGACY-ROUTE-FALLBACK.md": "8bce644156882b77f31e0d89a2463e25b4f26f229c6f35e9f8bf0054ca26e218",
     "docs/GUI-SHELL-NAVIGATION.md": "64d51feb719289d7445841a1aed2b09a9708f9147059c6923fa1f14769a03ae1",
@@ -24,10 +24,10 @@
     "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
     "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
-    "public/page-reads.v1.json": "52ef64e7fb666e777d084c51f878187b94bcccbbe3e4479e0e9f919159e83220",
+    "public/page-reads.v1.json": "0686f59268c271fe536deb48d294defdaaf05523827d1bb20fc57f096de2b728",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
-    "scripts/page-reads-bindings.mjs": "ec20e41f37bec0a5bd52b52c2acb17081556c6a57e3db1ec1cec04dc29484e47",
+    "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
     "scripts/release-manifest.mjs": "7dccd793be667056f137d4f44f9c7068c512bcb3160162a8549e97916bfe6b28",
     "scripts/release-source.mjs": "f3d0f6e9d5904d0f04b43122d60e8c531dd6db90ba5ca7488988cc4b9ce9b747",
     "scripts/verify-navigation-routes.mjs": "d56d3191c946f52409e82b2335b30aa01f031409b65ef0309c5bb7db75aba621",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "8fef816f717e17fbb88f237498b84587bc31467653c262008d3419a8ef2f768d",
+    "tests/route-contract.test.mjs": "05ea3778e3e4316d5def3cc0d29bf27f8ae300e402cb5620e90fd4c469cd45e4",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -9890,6 +9890,33 @@
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "a1a1fa736120ead02f183430dcc871a2aa8712a65ab43815ea77fa58f06776dc",
           "sha256": "8fef816f717e17fbb88f237498b84587bc31467653c262008d3419a8ef2f768d"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "scope": "src/components/WorkspaceModules.astro, src/lib/workspace-modules.mjs",
+      "summary": "On mile201 the modules page installs and removes catalog modules after a preview and confirmation.",
+      "files": [
+        {
+          "path": "docs/CONSUMER_CONTRACT.md",
+          "previous_sha256": "63627b1b76fa929def138e5d1ef1ac064144aae7051eab82838df2e265cbae68",
+          "sha256": "656a225f4b7c035e5b3b56fd8ad1cea0095469c7ab7ac2519a9366a408e2aaea"
+        },
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "52ef64e7fb666e777d084c51f878187b94bcccbbe3e4479e0e9f919159e83220",
+          "sha256": "0686f59268c271fe536deb48d294defdaaf05523827d1bb20fc57f096de2b728"
+        },
+        {
+          "path": "scripts/page-reads-bindings.mjs",
+          "previous_sha256": "ec20e41f37bec0a5bd52b52c2acb17081556c6a57e3db1ec1cec04dc29484e47",
+          "sha256": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "8fef816f717e17fbb88f237498b84587bc31467653c262008d3419a8ef2f768d",
+          "sha256": "05ea3778e3e4316d5def3cc0d29bf27f8ae300e402cb5620e90fd4c469cd45e4"
         }
       ]
     }

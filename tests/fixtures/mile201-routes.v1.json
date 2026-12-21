@@ -1,6 +1,6 @@
 {
   "source_repository": "open201miles/mile201",
-  "source_commit": "df020f0",
+  "source_commit": "9206326",
   "export": "mile201.app.create_app().routes, /api/ methods and paths with parameters normalized to {}",
   "routes": [
     "DELETE /api/agent-studio/blueprints/{}",
@@ -31,6 +31,7 @@
     "GET /api/kv/{}",
     "GET /api/models",
     "GET /api/modules",
+    "GET /api/modules/catalog",
     "GET /api/notes",
     "GET /api/permissions",
     "GET /api/scheduler/status",
@@ -61,7 +62,11 @@
     "POST /api/max_tool_rounds",
     "POST /api/mode",
     "POST /api/model",
+    "POST /api/modules/install/apply",
+    "POST /api/modules/install/preview",
     "POST /api/modules/refresh",
+    "POST /api/modules/remove/apply",
+    "POST /api/modules/remove/preview",
     "POST /api/notes",
     "POST /api/notes/{}/archive",
     "POST /api/notes/{}/unarchive",
