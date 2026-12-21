@@ -31,7 +31,8 @@ test('an agent offers the one step that makes sense now', () => {
   assert.equal(action({runtime_reason_code: 'agent_run_role_not_permitted'}), 'role');
   assert.equal(action({runtime_reason_code: 'gui_chat_library_unavailable'}), 'none');
   // A run that goes on can be stopped even when the model has been taken away.
-  assert.equal(action({runtime_reason_code: 'gui_chat_provider_not_configured', last_run: run('running')}), 'stop');
+  assert.equal(action({running: null, runtime_verified: false,
+    runtime_reason_code: 'gui_chat_provider_not_configured', last_run: run('running')}), 'stop');
 });
 
 test('the last run says what came out of it', () => {
@@ -86,11 +87,52 @@ test('only versioned device profiles identify their source and setup time indepe
   }
 });
 
-const stopped = {worker_id: 'system-blueprint-3', task_id: 8, generation: RUN, terminal: true,
-  state: 'interrupted', error_code: 'agent_run_stopped'};
-const source = (current, schema = 'bach.core-system-agents.v1', execution = stopped) => answer(url =>
+// AgentRuns.stop returns the execution read back by the host, even if the run has already ended.
+const stopped = {schema: 'bach.worker-execution.v1', worker_id: 'system-blueprint-3', task_id: 8,
+  start_request_id: 'c'.repeat(32), service_instance: 'd'.repeat(32), worker_thread_started: true,
+  generation: RUN, terminal: true, state: 'interrupted', error_code: 'agent_run_stopped'};
+const confirmation = {success: true, runtime_verified: true, execution: stopped,
+  started_at: '2026-12-20T04:00:00+00:00', finished_at: '2026-12-20T04:05:00+00:00', result: 'Der Lauf wurde angehalten.'};
+const source = (current, schema = 'bach.core-system-agents.v1', receipt = confirmation) => answer(url =>
   url.endsWith('core-agents') ? {schema, agents: [current], configuration_version: 'v'}
-    : url.endsWith('blueprints') ? {blueprints: []} : {execution});
+    : url.endsWith('blueprints') ? {blueprints: []} : receipt);
+
+test('a provider outage does not prevent stopping a run that the host still identifies', async () => {
+  const active = agent({last_run: run('running')});
+  const outages = ['gui_chat_provider_not_configured', 'gui_chat_local_auth_not_configured',
+    'gui_chat_library_unavailable', 'agent_runtime_unavailable'];
+  for (const reason of [...outages, 'agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context']) {
+    const current = {...active, running: null, runtime_verified: false, runtime_reason_code: reason};
+    // The host can still be available when an individual role cannot run.
+    const core = {schema: 'bach.core-system-agents.v1', agents: [current], configuration_version: 'v',
+      runtime_verified: !outages.includes(reason), runtime_reason_code: outages.includes(reason) ? reason : null};
+    const fetchImpl = answer(url => url.endsWith('core-agents') ? core :
+      url.endsWith('blueprints') ? {blueprints: []} : confirmation);
+    const {agents: [item]} = await loadMile201Agents(fetchImpl);
+    assert.equal(describeMile201Agent(item).action, 'stop');
+    await stopMile201Agent(active, fetchImpl);
+    assert.equal(answer.calls.at(-1).method, 'POST');
+  }
+});
+
+test('contradictory runtime fields prevent both offering and posting a stop', async () => {
+  const active = agent({last_run: run('running')});
+  const outage = {running: null, runtime_verified: false};
+  for (const fields of [
+    {runtime_reason_code: 'gui_chat_provider_not_configured'}, {runtime_reason_code: false},
+    {runtime_reason_code: undefined}, {running: null}, {runtime_verified: false},
+    ...[null, undefined, {}, [], true, 1, '', ' ', 'unknown', 'agent_run_stopped']
+      .map(runtime_reason_code => ({...outage, runtime_reason_code})),
+  ]) {
+    const fetchImpl = source({...active, ...fields});
+    const {agents: [item]} = await loadMile201Agents(fetchImpl);
+    assert.equal(item.last_run, null);
+    assert.equal(describeMile201Agent(item).action, 'none');
+    const before = answer.calls.length;
+    await assert.rejects(stopMile201Agent(active, fetchImpl), /agent run changed/);
+    assert.ok(!answer.calls.slice(before).some(call => call.method === 'POST'));
+  }
+});
 
 test('missing or contradictory run evidence never offers a stop or a verified result', async () => {
   for (const [changes, schema] of [
@@ -148,7 +190,20 @@ test('a stale stop does not post, and a completed run does not count as a succes
     assert.ok(!answer.calls.slice(before).some(call => call.method === 'POST'));
   }
   for (const mismatch of [{generation: 'b'.repeat(32)}, {state: 'completed'}, {task_id: 7}, {worker_id: 'other'}]) {
-    await assert.rejects(stopMile201Agent(active, source(active, undefined, {...stopped, ...mismatch})));
+    await assert.rejects(stopMile201Agent(active, source(active, undefined,
+      {...confirmation, execution: {...stopped, ...mismatch}})));
+  }
+});
+
+test('HTTP 200 requires a verified stop receipt with the host execution schema', async () => {
+  const active = agent({last_run: run('running')});
+  for (const fields of [
+    {success: false}, {success: undefined}, {success: 'true'},
+    {runtime_verified: false}, {runtime_verified: undefined}, {runtime_verified: 1},
+    {execution: {...stopped, schema: 'unknown'}}, {execution: {...stopped, schema: undefined}},
+  ]) {
+    await assert.rejects(stopMile201Agent(active, source(active, undefined, {...confirmation, ...fields})),
+      /agent stop not confirmed/);
   }
 });
 
@@ -163,7 +218,8 @@ test('start and stop count only when the host confirms this very run', async () 
 
   await stopMile201Agent(own, source(own));
   assert.equal(answer.calls.at(-1).url, `/api/agent-studio/blueprints/3/runs/${RUN}/stop`);
-  await assert.rejects(stopMile201Agent(own, source(own, undefined, {...stopped, terminal: false})));
+  await assert.rejects(stopMile201Agent(own, source(own, undefined,
+    {...confirmation, execution: {...stopped, terminal: false}})));
 });
 
 test('errors are explained without showing a code', async () => {
@@ -228,7 +284,7 @@ test('an agent is started and stopped on the page and keeps the focus on its but
     const url = route.request().url();
     if (url.endsWith('/stop')) {
       current = agent({last_run: run('interrupted', {error_code: 'agent_run_stopped'}), next_task: {id: 8, title: 'Notizen'}});
-      return route.fulfill({json: {execution: stopped}});
+      return route.fulfill({json: confirmation});
     }
     if (busy) return route.fulfill({status: 409, json: {detail: 'agent_run_already_active: …'}});
     current = agent({last_run: run(quick ? 'completed' : 'running')});
@@ -272,7 +328,7 @@ test('a stop confirmation cannot overwrite a newer generation', async t => {
   await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: []}}));
   await page.route(origin + `/api/agent-studio/blueprints/3/runs/${RUN}/stop`, route => {
     current = agent({last_run: run('running', {generation: 'b'.repeat(32), task_id: 9, task_title: 'Folgeauftrag'})});
-    return route.fulfill({json: {execution: stopped}});
+    return route.fulfill({json: confirmation});
   });
   await page.goto(origin + '/agenten/running');
   const view = page.locator('[data-mile201-agents]');

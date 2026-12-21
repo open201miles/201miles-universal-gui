@@ -21,6 +21,9 @@ const runReasons = Object.freeze({
 });
 
 const roleReasons = ['agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];
+// BlueprintStore.agents reports either a verified runtime or a reason from AgentRuns.reason.
+const runtimeReasons = [...roleReasons, 'agent_runtime_unavailable', 'gui_chat_provider_not_configured',
+  'gui_chat_local_auth_not_configured', 'gui_chat_library_unavailable'];
 
 export function hostRunsAgents(capabilities) {
   return Array.isArray(capabilities?.endpoints)
@@ -64,8 +67,8 @@ function hasRunEvidence(agent, profile) {
   if (run.state === 'running') {
     // When the provider goes away the host can still report and stop an active worker.
     return agent.status === 'running' && run.error_code === null && run.finished_at === null &&
-      ((agent.running === true && agent.runtime_verified === true) ||
-       (agent.running === null && agent.runtime_verified === false && !!agent.runtime_reason_code));
+      ((agent.running === true && agent.runtime_verified === true && agent.runtime_reason_code === null) ||
+       (agent.running === null && agent.runtime_verified === false && runtimeReasons.includes(agent.runtime_reason_code)));
   }
   const consistent = (run.state === 'completed' && run.error_code === null) ||
     (run.state === 'interrupted' && interruptedCodes.includes(run.error_code)) ||
@@ -124,10 +127,12 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
   const latest = (await loadCoreAgents(fetchImpl)).agents.find(item => item.id === agent.id);
   if (latest?.last_run?.state !== 'running' || latest.last_run.generation !== generation ||
       latest.last_run.task_id !== task_id) throw new Error('agent run changed');
-  const {execution} = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`, {
+  const url = `/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`;
+  const {success, runtime_verified, execution} = await result(await fetchImpl(url, {
     method: 'POST', redirect: 'error',
   })) ?? {};
-  if (execution?.generation !== generation || execution.worker_id !== agent.id ||
+  if (success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
+      execution.generation !== generation || execution.worker_id !== agent.id ||
       execution.task_id !== task_id || execution.terminal !== true || execution.state !== 'interrupted' ||
       execution.error_code !== 'agent_run_stopped') throw new Error('agent stop not confirmed');
 }
