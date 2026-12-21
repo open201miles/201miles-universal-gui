@@ -90,7 +90,7 @@ function when(value) {
   // The host writes UTC timestamps with optional microseconds. Reject calendar rollovers too.
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)) return '';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime()) || !date.toISOString().startsWith(value.slice(0, 19))) return '';
+  if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1 || !date.toISOString().startsWith(value.slice(0, 19))) return '';
   return date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
@@ -119,7 +119,7 @@ export function describeMile201Agent(agent) {
   }
   if (agent.deviceProfile) {
     rows.push({label: 'Profilquelle', text: 'Geräteprofil in mile201', task: null, note: ''});
-    rows.push({label: 'Eingerichtet', text: when(agent.configured_at) || 'Zeitpunkt unbekannt', task: null, note: ''});
+    rows.push({label: 'Zuletzt konfiguriert', text: when(agent.configured_at) || 'Zeitpunkt unbekannt', task: null, note: ''});
   }
   const state = running ? {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}
     : reason ? {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'}
