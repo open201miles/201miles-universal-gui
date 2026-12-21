@@ -214,13 +214,14 @@ test('module actions confirm once, discard previews, and wait for catalog readba
     }
     const headers = await request.allHeaders();
     posts.push({action, phase, body: request.postDataJSON(), origin: headers.origin, auth: headers.authorization});
-    const report = {module: {id: 'usmc'}, action, pin, target: '<modules>/usmc', result: 'ready'};
+    const report = {module: {id: 'usmc'}, action, pin, target: '<modules>/usmc',
+      receipt_path: '<workspace>/receipts/usmc.json', result: 'ready'};
     if (phase === 'preview') {
       return route.fulfill({json: noop ? {...report, result: 'noop'} :
         {...report, preview_token: 'preview-' + ++tokenCount}});
     }
     if (nextApply !== 200) return route.fulfill({status: nextApply, json: {}});
-    if (incomplete) return route.fulfill({json: {}});
+    if (incomplete) return route.fulfill({json: {...report, result: 'installed', receipt_path: undefined}});
     state = action === 'install' ? 'installed' : 'absent';
     return route.fulfill({json: {...report, result: action === 'install' ? 'installed' : 'removed'}});
   });

@@ -119,6 +119,7 @@ import "../styles/workspace-modules.css";
   type Action = "install" | "remove";
   let endpoints: unknown;
   let moduleCatalog: ReturnType<typeof parseModuleCatalog> | null = null;
+  // Page-local hint only: after a page reload the host itself blocks actions while an operation holds its lock.
   const awaitingChange = new Map<string, { state: string; reason: string }>();
   const actionCopy = {
     install: { button: "Installieren", title: "Installation prüfen", confirm: "Jetzt installieren",
@@ -334,7 +335,7 @@ import "../styles/workspace-modules.css";
       }));
       if (result?.module?.id !== module.id || result.action !== action) throw new Error("Ungültige Modulantwort");
       // Report success only for a complete receipt of exactly the confirmed commit; anything else stays unclear.
-      if (phase === "apply" && (result.pin?.value !== commit
+      if (phase === "apply" && (result.pin?.value !== commit || !result.target || !result.receipt_path
         || !["noop", action === "install" ? "installed" : "removed"].includes(result.result))) {
         throw new Error("Ungültige Modulantwort");
       }
