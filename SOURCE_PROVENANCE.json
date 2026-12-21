@@ -439,9 +439,9 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "db17f4841037eadb4ca4514fc12f98519cd5cf20bfd11c29f0e632a24740a6fb",
-    "src/lib/mile201-agents.mjs": "07e44ec0110cb9f0d2c4273db39c43782e6c0e83b3da679506e6037e2152f768",
-    "tests/mile201-agents.test.mjs": "1f67834e86a789610ac2a51256299e18bea9dee9e802800b5667d0f9fbfc4cdd"
+    "src/components/Mile201Agents.astro": "e76884f102dc70ad1a7911dbd37e25ad80a1680ab49f018bd30c342e48e587c6",
+    "src/lib/mile201-agents.mjs": "3365e9cf3180b9e82796713e42d03461a08a7aac13e4fcc198cf676b2861a659",
+    "tests/mile201-agents.test.mjs": "0fae5410107fbafdd7eb3f7959cb6feafed410f2fc0199b7a5793fa5e8a48ea1"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -9942,6 +9942,28 @@
           "path": "tests/mile201-agents.test.mjs",
           "previous_sha256": null,
           "sha256": "1f67834e86a789610ac2a51256299e18bea9dee9e802800b5667d0f9fbfc4cdd"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 run confirmation",
+      "summary": "Check host error codes and UTC microseconds, preflight stop using only core agents and announce only the refreshed run.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "db17f4841037eadb4ca4514fc12f98519cd5cf20bfd11c29f0e632a24740a6fb",
+          "sha256": "e76884f102dc70ad1a7911dbd37e25ad80a1680ab49f018bd30c342e48e587c6"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "07e44ec0110cb9f0d2c4273db39c43782e6c0e83b3da679506e6037e2152f768",
+          "sha256": "3365e9cf3180b9e82796713e42d03461a08a7aac13e4fcc198cf676b2861a659"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "1f67834e86a789610ac2a51256299e18bea9dee9e802800b5667d0f9fbfc4cdd",
+          "sha256": "0fae5410107fbafdd7eb3f7959cb6feafed410f2fc0199b7a5793fa5e8a48ea1"
         }
       ]
     }

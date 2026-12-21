@@ -100,7 +100,6 @@ import '../styles/mile201-tasks.css';
     } else if (action === 'stop') {
       actions.append(button(main, 'Anhalten', 'player-stop', () => change(agent, async () => {
         await stopMile201Agent(agent);
-        return `${agent.name} wurde angehalten. Die Aufgabe ist wieder offen.`;
       })));
     } else if (action === 'model') {
       actions.append(link(main, 'Modell auswählen', 'cpu', '/settings#chat-model', true));
@@ -159,13 +158,14 @@ import '../styles/mile201-tasks.css';
     }
   }
 
-  async function change(agent: Agent, action: () => Promise<string | void>) {
+  async function change(agent: Agent, action: () => Promise<void>) {
     if (busy) return;
     busy = true;
     list.setAttribute('aria-busy', 'true');
     try {
-      const done = await action();
-      if (await load() && done) status.textContent = done;
+      await action();
+      // A newer run may already be active. Announce only the refreshed host state.
+      await load();
     } catch (caught) {
       if (await load()) error.textContent = `${agent.name}: ${mile201AgentMessage(caught)}`;
     } finally {

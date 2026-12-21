@@ -44,6 +44,16 @@ async function result(response) {
 }
 
 const isTask = task => task === null || (Number.isSafeInteger(task?.id) && typeof task.title === 'string');
+// The UTC dates are validated by when(). Date.parse alone discards host microseconds.
+function utcKey(value) {
+  const [seconds, fraction = ''] = value.replace(/(?:Z|\+00:00)$/, '').split('.');
+  return seconds + fraction.padEnd(6, '0');
+}
+
+const interruptedCodes = ['agent_run_stopped', 'agent_run_interrupted'];
+const blockedCodes = ['agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
+  'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable'];
+
 // The list already includes the device-scoped run. Never fetch task results to render status.
 function hasRunEvidence(agent, profile) {
   const run = agent.last_run;
@@ -53,26 +63,24 @@ function hasRunEvidence(agent, profile) {
       !Number.isSafeInteger(run.task_id) || run.task_id < 1 || !when(run.started_at)) return false;
   if (run.state === 'running') {
     // When the provider goes away the host can still report and stop an active worker.
-    return agent.status === 'running' && run.finished_at === null &&
+    return agent.status === 'running' && run.error_code === null && run.finished_at === null &&
       ((agent.running === true && agent.runtime_verified === true) ||
        (agent.running === null && agent.runtime_verified === false && !!agent.runtime_reason_code));
   }
-  return ['completed', 'blocked', 'interrupted'].includes(run.state) &&
+  const consistent = (run.state === 'completed' && run.error_code === null) ||
+    (run.state === 'interrupted' && interruptedCodes.includes(run.error_code)) ||
+    (run.state === 'blocked' && blockedCodes.includes(run.error_code));
+  return consistent &&
     agent.status !== 'running' && agent.running !== true && !!when(run.finished_at) &&
-    Date.parse(run.finished_at) >= Date.parse(run.started_at);
+    utcKey(run.finished_at) >= utcKey(run.started_at);
 }
 const isAgent = agent => Number.isSafeInteger(agent?.blueprint_id) && agent.id === 'system-blueprint-' + agent.blueprint_id
   && typeof agent.name === 'string' && isTask(agent.next_task);
 
-/** The agents of this device together with the roles they were set up from. */
-export async function loadMile201Agents(fetchImpl = fetch) {
-  const [core, studio] = await Promise.all([
-    fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error'}).then(result),
-    fetchImpl('/api/agent-studio/blueprints', {cache: 'no-store', redirect: 'error'}).then(result),
-  ]);
+async function loadCoreAgents(fetchImpl) {
+  const core = await result(await fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error'}));
   if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
-    || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string'
-    || !Array.isArray(studio?.blueprints)) throw new Error('invalid agent list');
+    || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
   return {
     configurationVersion: core.configuration_version,
     agents: core.agents.map(agent => {
@@ -81,9 +89,23 @@ export async function loadMile201Agents(fetchImpl = fetch) {
       const unverified = !hasRunEvidence(agent, deviceProfile);
       return {
         ...agent, deviceProfile, unverified, last_run: unverified ? null : agent.last_run,
-        role: studio.blueprints.find(role => role?.id === agent.blueprint_id) ?? null,
       };
     }),
+  };
+}
+
+/** The agents of this device together with the roles they were set up from. */
+export async function loadMile201Agents(fetchImpl = fetch) {
+  const [core, studio] = await Promise.all([
+    loadCoreAgents(fetchImpl),
+    fetchImpl('/api/agent-studio/blueprints', {cache: 'no-store', redirect: 'error'}).then(result),
+  ]);
+  if (!Array.isArray(studio?.blueprints)) throw new Error('invalid agent list');
+  return {
+    ...core,
+    agents: core.agents.map(agent => ({
+      ...agent, role: studio.blueprints.find(role => role?.id === agent.blueprint_id) ?? null,
+    })),
   };
 }
 
@@ -99,7 +121,7 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
 
 export async function stopMile201Agent(agent, fetchImpl = fetch) {
   const {generation, task_id} = agent.last_run;
-  const latest = (await loadMile201Agents(fetchImpl)).agents.find(item => item.id === agent.id);
+  const latest = (await loadCoreAgents(fetchImpl)).agents.find(item => item.id === agent.id);
   if (latest?.last_run?.state !== 'running' || latest.last_run.generation !== generation ||
       latest.last_run.task_id !== task_id) throw new Error('agent run changed');
   const {execution} = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`, {

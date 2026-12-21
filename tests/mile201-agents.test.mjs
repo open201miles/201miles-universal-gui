@@ -110,9 +110,39 @@ test('missing or contradictory run evidence never offers a stop or a verified re
   }
 });
 
+test('run evidence preserves microseconds and requires matching error codes', async () => {
+  const started_at = '2026-12-20T04:00:00.321500+00:00';
+  for (const [last_run, valid] of [
+    [run('running', {error_code: 'agent_run_stopped'}), false],
+    [run('completed', {error_code: 'agent_run_failed'}), false],
+    [run('interrupted', {error_code: 'agent_run_model_failed'}), false],
+    [run('interrupted', {error_code: 'agent_run_interrupted'}), true],
+    [run('blocked', {error_code: 'agent_run_stopped'}), false],
+    [run('blocked'), false], [run('blocked', {error_code: 'agent_run_not_started'}), true],
+    [run('completed', {started_at, finished_at: '2026-12-20T04:00:00.321100Z'}), false],
+    [run('completed', {started_at, finished_at: '2026-12-20T04:00:00.3215Z'}), true],
+    [run('completed', {started_at, finished_at: '2026-12-20T04:00:00.321501Z'}), true],
+  ]) {
+    const {agents: [item]} = await loadMile201Agents(source(agent({last_run})));
+    assert.deepEqual(item.last_run, valid ? last_run : null);
+    assert.equal(item.unverified, !valid);
+  }
+});
+
+test('stop checks only core agents when the role catalog is unavailable', async () => {
+  const active = agent({last_run: run('running')});
+  const before = answer.calls.length;
+  await stopMile201Agent(active, (url, options) =>
+    (url.endsWith('blueprints') ? answer({}, 503) : source(active))(url, options));
+  assert.deepEqual(answer.calls.slice(before).map(call => call.url), [
+    '/api/system/core-agents', `/api/agent-studio/blueprints/3/runs/${RUN}/stop`,
+  ]);
+});
+
 test('a stale stop does not post, and a completed run does not count as a successful stop', async () => {
   const active = agent({last_run: run('running')});
-  for (const changed of [run('running', {generation: 'b'.repeat(32)}), run('completed'), null]) {
+  for (const changed of [run('running', {error_code: 'agent_run_stopped'}),
+    run('running', {generation: 'b'.repeat(32)}), run('completed'), null]) {
     const before = answer.calls.length;
     await assert.rejects(stopMile201Agent(active, source(agent({last_run: changed}))));
     assert.ok(!answer.calls.slice(before).some(call => call.method === 'POST'));
@@ -222,13 +252,34 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   assert.equal(await stop.evaluate(button => button === document.activeElement), true);
   assert.equal(await view.locator('[data-agents-error]').textContent(), '');
   await stop.click();
-  await view.getByText('Die Aufgabe ist wieder offen').waitFor();
+  await view.getByText('Der Lauf wurde angehalten.').waitFor();
   quick = true;  // The button goes away, the focus stays with the agent.
   await start.focus();
   await page.keyboard.press('Enter');
   await view.getByText('Fertig, wartet auf deine Prüfung:').waitFor();
   assert.equal(await view.locator('[data-agents-list] > li').evaluate(row => row.contains(document.activeElement)), true);
   assert.deepEqual(errors, []);
+});
+
+test('a stop confirmation cannot overwrite a newer generation', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201',
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  let current = agent({last_run: run('running')});
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', agents: [current], configuration_version: 'v',
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: []}}));
+  await page.route(origin + `/api/agent-studio/blueprints/3/runs/${RUN}/stop`, route => {
+    current = agent({last_run: run('running', {generation: 'b'.repeat(32), task_id: 9, task_title: 'Folgeauftrag'})});
+    return route.fulfill({json: {execution: stopped}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]');
+  await view.getByRole('button', {name: 'Anhalten'}).click();
+  await view.getByText('Folgeauftrag').waitFor();
+  assert.match(await view.innerText(), /Protokollhilfe arbeitet gerade/);
+  assert.doesNotMatch(await view.innerText(), /angehalten|wieder offen/);
 });
 
 test('the role page shows only what mile201 can do and sets up an agent in one step', async t => {
