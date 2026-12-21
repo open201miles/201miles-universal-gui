@@ -167,8 +167,9 @@ export function mountMile201Chat(root, capabilities) {
   let size = '';
   const measure = () => scroll.scrollHeight + 'x' + scroll.clientHeight;
   scroll.addEventListener('scroll', () => {
+    const atEnd = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2;
     // A layout that changed before this event arrived moved the end, not the reader.
-    if (size === measure()) followLatest = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2;
+    if (atEnd || size === measure()) followLatest = atEnd;
     size = measure();
   });
   const resize = new ResizeObserver(() => {

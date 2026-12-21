@@ -654,6 +654,8 @@ test('a reflow before the scroll event is not taken for the reader moving up', a
   const {moved, gap} = await after({widths: ['260px']});  // A reader who moved up stays there.
   assert.equal(moved, 0);
   assert.ok(gap > 2);
+  assert.ok((await after({widths: ['300px'], up: -9999})).gap <= 2);  // Back at the end during a reflow.
+  assert.ok((await after({widths: ['240px']})).gap <= 2);
 });
 
 test('workspace filters keep their text, arrow and focus visible across themes', async t => {
