@@ -164,11 +164,16 @@ export function mountMile201Chat(root, capabilities) {
   // Keep the last reply in view as the transcript reflows. Leave the scroll
   // position alone when the reader has moved up to earlier messages.
   let followLatest = true;
+  let lastTop = 0;
   scroll.addEventListener('scroll', () => {
-    followLatest = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2;
+    // The layout can change before this event arrives. Only a move up is the reader's.
+    const atEnd = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2;
+    followLatest = atEnd || (followLatest && scroll.scrollTop >= lastTop);
+    lastTop = scroll.scrollTop;
   });
   const resize = new ResizeObserver(() => {
     if (followLatest) scroll.scrollTop = scroll.scrollHeight;
+    lastTop = scroll.scrollTop;
   });
   resize.observe(scroll);
   resize.observe(log);
@@ -185,6 +190,7 @@ export function mountMile201Chat(root, capabilities) {
     log.replaceChildren(rows);
     current.textContent = active.title || (active.uncertain ? 'Entwurf prüfen' : 'Worum geht es?');
     scroll.scrollTop = preserveScroll ? scroll.scrollHeight - position : scroll.scrollHeight;
+    lastTop = scroll.scrollTop;
   }
 
   async function fetchArchive(reset = true) {

@@ -626,6 +626,22 @@ test('a resumed conversation keeps Send and the latest answer in view on a phone
   }
 });
 
+test('a reflow before the scroll event is not taken for the reader moving up', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const turns = [1, 2, 3, 4].map(sequence => ({sequence, prompt: 'Frage ' + sequence, answer: 'Ein Satz, der auf schmalen Seiten umbricht. '.repeat(6)}));
+  const {page} = await reopenModelReply(t, turns, {width: 900, height: 844});
+  const gap = (up, width) => page.evaluate(async ([up, width]) => {
+    const area = document.querySelector('[data-mile201-chat] [data-scroll]');
+    area.scrollTop -= up;
+    if (!up) { area.scrollTop -= 1; area.scrollTop += 1; }  // Leaves a scroll event waiting.
+    area.style.width = width;
+    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    return area.scrollHeight - area.clientHeight - area.scrollTop;
+  }, [up, width]);
+  assert.ok(await gap(0, '300px') <= 2);
+  assert.ok(await gap(60, '260px') > 2);  // A reader who moved up stays there.
+});
+
 test('workspace filters keep their text, arrow and focus visible across themes', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   for (const [host, path, selector] of [
