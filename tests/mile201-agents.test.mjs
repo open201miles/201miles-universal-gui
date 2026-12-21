@@ -60,6 +60,30 @@ test('agents come with their roles and a list that breaks the contract is refuse
   }
 });
 
+test('only versioned device profiles identify their source and setup time independently of runs', async () => {
+  const configured = '2026-12-19T13:07:33.123456+00:00';
+  const profile = async (changes, schema = 'bach.core-system-agents.v1') => {
+    const state = await loadMile201Agents(answer(url => url.endsWith('core-agents')
+      ? {schema, agents: [agent({profile_version: 2, configured_at: configured, ...changes})], configuration_version: 'v'}
+      : {blueprints: []}));
+    return describeMile201Agent(state.agents[0]);
+  };
+  const expected = new Date(configured).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
+  const own = await profile({runtime_reason_code: 'gui_chat_library_unavailable'});
+  assert.equal(own.state.id, 'unavailable');
+  assert.deepEqual(own.rows.map(row => [row.label, row.text]), [
+    ['Profilquelle', 'Geräteprofil in mile201'], ['Zuletzt konfiguriert', expected],
+  ]);
+  for (const configured_at of [undefined, null, 0, '0000-01-01T00:00:00Z', '2026-02-31T12:00:00Z', '2026-12-20', 'invalid']) {
+    const result = await profile({configured_at, last_run: run('completed')});
+    assert.equal(result.rows.at(-1).text, 'Zeitpunkt unbekannt');
+    assert.equal(result.rows[0].label, 'Zuletzt');
+  }
+  for (const result of [await profile({profile_version: 0}), await profile({deviceProfile: true}, 'unknown')]) {
+    assert.ok(!result.rows.some(row => ['Profilquelle', 'Zuletzt konfiguriert'].includes(row.label)));
+  }
+});
+
 test('start and stop count only when the host confirms this very run', async () => {
   const own = {...agent({last_run: run('running')}), role: {id: 3, version: 4}};
   const confirm = (_url, {body}) => ({execution: {worker_id: own.id, start_request_id: JSON.parse(body).start_request_id}});
@@ -86,6 +110,22 @@ test('only a host that lists agents shows them', () => {
   assert.equal(hostRunsAgents({endpoints: [{method: 'GET', path: '/api/system/core-agents'}]}), true);
   assert.equal(hostRunsAgents({endpoints: [{method: 'POST', path: '/api/system/core-agents'}]}), false);
   assert.equal(hostRunsAgents(null), false);
+});
+
+test('a configured device profile shows the last configuration, never a year zero', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 360, height: 740,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v',
+    agents: [agent({profile_version: 2, configured_at: '0000-01-01T00:00:00Z'})],
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: []}}));
+  await page.goto(origin + '/agenten/running');
+  const profile = page.locator('[data-agents-list]');
+  await profile.getByText('Zuletzt konfiguriert', {exact: true}).waitFor();
+  await profile.getByText('Zeitpunkt unbekannt', {exact: true}).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
 test('an agent is started and stopped on the page and keeps the focus on its button', async t => {

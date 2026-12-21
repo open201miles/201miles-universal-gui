@@ -59,7 +59,12 @@ export async function loadMile201Agents(fetchImpl = fetch) {
     || !Array.isArray(studio?.blueprints)) throw new Error('invalid agent list');
   return {
     configurationVersion: core.configuration_version,
-    agents: core.agents.map(agent => ({...agent, role: studio.blueprints.find(role => role?.id === agent.blueprint_id) ?? null})),
+    agents: core.agents.map(agent => ({
+      ...agent,
+      deviceProfile: core.schema === 'bach.core-system-agents.v1'
+        && Number.isSafeInteger(agent.profile_version) && agent.profile_version > 0,
+      role: studio.blueprints.find(role => role?.id === agent.blueprint_id) ?? null,
+    })),
   };
 }
 
@@ -82,8 +87,11 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
 }
 
 function when(value) {
+  // The host writes UTC timestamps with optional microseconds. Reject calendar rollovers too.
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)) return '';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
+  if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1 || !date.toISOString().startsWith(value.slice(0, 19))) return '';
+  return date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
 /** What the page says about one agent. `rows` are label, text, task to link (or null) and a note. */
@@ -94,7 +102,8 @@ export function describeMile201Agent(agent) {
   if (run) {
     const task = {id: run.task_id, title: run.task_title || 'Aufgabe ' + run.task_id};
     if (running) {
-      rows.push({label: 'Jetzt', text: '', task, note: 'seit ' + when(run.started_at)});
+      const start = when(run.started_at);
+      rows.push({label: 'Jetzt', text: '', task, note: start ? 'seit ' + start : ''});
     } else {
       const text = run.state === 'completed'
         ? run.task_status === 'review' ? 'Fertig, wartet auf deine Prüfung:' : 'Fertig:'
@@ -107,6 +116,10 @@ export function describeMile201Agent(agent) {
   if (next || !reason) rows.push({label: 'Als Nächstes', text: next ? '' : 'Keine offene Aufgabe', task: next, note: ''});
   if (role && role.version !== agent.blueprint_version) {
     rows.push({label: 'Rolle', text: 'Die Rolle wurde geändert. Der Agent arbeitet bis zur Aktualisierung mit der vorigen Fassung.', task: null, note: ''});
+  }
+  if (agent.deviceProfile) {
+    rows.push({label: 'Profilquelle', text: 'Geräteprofil in mile201', task: null, note: ''});
+    rows.push({label: 'Zuletzt konfiguriert', text: when(agent.configured_at) || 'Zeitpunkt unbekannt', task: null, note: ''});
   }
   const state = running ? {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}
     : reason ? {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'}
