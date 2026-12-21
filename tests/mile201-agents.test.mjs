@@ -175,13 +175,13 @@ test('an agent is told to work by itself and the box shows only what the host co
   refuse = false;
   await box.focus();
   await page.keyboard.press('Space');
-  await view.getByText('beginnt neue Aufgaben jetzt von selbst').waitFor();
+  await view.getByText('darf zugewiesene Aufgaben jetzt selbst beginnen').waitFor();
   assert.equal(await box.isChecked(), true);
   assert.equal(await box.evaluate(input => input === document.activeElement), true);
   agents = [agent({...own, last_run: run('running')}), agents[1]];  // The worker starts, nobody clicks.
   await view.getByRole('button', {name: 'Anhalten'}).waitFor({timeout: 15000});
   await box.click();
-  await view.getByText('fängt keine Aufgabe mehr von selbst an').waitFor();
+  await view.getByText('nimmt sich keine Aufgaben mehr selbst').waitFor();
   assert.equal(await box.isChecked(), false);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
@@ -216,12 +216,19 @@ test('a late answer and a short outage leave the agents as they are', async t =>
   hold = true;  // This read still says that the agent works by itself.
   await view.getByRole('button', {name: 'Aktualisieren'}).click();
   await box.click();
-  await view.getByText('fängt keine Aufgabe mehr von selbst an').waitFor();
+  await view.getByText('nimmt sich keine Aufgaben mehr selbst').waitFor();
   const late = page.waitForResponse(origin + '/api/system/core-agents');
   release();
   await (await late).finished();
   await page.clock.runFor(1000);
   assert.equal(await box.isChecked(), false);
+  down = true;  // The host saves the wish, then the list cannot be read.
+  await box.click();
+  await view.getByRole('alert').getByText('nicht erreicht').waitFor();
+  assert.equal(await box.count(), 1);
+  down = false;
+  await page.clock.runFor(10000);
+  await page.waitForFunction(() => document.querySelector('[data-mile201-agents] input[type=checkbox]').checked);
 });
 
 test('the role page shows only what mile201 can do and sets up an agent in one step', async t => {

@@ -154,7 +154,6 @@
   min-width: 0;
 }
 
-.mile-agent-head,
 .mile-agent-body .mile-agent-toggle {
   display: flex;
   width: fit-content;
@@ -172,6 +171,7 @@
   color: var(--text-muted);
 }
 
+.mile-agent-head,
 .mile-agent-actions {
   display: flex;
   flex-wrap: wrap;

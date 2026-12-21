@@ -24,7 +24,7 @@
     "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
     "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
-    "public/page-reads.v1.json": "0686f59268c271fe536deb48d294defdaaf05523827d1bb20fc57f096de2b728",
+    "public/page-reads.v1.json": "9d2ba4f89ae8e9e961cd97e3a7e2d737a85a3f95ded99ec34706e9e188a3839b",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -9917,6 +9917,18 @@
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "8fef816f717e17fbb88f237498b84587bc31467653c262008d3419a8ef2f768d",
           "sha256": "a24b1b733132ad88de06c894b6e47fb1248a73b74bd7935c2265b65bd7b81ed9"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "scope": "src/components/Mile201Agents.astro, src/lib/mile201-agents.mjs, src/lib/mile201-dom.mjs",
+      "summary": "On mile201 each agent has a checkbox that lets it take its assigned tasks by itself.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "0686f59268c271fe536deb48d294defdaaf05523827d1bb20fc57f096de2b728",
+          "sha256": "9d2ba4f89ae8e9e961cd97e3a7e2d737a85a3f95ded99ec34706e9e188a3839b"
         }
       ]
     }

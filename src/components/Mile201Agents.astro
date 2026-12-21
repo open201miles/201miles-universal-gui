@@ -92,8 +92,8 @@ import '../styles/mile201-tasks.css';
     if (typeof agent.auto_work === 'boolean' && agent.role) {  // Older hosts have no worker.
       body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
         await setMile201AutoWork(agent, state!.configurationVersion, wish);
-        return wish ? `${agent.name} beginnt neue Aufgaben jetzt von selbst.`
-          : `${agent.name} fängt keine Aufgabe mehr von selbst an.`;
+        return wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
+          : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`;
       })));
     }
 
@@ -155,7 +155,7 @@ import '../styles/mile201-tasks.css';
       return true;
     } catch (caught) {
       if (read !== reads) return false;
-      if (quiet) {  // The agents go on without the page, so it keeps the list and tries again.
+      if (quiet) {  // Agents go on without the page, so it keeps the list and tries again.
         error.textContent = mile201AgentMessage(caught);
         timer = window.setTimeout(refresh, 10000);
         return false;
@@ -181,9 +181,9 @@ import '../styles/mile201-tasks.css';
     list.setAttribute('aria-busy', 'true');
     try {
       const done = await action();
-      if (await load() && done) status.textContent = done;
+      if (await load(true) && done) status.textContent = done;
     } catch (caught) {
-      if (await load()) error.textContent = `${agent.name}: ${mile201AgentMessage(caught)}`;
+      if (await load(true)) error.textContent = `${agent.name}: ${mile201AgentMessage(caught)}`;
     } finally {
       busy = false;
       list.removeAttribute('aria-busy');
