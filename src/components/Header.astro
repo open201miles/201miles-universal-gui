@@ -738,6 +738,11 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
   navToggle?.addEventListener('click', () => setMobileNavigationOpen(!mobileNavigationOpen));
   backdrop?.addEventListener('click', () => setMobileNavigationOpen(false, true));
   sidebar?.addEventListener('click', (event) => {
+    if (event.target.closest('[data-current-page]')) {
+      setMobileNavigationOpen(false);
+      document.getElementById('main-content')?.focus();
+      return;
+    }
     if (!usesDrawer()) return;
     if (event.target.closest('#sidebar-close')) setMobileNavigationOpen(false, true);
     else if (event.target.closest('a[href]')) setMobileNavigationOpen(false, true);
@@ -1522,13 +1527,18 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
 
 <script>
   import {enhancePageIconGlyphs, initializeDomainMenu} from "../lib/domain-pins.mjs";
-  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+  import { getWorkspace, anonymizerNotice } from "../lib/workspace-host.mjs";
   import {initializeWorldI18n} from "../lib/i18n.mjs";
   import * as HeaderStatus from "../lib/header-status.mjs";
   import { initializeHeaderBoat } from "../lib/header-boat.mjs";
   (window as any).BachHeaderStatus = HeaderStatus;
   document.dispatchEvent(new Event('bach:header-status-ready'));
-  getWorkspaceHost().catch(() => 'unknown').then((host) => {
+  getWorkspace().catch(() => ({host: 'unknown', capabilities: null})).then(({host, capabilities}) => {
+    const notice = anonymizerNotice(host, capabilities);
+    document.querySelectorAll('[data-anonymizer-notice]').forEach(element => {
+      element.textContent = notice ?? '';
+    });
+    document.documentElement.dataset.anonymizer = notice === null ? 'available' : 'blocked';
     document.documentElement.dataset.workspaceHost = host;
     document.dispatchEvent(new CustomEvent('bach:workspace-host-ready', {detail: host}));
     const pins = document.querySelector<HTMLElement>('.sidebar-domain-pins');

@@ -121,6 +121,23 @@ export function activeWorkspaceLink(preset, config, pins, pathname, search) {
   return links.find((link) => link.id === activeId) ?? null;
 }
 
+// These native deep links have a rendered page but no entry in the short menu.
+// Do not expose them as permanent destinations or select an unrelated parent.
+const directPages = new Map([
+  ['/agenten/blueprints', 'Rollen'],
+  ['/skills', 'Skill-Zentrale'],
+  ['/skills/mcp', 'MCP-Connections'],
+  ['/memory', 'Langzeitgedächtnis'],
+  ['/domains', 'Meine Domänen'],
+  ['/artefakte', 'Artefakte & Exporte'],
+  ['/inbox', 'Dateieingang'],
+]);
+
+export function currentPageLabel(host, active, renderedPath, pathname) {
+  if (host !== 'mile201' || active || renderedPath !== pathname) return null;
+  return directPages.get(pathname) ?? null;
+}
+
 function searchText(value) {
   return (value ?? '').normalize('NFKD').toLocaleLowerCase('de')
     .replace(/\p{M}/gu, '').replace(/ß/g, 'ss').trim();
@@ -180,6 +197,7 @@ export function initializeWorkspaceNavigation(config) {
   const pinSection = pinMenu.closest('.sidebar-domain-pins');
   const panel = sidebar.querySelector('.nav-preset');
   const home = panel.querySelector('[data-workspace-home]');
+  const currentPage = panel.querySelector('[data-current-page]');
   const direct = panel.querySelector('[data-workspace-direct]');
   const root = panel.querySelector('[data-workspace-root]');
   const settings = panel.querySelector('[data-workspace-settings-tree]');
@@ -265,6 +283,10 @@ export function initializeWorkspaceNavigation(config) {
     previousActive = activeKey;
     pinMenu.querySelectorAll('a[href]').forEach((link) => mark(link, active?.link === link));
     mark(home, active?.id === preset.home.id);
+    const label = currentPageLabel(currentHost(), active, currentPage.dataset.currentPage, location.pathname);
+    currentPage.hidden = !label;
+    currentPage.querySelector('.nav-label').textContent = label ?? '';
+    mark(currentPage, Boolean(label));
     for (const [linkId, branch] of branches) mark(branch.link, active?.id === linkId);
     for (const branch of branches.values()) {
       const containsCurrent = Boolean(branch.children?.querySelector('[aria-current="page"]'));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
-  activeWorkspaceLink, readShortcuts, sanitizeShortcuts, searchWorkspace, shortcutOptions,
+  activeWorkspaceLink, currentPageLabel, readShortcuts, sanitizeShortcuts, searchWorkspace, shortcutOptions,
   workspaceLinks, workspacePreset, workspacePreview, workspaceSearchEntries, writeShortcuts,
 } from '../src/lib/workspace-navigation.mjs';
 
@@ -119,4 +119,20 @@ test('native presets only offer implemented destinations and preserve the separa
   assert.ok(writeShortcuts(storage, 'standard', native, ['help']));
   assert.deepEqual(readShortcuts(storage, 'standard', native), ['help']);
   assert.deepEqual(readShortcuts(storage, 'standard', standard), ['notes', 'module-catalogue']);
+});
+
+test('only exact native pages missing from the current tree get a return-to-content control', () => {
+  for (const id of ['classic', 'standard']) {
+    const native = workspacePreset(config, id, 'mile201');
+    for (const path of ['/agenten/blueprints', '/memory', '/skills', '/skills/mcp', '/artefakte', '/inbox', '/domains']) {
+      const active = activeWorkspaceLink(native, config, [], path, '?from=help');
+      assert.ok(currentPageLabel('mile201', active, path, path));
+      for (const host of ['unknown', 'shared', 'signed-out']) assert.equal(currentPageLabel(host, null, path, path), null);
+      assert.equal(currentPageLabel('mile201', {id:'pin'}, path, path), null);
+      assert.equal(currentPageLabel('mile201', null, path, '/other'), null);
+    }
+    for (const path of ['/skills/foreign', '/skills-extra', '/unregistered', '/agenten/sessions']) {
+      assert.equal(currentPageLabel('mile201', null, path, path), null);
+    }
+  }
 });

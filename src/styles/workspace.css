@@ -39,6 +39,14 @@ html:is([data-workspace-host="mile201"], [data-workspace-host="signed-out"], :ha
   display: none;
 }
 
+/* Static and dynamic file links require a confirmed provider. */
+html:not([data-workspace-host="shared"]) [data-shared-settings],
+html[data-workspace-host="shared"] [data-settings-notice],
+html:not([data-anonymizer="available"]) a:is([href="/anonymizer"], [href^="/anonymizer?"]),
+html[data-anonymizer="available"] [data-anonymizer-notice] {
+  display: none !important;
+}
+
 #main-header #lang-switcher {
   flex: none;
   width: auto;

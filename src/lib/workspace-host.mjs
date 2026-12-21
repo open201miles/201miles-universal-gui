@@ -32,6 +32,16 @@ export function createWorkspaceReader(fetchImpl = fetch, timeout = 4000) {
   };
 }
 
+// A confirmed shared host serves the legacy template even without a GUI asset.
+export function anonymizerNotice(host, capabilities) {
+  if (host === 'signed-out') return 'Melde dich an, um die Anonymisierung zu prüfen.';
+  if (host === 'shared') return null;
+  if (host !== 'mile201') return 'Die Verfügbarkeit der Anonymisierung konnte nicht geprüft werden.';
+  const ready = Array.isArray(capabilities?.pages) && capabilities.pages.some(page =>
+    page?.path === '/anonymizer' && ['configured', 'available'].includes(page.status));
+  return ready ? null : 'Die Anonymisierung ist hier nicht verfügbar.';
+}
+
 export const getWorkspace = createWorkspaceReader();
 export async function getWorkspaceHost(options) {
   return (await getWorkspace(options)).host;
