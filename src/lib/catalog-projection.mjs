@@ -200,6 +200,29 @@ function architectureRecord(arch) {
   return {basis: 'declared', sourceId: arch.source_id, available: arch.available, areas, edges, layers, icons: arch.icons, ui: arch.ui, edgesNote: arch.edges_note, adapterSupport: true};
 }
 
+// BACH binds an Ocean receipt to one host and copies its timestamp to each measurement.
+// A contradictory receipt is unknown, never proof that the module is absent.
+function consistentInstallation(item, host, receipts) {
+  const {measured, sourceIds} = item;
+  if (item.type !== 'module' || measured.installed === null) return true;
+  const linked = sourceIds.includes('ocean_install_state');
+  // Open Ocean's separate composition source uses install_state+... evidence.
+  if (!measured.evidence?.startsWith('ocean_install_receipt') && !(linked && receipts.some(r => r.kind === 'module'))) return true;
+  const receipt = receipts[0];
+  // Mirror the installer's macOS mDNS normalization, without accepting arbitrary FQDNs.
+  const target = host.id?.trim().replace(/\.local$/i, '');
+  if (receipts.length !== 1 || !linked || receipt.kind !== 'module' ||
+      receipt.availability !== 'available' || receipt.error || receipt.schema !== 'ellmos.open-ocean-install-state.v1' ||
+      !target || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(target) ||
+      measured.host !== target || receipt.host !== target ||
+      !receipt.generatedAt || receipt.generatedAt !== measured.observedAt) return false;
+  if (item.id === 'ellmos-system-gui') return measured.evidence === (measured.installed
+    ? 'ocean_install_receipt+host_generation+verified_gui_release' : 'ocean_install_receipt+gui_release_directory_absent');
+  return measured.installed
+    ? measured.evidence === 'ocean_install_receipt+host_generation+pinned_commit'
+    : ['ocean_install_receipt+directory_absent', 'ocean_install_receipt+workspace_directory_absent'].includes(measured.evidence);
+}
+
 export function parseCatalog(body) {
   requireKeys(body, ['schema', 'generated_at', 'host', 'sources', 'items', 'counts', 'count', 'errors', 'truncated', 'redactions'], 'Antwort');
   if (body.schema !== CATALOG_SCHEMA) fail('schema');
@@ -212,9 +235,11 @@ export function parseCatalog(body) {
       typeof body.truncated !== 'boolean' || !Number.isInteger(body.redactions)) fail('Pflichtfelder');
   const sources = body.sources.map(sourceRecord);
   const known = new Set(sources.map(source => source.id));
+  const receipts = sources.filter(source => source.id === 'ocean_install_state');
   const items = body.items.map(itemRecord);
   const ids = new Set();
   for (const item of items) {
+    if (!consistentInstallation(item, body.host, receipts)) item.measured.installed = null;
     if (ids.has(item.type + ':' + item.id)) fail('doppelte id ' + item.id);
     ids.add(item.type + ':' + item.id);
     for (const sourceId of item.sourceIds) if (!known.has(sourceId)) fail(item.id + ': unbekannte Quelle ' + sourceId);

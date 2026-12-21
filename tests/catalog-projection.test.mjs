@@ -201,3 +201,37 @@ test('description_i18n: a complete de/en pair is projected, absent or null stays
     assert.throws(() => parseCatalog(body), /description_i18n/, JSON.stringify(bad));
   }
 });
+
+test('BACH Ocean receipts require matching host, observation and installation evidence', () => {
+  function installation(change) {
+    const body = fixture();
+    const mod = item(body, 'alpha-core');
+    const source = {...body.sources[0], kind: 'module', id: 'ocean_install_state', host: body.host.id,
+      schema: 'ellmos.open-ocean-install-state.v1'};
+    body.sources.push(source);
+    mod.source_ids.push(source.id);
+    Object.assign(mod.measured, {installed: true, host: source.host, observed_at: source.generated_at,
+      evidence: 'ocean_install_receipt+host_generation+pinned_commit'});
+    change(mod.measured, source, body, mod);
+    return item(parseCatalog(body), mod.id).measured.installed;
+  }
+  assert.equal(installation((m, s, b) => { b.host.id += '.LOCAL'; }), true);
+  assert.equal(installation(m => { m.host = 'OTHER'; }), null);
+  assert.equal(installation((m, s) => { s.host = 'OTHER'; }), null);
+  assert.equal(installation(m => { m.observed_at = '2020-01-01T00:00:00+00:00'; }), null);
+  assert.equal(installation(m => { m.evidence = 'ocean_install_receipt+pin_conflict'; }), null);
+  assert.equal(installation(m => { m.evidence = null; }), null);
+  assert.equal(installation((m, s, b) => { b.sources.push(s); }), null);
+  assert.equal(installation((m, s, b, mod) => { mod.source_ids.pop(); }), null);
+  assert.equal(installation(m => { m.installed = false; }), null);
+  for (const reason of ['directory_absent', 'workspace_directory_absent']) {
+    assert.equal(installation(m => { m.installed = false; m.evidence = 'ocean_install_receipt+' + reason; }), false);
+  }
+  assert.equal(installation((m, s, b, mod) => {
+    mod.id = 'ellmos-system-gui';
+    m.evidence = 'ocean_install_receipt+host_generation+verified_gui_release';
+  }), true);
+  assert.equal(installation((m, s) => {
+    s.kind = 'composition'; s.host = null; m.host = null; m.evidence = 'install_state+git_head';
+  }), true);
+});
