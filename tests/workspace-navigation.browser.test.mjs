@@ -715,7 +715,7 @@ test('voice controls wait through immediate refocus and wrap an idle editor only
 
 test('Enter cannot follow a hidden anonymizer pin on an unknown host', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
-  const page = await open(t, '/', {host: 'unknown'});
+  const page = await open(t, '/domains', {host: 'unknown'});
   let requests = 0;
   await page.route(origin + '/api/domains/pins', route => {
     requests++;
@@ -726,6 +726,10 @@ test('Enter cannot follow a hidden anonymizer pin on an unknown host', async (t)
   });
   await page.reload();
   await page.locator('html[data-workspace-host="unknown"]').waitFor({state: 'attached'});
+  await page.locator('.domain-card[data-domain-id="foerderplaner"]').waitFor();
+  assert.equal(await page.locator('[data-pin-id]').count(), 0);
+  assert.equal(await page.locator('#stat-count-pins').isVisible(), false);
+  assert.doesNotMatch(await page.locator('#domains-pin-status').textContent(), /geprüft/);
   assert.equal(await sidebar(page).locator('.sidebar-domain-pins').isVisible(), false);
   await sidebar(page).getByRole('button', {name: 'Seite suchen'}).click();
   const dialog = page.getByRole('dialog', {name: 'Seite suchen'});
@@ -733,7 +737,7 @@ test('Enter cannot follow a hidden anonymizer pin on an unknown host', async (t)
   await input.fill('Testanonymisierung');
   assert.equal(await dialog.locator('a[href^="/anonymizer"]').count(), 0);
   await input.press('Enter');
-  assert.equal(page.url(), origin + '/');
+  assert.equal(page.url(), origin + '/domains');
   assert.equal(requests, 0);
 });
 

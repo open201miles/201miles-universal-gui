@@ -55,6 +55,13 @@ test('unavailable, invalid, timed-out or denied capabilities never imply mile201
 test('anonymization respects shared hosts and the native page contract', () => {
   const page = {path:'/anonymizer', status:'configured'};
   assert.equal(anonymizerNotice('shared', shared), null);
+  const blocked = {...page, status:'unavailable'};
+  for (const host of ['shared', 'mile201']) {
+    for (const pages of [[blocked], [blocked, page], [page, blocked]]) {
+      assert.match(anonymizerNotice(host, {pages}), /nicht verfügbar/);
+    }
+    assert.equal(anonymizerNotice(host, {pages:[page, {...page}]}), null);
+  }
   assert.match(anonymizerNotice('unknown', {pages:[page]}), /nicht geprüft/);
   assert.match(anonymizerNotice('signed-out', {pages:[page]}), /Melde dich an/);
   assert.equal(anonymizerNotice('mile201', {...native, pages:[page]}), null);
