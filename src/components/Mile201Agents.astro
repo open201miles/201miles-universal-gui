@@ -118,6 +118,8 @@ import '../styles/mile201-tasks.css';
     return item;
   }
 
+  let requestVersion = 0;
+
   function show(next: State) {
     state = next;
     const {agents} = next;
@@ -129,19 +131,26 @@ import '../styles/mile201-tasks.css';
     }
     empty.hidden = agents.length > 0;
     const text = agents.length === 0 ? 'Du hast noch keinen Agenten.'
-      : running.length ? `${running[0].name} arbeitet gerade.` : 'Gerade arbeitet kein Agent.';
+      : running.length ? `${running[0].name} arbeitet gerade.`
+      : agents.some(agent => agent.unverified) ? 'Der Laufstatus ist nicht vollständig bestätigt.'
+      : 'Gerade arbeitet kein Agent.';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
     if (running.length) timer = window.setTimeout(load, 4000);
   }
 
   async function load() {
+    const version = ++requestVersion;
     clearTimeout(timer);
     try {
-      show(await loadMile201Agents());
+      const next = await loadMile201Agents();
+      if (version !== requestVersion) return false;
+      show(next);
       error.textContent = '';
       return true;
     } catch (caught) {
+      if (version !== requestVersion) return false;
+      state = null;
       list.replaceChildren();
       shown = status.textContent = '';
       empty.hidden = true;

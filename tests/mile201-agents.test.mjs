@@ -8,11 +8,12 @@ import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 const RUN = 'a'.repeat(32);
 const agent = (changes = {}) => ({
   id: 'system-blueprint-3', blueprint_id: 3, blueprint_version: 1, name: 'Protokollhilfe', description: '',
-  runtime_reason_code: null, last_run: null, next_task: null, ...changes,
+  profile_version: 1, runtime_verified: true, status: changes.last_run?.state === 'running' ? 'running' : 'ready',
+  running: changes.last_run?.state === 'running', runtime_reason_code: null, last_run: null, next_task: null, ...changes,
 });
 const run = (state, changes = {}) => ({
-  generation: RUN, state, error_code: null, task_id: 8, task_title: 'Notizen ordnen', task_status: 'review',
-  started_at: '2026-12-20T04:00:00+00:00', finished_at: '2026-12-20T04:05:00+00:00', ...changes,
+  blueprint_id: 3, generation: RUN, state, error_code: null, task_id: 8, task_title: 'Notizen ordnen', task_status: 'review',
+  started_at: '2026-12-20T04:00:00+00:00', finished_at: state === 'running' ? null : '2026-12-20T04:05:00+00:00', ...changes,
 });
 const answer = (body, status = 200) => async (url, options) => {
   answer.calls.push({url, ...options});
@@ -53,9 +54,10 @@ test('an agent on an older version of its role says so', () => {
 test('agents come with their roles and a list that breaks the contract is refused', async () => {
   const list = agents => answer(url => url.endsWith('core-agents')
     ? {agents, configuration_version: 'v'} : {blueprints: [{id: 3, version: 4}]});
+  await assert.rejects(loadMile201Agents(list([agent(), agent()])));
   const state = await loadMile201Agents(list([agent()]));
   assert.equal(state.agents[0].role.version, 4);
-  for (const broken of [{id: 'system-blueprint-4'}, {name: null}, {last_run: run('running', {generation: '../x'})}, {next_task: {id: '1'}}]) {
+  for (const broken of [{id: 'system-blueprint-4'}, {name: null}, {next_task: {id: '1'}}]) {
     await assert.rejects(loadMile201Agents(list([agent(broken)])));
   }
 });
@@ -84,6 +86,42 @@ test('only versioned device profiles identify their source and setup time indepe
   }
 });
 
+const stopped = {worker_id: 'system-blueprint-3', task_id: 8, generation: RUN, terminal: true,
+  state: 'interrupted', error_code: 'agent_run_stopped'};
+const source = (current, schema = 'bach.core-system-agents.v1', execution = stopped) => answer(url =>
+  url.endsWith('core-agents') ? {schema, agents: [current], configuration_version: 'v'}
+    : url.endsWith('blueprints') ? {blueprints: []} : {execution});
+
+test('missing or contradictory run evidence never offers a stop or a verified result', async () => {
+  for (const [changes, schema] of [
+    [{}, null], [{}, 'unknown'], [{runtime_verified: false}], [{profile_version: 0}], [{last_run: run('running', {generation: '../x'})}],
+    [{last_run: run('running', {blueprint_id: 4})}], [{last_run: run('running', {started_at: null})}],
+    [{last_run: run('running', {finished_at: '2026-12-20T04:05:00Z'})}], [{running: false}],
+    [{last_run: run('completed')}, null], [{last_run: run('completed', {finished_at: null})}],
+    [{last_run: null, status: 'running'}], [{last_run: run('invented')}],
+  ]) {
+    const current = agent({last_run: run('running'), ...changes});
+    const {agents: [item]} = await loadMile201Agents(source(current, schema));
+    assert.equal(item.last_run, null);
+    const view = describeMile201Agent(item);
+    assert.equal(view.action, 'none');
+    assert.equal(view.state.label, 'Laufstatus unbestätigt');
+    assert.ok(!view.rows.some(row => row.task));
+  }
+});
+
+test('a stale stop does not post, and a completed run does not count as a successful stop', async () => {
+  const active = agent({last_run: run('running')});
+  for (const changed of [run('running', {generation: 'b'.repeat(32)}), run('completed'), null]) {
+    const before = answer.calls.length;
+    await assert.rejects(stopMile201Agent(active, source(agent({last_run: changed}))));
+    assert.ok(!answer.calls.slice(before).some(call => call.method === 'POST'));
+  }
+  for (const mismatch of [{generation: 'b'.repeat(32)}, {state: 'completed'}, {task_id: 7}, {worker_id: 'other'}]) {
+    await assert.rejects(stopMile201Agent(active, source(active, undefined, {...stopped, ...mismatch})));
+  }
+});
+
 test('start and stop count only when the host confirms this very run', async () => {
   const own = {...agent({last_run: run('running')}), role: {id: 3, version: 4}};
   const confirm = (_url, {body}) => ({execution: {worker_id: own.id, start_request_id: JSON.parse(body).start_request_id}});
@@ -93,9 +131,9 @@ test('start and stop count only when the host confirms this very run', async () 
   assert.deepEqual({...JSON.parse(sent.body), start_request_id: ''}, {expected_version: 4, configuration_version: 'v', start_request_id: ''});
   await assert.rejects(startMile201Agent(own, 'v', answer({execution: {worker_id: own.id, start_request_id: 'other'}})));
 
-  await stopMile201Agent(own, answer({execution: {generation: RUN, terminal: true}}));
+  await stopMile201Agent(own, source(own));
   assert.equal(answer.calls.at(-1).url, `/api/agent-studio/blueprints/3/runs/${RUN}/stop`);
-  await assert.rejects(stopMile201Agent(own, answer({execution: {generation: RUN, terminal: false}})));
+  await assert.rejects(stopMile201Agent(own, source(own, undefined, {...stopped, terminal: false})));
 });
 
 test('errors are explained without showing a code', async () => {
@@ -128,6 +166,25 @@ test('a configured device profile shows the last configuration, never a year zer
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
+test('a refresh without a source clears the running badge and stop control', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 360, height: 740,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  const data = {schema: 'bach.core-system-agents.v1', configuration_version: 'v',
+    agents: [agent({last_run: run('running')})]};
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: data}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: []}}));
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]');
+  const stop = view.getByRole('button', {name: 'Anhalten'});
+  await stop.waitFor();
+  delete data.schema;
+  await view.locator('[data-agents-refresh]').click();
+  await view.getByText('Laufstatus unbestätigt', {exact: true}).waitFor();
+  assert.equal(await stop.count(), 0);
+  assert.doesNotMatch(await view.innerText(), /arbeitet gerade|Notizen ordnen|Geräteprofil in mile201/i);
+});
+
 test('an agent is started and stopped on the page and keeps the focus on its button', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201', width: 390, height: 844,
@@ -135,13 +192,13 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   let current = agent({next_task: {id: 8, title: 'Notizen <b>ordnen</b>'}}), busy = true, quick = false;
-  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {agents: [current], configuration_version: 'v'}}));
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents: [current], configuration_version: 'v'}}));
   await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
   await page.route(origin + '/api/agent-studio/blueprints/3/**', route => {
     const url = route.request().url();
     if (url.endsWith('/stop')) {
       current = agent({last_run: run('interrupted', {error_code: 'agent_run_stopped'}), next_task: {id: 8, title: 'Notizen'}});
-      return route.fulfill({json: {execution: {generation: RUN, terminal: true}}});
+      return route.fulfill({json: {execution: stopped}});
     }
     if (busy) return route.fulfill({status: 409, json: {detail: 'agent_run_already_active: …'}});
     current = agent({last_run: run(quick ? 'completed' : 'running')});
