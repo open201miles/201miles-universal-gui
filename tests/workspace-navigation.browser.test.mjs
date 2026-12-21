@@ -170,7 +170,7 @@ test('both compact presets show the consolidated roots and keep exactly one acti
 
 test('All opens every available branch and an exact pin is current within Domänen', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
-  const page = await open(t, '/domains?domain=foerderplaner', {scope: 'all', theme: 'warm'});
+  const page = await open(t, '/domains?domain=foerderplaner', {scope: 'all', theme: 'warm', host: 'shared'});
   const nav = activeNav(page);
   assert.equal(await nav.locator('[data-workspace-toggle]:visible[aria-expanded="false"]').count(), 0);
   assert.ok(await nav.locator('[data-nav-id]:visible').count() >= 30);
@@ -711,6 +711,30 @@ test('voice controls wait through immediate refocus and wrap an idle editor only
       microphones: wrapper?.querySelectorAll('[data-voice-mic-btn]').length};
   });
   assert.deepEqual(state, {untouched: true, editing: true, atHome: true, microphones: 1});
+});
+
+test('Enter cannot follow a hidden anonymizer pin on an unknown host', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/', {host: 'unknown'});
+  let requests = 0;
+  await page.route(origin + '/api/domains/pins', route => {
+    requests++;
+    return route.fulfill({json: {
+      schema: 'bach.domain-pins.v1', version: 'a'.repeat(64), persisted: true, total: 1,
+      pins: [{id: 'anon', name: 'Testanonymisierung', icon: 'notes', workbench_url: '/anonymizer'}],
+    }});
+  });
+  await page.reload();
+  await page.locator('html[data-workspace-host="unknown"]').waitFor({state: 'attached'});
+  assert.equal(await sidebar(page).locator('.sidebar-domain-pins').isVisible(), false);
+  await sidebar(page).getByRole('button', {name: 'Seite suchen'}).click();
+  const dialog = page.getByRole('dialog', {name: 'Seite suchen'});
+  const input = dialog.getByRole('combobox');
+  await input.fill('Testanonymisierung');
+  assert.equal(await dialog.locator('a[href^="/anonymizer"]').count(), 0);
+  await input.press('Enter');
+  assert.equal(page.url(), origin + '/');
+  assert.equal(requests, 0);
 });
 
 test('late updates to the menu keep the selected search destination', async (t) => {

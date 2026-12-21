@@ -1542,7 +1542,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     document.documentElement.dataset.workspaceHost = host;
     document.dispatchEvent(new CustomEvent('bach:workspace-host-ready', {detail: host}));
     const pins = document.querySelector<HTMLElement>('.sidebar-domain-pins');
-    if (!['mile201', 'signed-out'].includes(host)) {
+    if (host === 'shared') {
       if (pins) pins.hidden = false;
       initializeDomainMenu();
     } else {

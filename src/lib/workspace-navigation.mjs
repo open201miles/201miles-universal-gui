@@ -161,7 +161,7 @@ export function searchWorkspace(entries, query) {
     .map(({entry}) => entry);
 }
 
-export function workspaceSearchEntries(config, presetId, pins, host) {
+export function workspaceSearchEntries(config, presetId, pins, host, anonymizerAvailable = host === 'shared') {
   const preset = workspacePreset(config, presetId, host);
   const main = workspaceLinks(preset);
   const directIds = new Set([preset.home.id, ...preset.nodes.map((item) => item.id)]);
@@ -173,7 +173,9 @@ export function workspaceSearchEntries(config, presetId, pins, host) {
   const alternate = Object.keys(config.presets).filter((id) => id !== presetId)
     .flatMap((id) => workspaceLinks(workspacePreset(config, id, host)));
   const entries = new Map();
-  for (const link of [...main.filter((item) => directIds.has(item.id)), ...main, ...pins, ...areas, ...extra, ...alternate]) {
+  const sharedPins = host === 'shared' ? pins : [];
+  for (const link of [...main.filter((item) => directIds.has(item.id)), ...main, ...sharedPins, ...areas, ...extra, ...alternate]) {
+    if (!anonymizerAvailable && pathOf(link.href) === '/anonymizer') continue;
     const existing = entries.get(link.href);
     const keywords = [link.keywords, link.description].filter(Boolean).join(' ');
     if (existing) {
@@ -250,7 +252,7 @@ export function initializeWorkspaceNavigation(config) {
   }
 
   function pinEntries(preset = workspacePreset(config, currentPreset(), currentHost())) {
-    if (preset.native || pinSection.hidden) return [];
+    if (currentHost() !== 'shared' || preset.native || pinSection.hidden) return [];
     const links = workspaceLinks(preset);
     const seen = new Set();
     return [...pinMenu.querySelectorAll('a[href]')].flatMap((link) => {
@@ -387,7 +389,8 @@ export function initializeWorkspaceNavigation(config) {
     // Background updates may reorder results between an arrow key and Enter.
     const selectedHref = preserveSelection ? results[activeIndex]?.getAttribute('href') : null;
     const previousScroll = resultList.scrollTop;
-    const matches = searchWorkspace(workspaceSearchEntries(config, currentPreset(), pinEntries(), document.documentElement.dataset.workspaceHost), input.value);
+    const available = document.documentElement.dataset.anonymizer === 'available';
+    const matches = searchWorkspace(workspaceSearchEntries(config, currentPreset(), pinEntries(), currentHost(), available), input.value);
     const list = document.createDocumentFragment();
     results = matches.map((entry, index) => {
       const link = document.createElement('a');
@@ -463,7 +466,8 @@ export function initializeWorkspaceNavigation(config) {
       selectResult((activeIndex + (event.key === 'ArrowDown' ? 1 : results.length - 1)) % results.length, true);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      results[activeIndex].click();
+      const selected = results[activeIndex];
+      if (selected?.getClientRects().length) selected.click();
     }
   });
 
