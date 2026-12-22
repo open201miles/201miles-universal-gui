@@ -44,7 +44,10 @@ import '../styles/mile201-tasks.css';
       <button class="btn" type="button" data-memory-close aria-label="Dialog schließen"><Icon name="x" /></button>
     </header>
     <div class="mile-agent-memory">
-      <p>An Merksätze hält sich der Agent bei jedem Lauf, zum Beispiel „Antworte in Stichpunkten“. Der Agent selbst kann sie nicht ändern.</p>
+      <label id="memory-scope-label" hidden><span id="memory-scope-title"></span>
+        <select id="memory-scope" data-memory-scope style="width:100%;min-height:44px;"></select>
+      </label>
+      <p id="memory-sharing" hidden></p>
       <ul id="memory-entries" class="mile-agent-memory-entries"></ul>
       <p id="memory-empty" hidden>Noch keine Merksätze.</p>
       <form id="memory-form" hidden>
@@ -57,6 +60,8 @@ import '../styles/mile201-tasks.css';
 </section>
 
 <script>
+  import {validProfile, scopes} from '../lib/agent-permissions.mjs';
+  import {editPermissions, local, permissionTitle, resultTitle, showRunResult} from '../lib/agent-permission-dialogs.mjs';
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory, memoryUnavailableReason} from '../lib/agent-memory.mjs';
   import {
@@ -75,6 +80,43 @@ import '../styles/mile201-tasks.css';
   const refresh = el('refresh') as HTMLButtonElement;
   const memory = createMemoryDialog({document});
   let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
+
+  // Bind sensitive views to the profile that opened them, not the lifetime of a list row.
+  let sensitive: {matches: (next: State) => boolean, dispose: () => void} | null = null;
+  function invalidateDialogs() {
+    const current = sensitive;
+    sensitive = null;
+    current?.dispose();
+  }
+  function watch(agent: Agent, dispose: () => void, result = false) {
+    const key = (snapshot: State) => {
+      const row = snapshot.agents.find(item => item.id === agent.id);
+      return JSON.stringify([snapshot.configurationVersion, snapshot.permissions, row?.profile_version,
+        row?.blueprint_version, row?.memory_mode, row?.allow_task_context, result && row?.last_run]);
+    };
+    const opened = key(state!);
+    const current = sensitive = {dispose, matches: (next: State) => key(next) === opened};
+    const panel = document.querySelector<HTMLDialogElement>('dialog.agent-panel[open], #memory-editor[open]');
+    panel?.addEventListener('close', () => {
+      if (sensitive === current) sensitive = null;
+    }, {once: true});
+    checkWhileOpen();
+  }
+  function checkWhileOpen() {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      if (sensitive && view.isConnected && !busy) void load();
+      else if (state) show(state);
+    }, 4000);
+  }
+  function unconfirmed(message: string) {
+    if (!view.isConnected) return;
+    ++requestVersion;
+    clearTimeout(timer);
+    sensitive = null;
+    clearList();
+    error.textContent = message;
+  }
 
   function agentRow(agent: Agent) {
     const {state: now, rows, reason, action} = describeMile201Agent(agent);
@@ -125,12 +167,30 @@ import '../styles/mile201-tasks.css';
       actions.append(link(main, 'Modell auswählen', 'cpu', '/settings#chat-model', true));
     }
     if (action !== 'role') actions.append(link('assign' + agent.id, 'Aufgabe geben', 'plus', assign, action === 'assign'));
-    if (keepsMemory) {
-      actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => {
+    const policy = state!.permissions;
+    const version = state!.configurationVersion;
+    const supported = validProfile(agent, policy);
+    if (supported) {
+      const settings = button('permissions' + agent.id, permissionTitle(), 'settings', () =>
+        watch(agent, editPermissions({onUnconfirmed: unconfirmed, id: agent.blueprint_id, name: agent.name, version, policy, agent,
+          blueprintVersion: agent.blueprint_version, afterSave: (version: number) => {
+            remember(agent.id, version);
+            return load();
+          }})));
+      settings.dataset.memorySettings = '';
+      actions.append(settings);
+      if (agent.last_run?.state === 'completed') {
+        const result = button('result' + agent.id, resultTitle(), 'notes', () => watch(agent, showRunResult(agent, version), true));
+        result.dataset.runResult = '';
+        actions.append(result);
+      }
+    }
+    const legacy = !policy && !Object.hasOwn(agent, 'memory_mode');
+    if (keepsMemory && (legacy || (supported && policy.modes.includes(agent.memory_mode) && scopes(agent.memory_mode).length))) {
+      actions.append(button('memory' + agent.id, local('Merksätze', 'Notes'), 'notes', () => {
         opener = 'memory' + agent.id;
-        memory.open({id: agent.id, name: agent.name, version: agent.profile_version});
-        clearTimeout(timer);
-        timer = window.setTimeout(poll, 4000);
+        memory.open({id: agent.id, name: agent.name, mode: legacy ? undefined : agent.memory_mode});
+        watch(agent, memory.invalidate);
       }));
     }
     actions.append(link('role' + agent.id, 'Rolle bearbeiten', 'pencil', role, action === 'role'));
@@ -154,11 +214,11 @@ import '../styles/mile201-tasks.css';
   let requestVersion = 0;
 
   function show(next: State) {
-    memory.check(next.agents);
+    if (sensitive && !sensitive.matches(next)) invalidateDialogs();
     state = next;
     const {agents} = next;
     const running = agents.filter(agent => agent.last_run?.state === 'running');
-    const signature = JSON.stringify(agents);
+    const signature = JSON.stringify([agents, next.permissions, next.configurationVersion]);
     if (signature !== shown) {
       replaceRows(list, agents.map(agentRow));
       shown = signature;
@@ -170,13 +230,14 @@ import '../styles/mile201-tasks.css';
       : 'Gerade arbeitet kein Agent.';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
-    // An agent that works by itself can start at any time.
-    if (memory.active) timer = window.setTimeout(poll, 4000);
-    else if (running.length || agents.some(agent => agent.deviceProfile && agent.auto_work === true)) timer = window.setTimeout(poll, running.length ? 4000 : 10000);
+    if (sensitive) checkWhileOpen();
+    else if (running.length || agents.some(agent => agent.deviceProfile && agent.auto_work === true)) {
+      timer = window.setTimeout(poll, running.length ? 4000 : 10000);
+    }
   }
 
   function clearList() {
-    memory.invalidate();
+    invalidateDialogs();
     state = null;
     list.replaceChildren();
     shown = status.textContent = '';
@@ -210,7 +271,7 @@ import '../styles/mile201-tasks.css';
     } catch (caught) {
       if (!view.isConnected || version !== requestVersion) return;
       const denied = caught instanceof Error && 'status' in caught && (caught.status === 401 || caught.status === 403);
-      memory.invalidate();
+      invalidateDialogs();
       if (background && state && !denied) {
         // Keep confirmed settings, never stale run controls. Only reads are retried.
         show({...state, agents: state.agents.map(agent => ({...agent, unverified: true, last_run: null}))});
@@ -275,6 +336,6 @@ import '../styles/mile201-tasks.css';
     await load();
   }
 
-  window.addEventListener('pagehide', memory.invalidate);
+  window.addEventListener('pagehide', invalidateDialogs);
   void openAgents();
 </script>

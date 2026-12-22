@@ -181,3 +181,19 @@ test('encoded memory bookmarks focus local help while capabilities are down', as
   assert.deepEqual(errors, []);
   assert.deepEqual(calls.filter(path => /^\/api\/(memory\/|domains\/modules|help\/)/.test(path)), []);
 });
+
+test('the local guide separates general memory and optional sharing in both languages', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 390});
+  for (const lang of ['de', 'en']) {
+    await page.evaluate(locale => localStorage.setItem('bach-lang', locale), lang);
+    await page.goto(origin + '/memory');
+    await page.locator('#memory-local').waitFor();
+    assert.match(await page.locator('#memory-local').innerText(), lang === 'de' ? /sofern der Host/ : /If the host/);
+    await page.locator('a[href*="kognitives-system-memory"]').click();
+    const explanation = page.locator('#workspace-help [data-i18n="memory.distinction"]');
+    await explanation.waitFor();
+    assert.match(await explanation.innerText(), lang === 'de' ? /ausdrücklich geteilte Merksätze/ : /explicitly shared notes/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+});

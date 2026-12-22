@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+import {scopes} from './agent-permissions.mjs';
+import {local, sharingNotice} from './agent-permission-dialogs.mjs';
+
 const SCHEMA = 'mile201.agent-memory.v1';
 const errorMessages = Object.freeze({
   agent_memory_module_unavailable: 'Das Gedächtnis-Modul fehlt auf diesem Host. Der Agent arbeitet ohne Merksätze.',
@@ -33,110 +36,148 @@ export function agentMemoryErrorMessage(error) {
   return 'Die Merksätze konnten nicht geladen oder geändert werden.';
 }
 
-async function result(response, agentId) {
+async function result(response, agentId, access) {
   if ([401, 403].includes(response.status)) throw Object.assign(new Error('memory access denied'), {status: response.status});
   const payload = await response.json().catch(() => null);
   if (!response.ok) throw Object.assign(new Error('agent memory request failed'), {status: response.status, code: payload?.detail});
+  if (access && (payload?.scope !== access.scope || payload?.memory_mode !== access.mode)) throw new Error('wrong memory scope');
   if (payload?.schema !== SCHEMA || payload.agent_id !== agentId || !Array.isArray(payload.entries)
     || !payload.entries.every(entry => Number.isSafeInteger(entry?.id) && typeof entry.content === 'string')
     || !Number.isSafeInteger(payload.max_entry_chars)) throw new Error('invalid agent memory response');
   return payload;
 }
 
-export async function loadAgentMemory(agentId, fetchImpl = fetch) {
-  return result(await fetchImpl(`/api/agents/${encodeURIComponent(agentId)}/memory`, {cache: 'no-store', redirect: 'error'}), agentId);
+function allowedScope(access) {
+  if (!scopes(access?.mode).includes(access?.scope)) throw new Error('forbidden memory scope');
+  return access.scope;
 }
 
-export async function addAgentMemory(agentId, content, fetchImpl = fetch) {
-  return result(await fetchImpl(`/api/agents/${encodeURIComponent(agentId)}/memory`, {
-    method: 'POST', redirect: 'error', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({content}),
-  }), agentId);
+export async function loadAgentMemory(agentId, fetchImpl = fetch, access, signal) {
+  return result(await fetchImpl(access === undefined
+    ? `/api/agents/${encodeURIComponent(agentId)}/memory`
+    : `/api/agents/${encodeURIComponent(agentId)}/memory?scope=${allowedScope(access)}`,
+    {cache: 'no-store', redirect: 'error', signal}), agentId, access);
 }
 
-export async function removeAgentMemory(agentId, entryId, fetchImpl = fetch) {
-  return result(await fetchImpl(`/api/agents/${encodeURIComponent(agentId)}/memory/${entryId}`, {
-    method: 'DELETE', redirect: 'error',
-  }), agentId);
+export async function addAgentMemory(agentId, content, fetchImpl = fetch, access, signal) {
+  return result(await fetchImpl(access === undefined
+    ? `/api/agents/${encodeURIComponent(agentId)}/memory`
+    : `/api/agents/${encodeURIComponent(agentId)}/memory?scope=${allowedScope(access)}`, {
+    method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({content}),
+  }), agentId, access);
+}
+
+export async function removeAgentMemory(agentId, entryId, fetchImpl = fetch, access, signal) {
+  return result(await fetchImpl(access === undefined
+    ? `/api/agents/${encodeURIComponent(agentId)}/memory/${entryId}`
+    : `/api/agents/${encodeURIComponent(agentId)}/memory/${entryId}?scope=${allowedScope(access)}`, {
+    method: 'DELETE', redirect: 'error', signal,
+  }), agentId, access);
 }
 
 export function createMemoryDialog({document}) {
   const get = id => document.getElementById('memory-' + id);
   const empty = get('empty');
   const dialog = get('editor'), form = get('form'), input = get('content'), list = get('entries'), status = get('status');
-  let agent = null, busy = false;
+  const select = get('scope'), notice = get('sharing');
+  let session = null;
 
-  function show({entries, max_entry_chars: limit}) {
+  function clear() {
+    input.value = '';
+    list.replaceChildren();
+    form.hidden = empty.hidden = true;
+    status.textContent = '';
+  }
+
+  function show(current, {entries, max_entry_chars: limit}) {
     input.maxLength = limit;
     form.hidden = false;
     list.replaceChildren(...entries.map(({id, content}) => {
       const item = document.createElement('li'), text = document.createElement('span'), remove = document.createElement('button');
       text.textContent = content;
-      Object.assign(remove, {type: 'button', className: 'btn', textContent: 'Löschen'});
-      remove.setAttribute('aria-label', 'Merksatz löschen: ' + content);
-      remove.addEventListener('click', () => run(current => removeAgentMemory(current, id), 'Merksatz gelöscht.'));
+      Object.assign(remove, {type: 'button', className: 'btn', textContent: local('Löschen', 'Delete')});
+      remove.setAttribute('aria-label', local('Merksatz löschen: ', 'Delete note: ') + content);
+      remove.addEventListener('click', () => run(current, () =>
+        removeAgentMemory(current.agent.id, id, undefined, current.access, current.controller.signal), local('Merksatz gelöscht.', 'Note deleted.')));
       item.append(text, remove);
       return item;
     }));
     empty.hidden = entries.length > 0;
   }
 
-  async function run(action, done) {
-    if (!dialog.open || !dialog.isConnected || busy || !agent) return false;
-    const current = agent;
-    busy = true;
+  async function run(current, action, done) {
+    if (!dialog.isConnected || !dialog.open || current !== session || current.busy) return;
+    current.busy = true;
     dialog.setAttribute('aria-busy', 'true');
     try {
-      const state = await action(current.id);
-      if (!dialog.open || !dialog.isConnected || agent !== current) return false;  // Closed, or opened for another agent meanwhile.
-      show(state);
+      const state = await action();
+      if (!dialog.isConnected || !dialog.open || session !== current) return;
+      show(current, state);
       status.textContent = done;
       status.dataset.error = 'false';
-      return true;
     } catch (error) {
-      if (agent === current) {
-        if ([401, 403].includes(error.status)) invalidate();
-        status.textContent = agentMemoryErrorMessage(error);
-        status.dataset.error = 'true';
-      }
-      return false;
+      if (!dialog.isConnected || !dialog.open || session !== current) return;
+      if ([401, 403].includes(error.status)) return invalidate();
+      clear();
+      status.textContent = local(agentMemoryErrorMessage(error), 'Notes could not be verified. Refresh the agent permissions.');
+      status.dataset.error = 'true';
     } finally {
-      if (agent === current) busy = false;
-      dialog.removeAttribute('aria-busy');
-      if (agent === current && !form.hidden) input.focus();  // A deleted entry takes its button, and the focus, with it.
+      if (session === current) {
+        current.busy = false;
+        dialog.removeAttribute('aria-busy');
+        if (dialog.open && !form.hidden) input.focus();
+      }
     }
   }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const content = input.value.trim();
-    if (content && await run(id => addAgentMemory(id, content), 'Merksatz gespeichert. Er gilt ab dem nächsten Lauf.')) input.value = '';
-  });
   function invalidate() {
-    agent = null;
-    input.value = '';
-    list.replaceChildren();
-    form.hidden = empty.hidden = true;
-    status.textContent = '';
+    session?.controller.abort();
+    session = null;
+    clear();
     dialog.removeAttribute('aria-busy');
     if (dialog.open) dialog.close();
   }
-  dialog.addEventListener('close', () => { if (!dialog.open) invalidate(); });
 
-  return {invalidate,
-    get active() { return !!agent && dialog.open; },
-    check(rows) {
-      if (agent && !rows.some(row => row.id === agent.id && row.profile_version === agent.version)) invalidate();
-    },
-    async open(next) {
-    agent = next;
-    busy = false;
-    get('title').textContent = 'Merksätze · ' + next.name;
-    input.value = '';
-    list.replaceChildren();
-    form.hidden = empty.hidden = true;
-    status.textContent = 'Merksätze werden geladen …';
+  function switchScope(agent) {
+    session?.controller.abort();
+    clear();
+    const access = agent.mode === undefined ? undefined : {mode: agent.mode, scope: select.value};
+    const controller = new AbortController();
+    const current = session = {agent, access, busy: false, controller};
+    notice.hidden = access?.scope !== 'shared';
+    form.querySelector('button').textContent = notice.hidden
+      ? local('Hinzufügen', 'Add note') : local('Merksatz teilen', 'Share note');
+    notice.textContent = notice.hidden ? '' : sharingNotice();
+    status.textContent = local('Merksätze werden geladen …', 'Loading notes …');
     status.dataset.error = 'false';
+    return run(current, () => loadAgentMemory(agent.id, undefined, access, controller.signal), '');
+  }
+
+  select.addEventListener('change', () => { if (dialog.open && session) switchScope(session.agent); });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const current = session, content = input.value.trim();
+    if (!content || form.hidden || !current || current.busy || !dialog.open) return;
+    if (current.access?.scope === 'shared' && !confirm(local('Diesen Merksatz für andere berechtigte Agenten freigeben?',
+      'Share this note with other permitted agents?'))) return;
+    input.value = '';
+    run(current, () => addAgentMemory(current.agent.id, content, undefined, current.access, current.controller.signal),
+      local('Merksatz gespeichert.', 'Note saved.'));
+  });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    invalidate();
+  });
+
+  return {invalidate, open(next) {
+    get('title').textContent = local('Merksätze · ', 'Notes · ') + next.name;
+    get('empty').textContent = local('Noch keine Merksätze.', 'No notes yet.');
+    get('scope-title').textContent = local('Anzeigen und speichern in', 'View and save in');
+    get('scope-label').hidden = next.mode === undefined;
+    select.replaceChildren(...scopes(next.mode).map(scope => new Option(
+      scope === 'private' ? local('Eigene Merksätze', 'Own notes') : local('Gemeinsame Merksätze', 'Shared notes'), scope)));
+    form.querySelector('label').firstChild.textContent = local('Neuer Merksatz', 'New note');
     dialog.showModal();
-    await run(loadAgentMemory, '');
+    return switchScope(next);
   }};
 }

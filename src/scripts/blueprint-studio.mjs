@@ -2,6 +2,8 @@
 // One editor for the former factory and the real blueprint/controller contracts.
 import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
+import {permissionPolicy} from '../lib/agent-permissions.mjs';
+import {editPermissions, local} from '../lib/agent-permission-dialogs.mjs';
 import {getWorkspace} from '../lib/workspace-host.mjs';
 import {loadChatProvider} from '../lib/chat-provider.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
@@ -170,7 +172,7 @@ function initializeStudio() {
     if($("studio-prompt-agents"))$("studio-prompt-agents").hidden=!showPromptAgents;
     if($("studio-toolbar"))$("studio-toolbar").hidden=showPromptAgents||showTeams;
     $("studio-kind").closest("label").hidden=showRoles;
-    $("studio-new").textContent=showRoles?"Neue Rolle":"Neue Vorlage";
+    $("studio-new").textContent=showRoles?(state.mile201?local("Neue Rolle","New role"):"Neue Rolle"):"Neue Vorlage";
     if(showPromptAgents) return;
     if(showTeams) { renderTeams(); return; }
     const query=$("studio-search").value.toLocaleLowerCase("de"),kind=$("studio-kind").value;
@@ -224,7 +226,7 @@ function initializeStudio() {
       (outdated?'<p class="studio-note">Der Agent arbeitet noch mit Version '+escapeHtml(slot.blueprint_version)+' dieser Rolle.</p>':"")+'</div>'+
       '<div class="studio-card-details"><span>Version '+escapeHtml(bp.version)+'</span></div>'+
       '<div class="studio-card-actions">'+
-      (!slot||outdated?'<button class="btn btn-primary" data-instance="'+id+'">'+(slot?"Agent aktualisieren":"Als Agent einrichten")+'</button>':"")+
+      (!slot||outdated?'<button class="btn btn-primary" data-instance="'+id+'">'+(slot?local("Agent aktualisieren","Update agent"):local("Als Agent einrichten","Set up as agent"))+'</button>':"")+
       (slot?'<a class="btn" href="/agenten/running">Zum Agenten</a>':"")+
       '<button class="btn" data-edit="'+id+'">Bearbeiten</button><button class="btn" data-copy="'+id+'">Duplizieren</button>'+
       '<button class="btn" data-revisions="'+id+'">Versionen</button>'+
@@ -232,11 +234,25 @@ function initializeStudio() {
   }
   // The host has one local model, so there is nothing to choose here.
   async function setUpMile201Agent(bp) {
-    const [core,{selected}]=await Promise.all([api("/api/system/core-agents"),loadChatProvider()]);
+    const [core,{selected}]=await Promise.all([api("/api/system/core-agents",{cache:"no-store",redirect:"error"}),loadChatProvider()]);
     if(!selected){
       notify("studio-status","Dafür braucht der Host ein lokales Chatmodell. ",true);
       $("studio-status").append(Object.assign(document.createElement("a"),{href:"/settings#chat-model",textContent:"Modell auswählen"}));
       return;
+    }
+    const policy = permissionPolicy(core);
+    if (policy?.invalid || (!policy && core.agents?.some(agent => agent?.memory_mode !== undefined))) {
+      throw new Error(local('Berechtigungen nicht bestätigt. Bitte aktualisieren.', 'Permissions not confirmed. Please refresh.'));
+    }
+    if (policy) {
+      // A template or a new role revision must never carry a previous grant.
+      const matches = core.agents.filter(agent => agent?.blueprint_id === bp.id || agent?.id === 'system-blueprint-' + bp.id);
+      if (matches.length > 1 || !!bp.instance !== !!matches.length) {
+        throw new Error(local('Profil geändert. Bitte aktualisieren.', 'Profile changed. Please refresh.'));
+      }
+      return editPermissions({previous: matches[0], name: bp.title || bp.name, id: bp.id, blueprintVersion: bp.version,
+        version: core.configuration_version, policy, execution: selected,
+        afterSave: () => location.assign('/agenten/running')});
     }
     const result=await post("/api/agent-studio/blueprints/"+bp.id+"/materialize",{expected_version:bp.version,
       configuration_version:core.configuration_version,execution:{backend:selected.backend,model:selected.model,mode:"safe"}});

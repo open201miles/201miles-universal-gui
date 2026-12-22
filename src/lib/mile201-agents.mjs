@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
 
 const errorMessages = Object.freeze({
@@ -12,6 +13,11 @@ const errorMessages = Object.freeze({
   blueprint_role_prompt_exceeds_chat_context: 'Der Rollentext ist für das Modell zu lang. Kürze ihn in der Rolle.',
 });
 const runReasons = Object.freeze({
+  get agent_run_legacy_task_list_ambiguous() {
+    return globalThis.document?.documentElement?.lang === 'en'
+      ? 'An older task list could not be separated from the assignment. Nothing was sent to the model.'
+      : 'Eine ältere Aufgabenliste ließ sich nicht sicher vom Auftrag trennen. Das Modell hat keine Daten erhalten.';
+  },
   agent_run_task_too_long: 'Die Aufgabe war für das Modell zu lang.',
   agent_run_model_requested_tools: 'Das Modell wollte Werkzeuge benutzen. Agenten arbeiten ohne Werkzeuge.',
   agent_run_model_failed: 'Das lokale Modell hat nicht geantwortet.',
@@ -23,7 +29,8 @@ const runReasons = Object.freeze({
 
 const roleReasons = ['agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];
 // BlueprintStore.agents reports either a verified runtime or a reason from AgentRuns.reason.
-const runtimeReasons = [...roleReasons, 'agent_runtime_unavailable', 'gui_chat_provider_not_configured',
+const memoryReasons = ['agent_memory_context_unavailable', 'agent_memory_module_unavailable'];
+const runtimeReasons = [...roleReasons, ...memoryReasons, 'agent_runtime_unavailable', 'gui_chat_provider_not_configured',
   'gui_chat_local_auth_not_configured', 'gui_chat_library_unavailable'];
 
 export function hostRunsAgents(capabilities) {
@@ -38,6 +45,14 @@ export function mile201AgentMessage(error) {
   if (error?.outcomeUnknown) return 'Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.';
   if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
+  if (memoryReasons.includes(code)) {
+    const english = globalThis.document?.documentElement?.lang === 'en';
+    if (code === 'agent_memory_module_unavailable') return english
+      ? 'The agent memory module is unavailable. You can turn memory off in Permissions.'
+      : 'Das Gedächtnismodul ist nicht verfügbar. Unter Berechtigungen kannst du das Gedächtnis ausschalten.';
+    return english ? 'The host does not support the saved memory setting. Check Permissions.'
+      : 'Der Host unterstützt die gespeicherte Gedächtnisfreigabe nicht. Prüfe die Berechtigungen.';
+  }
   if (Object.hasOwn(errorMessages, code)) return errorMessages[code];
   if (error?.status === 401 || code.startsWith('gui_chat_')) return mile201ChatMessage({status: error?.status, code});
   return 'Der Agentenbereich konnte nicht erreicht oder geprüft werden.';
@@ -88,7 +103,8 @@ function utcKey(value) {
 
 const interruptedCodes = ['agent_run_stopped', 'agent_run_interrupted'];
 const blockedCodes = ['agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
-  'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable'];
+  'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable',
+  'agent_run_legacy_task_list_ambiguous'];
 
 // BlueprintStore.agents keeps the active run visible even if the provider goes away.
 function matchesRuntime(agent) {
@@ -124,6 +140,7 @@ async function loadCoreAgents(fetchImpl) {
   if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
     || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
   return {
+    permissions: permissionPolicy(core),
     configurationVersion: core.configuration_version,
     agents: core.agents.map(agent => {
       const deviceProfile = core.schema === 'bach.core-system-agents.v1'
