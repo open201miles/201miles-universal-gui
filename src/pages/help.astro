@@ -37,6 +37,11 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
         <dd>Sieh nach, welche Module der Host meldet und welchen Status er für sie kennt.</dd>
       </div>
     </dl>
+    <section id="workspace-memory" tabindex="-1" style="scroll-margin-top:6rem;overflow-wrap:anywhere;">
+      <h2 data-i18n="memory.guide">Wie das Langzeitgedächtnis gedacht ist</h2>
+      <p data-i18n="memory.model">Das Diagramm zeigt ein historisches Modell. Ob Fakten und Lessons gespeichert oder abgerufen werden können, hängt von den Quellen des Hosts ab.</p>
+      <p data-i18n="memory.distinction">Merksätze gelten jeweils für einen einzelnen Agenten. Sie sind vom allgemeinen Langzeitgedächtnis getrennt.</p>
+    </section>
   </article>
   <div id="shared-help">
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
@@ -485,10 +490,23 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
 
     async function initializeHelp() {
       const host = await getWorkspaceHost();
-      const localHelp = host === 'mile201' || host === 'signed-out';
+      const localHelp = host === 'mile201' || host === 'signed-out' ||
+        (host === 'unknown' && location.hash === '#kognitives-system-memory');
       document.getElementById('workspace-help').hidden = !localHelp;
       document.getElementById('shared-help').hidden = localHelp;
-      if (!localHelp) await initializeSharedHelp();
+      if (!localHelp) return initializeSharedHelp();
+
+      // Keep old bookmarks and the static diagram without starting the shared help readers.
+      const target = document.getElementById('workspace-memory');
+      const shared = document.getElementById('kognitives-system-memory');
+      const anchor = shared.id;
+      shared.id = 'shared-memory';
+      target.id = anchor;
+      target.append(document.getElementById('memory-process-map'));
+      if (location.hash === '#' + anchor) {
+        target.focus({preventScroll: true});
+        target.scrollIntoView();
+      }
     }
 
     async function initializeSharedHelp() {

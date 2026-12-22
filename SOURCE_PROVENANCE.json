@@ -245,7 +245,7 @@
     "src/components/WorkerLeaseCountdown.astro": "c60b7c2e33e83d833ffdd85066c1aed3d18144108af9ffb0ef09c8960f33c52d",
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
     "src/config/nav_config.json": "878bacf7a47ef3e59ff2b27f40b8b281cacb4530b4fa394fcf733f8ee2f649ea",
-    "src/i18n/world.json": "b427ff2452dd40ed6c6988b6e84507114ac9546f5b99e1902c261890d404dc41",
+    "src/i18n/world.json": "1a966b51d8f91c89f7946c337fc4adf5dfc864496fbf7a5bd2b4a02165fdb3ea",
     "src/layouts/BachLayout.astro": "5414bf9ef59cbdd5d0839b9ee1a022d40d9b16e230d3160ffec8269f4085c4e7",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
     "src/lib/agent-avatar-catalog.mjs": "6da91323ab28c22ddbe8555a3f59497c61c1d406bcd692fcd5bfb26643a82fc0",
@@ -299,13 +299,13 @@
     "src/pages/governance/index.astro": "4ca8add5fae205d63c95a951d5ba5fa974082fbb2d4b21f8025b99a89f2ea5ff",
     "src/pages/governance/logs.astro": "877c9dd64eb6aad302714a64ebdb0f02ace651abf2e155f7c7b20db14c29ca45",
     "src/pages/governance/usecases.astro": "263f8f759c73b797eeb8792730721687bc7dcfec882fab33c4b22cecdfbeb9b6",
-    "src/pages/help.astro": "66a33f3c2469157b01d6f324ff8cfc3d025c318b9c139b662dcbfa48691bb485",
+    "src/pages/help.astro": "7da5048d02161eccfc468c41907c998a7d307acbab20fec483b2e8f2b03bedad",
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
     "src/pages/index.astro": "46834cd7f0548b069a24d5964bbb5368699750dcf81ad92ed7720e7c1607ffad",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
     "src/pages/life.astro": "fc46b8cfc17da401c45e4c34d3b6c50e086c74b2069d2ef66226f9e116fe6fdf",
     "src/pages/maintenance.astro": "15e8074968f0c87115642b47762775c5b3e05a4f82398608a444b5e2653e93e5",
-    "src/pages/memory.astro": "5a81da706fc850c695518d74e1d9bece7bb38bd77c3c39d44e25e6a74961c1dd",
+    "src/pages/memory.astro": "a9dce64f1d633d3a87e57873ae824c71960136d119c50b31f5aaec7b26322a40",
     "src/pages/modules.astro": "0c4d05749a00751dcf93db9c6e52271a10c67dd848adfc9693f84eec13bd10f9",
     "src/pages/notizen.astro": "bf85ecb7b31bac75f69b8382b5bf820b98399acc259213ae030fc26050906d69",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
@@ -403,7 +403,7 @@
     "tests/task-return-diagnostics.test.mjs": "b1412151e7d9f79d6459a6a981ce27923bb07292f01bedc5ba82f43d0122038f",
     "src/components/AbortNoticeSettings.astro": "af905283f05b17bfed6a94f966db40da55042ea9a745598b84815900f9cab8c9",
     "tests/abort-notice-settings.browser.test.mjs": "799cd8023b6615bed9bd93d99cb6f8c150b6d1c7d42ef83ddf3859a17d35e1f1",
-    "tests/help-audit.test.mjs": "1282ff302a1a868eee96272adf3044722cb9c5265e4a7e5eda16964204a5bbf5",
+    "tests/help-audit.test.mjs": "32e71d21e9007d02247f0c075a868f46605a3390976126e63ca76bf34646dd6f",
     "tests/life-finance-summary.test.mjs": "c87ed0a461c0830d4356fdb7799adb97cdabc49ac24182db506ffff2a338bc5e",
     "src/lib/report-session.mjs": "f2d82019df3a9e074763f548b6f616c6652f2e16fbf4414f8a101560e87a7fa1",
     "src/scripts/foerderplaner-page.mjs": "8ac91ceab9ee0d70ddde74875ccc736407a50eb07a90fa3ee4bb55050733f995",
@@ -424,7 +424,7 @@
     "tests/gui-nav-memory-domains-maintenance.test.mjs": "4e0cd2fc85d8fe9d776d339cda6a8c9183aeac84887397c6adf4e59eeab89ecb",
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
     "tests/learning-confidence.test.mjs": "cfbb33e3d22efbe4e90bb2a06b762cd30ceb8432185eb127c5c198d5b3094600",
-    "tests/memory-map-default.test.mjs": "41865d1d130d932ad00fd7edb7a628f7b912f3f1f4c61701b369ef78a755e332",
+    "tests/memory-map-default.test.mjs": "090f1b1266e72b2cc92e7a10fe85627517067ae45b0222e35c3e4e976f0c6ff8",
     "tests/ocean-module-list.browser.test.mjs": "72663a26c139722fe0ec3aecb824f73f960236f902d4fba5763eeac7a4b0d1a0",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
@@ -439,9 +439,13 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "641d37983ac3fb1847fbb1a2932cbd3893f17a64f8f25ec02875a00a0640cb00",
+    "src/components/Mile201Agents.astro": "893beff4fc5bf1fe8a38731906def144f9a88425c77499e171b6795997356e02",
     "src/lib/mile201-agents.mjs": "36665e470aa9a91c6002b63fb20d83369409513ab46cb9ae62a500be5b914ee0",
-    "tests/mile201-agents.test.mjs": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199"
+    "tests/mile201-agents.test.mjs": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199",
+    "src/lib/agent-memory.mjs": "46c8d32e8fae8d4e2241115cc8925c6cf657b6ddc1a2f2c16e03fb02c8fa2ba4",
+    "src/lib/workspace-host.mjs": "fe5b7f331c34f542c5a689ae571e7f65713fc4789e794d86908d2bd466fa87d2",
+    "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
+    "tests/workspace-host.test.mjs": "64844d1f67af6bdb575148aea44caeced70dc61d3d3ac7c88d82982849529406"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -10037,6 +10041,63 @@
           "path": "tests/mile201-agents.test.mjs",
           "previous_sha256": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456",
           "sha256": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "memory availability and documentation",
+      "summary": "Port A12 90013d85 and 9ff93f92 to #263. Limit legacy reads to explicit missing-route retries and keep unknown memory bookmarks local.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "641d37983ac3fb1847fbb1a2932cbd3893f17a64f8f25ec02875a00a0640cb00",
+          "sha256": "893beff4fc5bf1fe8a38731906def144f9a88425c77499e171b6795997356e02"
+        },
+        {
+          "path": "src/i18n/world.json",
+          "previous_sha256": "b427ff2452dd40ed6c6988b6e84507114ac9546f5b99e1902c261890d404dc41",
+          "sha256": "1a966b51d8f91c89f7946c337fc4adf5dfc864496fbf7a5bd2b4a02165fdb3ea"
+        },
+        {
+          "path": "src/lib/agent-memory.mjs",
+          "previous_sha256": "b5351fabddea8e709c686cfc2b0756130459dcde7ae753162c5e50ef46b190bb",
+          "sha256": "46c8d32e8fae8d4e2241115cc8925c6cf657b6ddc1a2f2c16e03fb02c8fa2ba4"
+        },
+        {
+          "path": "src/lib/workspace-host.mjs",
+          "previous_sha256": "04064bb045a057ccf21aab6dc531283ec736de2dfa48973ec2271fcc27c74350",
+          "sha256": "fe5b7f331c34f542c5a689ae571e7f65713fc4789e794d86908d2bd466fa87d2"
+        },
+        {
+          "path": "src/pages/help.astro",
+          "previous_sha256": "66a33f3c2469157b01d6f324ff8cfc3d025c318b9c139b662dcbfa48691bb485",
+          "sha256": "7da5048d02161eccfc468c41907c998a7d307acbab20fec483b2e8f2b03bedad"
+        },
+        {
+          "path": "src/pages/memory.astro",
+          "previous_sha256": "5a81da706fc850c695518d74e1d9bece7bb38bd77c3c39d44e25e6a74961c1dd",
+          "sha256": "a9dce64f1d633d3a87e57873ae824c71960136d119c50b31f5aaec7b26322a40"
+        },
+        {
+          "path": "tests/agent-memory.test.mjs",
+          "previous_sha256": "c95983c7537024c06a54d13f5744f4d7dd9aeb262164b9aa437c91435b988620",
+          "sha256": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160"
+        },
+        {
+          "path": "tests/help-audit.test.mjs",
+          "previous_sha256": "1282ff302a1a868eee96272adf3044722cb9c5265e4a7e5eda16964204a5bbf5",
+          "sha256": "32e71d21e9007d02247f0c075a868f46605a3390976126e63ca76bf34646dd6f"
+        },
+        {
+          "path": "tests/memory-map-default.test.mjs",
+          "previous_sha256": "41865d1d130d932ad00fd7edb7a628f7b912f3f1f4c61701b369ef78a755e332",
+          "sha256": "090f1b1266e72b2cc92e7a10fe85627517067ae45b0222e35c3e4e976f0c6ff8"
+        },
+        {
+          "path": "tests/workspace-host.test.mjs",
+          "previous_sha256": "55a950861016c2ef4bb8b65308a996e65aa85049f99616b04177cedaf7641960",
+          "sha256": "64844d1f67af6bdb575148aea44caeced70dc61d3d3ac7c88d82982849529406"
         }
       ]
     }
