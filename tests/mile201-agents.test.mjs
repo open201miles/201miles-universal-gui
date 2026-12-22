@@ -866,3 +866,61 @@ test('the role page shows only what mile201 can do and sets up an agent in one s
   // Nothing was asked for that this host does not have.
   assert.deepEqual([...new Set(calls)].filter(path => /skills|teams|prompts|presets|workers/.test(path)), []);
 });
+
+test('an older GET cannot restore automatic work after the switch was turned off', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  let version = 2, posts = 0;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v' + version,
+    agents: [agent({profile_version: version, backend: 'ollama', model: 'm', auto_work: version === 2})],
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', r => r.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/materialize', r => {
+    posts++;
+    return r.fulfill({json: {slot_id: 'system-blueprint-3', profile_version: 3,
+      auto_work: false, configuration_version: 'v3', worker_started: false}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const box = page.locator('[data-agents-list]').getByRole('checkbox');
+  await box.click();
+  await page.getByText('Ein veraltetes Profil', {exact: false}).waitFor();
+  assert.equal(await box.count(), 0);
+  version = 4;
+  await page.locator('[data-agents-refresh]').click();
+  await box.waitFor();
+  assert.equal(await box.isChecked(), false);
+  assert.equal(posts, 1);
+});
+
+for (const status of [401, 403]) test('denial closes idle legacy notes and discards private text: ' + status, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [
+    {method: 'GET', path: '/api/system/core-agents'}, {method: 'GET', path: '/api/agents/{id}/memory', available: true},
+  ]});
+  await page.clock.install();
+  let denied = false, writes = 0;
+  page.on('request', r => { if (r.method() !== 'GET') writes++; });
+  await page.route(origin + '/api/system/core-agents', r => r.fulfill(denied ? {status, json: {}} : {json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v', agents: [agent({auto_work: false})],
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', r => r.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agents/system-blueprint-3/memory', r => r.fulfill({json: {
+    schema: 'mile201.agent-memory.v1', agent_id: 'system-blueprint-3', max_entry_chars: 100,
+    entries: [{id: 1, content: 'Synthetic legacy'}],
+  }}));
+  await page.goto(origin + '/agenten/running');
+  await page.getByRole('button', {name: 'Merksätze'}).click();
+  await page.getByText('Synthetic legacy').waitFor();
+  await page.locator('#memory-content').fill('Entwurf');
+  denied = true;
+  await page.clock.fastForward(4100);
+  await page.locator('#memory-editor[open]').waitFor({state: 'detached'});
+  assert.equal(await page.locator('#memory-entries').innerHTML(), '');
+  assert.equal(await page.locator('#memory-content').inputValue(), '');
+  await page.evaluate(() => {
+    document.querySelector('#memory-content').value = 'synthetic';
+    document.querySelector('#memory-form').dispatchEvent(new Event('submit', {cancelable: true}));
+  });
+  assert.equal(writes, 0);
+});

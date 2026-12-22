@@ -34,6 +34,7 @@ export function agentMemoryErrorMessage(error) {
 }
 
 async function result(response, agentId) {
+  if ([401, 403].includes(response.status)) throw Object.assign(new Error('memory access denied'), {status: response.status});
   const payload = await response.json().catch(() => null);
   if (!response.ok) throw Object.assign(new Error('agent memory request failed'), {status: response.status, code: payload?.detail});
   if (payload?.schema !== SCHEMA || payload.agent_id !== agentId || !Array.isArray(payload.entries)
@@ -60,6 +61,7 @@ export async function removeAgentMemory(agentId, entryId, fetchImpl = fetch) {
 
 export function createMemoryDialog({document}) {
   const get = id => document.getElementById('memory-' + id);
+  const empty = get('empty');
   const dialog = get('editor'), form = get('form'), input = get('content'), list = get('entries'), status = get('status');
   let agent = null, busy = false;
 
@@ -75,29 +77,30 @@ export function createMemoryDialog({document}) {
       item.append(text, remove);
       return item;
     }));
-    get('empty').hidden = entries.length > 0;
+    empty.hidden = entries.length > 0;
   }
 
   async function run(action, done) {
-    if (busy || !agent) return false;
+    if (!dialog.open || !dialog.isConnected || busy || !agent) return false;
     const current = agent;
     busy = true;
     dialog.setAttribute('aria-busy', 'true');
     try {
       const state = await action(current.id);
-      if (agent !== current) return false;  // Closed, or opened for another agent meanwhile.
+      if (!dialog.open || !dialog.isConnected || agent !== current) return false;  // Closed, or opened for another agent meanwhile.
       show(state);
       status.textContent = done;
       status.dataset.error = 'false';
       return true;
     } catch (error) {
       if (agent === current) {
+        if ([401, 403].includes(error.status)) invalidate();
         status.textContent = agentMemoryErrorMessage(error);
         status.dataset.error = 'true';
       }
       return false;
     } finally {
-      busy = false;
+      if (agent === current) busy = false;
       dialog.removeAttribute('aria-busy');
       if (agent === current && !form.hidden) input.focus();  // A deleted entry takes its button, and the focus, with it.
     }
@@ -108,15 +111,29 @@ export function createMemoryDialog({document}) {
     const content = input.value.trim();
     if (content && await run(id => addAgentMemory(id, content), 'Merksatz gespeichert. Er gilt ab dem nächsten Lauf.')) input.value = '';
   });
-  dialog.addEventListener('close', () => { agent = null; });
+  function invalidate() {
+    agent = null;
+    input.value = '';
+    list.replaceChildren();
+    form.hidden = empty.hidden = true;
+    status.textContent = '';
+    dialog.removeAttribute('aria-busy');
+    if (dialog.open) dialog.close();
+  }
+  dialog.addEventListener('close', () => { if (!dialog.open) invalidate(); });
 
-  return {async open(next) {
+  return {invalidate,
+    get active() { return !!agent && dialog.open; },
+    check(rows) {
+      if (agent && !rows.some(row => row.id === agent.id && row.profile_version === agent.version)) invalidate();
+    },
+    async open(next) {
     agent = next;
     busy = false;
     get('title').textContent = 'Merksätze · ' + next.name;
     input.value = '';
     list.replaceChildren();
-    form.hidden = get('empty').hidden = true;
+    form.hidden = empty.hidden = true;
     status.textContent = 'Merksätze werden geladen …';
     status.dataset.error = 'false';
     dialog.showModal();

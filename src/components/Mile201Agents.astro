@@ -99,6 +99,7 @@ import '../styles/mile201-tasks.css';
         const receipt = await setMile201AutoWork(agent, state!.configurationVersion, wish);
         if (!view.isConnected) return;
         // An identical poll keeps this handler but replaces the objects in state.
+        remember(agent.id, receipt.profile_version);
         const current = state!;
         show({...current, configurationVersion: receipt.configuration_version,
           agents: current.agents.map(item => item.id === agent.id
@@ -127,7 +128,9 @@ import '../styles/mile201-tasks.css';
     if (keepsMemory) {
       actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => {
         opener = 'memory' + agent.id;
-        memory.open({id: agent.id, name: agent.name});
+        memory.open({id: agent.id, name: agent.name, version: agent.profile_version});
+        clearTimeout(timer);
+        timer = window.setTimeout(poll, 4000);
       }));
     }
     actions.append(link('role' + agent.id, 'Rolle bearbeiten', 'pencil', role, action === 'role'));
@@ -136,9 +139,22 @@ import '../styles/mile201-tasks.css';
     return item;
   }
 
+  // Only version numbers live here, scoped to this device document. Never restore missing rows.
+  const confirmedProfiles = new Map<string, number>();
+  function remember(id: string, version: number) {
+    confirmedProfiles.set(id, Math.max(version, confirmedProfiles.get(id) ?? 0));
+  }
+  function currentProfile(agent: Agent) {
+    const floor = confirmedProfiles.get(agent.id);
+    if (floor && (!agent.deviceProfile || agent.profile_version < floor)) return false;
+    if (agent.deviceProfile) remember(agent.id, agent.profile_version);
+    return true;
+  }
+
   let requestVersion = 0;
 
   function show(next: State) {
+    memory.check(next.agents);
     state = next;
     const {agents} = next;
     const running = agents.filter(agent => agent.last_run?.state === 'running');
@@ -155,10 +171,12 @@ import '../styles/mile201-tasks.css';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
     // An agent that works by itself can start at any time.
-    if (running.length || agents.some(agent => agent.deviceProfile && agent.auto_work === true)) timer = window.setTimeout(poll, running.length ? 4000 : 10000);
+    if (memory.active) timer = window.setTimeout(poll, 4000);
+    else if (running.length || agents.some(agent => agent.deviceProfile && agent.auto_work === true)) timer = window.setTimeout(poll, running.length ? 4000 : 10000);
   }
 
   function clearList() {
+    memory.invalidate();
     state = null;
     list.replaceChildren();
     shown = status.textContent = '';
@@ -176,12 +194,23 @@ import '../styles/mile201-tasks.css';
     try {
       const next = await loadMile201Agents();
       if (!view.isConnected || version !== requestVersion) return;
+      const agents = next.agents.filter(currentProfile);
+      const stale = agents.length !== next.agents.length;
+      next.agents = agents;
       show(next);
-      error.textContent = notice;
+      if (stale) {
+        empty.hidden = true;
+        if (!agents.length) status.textContent = document.documentElement.lang === 'en' ? 'Run status unverified' : 'Laufstatus unbestätigt';
+        const warning = document.documentElement.lang === 'en'
+          ? 'An outdated or unverified profile was hidden. Please refresh.'
+          : 'Ein veraltetes Profil oder ein Profil ohne Nachweis wurde ausgeblendet. Bitte aktualisieren.';
+        error.textContent = [notice, warning].filter(Boolean).join(' ');
+      } else error.textContent = notice;
       return next;
     } catch (caught) {
       if (!view.isConnected || version !== requestVersion) return;
       const denied = caught instanceof Error && 'status' in caught && (caught.status === 401 || caught.status === 403);
+      memory.invalidate();
       if (background && state && !denied) {
         // Keep confirmed settings, never stale run controls. Only reads are retried.
         show({...state, agents: state.agents.map(agent => ({...agent, unverified: true, last_run: null}))});
@@ -246,5 +275,6 @@ import '../styles/mile201-tasks.css';
     await load();
   }
 
+  window.addEventListener('pagehide', memory.invalidate);
   void openAgents();
 </script>
