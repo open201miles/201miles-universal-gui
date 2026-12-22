@@ -183,13 +183,24 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
 
 /** Let an agent take its assigned tasks by itself, or stop that. The host saves it with the current version of the role. */
 export async function setMile201AutoWork(agent, configurationVersion, autoWork, fetchImpl = fetch) {
+  if (!Number.isSafeInteger(agent.blueprint_version) || agent.blueprint_version < 1 ||
+      agent.role?.version !== agent.blueprint_version || agent.role.id !== agent.blueprint_id ||
+      !Number.isSafeInteger(agent.profile_version) || agent.profile_version < 1 || typeof autoWork !== 'boolean') {
+    throw new Error('agent profile needs explicit setup');
+  }
   const saved = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/materialize`, {
     method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
       expected_version: agent.role?.version, configuration_version: configurationVersion,
       execution: {backend: agent.backend, model: agent.model, mode: 'safe', auto_work: autoWork},
     }),
   }), {change: true});
-  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork) throw unconfirmed('agent setting not confirmed');
+  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork || saved.worker_started !== false ||
+      saved.profile_version !== agent.profile_version + 1 || typeof saved.configuration_version !== 'string' ||
+      !saved.configuration_version || saved.configuration_version === configurationVersion ||
+      ['memory_mode', 'allow_task_context'].some(key => Object.hasOwn(agent, key) && saved[key] !== agent[key])) {
+    throw unconfirmed('agent setting not confirmed');
+  }
+  return saved;
 }
 
 export async function stopMile201Agent(agent, fetchImpl = fetch) {
@@ -225,9 +236,12 @@ function when(value) {
 
 /** What the checkbox for working by itself does, and what it leaves alone. */
 export function autoWorkHint(agent) {
-  return 'Das gilt für offene Aufgaben, die du diesem Agenten gibst. Aufgaben aus Zeitplänen beginnen zu ihrer Zeit. Eine Aufgabe, an der schon ein Agent gearbeitet hat, startest du selbst.'
-    + (agent.role && agent.role.version !== agent.blueprint_version
-      ? ' Wenn du das änderst, übernimmt der Agent auch die neue Fassung der Rolle. Ein laufender Auftrag behält die alte.' : '');
+  if (agent.role && agent.role.version !== agent.blueprint_version) {
+    return globalThis.document?.documentElement?.lang === 'en'
+      ? 'The role has changed. Review it and update the agent before changing automatic work.'
+      : 'Die Rolle hat sich geändert. Prüfe sie und richte den Agenten erneut ein, bevor du die Automatik änderst.';
+  }
+  return 'Das gilt für offene Aufgaben, die du diesem Agenten gibst. Aufgaben aus Zeitplänen beginnen zu ihrer Zeit. Eine Aufgabe, an der schon ein Agent gearbeitet hat, startest du selbst.';
 }
 
 /** What the page says about one agent. `rows` are label, text, task to link (or null) and a note. */

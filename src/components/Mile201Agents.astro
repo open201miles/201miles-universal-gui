@@ -93,12 +93,16 @@ import '../styles/mile201-tasks.css';
     for (const line of rows) facts.append(...fact(line, agent.id));
     body.append(facts);
     if (agent.deviceProfile && typeof agent.auto_work === 'boolean' && !agent.roleUnavailable && agent.role) {  // Older hosts have no worker.
-      body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
-        await setMile201AutoWork(agent, state!.configurationVersion, wish);
+      if (agent.role.version !== agent.blueprint_version) {
+        body.append(node('p', 'mile-agent-reason', autoWorkHint(agent)));
+      } else body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
+        const receipt = await setMile201AutoWork(agent, state!.configurationVersion, wish);
         if (!view.isConnected) return;
         // An identical poll keeps this handler but replaces the objects in state.
         const current = state!;
-        show({...current, agents: current.agents.map(item => item.id === agent.id ? {...item, auto_work: wish} : item)});
+        show({...current, configurationVersion: receipt.configuration_version,
+          agents: current.agents.map(item => item.id === agent.id
+            ? {...item, auto_work: wish, profile_version: receipt.profile_version} : item)});
         return {wish, message: wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
           : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`};
       })));

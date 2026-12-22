@@ -411,8 +411,15 @@ test('start and stop count only when the host confirms this very run', async () 
 });
 
 test('working by itself counts only when the host confirms it', async () => {
-  const own = {...agent({backend: 'ollama', model: 'm', auto_work: false}), role: {id: 3, version: 4}};
-  await setMile201AutoWork(own, 'v', true, answer({slot_id: own.id, auto_work: true}));
+  const own = {...agent({backend: 'ollama', model: 'm', auto_work: false, blueprint_version: 4}), role: {id: 3, version: 4}};
+  const receipt = {slot_id: own.id, auto_work: true, profile_version: 2, configuration_version: 'v2', worker_started: false};
+  const before = answer.calls.length;
+  await assert.rejects(setMile201AutoWork({...own, blueprint_version: 3}, 'v', false, answer(receipt)));
+  assert.equal(answer.calls.length, before);
+  for (const change of [{profile_version: 1}, {profile_version: 3}, {configuration_version: 'v'}, {worker_started: true}]) {
+    await assert.rejects(setMile201AutoWork(own, 'v', true, answer({...receipt, ...change})));
+  }
+  await setMile201AutoWork(own, 'v', true, answer(receipt));
   const sent = answer.calls.at(-1);
   assert.equal(sent.url, '/api/agent-studio/blueprints/3/materialize');
   assert.deepEqual(JSON.parse(sent.body), {expected_version: 4, configuration_version: 'v',
@@ -423,9 +430,9 @@ test('working by itself counts only when the host confirms it', async () => {
     error => error.outcomeUnknown === true);
 });
 
-test('the box says what it leaves alone and when it also changes the role', () => {
+test('a changed role requires explicit setup outside the automatic work switch', () => {
   assert.match(autoWorkHint(agent({role: {id: 3, version: 1}})), /Aufgaben aus Zeitplänen beginnen zu ihrer Zeit.*startest du selbst\.$/);
-  assert.match(autoWorkHint(agent({role: {id: 3, version: 2}})), /übernimmt der Agent auch die neue Fassung der Rolle/);
+  assert.match(autoWorkHint(agent({role: {id: 3, version: 2}})), /richte den Agenten erneut ein/);
 });
 
 test('errors are explained without showing a code', async () => {
@@ -608,20 +615,23 @@ test('an agent is told to work by itself and the box shows only what the host co
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201', width: 390, height: 844,
     endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
-  const own = {backend: 'ollama', model: 'm', auto_work: false};
+  const own = {profile_version: 1, backend: 'ollama', model: 'm', auto_work: false};
   let agents = [agent(own), agent({id: 'system-blueprint-4', blueprint_id: 4, name: 'Alter Host'}),
+    agent({...own, id: 'system-blueprint-6', blueprint_id: 6, blueprint_version: 3, name: 'Ältere Rolle'}),
     agent({...own, id: 'system-blueprint-5', blueprint_id: 5, name: 'Unbestätigt', profile_version: 0, auto_work: true})], refuse = true;
-  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents, configuration_version: 'v'}}));
-  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}, {id: 4, version: 1}, {id: 5, version: 1}]}}));
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents, configuration_version: 'v' + own.profile_version}}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}, {id: 4, version: 1}, {id: 5, version: 1}, {id: 6, version: 4}]}}));
   await page.route(origin + '/api/agent-studio/blueprints/3/materialize', route => {
     if (refuse) return route.fulfill({status: 409, json: {detail: 'agent_profile_configuration_conflict'}});
+    own.profile_version++;
     own.auto_work = route.request().postDataJSON().execution.auto_work;
     agents = [agent(own), agents[1]];
-    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work}});
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work, worker_started: false, profile_version: own.profile_version, configuration_version: 'v' + own.profile_version}});
   });
   await page.goto(origin + '/agenten/running');
   const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox', {name: 'Arbeitet zugewiesene Aufgaben selbst ab'});
   await box.waitFor();
+  await view.getByText('richte den Agenten erneut ein', {exact: false}).waitFor();
   assert.equal(await box.count(), 1);  // No switch for a missing setting or an unverified profile.
   await box.focus();
   await page.keyboard.press('Space');
@@ -647,18 +657,19 @@ test('a late answer and a short outage leave the agents as they are', async t =>
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
   await page.clock.install();
-  const own = {backend: 'ollama', model: 'm', auto_work: true};
+  const own = {profile_version: 1, backend: 'ollama', model: 'm', auto_work: true};
   let hold = false, down = false, release;
   await page.route(origin + '/api/system/core-agents', async route => {
     if (down) return route.fulfill({status: 500, json: {}});
-    const json = {schema: 'bach.core-system-agents.v1', agents: [agent(own)], configuration_version: 'v'};
+    const json = {schema: 'bach.core-system-agents.v1', agents: [agent(own)], configuration_version: 'v' + own.profile_version};
     if (hold) { hold = false; await new Promise(done => { release = done; }); }
     return route.fulfill({json});
   });
   await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
   await page.route(origin + '/api/agent-studio/blueprints/3/materialize', route => {
+    own.profile_version++;
     own.auto_work = route.request().postDataJSON().execution.auto_work;
-    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work}});
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work, worker_started: false, profile_version: own.profile_version, configuration_version: 'v' + own.profile_version}});
   });
   await page.goto(origin + '/agenten/running');
   const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox');
@@ -694,7 +705,7 @@ test('an identical active poll keeps the confirmed setting through an outage and
   await page.clock.install();
   const core = origin + '/api/system/core-agents';
   const save = origin + '/api/agent-studio/blueprints/3/materialize';
-  const own = {backend: 'ollama', model: 'm', auto_work: true, last_run: run('running')};
+  const own = {profile_version: 1, backend: 'ollama', model: 'm', auto_work: true, last_run: run('running')};
   let reads = 0, posts = 0, down = false, version;
   await page.route(core, route => {
     if (down) return route.fulfill({status: 500, json: {}});
@@ -705,9 +716,10 @@ test('an identical active poll keeps the confirmed setting through an outage and
     if (++posts > 1) return;  // No acknowledgement of the second change.
     const body = route.request().postDataJSON();
     version = body.configuration_version;
+    own.profile_version++;
     own.auto_work = body.execution.auto_work;
     down = true;
-    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work}});
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work, worker_started: false, profile_version: own.profile_version, configuration_version: 'v' + own.profile_version}});
   });
   await page.goto(origin + '/agenten/running');
   const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox');
