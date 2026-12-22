@@ -236,6 +236,40 @@ test('stop checks only core agents when the role catalog is unavailable', async 
   ]);
 });
 
+test('a stalled role request is aborted through body parsing and late roles cannot enable a start', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  for (const phase of ['headers', 'body']) {
+    const active = phase === 'headers';
+    const current = agent({last_run: active ? run('running') : null, next_task: {id: 9, title: 'Folgeauftrag'}});
+    let signal, finish, reading = false;
+    // This adapter deliberately ignores abort and delivers a valid role too late.
+    const pending = new Promise(resolve => { finish = resolve; });
+    const loading = loadMile201Agents((url, options) => {
+      if (!url.endsWith('blueprints')) return source(current)(url, options);
+      signal = options.signal;
+      if (phase === 'headers') return pending;
+      return Promise.resolve({ok: true, json() { reading = true; return pending; }});
+    });
+    await new Promise(setImmediate);
+    assert.equal(reading, phase === 'body');
+    t.mock.timers.tick(1999);
+    assert.equal(signal.aborted, false);
+    t.mock.timers.tick(1);
+    assert.equal(signal.aborted, true);
+    const {agents: [item]} = await loading;
+    assert.equal(describeMile201Agent(item).action, active ? 'stop' : 'none');
+    assert.match(describeMile201Agent(item).reason, /Rolle/);
+    const catalog = {blueprints: [{id: 3, version: 7}]};
+    finish(phase === 'headers' ? Response.json(catalog) : catalog);
+    await new Promise(setImmediate);
+    assert.equal(item.role, null);
+    assert.equal(item.roleUnavailable, true);
+    assert.equal(describeMile201Agent(item).action, active ? 'stop' : 'none');
+    const refreshed = await loadMile201Agents(source(current));
+    assert.equal(refreshed.agents[0].role.version, 1);
+  }
+});
+
 test('a stale stop does not post, and a completed run does not count as a successful stop', async () => {
   const active = agent({last_run: run('running')});
   for (const changed of [run('running', {error_code: 'agent_run_stopped'}),
@@ -384,7 +418,7 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   assert.deepEqual(errors, []);
 });
 
-test('a failed role catalog leaves the active stop button usable and blocks the next start', async t => {
+for (const failure of ['503', 'timeout']) test(`a failed role catalog leaves the active stop button usable and blocks the next start (${failure})`, async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201',
     endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
@@ -392,7 +426,12 @@ test('a failed role catalog leaves the active stop button usable and blocks the 
   await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
     schema: 'bach.core-system-agents.v1', agents: [current], configuration_version: 'v',
   }}));
-  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({status: 503, json: {}}));
+  let restored = false;
+  await page.route(origin + '/api/agent-studio/blueprints', route => {
+    if (restored) return route.fulfill({json: {blueprints: [{id: 3, version: 1}]}});
+    if (failure === '503') return route.fulfill({status: 503, json: {}});
+    // No headers. The page must abandon this request itself, including after the action.
+  });
   await page.route(origin + `/api/agent-studio/blueprints/3/runs/${RUN}/stop`, route => {
     assert.equal(route.request().method(), 'POST');
     posts++;
@@ -402,11 +441,17 @@ test('a failed role catalog leaves the active stop button usable and blocks the 
   });
   await page.goto(origin + '/agenten/running');
   const view = page.locator('[data-mile201-agents]');
+  await view.getByText('Die Rolle lässt sich nicht prüfen.', {exact: false}).waitFor();
   await view.getByRole('button', {name: 'Anhalten'}).click();
   await view.getByText('Der Lauf wurde angehalten.').waitFor();
   assert.equal(posts, 1);
+  assert.equal(await view.locator('[data-agents-list]').getAttribute('aria-busy'), null);
   assert.equal(await view.getByRole('button', {name: 'Starten'}).count(), 0);
   assert.equal(await view.getByRole('button', {name: 'Anhalten'}).count(), 0);
+  restored = true;
+  await view.locator('[data-agents-refresh]').click();
+  await view.getByRole('button', {name: 'Starten'}).waitFor();
+  assert.doesNotMatch(await view.innerText(), /Rolle lässt sich nicht prüfen/);
 });
 
 test('a stop confirmation cannot overwrite a newer generation', async t => {

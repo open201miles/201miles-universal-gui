@@ -440,8 +440,8 @@
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
     "src/components/Mile201Agents.astro": "e76884f102dc70ad1a7911dbd37e25ad80a1680ab49f018bd30c342e48e587c6",
-    "src/lib/mile201-agents.mjs": "46c589adffc1f7bba8cfdb17d3711a394e18b31530868981b8ce914f821b4ddf",
-    "tests/mile201-agents.test.mjs": "6e4067f3aacf38fc785a7a6b3b3650f030182b633aa0fd8b8d45554849dbcb16"
+    "src/lib/mile201-agents.mjs": "f1789634e16bdca4f916da0127118990fba36eea1b32b731816b78534c172c49",
+    "tests/mile201-agents.test.mjs": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -9998,6 +9998,23 @@
           "path": "tests/mile201-agents.test.mjs",
           "previous_sha256": "07b3d3866ec18105b310f76f1b12b71d4c884463468e2fb221074f898c0dfb4c",
           "sha256": "6e4067f3aacf38fc785a7a6b3b3650f030182b633aa0fd8b8d45554849dbcb16"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 role catalog timeout",
+      "summary": "Bound role loading across headers and body so a stalled request cannot hide verified runs or prevent subsequent actions.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "46c589adffc1f7bba8cfdb17d3711a394e18b31530868981b8ce914f821b4ddf",
+          "sha256": "f1789634e16bdca4f916da0127118990fba36eea1b32b731816b78534c172c49"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "6e4067f3aacf38fc785a7a6b3b3650f030182b633aa0fd8b8d45554849dbcb16",
+          "sha256": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456"
         }
       ]
     }

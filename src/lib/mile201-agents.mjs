@@ -103,18 +103,37 @@ async function loadCoreAgents(fetchImpl) {
   };
 }
 
+async function loadRoles(fetchImpl) {
+  const controller = new AbortController();
+  let timer;
+  try {
+    // Cover headers and body. A fetch adapter may ignore abort, so bound the wait as well.
+    const deadline = new Promise(resolve => {
+      timer = setTimeout(() => {
+        resolve(null);
+        controller.abort();
+      }, 2000);
+    });
+    const read = fetchImpl('/api/agent-studio/blueprints', {
+      cache: 'no-store', redirect: 'error', signal: controller.signal,
+    }).then(response => controller.signal.aborted ? null : result(response));
+    const studio = await Promise.race([read, deadline]);
+    return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** The agents of this device together with the roles they were set up from. */
 export async function loadMile201Agents(fetchImpl = fetch) {
-  const [core, studio] = await Promise.all([
-    loadCoreAgents(fetchImpl),
-    fetchImpl('/api/agent-studio/blueprints', {cache: 'no-store', redirect: 'error'}).then(result).catch(() => null),
-  ]);
+  const [core, roles] = await Promise.all([loadCoreAgents(fetchImpl), loadRoles(fetchImpl)]);
   // Only a start needs the current role version. Stop still requires fresh core evidence.
-  const roles = Array.isArray(studio?.blueprints) ? studio.blueprints : [];
   return {
     ...core,
     agents: core.agents.map(agent => {
-      const role = roles.find(role => role?.id === agent.blueprint_id) ?? null;
+      const role = roles?.find(role => role?.id === agent.blueprint_id) ?? null;
       return {...agent, role, roleUnavailable: !Number.isSafeInteger(role?.version) || role.version < 1};
     }),
   };
@@ -197,16 +216,17 @@ export function describeMile201Agent(agent) {
     state: {id: 'unavailable', label: 'Laufstatus unbestätigt', icon: 'alert-circle'},
     rows, reason: 'Der letzte Lauf lässt sich nicht prüfen. Aktualisiere die Ansicht.', action: 'none',
   };
-  if (!running && !reason && agent.roleUnavailable) return {
+  const roleWarning = agent.roleUnavailable ? 'Die Rolle lässt sich nicht prüfen. Aktualisiere die Ansicht.' : '';
+  if (!running && !reason && roleWarning) return {
     state: {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'},
-    rows, reason: 'Die Rolle lässt sich nicht prüfen. Aktualisiere die Ansicht.', action: 'none',
+    rows, reason: roleWarning, action: 'none',
   };
   const state = running ? {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}
     : reason ? {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'}
     : {id: 'ready', label: 'Bereit', icon: 'circle-check'};
   return {
     state, rows,
-    reason: reason && !running ? mile201AgentMessage({code: reason}) : '',
+    reason: reason && !running ? mile201AgentMessage({code: reason}) : roleWarning,
     action: running ? 'stop' : !reason ? (next ? 'start' : 'assign') : roleReasons.includes(reason) ? 'role'
       : mile201ChatNeedsModelChoice({ready: false, code: reason}) ? 'model' : 'none',
   };
