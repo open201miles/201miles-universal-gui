@@ -121,7 +121,19 @@ function initializeStudio() {
     prompts:null, library:initialLibrary, edit:null, instance:null, instanceVersion:null, instanceConfig:null, promptVersion:null,
     team:null, copy:null, revisionContract:null, avatar:"", symbol:"", modelRequest:0};
   state.pendingModuleRoleOrigin=null;
-  let editorGeneration=0;
+  let editorGeneration=0, editorRequest=0, roleRequest=0;
+  // Library events can arrive before shell capabilities. Resolve the host once per document.
+  const hostReady=getWorkspace().then(({host,routeMissing})=>{
+    state.mile201=host==="mile201";
+    return state.mile201 || host==="shared" || (host==="unknown" && routeMissing===true);
+  });
+  async function editorReady(){
+    const request=++editorRequest, generation=editorGeneration;
+    const ready=await hostReady;
+    if(request!==editorRequest || generation!==editorGeneration || !$("blueprint-editor"))return false;
+    if(!ready)notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
+    return ready;
+  }
   const conflictingNames = new Set();
   function moduleName(role) {
     const slug=("modul-"+role.module_id+"-"+role.role_id).toLocaleLowerCase("de").replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);
@@ -267,7 +279,10 @@ function initializeStudio() {
     location.assign("/agenten/running");
   }
   async function loadData() {
-    state.mile201=(await getWorkspace()).host==="mile201";
+    if(!await hostReady || !$("studio-status")){
+      notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
+      return false;
+    }
     if(state.mile201)return loadMile201Roles();
     notify("studio-status","Bibliothek wird geladen…");
     const data=await api("/api/agent-studio/blueprints");
@@ -286,10 +301,18 @@ function initializeStudio() {
     const panel=$("ocean-role-socket-panel");
     panel.parentElement.append(panel); // Own roles come first.
     $("bp-name").required=false;
-    const data=await api("/api/agent-studio/blueprints");
-    if(!current() || !$("studio-status"))return;
+    const request=++roleRequest;
+    const relevant=()=>request===roleRequest && current() && $("studio-status");
+    let data;
+    try{data=await api("/api/agent-studio/blueprints");}
+    catch(error){
+      if(!relevant())return false;
+      throw error;
+    }
+    if(!relevant())return false;
     state.blueprints=data.blueprints||[];state.revisionContract=data.blueprint_revision_contract;
     render();notify("studio-status","");
+    return true;
   }
   function renderRoles(value) {
     const roles=Object.keys(state.prompts?.prompts||{}).filter(key=>key.startsWith("role_")).map(key=>({value:key.slice(5),label:key.slice(5).replaceAll("_"," ")}));
@@ -458,10 +481,11 @@ function initializeStudio() {
       selectLibrary(libraryTabs[next].dataset.library);
     });
   });
-  handle("studio-refresh","click",loadData);handle("studio-new","click",()=>{openEditor();if(state.library==="roles")$("bp-kind").value="role";});
-  document.addEventListener("ocean-module-role-select",event=>{
+  handle("studio-refresh","click",loadData);handle("studio-new","click",async()=>{if(!await editorReady())return;openEditor();if(state.library==="roles")$("bp-kind").value="role";});
+  document.addEventListener("ocean-module-role-select",async event=>{
     const role=event.detail;
     if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt_text!=="string"||!role.prompt_text.trim())return;
+    if(!await editorReady())return;
     const editor=$("blueprint-editor");
     if(editor.open&&!confirm("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?"))return;
     if(editor.open)editor.close();
@@ -502,7 +526,7 @@ function initializeStudio() {
     event.preventDefault();
     const button=$("bp-save"), dialog=$("blueprint-editor"), generation=editorGeneration;
     const current=()=>generation===editorGeneration && dialog.isConnected && dialog.open;
-    if (button.disabled || !current()) return;
+    if (button.disabled || !current() || !generation) return;
     const mile201=state.mile201;
     const originalName=$("bp-name").value;
     let retry=true, showStatus=false;
@@ -537,7 +561,7 @@ function initializeStudio() {
         if (saved?.success!==true || saved.status!=="saved" || !Number.isSafeInteger(saved.id) || saved.id<=0 ||
             saved.version!==payload.expected_version+1 || !/^[a-f0-9]{64}$/.test(saved.snapshot_sha256) ||
             (state.edit ? saved.id!==state.edit.id : knownIds.has(saved.id))) throw new Error("receipt");
-        await loadMile201Roles(current);
+        if (!await loadMile201Roles(current)) throw new Error("superseded");
         if (!current()) return;
         const role=byId(saved.id);
         if (role?.id!==saved.id || role.version!==saved.version || role.content_sha256!==saved.snapshot_sha256 ||
@@ -627,8 +651,8 @@ function initializeStudio() {
   },"team-status");
   render();
   const initialEditor=editorGeneration;
-  loadData().then(()=>{
-    if(editorGeneration!==initialEditor || !$("blueprint-editor"))return;
+  loadData().then(loaded=>{
+    if(loaded===false || editorGeneration!==initialEditor || !$("blueprint-editor"))return;
     const params=new URLSearchParams(location.search),id=params.get("edit")||params.get("copy");
     const bp=id?byId(id):state.blueprints.find(item=>item.name===params.get("blueprint"));
     const tab=params.get("tab")==="subscription-agents"?"prompt-agents":params.get("tab");

@@ -209,3 +209,60 @@ test('a delayed initial edit link cannot turn a module draft into a revision', a
   await save(page);
   assert.deepEqual(writes.map(bp => [bp.name, bp.expected_version]), [[base, 0]]);
 });
+
+for (const status of [200, 500]) test('a superseded initial role list cannot replace a saved role: ' + status, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const drafts = [], writes = [];
+  const page = await workshop(t, 390, drafts, writes);
+  let release, started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const held = new Promise(resolve => { started = resolve; });
+  await page.route(endpoint, async route => {
+    started();
+    await gate;
+    await route.fulfill({status, json: {blueprints: [], detail: 'superseded'}});
+  }, {times: 1});
+  await page.goto(origin + '/agenten/blueprints?tab=roles&new', {waitUntil: 'domcontentloaded'});
+  await held;
+  await choose(page, 'Testrolle Linde');
+  await save(page);
+  const title = page.getByRole('heading', {name: 'Testrolle Linde'});
+  await title.waitFor();
+  const notice = await page.locator('#studio-status').textContent();
+  const done = page.waitForResponse(endpoint);
+  release();
+  await (await done).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  assert.equal(await page.locator('#studio-status').textContent(), notice);
+  assert.ok(await title.isVisible());
+  assert.ok(await page.locator('#blueprint-editor').isHidden());
+  await choose(page, 'Testrolle Kiefer');
+  assert.equal(await page.locator('#bp-name').inputValue(), base + '-2');
+  assert.equal(writes.length, 1);
+});
+
+test('a module choice waits for the host before enabling the editor and checking receipts', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const drafts = [], writes = [];
+  const page = await workshop(t, 390, drafts, writes);
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route(origin + '/api/gui/capabilities', async route => { await gate; await route.fallback(); });
+  await page.goto(origin + '/agenten/blueprints?tab=roles', {waitUntil: 'domcontentloaded'});
+  await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+  assert.ok(await page.locator('#blueprint-editor').isHidden());
+  assert.equal(writes.length, 0);
+  release();
+  await page.locator('#blueprint-editor').waitFor();
+  await page.route(endpoint, async route => {
+    if (route.request().method() === 'GET') return route.fallback();
+    const payload = route.request().postDataJSON();
+    writes.push(payload);
+    drafts.push({...payload, id: 100, version: 1, content_sha256: receipt.snapshot_sha256});
+    return route.fulfill({json: {...receipt, success: false, status: 'error', version: 222}});
+  });
+  await page.locator('#bp-save').click();
+  await page.locator('#editor-status').filter({hasText: 'unbestätigt'}).waitFor();
+  assert.equal(writes.length, 1);
+  assert.ok(await page.locator('#bp-save').isDisabled());
+});
