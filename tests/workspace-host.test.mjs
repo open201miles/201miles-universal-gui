@@ -38,7 +38,6 @@ test('unavailable, invalid, timed-out or denied capabilities never imply mile201
   for (const fixture of [
     () => new Response(null, {status:503}),
     () => json({schema:'invalid', pages:[{path:'/anonymizer', status:'configured'}]}),
-    () => new Response(null, {status:404}),
     () => new Response(null, {status:403}),
     () => new Response('<html>'),
     () => Promise.reject(new Error('offline')),
@@ -48,6 +47,9 @@ test('unavailable, invalid, timed-out or denied capabilities never imply mile201
     assert.deepEqual(result, {host:'unknown',capabilities:null});
     assert.match(anonymizerNotice(result.host, result.capabilities), /nicht geprüft/);
   }
+  const missing = await createWorkspaceReader(() => new Response(null, {status:404}))();
+  assert.deepEqual(missing, {host:'unknown', capabilities:null, routeMissing:true});
+  assert.match(anonymizerNotice(missing.host, missing.capabilities), /nicht geprüft/);
   const denied = createWorkspaceReader(() => new Response(null, {status:403,headers:{'X-GUI-Auth-Mode':'device'}}));
   assert.equal((await denied()).host, 'signed-out');
 });
