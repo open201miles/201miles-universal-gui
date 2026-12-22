@@ -1,17 +1,17 @@
 ---
 import Icon from './Icon.astro';
 ---
-<p data-status role="status">Modelle werden gesucht …</p>
+<p data-workspace-copy data-status role="status">Modelle werden gesucht …</p>
 <form class="chat-model-form" data-form hidden>
-  <label>Modell
+  <label data-workspace-copy>Modell
     <select data-models></select>
   </label>
-  <p class="text-muted">Die Auswahl gilt für alle Geräte, die mit diesem mile201 verbunden sind. Gespräche, Rollen und Agenten arbeiten nach einem Wechsel mit dem neuen Modell weiter.</p>
+  <p data-workspace-copy class="text-muted">Die Auswahl gilt für alle Geräte, die mit diesem mile201 verbunden sind. Gespräche, Rollen und Agenten arbeiten nach einem Wechsel mit dem neuen Modell weiter.</p>
 </form>
 <div class="chat-model-actions">
-  <button class="btn btn-primary" type="button" data-save hidden><Icon name="check" size={16} /> Modell übernehmen</button>
-  <button class="btn btn-secondary" type="button" data-refresh><Icon name="refresh" size={16} /> Modelle erneut suchen</button>
-  <button class="btn btn-secondary" type="button" data-clear hidden><Icon name="x" size={16} /> Auswahl entfernen</button>
+  <button data-workspace-copy class="btn btn-primary" type="button" data-save hidden><Icon name="check" size={16} /> Modell übernehmen</button>
+  <button data-workspace-copy class="btn btn-secondary" type="button" data-refresh><Icon name="refresh" size={16} /> Modelle erneut suchen</button>
+  <button data-workspace-copy class="btn btn-secondary" type="button" data-clear hidden><Icon name="x" size={16} /> Auswahl entfernen</button>
 </div>
 
 <style>
@@ -23,6 +23,7 @@ import Icon from './Icon.astro';
 </style>
 
 <script>
+  import {writeCopy} from '../lib/workspace-copy.mjs';
   import {getWorkspaceHost} from '../lib/workspace-host.mjs';
   import {
     chatProviderErrorMessage, chatProviderNames, clearChatProvider, describeChatProvider, loadChatProvider, saveChatProvider,
@@ -52,19 +53,19 @@ import Icon from './Icon.astro';
       }
       form.hidden = save.hidden = !editable || !models.options.length;
       clear.hidden = !editable || !selected;
-      status.textContent = describeChatProvider(state);
+      writeCopy(status, en => describeChatProvider(state, en));
     }
 
     async function run(action, busyText: string) {
       const focused = document.activeElement as HTMLElement | null;
       const controls = [models, save, refresh, clear];
       controls.forEach(control => { control.disabled = true; });
-      status.textContent = busyText;
+      writeCopy(status, busyText);
       try {
         show(await action());
       } catch (error) {
         if (error?.status === 404) root.hidden = true; // An older host without this choice.
-        status.textContent = chatProviderErrorMessage(error);
+        writeCopy(status, chatProviderErrorMessage(error));
       } finally {
         controls.forEach(control => { control.disabled = false; });
         // A disabled or hidden button loses the focus; keep keyboard users in this card.

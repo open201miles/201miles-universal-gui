@@ -8,7 +8,7 @@ import Mile201Chat from "../components/Mile201Chat.astro";
 ---
 
 <BachLayout title="Chat" currentPath="/chat">
-  <p class="muted" data-chat-workspace-message role="status">Verbindung zum Chat wird geprüft …</p>
+  <p data-workspace-copy class="muted" data-chat-workspace-message role="status">Verbindung zum Chat wird geprüft …</p>
   <Mile201Chat />
   <div class="chat-page" data-shared-chat hidden>
     <header class="card-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
@@ -152,13 +152,14 @@ import Mile201Chat from "../components/Mile201Chat.astro";
   </style>
 
   <script>
+    import {writeCopy} from '../lib/workspace-copy.mjs';
     import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
     async function mountChatPage() {
       const {host, capabilities} = await getWorkspace();
       const message = document.querySelector('[data-chat-workspace-message]');
       if (host === 'signed-out') {
-        message.textContent = 'Melde dich an, um den Chat zu öffnen.';
+        writeCopy(message, 'Melde dich an, um den Chat zu öffnen.');
         placeWorkspaceHeading('mile-chat-title', message.parentElement, 'Chat');
         return;
       }
@@ -175,7 +176,7 @@ import Mile201Chat from "../components/Mile201Chat.astro";
     }
 
     mountChatPage().catch(() => {
-      document.querySelector('[data-chat-workspace-message]').textContent = 'Der Chat konnte nicht geöffnet werden.';
+      writeCopy(document.querySelector('[data-chat-workspace-message]'), 'Der Chat konnte nicht geöffnet werden.');
     });
   </script>
 </BachLayout>

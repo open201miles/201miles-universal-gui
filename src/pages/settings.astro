@@ -12,19 +12,19 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
 <BachLayout title="Einstellungen" currentPath="/settings">
   <div class="settings-container">
     <div class="settings-heading">
-      <h1><Icon name="settings" size={23} /> Einstellungen</h1>
+      <h1 data-workspace-copy><Icon name="settings" size={23} /> Einstellungen</h1>
       <div class="settings-strip">
-        <button type="button" class="settings-pan" data-pan="-1" aria-label="Vorherige Reiter anzeigen" aria-controls="settings-tabs" hidden><Icon name="chevron-left" size={18} /></button>
-        <div class="tab-bar" id="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
-          <button class="tab-btn active" data-tab="connections" id="settings-tab-connections" type="button" role="tab" aria-controls="pane-connections" aria-selected="true" tabindex="0">Verbindungen<span class="workspace-visually-hidden"> &amp; Gerät</span></button>
-          <button class="tab-btn" data-tab="appearance" id="settings-tab-appearance" type="button" role="tab" aria-controls="pane-appearance" aria-selected="false" tabindex="-1">Darstellung</button>
+        <button data-workspace-copy type="button" class="settings-pan" data-pan="-1" aria-label="Vorherige Reiter anzeigen" aria-controls="settings-tabs" hidden><Icon name="chevron-left" size={18} /></button>
+        <div data-workspace-copy class="tab-bar" id="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
+          <button data-workspace-copy class="tab-btn active" data-tab="connections" id="settings-tab-connections" type="button" role="tab" aria-controls="pane-connections" aria-selected="true" tabindex="0">Verbindungen<span data-workspace-copy class="workspace-visually-hidden"> &amp; Gerät</span></button>
+          <button data-workspace-copy class="tab-btn" data-tab="appearance" id="settings-tab-appearance" type="button" role="tab" aria-controls="pane-appearance" aria-selected="false" tabindex="-1">Darstellung</button>
           <button class="tab-btn" data-settings-legacy data-tab="worker-policy" id="settings-tab-worker-policy" type="button" role="tab" aria-controls="pane-worker-policy" aria-selected="false" tabindex="-1">Worker</button>
           <button class="tab-btn" data-settings-legacy data-tab="ocean-map" id="settings-tab-ocean-map" type="button" role="tab" aria-controls="pane-ocean-map" aria-selected="false" tabindex="-1">Modulplan</button>
           <button class="tab-btn" data-settings-legacy data-tab="installer" id="settings-tab-installer" type="button" role="tab" aria-controls="pane-installer" aria-selected="false" tabindex="-1">Erweiterungen</button>
           <button class="tab-btn" data-settings-legacy data-tab="learning" id="settings-tab-learning" type="button" role="tab" aria-controls="pane-learning" aria-selected="false" tabindex="-1">Lernen</button>
           <button class="tab-btn" data-settings-legacy data-tab="core" id="settings-tab-core" type="button" role="tab" aria-controls="pane-core" aria-selected="false" tabindex="-1">Modelle &amp; RAM</button>
         </div>
-        <button type="button" class="settings-pan" data-pan="1" aria-label="Weitere Reiter anzeigen" aria-controls="settings-tabs" hidden><Icon name="chevron-right" size={18} /></button>
+        <button data-workspace-copy type="button" class="settings-pan" data-pan="1" aria-label="Weitere Reiter anzeigen" aria-controls="settings-tabs" hidden><Icon name="chevron-right" size={18} /></button>
       </div>
     </div>
 
@@ -33,26 +33,26 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
       <div class="card-grid connections-grid">
         <section class="glass-card">
           <h2><Icon name="server" size={18} /> Backend</h2>
-          <p id="backend-origin-status" role="status" aria-live="polite">Backend wird geprüft…</p>
-          <p id="backend-instance-status">Instanz noch nicht bestätigt</p>
-          <p id="backend-observed-status" class="text-muted">Noch kein Prüfzeitpunkt</p>
-          <button id="backend-origin-refresh" class="btn btn-secondary" type="button"><Icon name="refresh" size={16} /> Verbindung erneut prüfen</button>
+          <p data-workspace-copy id="backend-origin-status" role="status" aria-live="polite">Backend wird geprüft…</p>
+          <p data-workspace-copy id="backend-instance-status">Instanz noch nicht bestätigt</p>
+          <p data-workspace-copy id="backend-observed-status" class="text-muted">Noch kein Prüfzeitpunkt</p>
+          <button data-workspace-copy id="backend-origin-refresh" class="btn btn-secondary" type="button"><Icon name="refresh" size={16} /> Verbindung erneut prüfen</button>
         </section>
         <section class="glass-card">
-          <h2><Icon name="plug-connected" size={18} /> Dieses Gerät</h2>
-          <p id="settings-ui-origin">Adresse der Oberfläche wird gelesen…</p>
-          <p class="card-desc">Bei einer Tunnelverbindung kann das Backend auf einem anderen Rechner laufen. Betriebssystemzugriffe sind hier nicht geprüft.</p>
-          <a class="btn btn-secondary" href="/token-dashboard">Geräteanmeldung verwalten <Icon name="arrow-up-right" size={15} /></a>
+          <h2 data-workspace-copy><Icon name="plug-connected" size={18} /> Dieses Gerät</h2>
+          <p data-workspace-copy id="settings-ui-origin">Adresse der Oberfläche wird gelesen…</p>
+          <p data-workspace-copy class="card-desc">Bei einer Tunnelverbindung kann das Backend auf einem anderen Rechner laufen. Betriebssystemzugriffe sind hier nicht geprüft.</p>
+          <a data-workspace-copy class="btn btn-secondary" href="/token-dashboard">Geräteanmeldung verwalten <Icon name="arrow-up-right" size={15} /></a>
         </section>
         <section class="glass-card chat-model-card" id="chat-model" data-chat-model aria-labelledby="chat-model-title" hidden>
-          <h2 id="chat-model-title"><Icon name="cpu" size={18} /> Lokales Chatmodell</h2>
+          <h2 data-workspace-copy id="chat-model-title"><Icon name="cpu" size={18} /> Lokales Chatmodell</h2>
           <ChatModelSettings />
         </section>
       </div>
       <details class="glass-card settings-provenance" id="settings-native-provenance" hidden>
-        <summary>Nachweis dieser Oberfläche</summary>
+        <summary data-workspace-copy>Nachweis dieser Oberfläche</summary>
         <dl id="settings-native-facts"></dl>
-        <a class="btn btn-secondary" id="settings-native-modules-link" href="/modules" hidden>Module öffnen</a>
+        <a data-workspace-copy class="btn btn-secondary" id="settings-native-modules-link" href="/modules" hidden>Module öffnen</a>
       </details>
       <section id="operating-mode-card" class="connection-details" data-settings-legacy>
         <div class="settings-actions">
@@ -1129,6 +1129,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
 </script>
 
 <script>
+  import {writeCopy, workspaceCopy} from '../lib/workspace-copy.mjs';
   import { describeBackendOrigin, setupSettingsTabs, whenSettingsOpen } from '../lib/settings-connections.mjs';
   import { nativeGuiFacts } from '../lib/gui-capabilities.mjs';
   import { getWorkspace } from '../lib/workspace-host.mjs';
@@ -1151,7 +1152,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
       allowed: localOnly ? ['connections', 'appearance'] : undefined,
       onUnavailable: (tab) => {
         fallback.hidden = tab === null;
-        fallback.textContent = tab === null ? '' : 'Dieser Bereich ist in dieser Sitzung nicht verfügbar. Du siehst stattdessen die Verbindungen.';
+        writeCopy(fallback, tab === null ? '' : 'Dieser Bereich ist in dieser Sitzung nicht verfügbar. Du siehst stattdessen die Verbindungen.');
       },
     });
 
@@ -1174,8 +1175,8 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
           const row = document.createElement('div');
           const term = document.createElement('dt');
           const detail = document.createElement('dd');
-          term.textContent = label;
-          detail.textContent = value;
+          writeCopy(term, label);
+          writeCopy(detail, value);
           row.append(term, detail);
           return row;
         }));
@@ -1184,33 +1185,39 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
           !capabilities.pages.some((page) => page?.path === '/modules' && page.status === 'configured');
       }
     }
-    document.getElementById('settings-ui-origin').textContent = 'Adresse der Oberfläche: ' + window.location.origin;
+    writeCopy(document.getElementById('settings-ui-origin'), en =>
+      (en ? 'Interface address: ' : 'Adresse der Oberfläche: ') + window.location.origin);
     const status = document.getElementById('backend-origin-status');
     const instance = document.getElementById('backend-instance-status');
     const observed = document.getElementById('backend-observed-status');
     const refresh = document.getElementById('backend-origin-refresh');
     async function loadBackendOrigin() {
       refresh.disabled = true;
-      status.textContent = 'Prüfe Backend-Herkunft…';
-      instance.textContent = 'Instanz noch nicht bestätigt';
+      writeCopy(status, 'Prüfe Backend-Herkunft…');
+      writeCopy(instance, 'Instanz noch nicht bestätigt');
       observed.removeAttribute('title');
-      observed.textContent = 'Noch kein Prüfzeitpunkt';
+      writeCopy(observed, 'Noch kein Prüfzeitpunkt');
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 5000);
       try {
         const response = await fetch('/api/gui/backend-origin', { cache: 'no-store', signal: controller.signal });
         if (response.status === 401) {
-          status.textContent = 'Melde dich an, um die Backend-Herkunft zu prüfen.';
+          writeCopy(status, 'Melde dich an, um die Backend-Herkunft zu prüfen.');
           return;
         }
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        const state = describeBackendOrigin(await response.json(), host);
-        status.textContent = state.summary;
-        instance.textContent = state.instance;
-        observed.textContent = state.observed;
+        const origin = await response.json();
+        const state = describeBackendOrigin(origin, host);
+        writeCopy(status, state.summary);
+        writeCopy(instance, en => en && state.instance.startsWith('Bestätigte Instanz: ')
+          ? 'Verified instance: ' + state.instance.slice('Bestätigte Instanz: '.length)
+          : workspaceCopy(state.instance, en));
+        writeCopy(observed, en => en && state.observedAt
+          ? 'Checked on ' + new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeStyle: 'medium'}).format(new Date(state.observedAt))
+          : workspaceCopy(state.observed, en));
         if (state.observedAt) observed.title = state.observedAt;
       } catch (_) {
-        status.textContent = 'Backend-Herkunft nicht verfügbar. Verbindung prüfen und erneut versuchen.';
+        writeCopy(status, 'Backend-Herkunft nicht verfügbar. Verbindung prüfen und erneut versuchen.');
       } finally {
         clearTimeout(timeout);
         refresh.disabled = false;

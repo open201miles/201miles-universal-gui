@@ -20,8 +20,14 @@ export function readChatProvider(payload) {
   return {...payload, backends: payload.backends.filter(({id}) => Object.hasOwn(chatProviderNames, id))};
 }
 
-export function describeChatProvider({selected, available, reason_code: reason, editable, backends}) {
+export function describeChatProvider({selected, available, reason_code: reason, editable, backends}, english = false) {
   const offered = backends.some(({models}) => models.length > 0);
+  if (!selected && english) {
+    if (offered) return 'No model selected. Choose one so chat, roles and agents can respond.';
+    return backends.some(({reachable}) => reachable)
+      ? 'No model is loaded on this computer. Download one in Ollama or LM Studio and search again.'
+      : 'Neither Ollama nor LM Studio is responding on the computer running mile201. Start one of them and search again.';
+  }
   if (!selected) {
     if (offered) return 'Noch kein Modell ausgewählt. Wähle eines aus, damit Chat, Rollen und Agenten antworten können.';
     return backends.some(({reachable}) => reachable)
@@ -29,6 +35,13 @@ export function describeChatProvider({selected, available, reason_code: reason, 
       : 'Weder Ollama noch LM Studio antwortet auf dem Rechner, auf dem mile201 läuft. Starte eines der beiden Programme und suche dann erneut.';
   }
   const name = chatProviderNames[selected.backend] + ' · ' + selected.model;
+  if (english) {
+    const fixed = editable ? '' : ' The mile201 startup command sets the model. You cannot change it here.';
+    if (available) return name + ' is ready.' + fixed;
+    if (reason === 'gui_chat_library_unavailable') return name + ' is selected, but the chat component is missing on this host.' + fixed;
+    return name + ' is selected but currently unreachable. Start ' + chatProviderNames[selected.backend]
+      + ' and check that the model is still available there.' + fixed;
+  }
   const fixed = editable ? '' : ' Es ist im Startbefehl von mile201 festgelegt und lässt sich hier nicht ändern.';
   if (available) return name + ' ist bereit.' + fixed;
   if (reason === 'gui_chat_library_unavailable') return name + ' ist ausgewählt, aber die Chat-Komponente fehlt auf diesem Host.' + fixed;
