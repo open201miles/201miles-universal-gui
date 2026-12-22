@@ -331,3 +331,78 @@ test('a silent device change during final JSON parsing invalidates the role read
   assert.equal(await page.getByRole('heading', {name: 'Testrolle Linde'}).count(), 0);
   assert.equal(writes.length, 1);
 });
+
+async function sharedWorkshop(t, legacy) {
+  const drafts = [], writes = [];
+  const page = await workshop(t, 390, drafts, writes);
+  await page.route(origin + '/api/gui/capabilities', route => route.fulfill({
+    status: legacy ? 404 : 200, json: legacy ? {} : {schema: 'ellmos.gui.capabilities.v1'},
+  }));
+  await page.route(origin + '/api/system/core-prompts', route => route.fulfill({json: corePrompts}));
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {agents: []}}));
+  return {page, drafts, writes};
+}
+
+for (const legacy of [false, true]) for (const stage of ['initial', 'save']) for (const extra of ['core-agents', 'core-prompts'])
+test(`shared roles check the device after ${extra} during ${stage}, legacy=${legacy}`, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, drafts, writes} = await sharedWorkshop(t, legacy);
+  const title = 'Testrolle Linde';
+  if (stage === 'initial') drafts.push({id: 7, name: 'sample', kind: 'role', version: 1, title});
+  await page.addInitScript(({stage, extra}) => {
+    const json = Response.prototype.json;
+    let reads = 0;
+    Response.prototype.json = async function() {
+      const body = await json.call(this);
+      if (this.url.endsWith('/api/system/' + extra) && ++reads === (stage === 'save' ? 2 : 1)) {
+        await new Promise(resolve => { window.releaseExtra = resolve; });
+        localStorage.setItem('bach_device_token', 'fictional-other');
+      }
+      return body;
+    };
+  }, {stage, extra});
+  await page.goto(origin + '/agenten/blueprints?tab=roles');
+  if (stage === 'save') {
+    await page.locator('#studio-status').filter({hasText: /Bibliothek geladen|Blueprints/}).waitFor();
+    await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+    await page.locator('#bp-title').fill(title);
+    await page.locator('#bp-save').click();
+  }
+  await page.waitForFunction(() => !!window.releaseExtra);
+  const grid = page.locator('#studio-role-grid');
+  assert.ok(!(await grid.textContent()).includes(title));
+  await page.evaluate(() => window.releaseExtra());
+  await page.waitForLoadState('networkidle');
+  assert.ok(!(await grid.textContent()).includes(title));
+  assert.doesNotMatch(await page.locator('#studio-status').textContent(), /Blueprint gespeichert/);
+  if (stage === 'save') {
+    assert.ok(await page.locator('#blueprint-editor').isVisible());
+    assert.ok(await page.locator('#bp-save').isDisabled());
+  }
+  assert.equal(writes.length, stage === 'save' ? 1 : 0);
+});
+
+for (const status of [200, 500]) test('shared catalogue ignores late initial HTTP ' + status, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, writes} = await sharedWorkshop(t, false);
+  let release, started;
+  const gate = new Promise(resolve => { release = resolve; });
+  const held = new Promise(resolve => { started = resolve; });
+  await page.route(endpoint, async route => {
+    started();
+    await gate;
+    await route.fulfill({status, json: {blueprints: [], templates: [], detail: 'superseded'}});
+  }, {times: 1});
+  await page.goto(origin + '/agenten/blueprints?tab=roles', {waitUntil: 'domcontentloaded'});
+  await held;
+  await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+  await page.locator('#bp-title').fill('Testrolle Kiefer');
+  await save(page);
+  const grid = page.locator('#studio-role-grid');
+  assert.match(await grid.textContent(), /Testrolle Kiefer/);
+  release();
+  await page.waitForLoadState('networkidle');
+  assert.match(await grid.textContent(), /Testrolle Kiefer/);
+  assert.match(await page.locator('#studio-status').textContent(), /Blueprint gespeichert/);
+  assert.equal(writes.length, 1);
+});

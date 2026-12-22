@@ -174,7 +174,7 @@ function initializeStudio() {
   }
   const post = (path,payload) => api(path,{method:"POST",body:JSON.stringify(payload)});
   const revisions=createRevisionDialog({document,onRestored:async saved=>{
-    await loadData();const current=byId(saved.id);
+    const current=await loadData() && byId(saved.id);
     if(!current||current.version!==saved.version)throw new Error('Die neue Vorlagenversion ist gespeichert, ihr Readback ist noch nicht bestätigt. Bitte neu laden.');
     notify('studio-status','Vorlage als neue Version '+saved.version+' wiederhergestellt. Bestehende Agenten bleiben unverändert.');
   }});
@@ -296,26 +296,45 @@ function initializeStudio() {
     if(result.slot_id!=="system-blueprint-"+bp.id)throw new Error("Der Agent wurde nicht bestätigt. Lade die Seite neu.");
     location.assign("/agenten/running");
   }
-  async function loadData() {
+  async function loadData(current=()=>true) {
     if(!await hostReady || !$("studio-status")){
       notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
       return false;
     }
-    if(state.mile201)return loadMile201Roles();
+    if(state.mile201)return loadMile201Roles(current);
+    const request=++roleRequest;
+    const relevant=()=>request===roleRequest && current() && credential()===originalDevice && $("studio-status");
+    if(!relevant())return false;
     notify("studio-status","Bibliothek wird geladen…");
     const bootstrap=legacyBootstrap;
     legacyBootstrap=undefined;
-    const data=bootstrap?.catalogue ?? await api("/api/agent-studio/blueprints");
-    state.blueprints=[...(data.templates||[]),...(data.blueprints||[])];
-    state.colorSupported=data.color_contract==="bach.agent-colors.v1";
-    state.revisionContract=data.blueprint_revision_contract;
+    let data;
+    try{data=bootstrap?.catalogue ?? await api("/api/agent-studio/blueprints");}
+    catch(error){
+      if(!relevant())return false;
+      throw error;
+    }
+    if(!relevant())return false;
     const requests=[["teams","/api/agenten/teams","teams"],["skills","/api/capabilities/skills","skills"],
       ["tools","/api/agent-studio/tools","tools"],["contracts","/api/agent-studio/contractus-presets","presets"],
       ["governance","/api/agent-studio/governance-presets","presets"],["core","/api/system/core-agents",null],
       ["prompts","/api/system/core-prompts",null]];
-    const results=await Promise.allSettled(requests.map(async([key,url,field])=>{const value=key==="prompts" && bootstrap ? bootstrap.prompts : await api(url);state[key]=field?value[field]||[]:value;}));
+    // Auxiliary responses belong to the same catalogue. Do not publish partial state.
+    const results=await Promise.allSettled(requests.map(async([key,url,field])=>{
+      const value=key==="prompts" && bootstrap ? bootstrap.prompts : await api(url);
+      return field ? value[field]||[] : value;
+    }));
+    if(!relevant() || results.some(result=>result.status==="rejected" &&
+        result.reason?.message==="device_session_changed"))return false;
+    state.blueprints=[...(data.templates||[]),...(data.blueprints||[])];
+    state.colorSupported=data.color_contract==="bach.agent-colors.v1";
+    state.revisionContract=data.blueprint_revision_contract;
+    results.forEach((result,index)=>{
+      if(result.status==="fulfilled")state[requests[index][0]]=result.value;
+    });
     const unavailable=results.map((result,index)=>result.status==="rejected"?requests[index][0]:null).filter(Boolean);
     render(); notify("studio-status",unavailable.length?"Bibliothek geladen; nicht erreichbar: "+unavailable.join(", "):state.blueprints.length+" Blueprints · Änderungen werden mit ihrer aktuellen Version gespeichert.",!!unavailable.length);
+    return true;
   }
   async function loadMile201Roles(current=()=>true) {
     const panel=$("ocean-role-socket-panel");
@@ -436,7 +455,7 @@ function initializeStudio() {
     try {
       const result=await post("/api/agent-studio/blueprints/"+bp.id+"/start",{expected_version:bp.version,configuration_version:core.configuration_version,start_request_id:requestId});
       if(!correlatedStart(result,slot.id,requestId))throw new Error("Startbeleg nicht bestätigt. Status vor einem weiteren Start prüfen.");
-      await loadData();
+      if(!await loadData())return;
       notify("studio-status",result.execution.terminal?"Lauf beendet · "+(result.execution.error_code||result.execution.state):
         result.execution.worker_thread_started?"Worker gestartet · Aufgaben im Taskboard zuweisen.":"Start angenommen · Startvorgang läuft.");
     }finally{button.disabled=false;}
@@ -501,7 +520,7 @@ function initializeStudio() {
       selectLibrary(libraryTabs[next].dataset.library);
     });
   });
-  handle("studio-refresh","click",loadData);handle("studio-new","click",async()=>{if(!await editorReady())return;openEditor();if(state.library==="roles")$("bp-kind").value="role";});
+  handle("studio-refresh","click",()=>loadData());handle("studio-new","click",async()=>{if(!await editorReady())return;openEditor();if(state.library==="roles")$("bp-kind").value="role";});
   document.addEventListener("ocean-module-role-select",async event=>{
     const role=event.detail;
     if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt_text!=="string"||!role.prompt_text.trim())return;
@@ -587,8 +606,13 @@ function initializeStudio() {
         if (role?.id!==saved.id || role.version!==saved.version || role.content_sha256!==saved.snapshot_sha256 ||
             ["kind","name","title","description","persona_role"].some(key=>role[key]!==payload[key])) throw new Error("readback");
       } else {
-        await loadData();
+        const loaded=await loadData(current);
         if (!current()) return;
+        if (!loaded || credential()!==originalDevice) {
+          retry=false;
+          notify("editor-status",local("Speichern unbestätigt. Bitte neu laden.","Save unconfirmed. Please reload."),true);
+          return;
+        }
       }
       const readback=byId(saved.id);if(!readback||Number(readback.version)!==payload.expected_version+1||readback.persona_prompt!==payload.persona_prompt||!colorReadbackMatches(readback,payload.color))throw new Error("Gespeicherte Version nicht bestätigt. Entwurf bleibt geöffnet.");
       if(!sameModuleRoleOrigin(readback.module_role_origin,expectedModuleOrigin))throw new Error("Modulherkunft des Entwurfs nicht bestätigt. Bitte aktualisieren.");
@@ -647,7 +671,7 @@ function initializeStudio() {
       if(typeof result.configuration_version!=="string"||observed.configuration_version!==result.configuration_version||
          !modelBindingMatches(slot,{...execution,model_fallbacks:execution.model_fallbacks??[]}))
         throw new Error("Modellbindung des Agenten nicht bestätigt. Bitte aktualisieren.");
-      close("instance-editor");await loadData();notify("studio-status","Agent eingerichtet · "+(slot.living===true?"Living-Agent bereit":"Runtime-Status wird unter Living & Running geprüft"));
+      close("instance-editor");if(!await loadData())return;notify("studio-status","Agent eingerichtet · "+(slot.living===true?"Living-Agent bereit":"Runtime-Status wird unter Living & Running geprüft"));
     }finally{$("instance-save").disabled=false;}
   },"instance-status");
   handle("studio-prompts","click",async()=>{
@@ -677,7 +701,7 @@ function initializeStudio() {
   render();
   const initialEditor=editorGeneration;
   loadData().then(loaded=>{
-    if(loaded===false || editorGeneration!==initialEditor || !$("blueprint-editor"))return;
+    if(loaded===false || credential()!==originalDevice || editorGeneration!==initialEditor || !$("blueprint-editor"))return;
     const params=new URLSearchParams(location.search),id=params.get("edit")||params.get("copy");
     const bp=id?byId(id):state.blueprints.find(item=>item.name===params.get("blueprint"));
     const tab=params.get("tab")==="subscription-agents"?"prompt-agents":params.get("tab");
