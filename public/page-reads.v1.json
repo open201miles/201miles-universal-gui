@@ -1791,6 +1791,13 @@
     "found_in": "src/lib/mile201-agents.mjs#stopMile201Agent"
    },
    {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-agents.mjs#setMile201AutoWork"
+   },
+   {
     "method": "GET",
     "path": "/api/agents/{id}/memory",
     "required": false,

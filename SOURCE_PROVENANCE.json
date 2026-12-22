@@ -24,7 +24,7 @@
     "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
     "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
-    "public/page-reads.v1.json": "0686f59268c271fe536deb48d294defdaaf05523827d1bb20fc57f096de2b728",
+    "public/page-reads.v1.json": "9d2ba4f89ae8e9e961cd97e3a7e2d737a85a3f95ded99ec34706e9e188a3839b",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -439,13 +439,17 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "893beff4fc5bf1fe8a38731906def144f9a88425c77499e171b6795997356e02",
-    "src/lib/mile201-agents.mjs": "36665e470aa9a91c6002b63fb20d83369409513ab46cb9ae62a500be5b914ee0",
-    "tests/mile201-agents.test.mjs": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199",
-    "src/lib/agent-memory.mjs": "46c8d32e8fae8d4e2241115cc8925c6cf657b6ddc1a2f2c16e03fb02c8fa2ba4",
+    "src/components/Mile201Agents.astro": "d4adc38e0249c034d0292e2d823e11cc58f09fe0bbe4c96b57525427db805201",
+    "src/lib/mile201-agents.mjs": "52db37d0342ba79f006df94de4ee776ce46e68ede8452eb881f0915acb4672a1",
+    "tests/mile201-agents.test.mjs": "4fde54a6d1deddd12f554cdddb349f84f30ccb384e5e137fb42de09557de421e",
+    "src/lib/agent-memory.mjs": "c93b878aa2b7b228b75efc9041101f042f00e266375f4fb22d312121254c1186",
     "src/lib/workspace-host.mjs": "fe5b7f331c34f542c5a689ae571e7f65713fc4789e794d86908d2bd466fa87d2",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
-    "tests/workspace-host.test.mjs": "64844d1f67af6bdb575148aea44caeced70dc61d3d3ac7c88d82982849529406"
+    "tests/workspace-host.test.mjs": "64844d1f67af6bdb575148aea44caeced70dc61d3d3ac7c88d82982849529406",
+    "src/lib/mile201-dom.mjs": "f1d16ee220eb13e222acc9579a326780f98e18d595bc3a2f34de4499016adbb0",
+    "src/scripts/mile201-chat-page.mjs": "f3b4df0bb1d39f353ac8bb36af068d044d33c79fb5ec91291f7f0ed12e2a52d8",
+    "src/styles/native-agent-slots.css": "b6a8c070687d4514000376490f836688b85044192a4bd92bb88ed69ea2c0ce81",
+    "tests/workspace-pages.browser.test.mjs": "5351688be0a7a8c106e22922fb55e53691e4108df4cdc57c12853b3ef4c659aa"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -10125,6 +10129,155 @@
           "path": "tests/memory-map-default.test.mjs",
           "previous_sha256": "090f1b1266e72b2cc92e7a10fe85627517067ae45b0222e35c3e4e976f0c6ff8",
           "sha256": "047b921e1d421202dea80ee1c7136aff25245820fb56df44ebce19ee7c1d9bf6"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "scope": "src/components/Mile201Agents.astro, src/lib/mile201-agents.mjs, src/lib/mile201-dom.mjs",
+      "summary": "On mile201 each agent has a checkbox that lets it take its assigned tasks by itself.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "0686f59268c271fe536deb48d294defdaaf05523827d1bb20fc57f096de2b728",
+          "sha256": "9d2ba4f89ae8e9e961cd97e3a7e2d737a85a3f95ded99ec34706e9e188a3839b"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 agent settings, run evidence and chat scrolling",
+      "summary": "Keep the explicit auto-work setting during active runs. Bound setting writes through body parsing and recover from uncertain outcomes without replay. Ignore obsolete reads and preserve scroll intent during chat reflow.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "641d37983ac3fb1847fbb1a2932cbd3893f17a64f8f25ec02875a00a0640cb00",
+          "sha256": "cb50f425a35bb14c7eabfa1af1c88830c63b33745cd9e38c8eb8966bfec2b2ab"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "36665e470aa9a91c6002b63fb20d83369409513ab46cb9ae62a500be5b914ee0",
+          "sha256": "8bed0bf8fe27f316380f958ae87ac556150943ed4acd081975da1cb0f0d4e49e"
+        },
+        {
+          "path": "src/lib/mile201-dom.mjs",
+          "previous_sha256": null,
+          "sha256": "f1d16ee220eb13e222acc9579a326780f98e18d595bc3a2f34de4499016adbb0"
+        },
+        {
+          "path": "src/scripts/mile201-chat-page.mjs",
+          "previous_sha256": null,
+          "sha256": "f3b4df0bb1d39f353ac8bb36af068d044d33c79fb5ec91291f7f0ed12e2a52d8"
+        },
+        {
+          "path": "src/styles/native-agent-slots.css",
+          "previous_sha256": null,
+          "sha256": "b6a8c070687d4514000376490f836688b85044192a4bd92bb88ed69ea2c0ce81"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199",
+          "sha256": "faeef8d351e9ef8ea98f3c84c09e3544933b14ce8bfbddeae814d6131196ef65"
+        },
+        {
+          "path": "tests/workspace-pages.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "5351688be0a7a8c106e22922fb55e53691e4108df4cdc57c12853b3ef4c659aa"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 auto-work setting and poll recovery",
+      "summary": "Apply confirmed settings by agent ID after identical polls. Require a verified device profile, clear access on denied reads and restore keyboard focus after recovery only when it has not moved.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "cb50f425a35bb14c7eabfa1af1c88830c63b33745cd9e38c8eb8966bfec2b2ab",
+          "sha256": "acee30caa3df60d16ec8bfcdd4aa9e69cad8db5463969836216e4ef466384cdc"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "8bed0bf8fe27f316380f958ae87ac556150943ed4acd081975da1cb0f0d4e49e",
+          "sha256": "1063cbdb861f636670721d14abf48b4bfdaeb34fb60414252efa49b97cb3e9dd"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "faeef8d351e9ef8ea98f3c84c09e3544933b14ce8bfbddeae814d6131196ef65",
+          "sha256": "ca91eafd90b5bcb18e3ddc870c241ec4a83f79b579be1ad1c9c6d07fad6064fa"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 agent settings and memory availability",
+      "summary": "Combine the memory availability hints with the agent settings view and its polling recovery.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "acee30caa3df60d16ec8bfcdd4aa9e69cad8db5463969836216e4ef466384cdc",
+          "sha256": "4a0d9b4072f1d6fc09dbd9df6385ef4948996efe5e00821b7b1324ee19a8d52f"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 concurrent agent reads",
+      "summary": "Treat access denial as final at response headers. Give denied role reads priority over an earlier core failure within the existing deadline.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "1063cbdb861f636670721d14abf48b4bfdaeb34fb60414252efa49b97cb3e9dd",
+          "sha256": "c2ff412e139020ae3ac0d26f184c00bc7c5bc0d1e4feddbc20c4bfa0d1ca319d"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "ca91eafd90b5bcb18e3ddc870c241ec4a83f79b579be1ad1c9c6d07fad6064fa",
+          "sha256": "eb1535c5c99932bdaa20997cf7fc8a435cf884675e9a8d3facaf8779ce205729"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 agents",
+      "summary": "Require unchanged role and a fresh verified receipt before confirming automatic work.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "4a0d9b4072f1d6fc09dbd9df6385ef4948996efe5e00821b7b1324ee19a8d52f",
+          "sha256": "2d766ffd8e57f7c87d8e546575cdc853a55d7c7c3d69befe479cae159756bc77"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "c2ff412e139020ae3ac0d26f184c00bc7c5bc0d1e4feddbc20c4bfa0d1ca319d",
+          "sha256": "52db37d0342ba79f006df94de4ee776ce46e68ede8452eb881f0915acb4672a1"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "eb1535c5c99932bdaa20997cf7fc8a435cf884675e9a8d3facaf8779ce205729",
+          "sha256": "990c6b527d17909a5b85cb9956217457e40a5470957e2817dade3c2a110a09af"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 agents",
+      "summary": "Prevent later reads from rolling back automatic work and clear legacy notes when access ends.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "2d766ffd8e57f7c87d8e546575cdc853a55d7c7c3d69befe479cae159756bc77",
+          "sha256": "d4adc38e0249c034d0292e2d823e11cc58f09fe0bbe4c96b57525427db805201"
+        },
+        {
+          "path": "src/lib/agent-memory.mjs",
+          "previous_sha256": "46c8d32e8fae8d4e2241115cc8925c6cf657b6ddc1a2f2c16e03fb02c8fa2ba4",
+          "sha256": "c93b878aa2b7b228b75efc9041101f042f00e266375f4fb22d312121254c1186"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "990c6b527d17909a5b85cb9956217457e40a5470957e2817dade3c2a110a09af",
+          "sha256": "4fde54a6d1deddd12f554cdddb349f84f30ccb384e5e137fb42de09557de421e"
         }
       ]
     }

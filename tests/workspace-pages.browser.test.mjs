@@ -626,6 +626,38 @@ test('a resumed conversation keeps Send and the latest answer in view on a phone
   }
 });
 
+test('a reflow before the scroll event is not taken for the reader moving up', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const turns = [1, 2, 3, 4].map(sequence => ({sequence, prompt: 'Frage ' + sequence, answer: 'Ein Satz, der auf schmalen Seiten umbricht. '.repeat(6)}));
+  const {page} = await reopenModelReply(t, turns, {width: 900, height: 844});
+  // Runs one step, then lets the scroll event and the resize observer of the next frames run.
+  const after = step => page.evaluate(async step => {
+    const area = document.querySelector('[data-mile201-chat] [data-scroll]');
+    let seen = null;
+    area.addEventListener('scroll', () => { seen = area.scrollHeight - area.clientHeight - area.scrollTop; }, {once: true, capture: true});
+    if (step.nudge) { area.scrollTop -= 1; area.scrollTop += 1; }  // Leaves a scroll event waiting.
+    if (step.up) area.scrollTop -= step.up;
+    for (const width of step.widths ?? []) {
+      area.style.width = width;
+      void area.scrollHeight;  // Lays out now, which can cut scrollTop.
+    }
+    const top = area.scrollTop;
+    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    return {seen, moved: area.scrollTop - top, gap: area.scrollHeight - area.clientHeight - area.scrollTop};
+  }, step);
+  for (const step of [{nudge: true, widths: ['300px']}, {widths: ['850px', '280px']}]) {
+    const {seen, gap} = await after(step);
+    assert.ok(seen > 2, 'the event has to see the new layout');
+    assert.ok(gap <= 2, JSON.stringify(step));
+  }
+  assert.ok((await after({up: 60})).gap > 2);
+  const {moved, gap} = await after({widths: ['260px']});  // A reader who moved up stays there.
+  assert.equal(moved, 0);
+  assert.ok(gap > 2);
+  assert.ok((await after({widths: ['300px'], up: -9999})).gap <= 2);  // Back at the end during a reflow.
+  assert.ok((await after({widths: ['240px']})).gap <= 2);
+});
+
 test('workspace filters keep their text, arrow and focus visible across themes', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   for (const [host, path, selector] of [

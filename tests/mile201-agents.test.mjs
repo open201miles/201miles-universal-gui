@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, startMile201Agent, stopMile201Agent,
+  autoWorkHint, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
+  stopMile201Agent,
 } from '../src/lib/mile201-agents.mjs';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
@@ -218,6 +219,50 @@ test('run evidence preserves microseconds and requires matching error codes', as
   }
 });
 
+test('authorization failures from either list cannot become a partial agent snapshot', async () => {
+  for (const status of [401, 403]) {
+    for (const denied of ['core-agents', 'blueprints']) {
+      const read = (url, options) => (url.endsWith(denied) ? answer({}, status) : source(agent()))(url, options);
+      await assert.rejects(loadMile201Agents(read), error => error.status === status);
+    }
+  }
+});
+
+test('denied headers take priority without waiting for the body or a stalled peer', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  for (const status of [401, 403]) {
+    for (const denied of ['core-agents', 'blueprints']) {
+      let bodyReads = 0, received;
+      const never = new Promise(() => {});
+      const read = async url => url.endsWith(denied)
+        ? {ok: false, status, json() { bodyReads++; return never; }}
+        : never;
+      const done = loadMile201Agents(read).catch(error => { received = error.status; });
+      await new Promise(setImmediate);
+      assert.equal(received, status);
+      assert.equal(bodyReads, 0);
+      t.mock.timers.tick(4000);
+      await done;
+    }
+  }
+});
+
+test('a later role denial wins over an earlier core failure within the role deadline', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  for (const status of [401, 403, 503]) {
+    let finish, received;
+    const pending = new Promise(resolve => { finish = resolve; });
+    const read = async url => url.endsWith('blueprints') ? pending : Response.json({}, {status: 500});
+    const done = loadMile201Agents(read).catch(error => { received = error.status; });
+    await new Promise(setImmediate);
+    t.mock.timers.tick(1999);
+    assert.equal(received, undefined);
+    finish(Response.json({}, {status}));
+    await done;
+    assert.equal(received, status === 503 ? 500 : status);
+  }
+});
+
 test('stop checks only core agents when the role catalog is unavailable', async () => {
   const active = agent({last_run: run('running')});
   const withoutRoles = current => (url, options) =>
@@ -274,8 +319,8 @@ test('a late core response cannot authorize a stop and an uncertain write is nev
   t.mock.timers.enable({apis: ['setTimeout']});
   const active = agent({last_run: run('running')});
   const ready = agent({next_task: {id: 8, title: 'Notizen ordnen'}, role: {id: 3, version: 1}});
-  for (const step of ['list', 'preflight', 'start', 'stop']) {
-    const change = step === 'start' || step === 'stop';
+  for (const step of ['list', 'preflight', 'start', 'stop', 'auto']) {
+    const change = ['start', 'stop', 'auto'].includes(step);
     for (const phase of ['headers', 'body']) {
       let finish, signal, receipt, posts = 0, reading = false;
       const pending = new Promise(resolve => { finish = resolve; });
@@ -284,11 +329,13 @@ test('a late core response cannot authorize a stop and an uncertain write is nev
         if (url.endsWith('blueprints') || (change && url.endsWith('core-agents'))) return source(active)(url, options);
         signal = options.signal;
         receipt = step === 'start' ? {execution: {worker_id: ready.id, start_request_id: JSON.parse(options.body).start_request_id}}
+          : step === 'auto' ? {slot_id: ready.id, auto_work: true}
           : step === 'stop' ? confirmation : {schema: 'bach.core-system-agents.v1', agents: [active], configuration_version: 'v'};
         if (phase === 'headers') return pending;
         return {ok: true, json() { reading = true; return pending; }};
       };
       const action = step === 'list' ? loadMile201Agents(send)
+        : step === 'auto' ? setMile201AutoWork({...ready, backend: 'ollama', model: 'm', auto_work: false}, 'v', true, send)
         : step === 'start' ? startMile201Agent(ready, 'v', send) : stopMile201Agent(active, send);
       const rejected = assert.rejects(action, error => {
         assert.match(mile201AgentMessage(error), change ? /Aktion ausgeführt wurde, ist unklar/ : /Laufstatus.*nicht rechtzeitig/);
@@ -361,6 +408,31 @@ test('start and stop count only when the host confirms this very run', async () 
   assert.equal(answer.calls.at(-1).url, `/api/agent-studio/blueprints/3/runs/${RUN}/stop`);
   await assert.rejects(stopMile201Agent(own, source(own, undefined,
     {...confirmation, execution: {...stopped, terminal: false}})));
+});
+
+test('working by itself counts only when the host confirms it', async () => {
+  const own = {...agent({backend: 'ollama', model: 'm', auto_work: false, blueprint_version: 4}), role: {id: 3, version: 4}};
+  const receipt = {slot_id: own.id, auto_work: true, profile_version: 2, configuration_version: 'v2', worker_started: false};
+  const before = answer.calls.length;
+  await assert.rejects(setMile201AutoWork({...own, blueprint_version: 3}, 'v', false, answer(receipt)));
+  assert.equal(answer.calls.length, before);
+  for (const change of [{profile_version: 1}, {profile_version: 3}, {configuration_version: 'v'}, {worker_started: true}]) {
+    await assert.rejects(setMile201AutoWork(own, 'v', true, answer({...receipt, ...change})));
+  }
+  await setMile201AutoWork(own, 'v', true, answer(receipt));
+  const sent = answer.calls.at(-1);
+  assert.equal(sent.url, '/api/agent-studio/blueprints/3/materialize');
+  assert.deepEqual(JSON.parse(sent.body), {expected_version: 4, configuration_version: 'v',
+    execution: {backend: 'ollama', model: 'm', mode: 'safe', auto_work: true}});
+  await assert.rejects(setMile201AutoWork(own, 'v', false, answer({slot_id: own.id, auto_work: true})));
+  await assert.rejects(setMile201AutoWork(own, 'v', true, answer({slot_id: own.id})));
+  await assert.rejects(setMile201AutoWork(own, 'v', true, answer({slot_id: 'system-blueprint-4', auto_work: true})),
+    error => error.outcomeUnknown === true);
+});
+
+test('a changed role requires explicit setup outside the automatic work switch', () => {
+  assert.match(autoWorkHint(agent({role: {id: 3, version: 1}})), /Aufgaben aus Zeitplänen beginnen zu ihrer Zeit.*startest du selbst\.$/);
+  assert.match(autoWorkHint(agent({role: {id: 3, version: 2}})), /richte den Agenten erneut ein/);
 });
 
 test('errors are explained without showing a code', async () => {
@@ -539,6 +611,165 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   assert.deepEqual(errors, []);
 });
 
+test('an agent is told to work by itself and the box shows only what the host confirmed', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 390, height: 844,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  const own = {profile_version: 1, backend: 'ollama', model: 'm', auto_work: false};
+  let agents = [agent(own), agent({id: 'system-blueprint-4', blueprint_id: 4, name: 'Alter Host'}),
+    agent({...own, id: 'system-blueprint-6', blueprint_id: 6, blueprint_version: 3, name: 'Ältere Rolle'}),
+    agent({...own, id: 'system-blueprint-5', blueprint_id: 5, name: 'Unbestätigt', profile_version: 0, auto_work: true})], refuse = true;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents, configuration_version: 'v' + own.profile_version}}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}, {id: 4, version: 1}, {id: 5, version: 1}, {id: 6, version: 4}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/materialize', route => {
+    if (refuse) return route.fulfill({status: 409, json: {detail: 'agent_profile_configuration_conflict'}});
+    own.profile_version++;
+    own.auto_work = route.request().postDataJSON().execution.auto_work;
+    agents = [agent(own), agents[1]];
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work, worker_started: false, profile_version: own.profile_version, configuration_version: 'v' + own.profile_version}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox', {name: 'Arbeitet zugewiesene Aufgaben selbst ab'});
+  await box.waitFor();
+  await view.getByText('richte den Agenten erneut ein', {exact: false}).waitFor();
+  assert.equal(await box.count(), 1);  // No switch for a missing setting or an unverified profile.
+  await box.focus();
+  await page.keyboard.press('Space');
+  await view.getByRole('alert').getByText('Der Agent wurde inzwischen geändert').waitFor();
+  await view.locator('[data-agents-list]:not([aria-busy]) input').waitFor();
+  assert.equal(await box.evaluate(input => input === document.activeElement), true);
+  assert.equal(await box.isChecked(), false);
+  refuse = false;
+  await box.focus();
+  await page.keyboard.press('Space');
+  await view.getByText('darf zugewiesene Aufgaben jetzt selbst beginnen').waitFor();
+  assert.equal(await box.isChecked(), true);
+  assert.equal(await box.evaluate(input => input === document.activeElement), true);
+  agents = [agent({...own, last_run: run('running')}), agents[1]];  // The worker starts, nobody clicks.
+  await view.getByRole('button', {name: 'Anhalten'}).waitFor({timeout: 15000});
+  await box.click();
+  await view.getByText('nimmt sich keine Aufgaben mehr selbst').waitFor();
+  assert.equal(await box.isChecked(), false);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('a late answer and a short outage leave the agents as they are', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.clock.install();
+  const own = {profile_version: 1, backend: 'ollama', model: 'm', auto_work: true};
+  let hold = false, down = false, release;
+  await page.route(origin + '/api/system/core-agents', async route => {
+    if (down) return route.fulfill({status: 500, json: {}});
+    const json = {schema: 'bach.core-system-agents.v1', agents: [agent(own)], configuration_version: 'v' + own.profile_version};
+    if (hold) { hold = false; await new Promise(done => { release = done; }); }
+    return route.fulfill({json});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/materialize', route => {
+    own.profile_version++;
+    own.auto_work = route.request().postDataJSON().execution.auto_work;
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work, worker_started: false, profile_version: own.profile_version, configuration_version: 'v' + own.profile_version}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox');
+  await box.waitFor();
+  down = true;
+  await page.clock.runFor(10000);
+  await view.getByRole('alert').getByText('nicht erreicht').waitFor();
+  assert.equal(await box.count(), 1);
+  down = false;
+  await page.clock.runFor(10000);
+  await page.waitForFunction(() => document.querySelector('[data-agents-error]').textContent === '');
+  hold = true;  // This read still says that the agent works by itself.
+  await view.getByRole('button', {name: 'Aktualisieren'}).click();
+  await box.click();
+  await view.getByText('nimmt sich keine Aufgaben mehr selbst').waitFor();
+  const late = page.waitForResponse(origin + '/api/system/core-agents');
+  release();
+  await (await late).finished();
+  await page.clock.runFor(1000);
+  assert.equal(await box.isChecked(), false);
+  down = true;  // The host saves the wish, then the list cannot be read.
+  await box.click();
+  await view.getByRole('alert').getByText('nicht erreicht').waitFor();
+  assert.equal(await box.isChecked(), true);
+  down = false;
+  await page.clock.runFor(10000);
+  await page.waitForFunction(() => document.querySelector('[data-mile201-agents] input[type=checkbox]').checked);
+});
+
+test('an identical active poll keeps the confirmed setting through an outage and focus through a timeout', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.clock.install();
+  const core = origin + '/api/system/core-agents';
+  const save = origin + '/api/agent-studio/blueprints/3/materialize';
+  const own = {profile_version: 1, backend: 'ollama', model: 'm', auto_work: true, last_run: run('running')};
+  let reads = 0, posts = 0, down = false, version;
+  await page.route(core, route => {
+    if (down) return route.fulfill({status: 500, json: {}});
+    return route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents: [agent(own)], configuration_version: String(++reads)}});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(save, route => {
+    if (++posts > 1) return;  // No acknowledgement of the second change.
+    const body = route.request().postDataJSON();
+    version = body.configuration_version;
+    own.profile_version++;
+    own.auto_work = body.execution.auto_work;
+    down = true;
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work, worker_started: false, profile_version: own.profile_version, configuration_version: 'v' + own.profile_version}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox');
+  await box.waitFor();
+  const poll = page.waitForResponse(core);
+  const roles = page.waitForResponse(origin + '/api/agent-studio/blueprints');
+  await page.clock.fastForward(4000);
+  await Promise.all([(await poll).finished(), (await roles).finished()]);
+  await page.clock.runFor(100);
+  await box.click();
+  await view.getByRole('alert').getByText('nicht erreicht').waitFor();
+  assert.equal(version, '2');
+  assert.equal(own.auto_work, false);
+  assert.equal(await box.isChecked(), false);
+  assert.equal(await view.getByRole('button', {name: 'Anhalten'}).count(), 0);
+
+  down = false;
+  await page.clock.fastForward(10000);
+  await view.getByRole('button', {name: 'Anhalten'}).waitFor();
+  const pending = page.waitForRequest(save);
+  await box.focus();
+  await page.keyboard.press('Space');
+  await pending;
+  await page.clock.fastForward(4100);
+  await view.getByText(/Aktion ausgeführt wurde, ist unklar/).waitFor();
+  await view.locator('[data-agents-list]:not([aria-busy]) input').waitFor();
+  assert.equal(await box.isChecked(), false);
+  assert.equal(await box.evaluate(input => input === document.activeElement), true);
+  assert.equal(posts, 2);
+});
+
+for (const status of [401, 403]) test(`a denied poll clears the list and stops retrying (${status})`, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.clock.install();
+  let reads = 0;
+  await page.route(origin + '/api/system/core-agents', route => {
+    if (++reads > 1) return route.fulfill({status, json: {}});
+    return route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents: [agent({auto_work: true})], configuration_version: 'v'}});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.goto(origin + '/agenten/running');
+  const rows = page.locator('[data-agents-list] > li');
+  await rows.waitFor();
+  await page.clock.fastForward(10000);
+  await rows.waitFor({state: 'detached'});
+  await page.clock.fastForward(60000);
+  assert.equal(reads, 2);
+});
+
 for (const failure of ['503', 'timeout']) test(`a failed role catalog leaves the active stop button usable and blocks the next start (${failure})`, async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201',
@@ -634,4 +865,62 @@ test('the role page shows only what mile201 can do and sets up an agent in one s
   assert.deepEqual(setUp, {expected_version: 1, configuration_version: 'v', execution: {backend: 'lmstudio', model: 'test', mode: 'safe'}});
   // Nothing was asked for that this host does not have.
   assert.deepEqual([...new Set(calls)].filter(path => /skills|teams|prompts|presets|workers/.test(path)), []);
+});
+
+test('an older GET cannot restore automatic work after the switch was turned off', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  let version = 2, posts = 0;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v' + version,
+    agents: [agent({profile_version: version, backend: 'ollama', model: 'm', auto_work: version === 2})],
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', r => r.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/materialize', r => {
+    posts++;
+    return r.fulfill({json: {slot_id: 'system-blueprint-3', profile_version: 3,
+      auto_work: false, configuration_version: 'v3', worker_started: false}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const box = page.locator('[data-agents-list]').getByRole('checkbox');
+  await box.click();
+  await page.getByText('Ein veraltetes Profil', {exact: false}).waitFor();
+  assert.equal(await box.count(), 0);
+  version = 4;
+  await page.locator('[data-agents-refresh]').click();
+  await box.waitFor();
+  assert.equal(await box.isChecked(), false);
+  assert.equal(posts, 1);
+});
+
+for (const status of [401, 403]) test('denial closes idle legacy notes and discards private text: ' + status, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [
+    {method: 'GET', path: '/api/system/core-agents'}, {method: 'GET', path: '/api/agents/{id}/memory', available: true},
+  ]});
+  await page.clock.install();
+  let denied = false, writes = 0;
+  page.on('request', r => { if (r.method() !== 'GET') writes++; });
+  await page.route(origin + '/api/system/core-agents', r => r.fulfill(denied ? {status, json: {}} : {json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v', agents: [agent({auto_work: false})],
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', r => r.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agents/system-blueprint-3/memory', r => r.fulfill({json: {
+    schema: 'mile201.agent-memory.v1', agent_id: 'system-blueprint-3', max_entry_chars: 100,
+    entries: [{id: 1, content: 'Synthetic legacy'}],
+  }}));
+  await page.goto(origin + '/agenten/running');
+  await page.getByRole('button', {name: 'Merksätze'}).click();
+  await page.getByText('Synthetic legacy').waitFor();
+  await page.locator('#memory-content').fill('Entwurf');
+  denied = true;
+  await page.clock.fastForward(4100);
+  await page.locator('#memory-editor[open]').waitFor({state: 'detached'});
+  assert.equal(await page.locator('#memory-entries').innerHTML(), '');
+  assert.equal(await page.locator('#memory-content').inputValue(), '');
+  await page.evaluate(() => {
+    document.querySelector('#memory-content').value = 'synthetic';
+    document.querySelector('#memory-form').dispatchEvent(new Event('submit', {cancelable: true}));
+  });
+  assert.equal(writes, 0);
 });

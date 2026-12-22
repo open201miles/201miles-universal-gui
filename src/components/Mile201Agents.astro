@@ -60,9 +60,10 @@ import '../styles/mile201-tasks.css';
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory, memoryUnavailableReason} from '../lib/agent-memory.mjs';
   import {
-    describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, startMile201Agent, stopMile201Agent,
+    autoWorkHint, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
+    stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
-  import {badge, button, fact, link, node, replaceRows} from '../lib/mile201-dom.mjs';
+  import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
   type State = Awaited<ReturnType<typeof loadMile201Agents>>;
@@ -91,6 +92,22 @@ import '../styles/mile201-tasks.css';
     const facts = node('dl');
     for (const line of rows) facts.append(...fact(line, agent.id));
     body.append(facts);
+    if (agent.deviceProfile && typeof agent.auto_work === 'boolean' && !agent.roleUnavailable && agent.role) {  // Older hosts have no worker.
+      if (agent.role.version !== agent.blueprint_version) {
+        body.append(node('p', 'mile-agent-reason', autoWorkHint(agent)));
+      } else body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
+        const receipt = await setMile201AutoWork(agent, state!.configurationVersion, wish);
+        if (!view.isConnected) return;
+        // An identical poll keeps this handler but replaces the objects in state.
+        remember(agent.id, receipt.profile_version);
+        const current = state!;
+        show({...current, configurationVersion: receipt.configuration_version,
+          agents: current.agents.map(item => item.id === agent.id
+            ? {...item, auto_work: wish, profile_version: receipt.profile_version} : item)});
+        return {wish, message: wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
+          : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`};
+      })));
+    }
 
     const role = '/agenten/blueprints?tab=roles&edit=' + agent.blueprint_id;
     const assign = '/tasks?new=1&assigned_slot=' + encodeURIComponent(agent.id);
@@ -111,7 +128,9 @@ import '../styles/mile201-tasks.css';
     if (keepsMemory) {
       actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => {
         opener = 'memory' + agent.id;
-        memory.open({id: agent.id, name: agent.name});
+        memory.open({id: agent.id, name: agent.name, version: agent.profile_version});
+        clearTimeout(timer);
+        timer = window.setTimeout(poll, 4000);
       }));
     }
     actions.append(link('role' + agent.id, 'Rolle bearbeiten', 'pencil', role, action === 'role'));
@@ -120,9 +139,22 @@ import '../styles/mile201-tasks.css';
     return item;
   }
 
+  // Only version numbers live here, scoped to this device document. Never restore missing rows.
+  const confirmedProfiles = new Map<string, number>();
+  function remember(id: string, version: number) {
+    confirmedProfiles.set(id, Math.max(version, confirmedProfiles.get(id) ?? 0));
+  }
+  function currentProfile(agent: Agent) {
+    const floor = confirmedProfiles.get(agent.id);
+    if (floor && (!agent.deviceProfile || agent.profile_version < floor)) return false;
+    if (agent.deviceProfile) remember(agent.id, agent.profile_version);
+    return true;
+  }
+
   let requestVersion = 0;
 
   function show(next: State) {
+    memory.check(next.agents);
     state = next;
     const {agents} = next;
     const running = agents.filter(agent => agent.last_run?.state === 'running');
@@ -138,33 +170,61 @@ import '../styles/mile201-tasks.css';
       : 'Gerade arbeitet kein Agent.';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
-    if (running.length) timer = window.setTimeout(load, 4000);
+    // An agent that works by itself can start at any time.
+    if (memory.active) timer = window.setTimeout(poll, 4000);
+    else if (running.length || agents.some(agent => agent.deviceProfile && agent.auto_work === true)) timer = window.setTimeout(poll, running.length ? 4000 : 10000);
   }
 
   function clearList() {
+    memory.invalidate();
     state = null;
     list.replaceChildren();
     shown = status.textContent = '';
     empty.hidden = true;
   }
 
-  async function load(notice = '') {
+  function poll() {
+    if (!busy) void load('', true);
+  }
+
+  async function load(notice = '', background = false) {
+    if (!view.isConnected) return;
     const version = ++requestVersion;
     clearTimeout(timer);
     try {
       const next = await loadMile201Agents();
-      if (version !== requestVersion) return;
+      if (!view.isConnected || version !== requestVersion) return;
+      const agents = next.agents.filter(currentProfile);
+      const stale = agents.length !== next.agents.length;
+      next.agents = agents;
       show(next);
-      error.textContent = notice;
+      if (stale) {
+        empty.hidden = true;
+        if (!agents.length) status.textContent = document.documentElement.lang === 'en' ? 'Run status unverified' : 'Laufstatus unbestätigt';
+        const warning = document.documentElement.lang === 'en'
+          ? 'An outdated or unverified profile was hidden. Please refresh.'
+          : 'Ein veraltetes Profil oder ein Profil ohne Nachweis wurde ausgeblendet. Bitte aktualisieren.';
+        error.textContent = [notice, warning].filter(Boolean).join(' ');
+      } else error.textContent = notice;
+      return next;
     } catch (caught) {
-      if (version !== requestVersion) return;
-      clearList();
+      if (!view.isConnected || version !== requestVersion) return;
+      const denied = caught instanceof Error && 'status' in caught && (caught.status === 401 || caught.status === 403);
+      memory.invalidate();
+      if (background && state && !denied) {
+        // Keep confirmed settings, never stale run controls. Only reads are retried.
+        show({...state, agents: state.agents.map(agent => ({...agent, unverified: true, last_run: null}))});
+        clearTimeout(timer);
+        timer = window.setTimeout(poll, 10000);
+      } else {
+        clearList();
+      }
       const message = mile201AgentMessage(caught);
       error.textContent = notice.endsWith(message) ? notice : [notice, message].filter(Boolean).join(' ');
     }
   }
 
-  async function change(agent: Agent, action: () => Promise<void>) {
+  async function change(agent: Agent, action: () => Promise<void | {wish: boolean, message: string}>) {
     if (busy) return;
     // A poll started before the action cannot confirm its outcome.
     ++requestVersion;
@@ -172,14 +232,23 @@ import '../styles/mile201-tasks.css';
     busy = refresh.disabled = true;
     list.setAttribute('aria-busy', 'true');
     try {
-      await action();
+      const setting = await action();
       // A newer run may already be active. Announce only the refreshed host state.
-      await load();
+      const next = await load('', !!setting);
+      if (setting && next?.agents.find(item => item.id === agent.id)?.auto_work === setting.wish) {
+        status.textContent = setting.message;
+      }
     } catch (caught) {
+      if (!view.isConnected) return;
+      const active = document.activeElement;
+      const key = active instanceof HTMLElement && list.contains(active) ? active.dataset.key : undefined;
       clearList();
       const notice = `${agent.name}: ${mile201AgentMessage(caught)}`;
       error.textContent = notice;
-      await load(notice);
+      const next = await load(notice);
+      if (next && key && document.activeElement === document.body) {
+        list.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus();
+      }
     } finally {
       busy = refresh.disabled = false;
       list.removeAttribute('aria-busy');
@@ -206,5 +275,6 @@ import '../styles/mile201-tasks.css';
     await load();
   }
 
+  window.addEventListener('pagehide', memory.invalidate);
   void openAgents();
 </script>

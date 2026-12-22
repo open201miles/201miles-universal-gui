@@ -7,6 +7,7 @@ const errorMessages = Object.freeze({
   agent_run_task_changed: 'Die Aufgabe wurde gerade geändert. Versuche es noch einmal.',
   agent_profile_configuration_conflict: 'Der Agent wurde inzwischen geändert. Hier siehst du jetzt den neuen Stand. Versuche es noch einmal.',
   agent_not_set_up: 'Diesen Agenten gibt es nicht mehr.',
+  agent_profile_local_model_not_configured: 'Dafür braucht der Host ein lokales Chatmodell.',
   agent_run_role_not_permitted: 'Rollen dieser Art laufen auf diesem Host nicht. Speichere die Rolle neu und aktualisiere dann den Agenten.',
   blueprint_role_prompt_exceeds_chat_context: 'Der Rollentext ist für das Modell zu lang. Kürze ihn in der Rolle.',
 });
@@ -42,7 +43,14 @@ export function mile201AgentMessage(error) {
   return 'Der Agentenbereich konnte nicht erreicht oder geprüft werden.';
 }
 
-async function result(response) {
+const denied = response => response?.status === 401 || response?.status === 403;
+
+async function result(response, controller) {
+  // Denial is authoritative as soon as the headers arrive, even if the body stalls.
+  if (denied(response)) {
+    controller.abort();
+    throw Object.assign(new Error('agent access denied'), {status: response.status});
+  }
   const payload = await response.json().catch(() => null);
   if (!response.ok) throw Object.assign(new Error('agent request failed'), {status: response.status, code: payload?.detail});
   return payload;
@@ -61,7 +69,7 @@ async function request(send, {timeout = 4000, change = false} = {}) {
         controller.abort();
       }, timeout);
     });
-    const read = send(controller.signal).then(response => controller.signal.aborted ? null : result(response));
+    const read = send(controller.signal).then(response => controller.signal.aborted ? null : result(response, controller));
     return await Promise.race([read, deadline]);
   } catch (error) {
     if (change && !error?.status) throw unconfirmed('agent action not confirmed');
@@ -134,14 +142,22 @@ async function loadRoles(fetchImpl) {
       cache: 'no-store', redirect: 'error', signal,
     }), {timeout: 2000});
     return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
-  } catch {
+  } catch (error) {
+    if (denied(error)) throw error;
     return null;
   }
 }
 
 /** The agents of this device together with the roles they were set up from. */
 export async function loadMile201Agents(fetchImpl = fetch) {
-  const [core, roles] = await Promise.all([loadCoreAgents(fetchImpl), loadRoles(fetchImpl)]);
+  // Propagate denial immediately from either source. Defer other core failures
+  // until the concurrent, time-bounded role read can no longer report a denial.
+  const snapshot = loadCoreAgents(fetchImpl).catch(error => {
+    if (denied(error)) throw error;
+    return {error};
+  });
+  const [core, roles] = await Promise.all([snapshot, loadRoles(fetchImpl)]);
+  if ('error' in core) throw core.error;
   // Only a start needs the current role version. Stop still requires fresh core evidence.
   return {
     ...core,
@@ -163,6 +179,28 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
     }),
   }), {change: true}) ?? {};
   if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId) throw unconfirmed('agent start not confirmed');
+}
+
+/** Let an agent take its assigned tasks by itself, or stop that. The host saves it with the current version of the role. */
+export async function setMile201AutoWork(agent, configurationVersion, autoWork, fetchImpl = fetch) {
+  if (!Number.isSafeInteger(agent.blueprint_version) || agent.blueprint_version < 1 ||
+      agent.role?.version !== agent.blueprint_version || agent.role.id !== agent.blueprint_id ||
+      !Number.isSafeInteger(agent.profile_version) || agent.profile_version < 1 || typeof autoWork !== 'boolean') {
+    throw new Error('agent profile needs explicit setup');
+  }
+  const saved = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/materialize`, {
+    method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+      expected_version: agent.role?.version, configuration_version: configurationVersion,
+      execution: {backend: agent.backend, model: agent.model, mode: 'safe', auto_work: autoWork},
+    }),
+  }), {change: true});
+  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork || saved.worker_started !== false ||
+      saved.profile_version !== agent.profile_version + 1 || typeof saved.configuration_version !== 'string' ||
+      !saved.configuration_version || saved.configuration_version === configurationVersion ||
+      ['memory_mode', 'allow_task_context'].some(key => Object.hasOwn(agent, key) && saved[key] !== agent[key])) {
+    throw unconfirmed('agent setting not confirmed');
+  }
+  return saved;
 }
 
 export async function stopMile201Agent(agent, fetchImpl = fetch) {
@@ -194,6 +232,16 @@ function when(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1 || !date.toISOString().startsWith(value.slice(0, 19))) return '';
   return date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
+}
+
+/** What the checkbox for working by itself does, and what it leaves alone. */
+export function autoWorkHint(agent) {
+  if (agent.role && agent.role.version !== agent.blueprint_version) {
+    return globalThis.document?.documentElement?.lang === 'en'
+      ? 'The role has changed. Review it and update the agent before changing automatic work.'
+      : 'Die Rolle hat sich geändert. Prüfe sie und richte den Agenten erneut ein, bevor du die Automatik änderst.';
+  }
+  return 'Das gilt für offene Aufgaben, die du diesem Agenten gibst. Aufgaben aus Zeitplänen beginnen zu ihrer Zeit. Eine Aufgabe, an der schon ein Agent gearbeitet hat, startest du selbst.';
 }
 
 /** What the page says about one agent. `rows` are label, text, task to link (or null) and a note. */
