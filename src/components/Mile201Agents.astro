@@ -90,11 +90,13 @@ import '../styles/mile201-tasks.css';
     const facts = node('dl');
     for (const line of rows) facts.append(...fact(line, agent.id));
     body.append(facts);
-    if (typeof agent.auto_work === 'boolean' && !agent.roleUnavailable && agent.role) {  // Older hosts have no worker.
+    if (agent.deviceProfile && typeof agent.auto_work === 'boolean' && !agent.roleUnavailable && agent.role) {  // Older hosts have no worker.
       body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
         await setMile201AutoWork(agent, state!.configurationVersion, wish);
-        agent.auto_work = wish;  // Confirmed, so it shows even if the next read fails.
-        show(state!);
+        if (!view.isConnected) return;
+        // An identical poll keeps this handler but replaces the objects in state.
+        const current = state!;
+        show({...current, agents: current.agents.map(item => item.id === agent.id ? {...item, auto_work: wish} : item)});
         return {wish, message: wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
           : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`};
       })));
@@ -147,7 +149,7 @@ import '../styles/mile201-tasks.css';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
     // An agent that works by itself can start at any time.
-    if (running.length || agents.some(agent => agent.auto_work)) timer = window.setTimeout(poll, running.length ? 4000 : 10000);
+    if (running.length || agents.some(agent => agent.deviceProfile && agent.auto_work === true)) timer = window.setTimeout(poll, running.length ? 4000 : 10000);
   }
 
   function clearList() {
@@ -162,17 +164,19 @@ import '../styles/mile201-tasks.css';
   }
 
   async function load(notice = '', background = false) {
+    if (!view.isConnected) return;
     const version = ++requestVersion;
     clearTimeout(timer);
     try {
       const next = await loadMile201Agents();
-      if (version !== requestVersion) return;
+      if (!view.isConnected || version !== requestVersion) return;
       show(next);
       error.textContent = notice;
       return next;
     } catch (caught) {
-      if (version !== requestVersion) return;
-      if (background && state) {
+      if (!view.isConnected || version !== requestVersion) return;
+      const denied = caught instanceof Error && 'status' in caught && (caught.status === 401 || caught.status === 403);
+      if (background && state && !denied) {
         // Keep confirmed settings, never stale run controls. Only reads are retried.
         show({...state, agents: state.agents.map(agent => ({...agent, unverified: true, last_run: null}))});
         clearTimeout(timer);
@@ -200,10 +204,16 @@ import '../styles/mile201-tasks.css';
         status.textContent = setting.message;
       }
     } catch (caught) {
+      if (!view.isConnected) return;
+      const active = document.activeElement;
+      const key = active instanceof HTMLElement && list.contains(active) ? active.dataset.key : undefined;
       clearList();
       const notice = `${agent.name}: ${mile201AgentMessage(caught)}`;
       error.textContent = notice;
-      await load(notice);
+      const next = await load(notice);
+      if (next && key && document.activeElement === document.body) {
+        list.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus();
+      }
     } finally {
       busy = refresh.disabled = false;
       list.removeAttribute('aria-busy');

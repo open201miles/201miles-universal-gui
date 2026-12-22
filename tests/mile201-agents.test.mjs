@@ -219,6 +219,15 @@ test('run evidence preserves microseconds and requires matching error codes', as
   }
 });
 
+test('authorization failures from either list cannot become a partial agent snapshot', async () => {
+  for (const status of [401, 403]) {
+    for (const denied of ['core-agents', 'blueprints']) {
+      const read = (url, options) => (url.endsWith(denied) ? answer({}, status) : source(agent()))(url, options);
+      await assert.rejects(loadMile201Agents(read), error => error.status === status);
+    }
+  }
+});
+
 test('stop checks only core agents when the role catalog is unavailable', async () => {
   const active = agent({last_run: run('running')});
   const withoutRoles = current => (url, options) =>
@@ -375,6 +384,8 @@ test('working by itself counts only when the host confirms it', async () => {
     execution: {backend: 'ollama', model: 'm', mode: 'safe', auto_work: true}});
   await assert.rejects(setMile201AutoWork(own, 'v', false, answer({slot_id: own.id, auto_work: true})));
   await assert.rejects(setMile201AutoWork(own, 'v', true, answer({slot_id: own.id})));
+  await assert.rejects(setMile201AutoWork(own, 'v', true, answer({slot_id: 'system-blueprint-4', auto_work: true})),
+    error => error.outcomeUnknown === true);
 });
 
 test('the box says what it leaves alone and when it also changes the role', () => {
@@ -563,9 +574,10 @@ test('an agent is told to work by itself and the box shows only what the host co
   const page = await open(t, '/help', {host: 'mile201', width: 390, height: 844,
     endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
   const own = {backend: 'ollama', model: 'm', auto_work: false};
-  let agents = [agent(own), agent({id: 'system-blueprint-4', blueprint_id: 4, name: 'Alter Host'})], refuse = true;
+  let agents = [agent(own), agent({id: 'system-blueprint-4', blueprint_id: 4, name: 'Alter Host'}),
+    agent({...own, id: 'system-blueprint-5', blueprint_id: 5, name: 'Unbestätigt', profile_version: 0, auto_work: true})], refuse = true;
   await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents, configuration_version: 'v'}}));
-  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}, {id: 4, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}, {id: 4, version: 1}, {id: 5, version: 1}]}}));
   await page.route(origin + '/api/agent-studio/blueprints/3/materialize', route => {
     if (refuse) return route.fulfill({status: 409, json: {detail: 'agent_profile_configuration_conflict'}});
     own.auto_work = route.request().postDataJSON().execution.auto_work;
@@ -575,9 +587,12 @@ test('an agent is told to work by itself and the box shows only what the host co
   await page.goto(origin + '/agenten/running');
   const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox', {name: 'Arbeitet zugewiesene Aufgaben selbst ab'});
   await box.waitFor();
-  assert.equal(await box.count(), 1);  // The other host says nothing about it.
-  await box.click();
+  assert.equal(await box.count(), 1);  // No switch for a missing setting or an unverified profile.
+  await box.focus();
+  await page.keyboard.press('Space');
   await view.getByRole('alert').getByText('Der Agent wurde inzwischen geändert').waitFor();
+  await view.locator('[data-agents-list]:not([aria-busy]) input').waitFor();
+  assert.equal(await box.evaluate(input => input === document.activeElement), true);
   assert.equal(await box.isChecked(), false);
   refuse = false;
   await box.focus();
@@ -636,6 +651,76 @@ test('a late answer and a short outage leave the agents as they are', async t =>
   down = false;
   await page.clock.runFor(10000);
   await page.waitForFunction(() => document.querySelector('[data-mile201-agents] input[type=checkbox]').checked);
+});
+
+test('an identical active poll keeps the confirmed setting through an outage and focus through a timeout', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.clock.install();
+  const core = origin + '/api/system/core-agents';
+  const save = origin + '/api/agent-studio/blueprints/3/materialize';
+  const own = {backend: 'ollama', model: 'm', auto_work: true, last_run: run('running')};
+  let reads = 0, posts = 0, down = false, version;
+  await page.route(core, route => {
+    if (down) return route.fulfill({status: 500, json: {}});
+    return route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents: [agent(own)], configuration_version: String(++reads)}});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(save, route => {
+    if (++posts > 1) return;  // No acknowledgement of the second change.
+    const body = route.request().postDataJSON();
+    version = body.configuration_version;
+    own.auto_work = body.execution.auto_work;
+    down = true;
+    return route.fulfill({json: {slot_id: 'system-blueprint-3', auto_work: own.auto_work}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]'), box = view.getByRole('checkbox');
+  await box.waitFor();
+  const poll = page.waitForResponse(core);
+  const roles = page.waitForResponse(origin + '/api/agent-studio/blueprints');
+  await page.clock.fastForward(4000);
+  await Promise.all([(await poll).finished(), (await roles).finished()]);
+  await page.clock.runFor(100);
+  await box.click();
+  await view.getByRole('alert').getByText('nicht erreicht').waitFor();
+  assert.equal(version, '2');
+  assert.equal(own.auto_work, false);
+  assert.equal(await box.isChecked(), false);
+  assert.equal(await view.getByRole('button', {name: 'Anhalten'}).count(), 0);
+
+  down = false;
+  await page.clock.fastForward(10000);
+  await view.getByRole('button', {name: 'Anhalten'}).waitFor();
+  const pending = page.waitForRequest(save);
+  await box.focus();
+  await page.keyboard.press('Space');
+  await pending;
+  await page.clock.fastForward(4100);
+  await view.getByText(/Aktion ausgeführt wurde, ist unklar/).waitFor();
+  await view.locator('[data-agents-list]:not([aria-busy]) input').waitFor();
+  assert.equal(await box.isChecked(), false);
+  assert.equal(await box.evaluate(input => input === document.activeElement), true);
+  assert.equal(posts, 2);
+});
+
+for (const status of [401, 403]) test(`a denied poll clears the list and stops retrying (${status})`, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.clock.install();
+  let reads = 0;
+  await page.route(origin + '/api/system/core-agents', route => {
+    if (++reads > 1) return route.fulfill({status, json: {}});
+    return route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents: [agent({auto_work: true})], configuration_version: 'v'}});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.goto(origin + '/agenten/running');
+  const rows = page.locator('[data-agents-list] > li');
+  await rows.waitFor();
+  await page.clock.fastForward(10000);
+  await rows.waitFor({state: 'detached'});
+  await page.clock.fastForward(60000);
+  assert.equal(reads, 2);
 });
 
 for (const failure of ['503', 'timeout']) test(`a failed role catalog leaves the active stop button usable and blocks the next start (${failure})`, async t => {

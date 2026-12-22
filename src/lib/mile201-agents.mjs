@@ -135,7 +135,8 @@ async function loadRoles(fetchImpl) {
       cache: 'no-store', redirect: 'error', signal,
     }), {timeout: 2000});
     return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
-  } catch {
+  } catch (error) {
+    if (error?.status === 401 || error?.status === 403) throw error;
     return null;
   }
 }

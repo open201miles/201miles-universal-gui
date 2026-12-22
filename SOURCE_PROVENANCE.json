@@ -439,9 +439,9 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "cb50f425a35bb14c7eabfa1af1c88830c63b33745cd9e38c8eb8966bfec2b2ab",
-    "src/lib/mile201-agents.mjs": "8bed0bf8fe27f316380f958ae87ac556150943ed4acd081975da1cb0f0d4e49e",
-    "tests/mile201-agents.test.mjs": "faeef8d351e9ef8ea98f3c84c09e3544933b14ce8bfbddeae814d6131196ef65",
+    "src/components/Mile201Agents.astro": "acee30caa3df60d16ec8bfcdd4aa9e69cad8db5463969836216e4ef466384cdc",
+    "src/lib/mile201-agents.mjs": "1063cbdb861f636670721d14abf48b4bfdaeb34fb60414252efa49b97cb3e9dd",
+    "tests/mile201-agents.test.mjs": "ca91eafd90b5bcb18e3ddc870c241ec4a83f79b579be1ad1c9c6d07fad6064fa",
     "src/lib/mile201-dom.mjs": "f1d16ee220eb13e222acc9579a326780f98e18d595bc3a2f34de4499016adbb0",
     "src/scripts/mile201-chat-page.mjs": "f3b4df0bb1d39f353ac8bb36af068d044d33c79fb5ec91291f7f0ed12e2a52d8",
     "src/styles/native-agent-slots.css": "b6a8c070687d4514000376490f836688b85044192a4bd92bb88ed69ea2c0ce81",
@@ -10095,6 +10095,28 @@
           "path": "tests/workspace-pages.browser.test.mjs",
           "previous_sha256": null,
           "sha256": "5351688be0a7a8c106e22922fb55e53691e4108df4cdc57c12853b3ef4c659aa"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 auto-work setting and poll recovery",
+      "summary": "Apply confirmed settings by agent ID after identical polls. Require a verified device profile, clear access on denied reads and restore keyboard focus after recovery only when it has not moved.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "cb50f425a35bb14c7eabfa1af1c88830c63b33745cd9e38c8eb8966bfec2b2ab",
+          "sha256": "acee30caa3df60d16ec8bfcdd4aa9e69cad8db5463969836216e4ef466384cdc"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "8bed0bf8fe27f316380f958ae87ac556150943ed4acd081975da1cb0f0d4e49e",
+          "sha256": "1063cbdb861f636670721d14abf48b4bfdaeb34fb60414252efa49b97cb3e9dd"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "faeef8d351e9ef8ea98f3c84c09e3544933b14ce8bfbddeae814d6131196ef65",
+          "sha256": "ca91eafd90b5bcb18e3ddc870c241ec4a83f79b579be1ad1c9c6d07fad6064fa"
         }
       ]
     }
