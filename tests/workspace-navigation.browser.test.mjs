@@ -170,7 +170,7 @@ test('both compact presets show the consolidated roots and keep exactly one acti
 
 test('All opens every available branch and an exact pin is current within Domänen', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
-  const page = await open(t, '/domains?domain=foerderplaner', {scope: 'all', theme: 'warm'});
+  const page = await open(t, '/domains?domain=foerderplaner', {scope: 'all', theme: 'warm', host: 'shared'});
   const nav = activeNav(page);
   assert.equal(await nav.locator('[data-workspace-toggle]:visible[aria-expanded="false"]').count(), 0);
   assert.ok(await nav.locator('[data-nav-id]:visible').count() >= 30);
@@ -713,6 +713,34 @@ test('voice controls wait through immediate refocus and wrap an idle editor only
   assert.deepEqual(state, {untouched: true, editing: true, atHome: true, microphones: 1});
 });
 
+test('Enter cannot follow a hidden anonymizer pin on an unknown host', async (t) => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/domains', {host: 'unknown'});
+  let requests = 0;
+  await page.route(origin + '/api/domains/pins', route => {
+    requests++;
+    return route.fulfill({json: {
+      schema: 'bach.domain-pins.v1', version: 'a'.repeat(64), persisted: true, total: 1,
+      pins: [{id: 'anon', name: 'Testanonymisierung', icon: 'notes', workbench_url: '/anonymizer'}],
+    }});
+  });
+  await page.reload();
+  await page.locator('html[data-workspace-host="unknown"]').waitFor({state: 'attached'});
+  await page.locator('.domain-card[data-domain-id="foerderplaner"]').waitFor();
+  assert.equal(await page.locator('[data-pin-id]').count(), 0);
+  assert.equal(await page.locator('#stat-count-pins').isVisible(), false);
+  assert.doesNotMatch(await page.locator('#domains-pin-status').textContent(), /geprüft/);
+  assert.equal(await sidebar(page).locator('.sidebar-domain-pins').isVisible(), false);
+  await sidebar(page).getByRole('button', {name: 'Seite suchen'}).click();
+  const dialog = page.getByRole('dialog', {name: 'Seite suchen'});
+  const input = dialog.getByRole('combobox');
+  await input.fill('Testanonymisierung');
+  assert.equal(await dialog.locator('a[href^="/anonymizer"]').count(), 0);
+  await input.press('Enter');
+  assert.equal(page.url(), origin + '/domains');
+  assert.equal(requests, 0);
+});
+
 test('late updates to the menu keep the selected search destination', async (t) => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/');
@@ -727,4 +755,36 @@ test('late updates to the menu keep the selected search destination', async (t) 
   assert.equal(await selected.getAttribute('href'), href);
   await page.evaluate(() => document.dispatchEvent(new Event('bach:workspace-host-ready')));
   assert.equal(await selected.getAttribute('href'), href);
+});
+
+test('direct pages return keyboard focus to the content without replacing the deep link', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  for (const width of [1280, 390]) {
+    const page = await open(t, '/skills/mcp?from=help#keep', {width, host:'mile201'});
+    if (width === 390) await page.locator('#nav-toggle').click();
+    const item = current(page);
+    await item.waitFor({state:'visible'});
+    assert.equal(await item.count(), 1);
+    assert.match(await item.innerText(), /MCP-Connections/);
+    const original = page.url();
+    await item.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
+    assert.equal(page.url(), original);
+    if (width === 390) assert.equal(await page.locator('#nav-toggle').getAttribute('aria-expanded'), 'false');
+  }
+});
+
+test('inbox settings links only point at real shared tabs', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  for (const host of ['mile201', 'shared']) {
+    const page = await open(t, '/inbox', {host});
+    const links = page.locator('main a[data-shared-settings]:visible');
+    assert.equal(await links.count(), host === 'shared' ? 2 : 0);
+    assert.equal(await page.locator('[data-settings-notice]:visible').count(), host === 'shared' ? 0 : 2);
+    if (host === 'shared') {
+      assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute('href'))),
+        ['/settings?tab=core#inbox-rules', '/settings?tab=connections#cloud-mounts']);
+    }
+  }
 });

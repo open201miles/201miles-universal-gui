@@ -30,6 +30,15 @@
     padding: 3px;
 }
 
+.app-sidebar .workspace-current-page {
+    width: 100%;
+    border: 0;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    margin-block-end: .4rem;
+}
+
 .workspace-navigation [hidden],
 .page-search [hidden] {
     display: none !important;

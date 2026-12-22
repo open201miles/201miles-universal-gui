@@ -22,6 +22,9 @@ const runReasons = Object.freeze({
 });
 
 const roleReasons = ['agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];
+// BlueprintStore.agents reports either a verified runtime or a reason from AgentRuns.reason.
+const runtimeReasons = [...roleReasons, 'agent_runtime_unavailable', 'gui_chat_provider_not_configured',
+  'gui_chat_local_auth_not_configured', 'gui_chat_library_unavailable'];
 
 export function hostRunsAgents(capabilities) {
   return Array.isArray(capabilities?.endpoints)
@@ -32,6 +35,8 @@ export function hostRunsAgents(capabilities) {
 const errorCode = detail => typeof detail === 'string' ? detail.split(':', 1)[0] : '';
 
 export function mile201AgentMessage(error) {
+  if (error?.outcomeUnknown) return 'Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.';
+  if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
   if (Object.hasOwn(errorMessages, code)) return errorMessages[code];
   if (error?.status === 401 || code.startsWith('gui_chat_')) return mile201ChatMessage({status: error?.status, code});
@@ -44,58 +49,163 @@ async function result(response) {
   return payload;
 }
 
+const unconfirmed = message => Object.assign(new Error(message), {outcomeUnknown: true});
+
+// Bound both headers and body, even when a fetch adapter ignores abort. Never retry a write.
+async function request(send, {timeout = 4000, change = false} = {}) {
+  const controller = new AbortController();
+  let timer;
+  try {
+    const deadline = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(Object.assign(new Error('agent request timed out'), {timedOut: true}));
+        controller.abort();
+      }, timeout);
+    });
+    const read = send(controller.signal).then(response => controller.signal.aborted ? null : result(response));
+    return await Promise.race([read, deadline]);
+  } catch (error) {
+    if (change && !error?.status) throw unconfirmed('agent action not confirmed');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const isTask = task => task === null || (Number.isSafeInteger(task?.id) && typeof task.title === 'string');
-const isRun = run => run === null || (/^[a-f0-9]{32}$/.test(run?.generation) && typeof run.state === 'string'
-  && Number.isSafeInteger(run.task_id));
-const isAgent = agent => Number.isSafeInteger(agent?.blueprint_id) && agent.id === 'system-blueprint-' + agent.blueprint_id
-  && typeof agent.name === 'string' && isRun(agent.last_run) && isTask(agent.next_task);
+// The UTC dates are validated by when(). Date.parse alone discards host microseconds.
+function utcKey(value) {
+  const [seconds, fraction = ''] = value.replace(/(?:Z|\+00:00)$/, '').split('.');
+  return seconds + fraction.padEnd(6, '0');
+}
+
+const interruptedCodes = ['agent_run_stopped', 'agent_run_interrupted'];
+const blockedCodes = ['agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
+  'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable'];
+
+// BlueprintStore.agents keeps the active run visible even if the provider goes away.
+function matchesRuntime(agent) {
+  const active = agent.last_run?.state === 'running';
+  if (agent.runtime_verified === true && agent.runtime_reason_code === null) {
+    return agent.running === active && agent.status === (active ? 'running' : 'ready');
+  }
+  return agent.runtime_verified === false && runtimeReasons.includes(agent.runtime_reason_code) &&
+    agent.running === null && agent.status === (active ? 'running' : 'configured');
+}
+
+// The list already includes the device-scoped run. Never fetch task results to render status.
+function hasRunEvidence(agent, profile) {
+  const run = agent.last_run;
+  if (!profile || !matchesRuntime(agent)) return false;
+  if (run === null) return true;
+  if (run?.blueprint_id !== agent.blueprint_id ||
+      typeof run.generation !== 'string' || !/^[a-f0-9]{32}$/.test(run.generation) ||
+      !Number.isSafeInteger(run.task_id) || run.task_id < 1 || !when(run.started_at)) return false;
+  if (run.state === 'running') return run.error_code === null && run.finished_at === null;
+  const consistent = (run.state === 'completed' && run.error_code === null) ||
+    (run.state === 'interrupted' && interruptedCodes.includes(run.error_code)) ||
+    (run.state === 'blocked' && blockedCodes.includes(run.error_code));
+  return consistent && !!when(run.finished_at) && utcKey(run.finished_at) >= utcKey(run.started_at);
+}
+// The host's blueprint PathID is a positive signed 32-bit integer.
+const isAgent = agent => Number.isInteger(agent?.blueprint_id) && agent.blueprint_id >= 1 && agent.blueprint_id <= 2147483647
+  && agent.id === 'system-blueprint-' + agent.blueprint_id
+  && typeof agent.name === 'string' && isTask(agent.next_task);
+
+async function loadCoreAgents(fetchImpl) {
+  const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
+  if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
+    || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
+  return {
+    configurationVersion: core.configuration_version,
+    agents: core.agents.map(agent => {
+      const deviceProfile = core.schema === 'bach.core-system-agents.v1'
+        && Number.isSafeInteger(agent.profile_version) && agent.profile_version > 0;
+      const unverified = !hasRunEvidence(agent, deviceProfile);
+      return {
+        ...agent, deviceProfile, unverified, last_run: unverified ? null : agent.last_run,
+      };
+    }),
+  };
+}
+
+async function loadRoles(fetchImpl) {
+  try {
+    const studio = await request(signal => fetchImpl('/api/agent-studio/blueprints', {
+      cache: 'no-store', redirect: 'error', signal,
+    }), {timeout: 2000});
+    return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
+  } catch {
+    return null;
+  }
+}
 
 /** The agents of this device together with the roles they were set up from. */
 export async function loadMile201Agents(fetchImpl = fetch) {
-  const [core, studio] = await Promise.all([
-    fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error'}).then(result),
-    fetchImpl('/api/agent-studio/blueprints', {cache: 'no-store', redirect: 'error'}).then(result),
-  ]);
-  if (!Array.isArray(core?.agents) || !core.agents.every(isAgent) || typeof core.configuration_version !== 'string'
-    || !Array.isArray(studio?.blueprints)) throw new Error('invalid agent list');
+  const [core, roles] = await Promise.all([loadCoreAgents(fetchImpl), loadRoles(fetchImpl)]);
+  // Only a start needs the current role version. Stop still requires fresh core evidence.
   return {
-    configurationVersion: core.configuration_version,
-    agents: core.agents.map(agent => ({...agent, role: studio.blueprints.find(role => role?.id === agent.blueprint_id) ?? null})),
+    ...core,
+    agents: core.agents.map(agent => {
+      const role = roles?.find(role => role?.id === agent.blueprint_id) ?? null;
+      return {...agent, role, roleUnavailable: !Number.isSafeInteger(role?.version) || role.version < 1};
+    }),
   };
 }
 
 export async function startMile201Agent(agent, configurationVersion, fetchImpl = fetch) {
+  if (!isAgent(agent) || !matchesRuntime(agent) || agent.status !== 'ready' || agent.unverified || agent.roleUnavailable) {
+    throw new Error('agent start unavailable');
+  }
   const requestId = crypto.randomUUID().replaceAll('-', '');
-  const {execution} = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
-    method: 'POST', redirect: 'error', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+  const {execution} = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
+    method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
       expected_version: agent.role?.version, configuration_version: configurationVersion, start_request_id: requestId,
     }),
-  })) ?? {};
-  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId) throw new Error('agent start not confirmed');
+  }), {change: true}) ?? {};
+  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId) throw unconfirmed('agent start not confirmed');
 }
 
 /** Let an agent take its assigned tasks by itself, or stop that. The host saves it with the current version of the role. */
 export async function setMile201AutoWork(agent, configurationVersion, autoWork, fetchImpl = fetch) {
-  const saved = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/materialize`, {
-    method: 'POST', redirect: 'error', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+  const saved = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/materialize`, {
+    method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
       expected_version: agent.role?.version, configuration_version: configurationVersion,
       execution: {backend: agent.backend, model: agent.model, mode: 'safe', auto_work: autoWork},
     }),
-  }));
-  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork) throw new Error('agent setting not confirmed');
+  }), {change: true});
+  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork) throw unconfirmed('agent setting not confirmed');
 }
 
 export async function stopMile201Agent(agent, fetchImpl = fetch) {
-  const {generation} = agent.last_run;
-  const {execution} = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`, {
-    method: 'POST', redirect: 'error',
-  })) ?? {};
-  if (execution?.generation !== generation || execution.terminal !== true) throw new Error('agent stop not confirmed');
+  const {generation, task_id} = agent.last_run;
+  const latest = (await loadCoreAgents(fetchImpl)).agents.find(item => item.id === agent.id);
+  if (latest?.last_run?.state !== 'running' || latest.blueprint_id !== agent.blueprint_id ||
+      latest.last_run.generation !== generation || latest.last_run.task_id !== task_id ||
+      !when(agent.last_run.started_at) || utcKey(latest.last_run.started_at) !== utcKey(agent.last_run.started_at)) {
+    throw new Error('agent run changed');
+  }
+  const receipt = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`, {
+    method: 'POST', redirect: 'error', signal,
+  }), {change: true});
+  const {success, runtime_verified, execution, started_at, finished_at} = receipt ?? {};
+  if (success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
+      execution.generation !== generation || execution.worker_id !== agent.id ||
+      execution.worker_thread_started !== true ||
+      typeof execution.service_instance !== 'string' || !/^[a-f0-9]{32}$/.test(execution.service_instance) ||
+      typeof execution.start_request_id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(execution.start_request_id) ||
+      !when(started_at) || !when(finished_at) || utcKey(started_at) !== utcKey(latest.last_run.started_at) ||
+      utcKey(finished_at) < utcKey(started_at) ||
+      execution.task_id !== task_id || execution.terminal !== true || execution.state !== 'interrupted' ||
+      execution.error_code !== 'agent_run_stopped') throw unconfirmed('agent stop not confirmed');
 }
 
 function when(value) {
+  // The host writes UTC timestamps with optional microseconds. Reject calendar rollovers too.
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)) return '';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
+  if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1 || !date.toISOString().startsWith(value.slice(0, 19))) return '';
+  return date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
 /** What the checkbox for working by itself does, and what it leaves alone. */
@@ -107,13 +217,16 @@ export function autoWorkHint(agent) {
 
 /** What the page says about one agent. `rows` are label, text, task to link (or null) and a note. */
 export function describeMile201Agent(agent) {
-  const {last_run: run, next_task: next, runtime_reason_code: reason, role} = agent;
+  const {next_task: next, runtime_reason_code: reason, role} = agent;
+  const unverified = agent.unverified || !matchesRuntime(agent);
+  const run = unverified ? null : agent.last_run;
   const running = run?.state === 'running';
   const rows = [];
   if (run) {
     const task = {id: run.task_id, title: run.task_title || 'Aufgabe ' + run.task_id};
     if (running) {
-      rows.push({label: 'Jetzt', text: '', task, note: 'seit ' + when(run.started_at)});
+      const start = when(run.started_at);
+      rows.push({label: 'Jetzt', text: '', task, note: start ? 'seit ' + start : ''});
     } else {
       const text = run.state === 'completed'
         ? run.task_status === 'review' ? 'Fertig, wartet auf deine Prüfung:' : 'Fertig:'
@@ -123,16 +236,29 @@ export function describeMile201Agent(agent) {
       rows.push({label: 'Zuletzt', text, task, note: [when(run.finished_at), why].filter(Boolean).join(' · ')});
     }
   }
-  if (next || !reason) rows.push({label: 'Als Nächstes', text: next ? '' : 'Keine offene Aufgabe', task: next, note: ''});
+  if (!unverified && (next || !reason)) rows.push({label: 'Als Nächstes', text: next ? '' : 'Keine offene Aufgabe', task: next, note: ''});
   if (role && role.version !== agent.blueprint_version) {
     rows.push({label: 'Rolle', text: 'Die Rolle wurde geändert. Der Agent arbeitet bis zur Aktualisierung mit der vorigen Fassung.', task: null, note: ''});
   }
+  if (agent.deviceProfile) {
+    rows.push({label: 'Profilquelle', text: 'Geräteprofil in mile201', task: null, note: ''});
+    rows.push({label: 'Zuletzt konfiguriert', text: when(agent.configured_at) || 'Zeitpunkt unbekannt', task: null, note: ''});
+  }
+  if (unverified) return {
+    state: {id: 'unavailable', label: 'Laufstatus unbestätigt', icon: 'alert-circle'},
+    rows, reason: 'Der letzte Lauf lässt sich nicht prüfen. Aktualisiere die Ansicht.', action: 'none',
+  };
+  const roleWarning = agent.roleUnavailable ? 'Die Rolle lässt sich nicht prüfen. Aktualisiere die Ansicht.' : '';
+  if (!running && !reason && roleWarning) return {
+    state: {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'},
+    rows, reason: roleWarning, action: 'none',
+  };
   const state = running ? {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}
     : reason ? {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'}
     : {id: 'ready', label: 'Bereit', icon: 'circle-check'};
   return {
     state, rows,
-    reason: reason && !running ? mile201AgentMessage({code: reason}) : '',
+    reason: reason && !running ? mile201AgentMessage({code: reason}) : roleWarning,
     action: running ? 'stop' : !reason ? (next ? 'start' : 'assign') : roleReasons.includes(reason) ? 'role'
       : mile201ChatNeedsModelChoice({ready: false, code: reason}) ? 'model' : 'none',
   };

@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "5d7f186b0aa861cc6a3e1fde98380b44b87faf32964cd18ed1a7ff0eda058368",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "89d42d0467ca6c49b90c00eda1ca66dfc6dc8152b1c85d6bea4ab2d5108e1158",
+    "src/components/Header.astro": "90472bb33b72174d1eda1b3757f02e9421306e5a5488673c45f623efea6f7d78",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "4b50ff0174362cd8326c4fe9cf4d550390077c707fc4fcb57012ea3c0de2b10b",
@@ -286,13 +286,13 @@
     "src/pages/agenten/running.astro": "0a81171e91b504af00dec65122f372a48ae5cc48f54f317db2f2341843739e36",
     "src/pages/agenten/sessions.astro": "d3e0d3f45342afdd6012c01d657837702acdf0b9b2c355abdac927562dfdda94",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
-    "src/pages/artefakte.astro": "3b8d3ca078be74e4df2e5983306c7b7f49bac26fabca24ce8b28cdc9adbeb27e",
+    "src/pages/artefakte.astro": "d8f6ab7bc5b3edf1c76629f9250bb73b361f30114abcc38c132b9e37a90cee3f",
     "src/pages/ati.astro": "13d996a58db3398554e4cbf2b5951867f98471c8d71295886f6248e426df4c86",
     "src/pages/chat.astro": "d8ec107775ba17cace2a63740a43f938f3b2edf4283a37dbcaaba0b6467ef72b",
     "src/pages/connectors.astro": "2b7c3ba5984aed9d95ffa6a4f2f8907c6b6c77d69ab68baed498aa50d667b052",
     "src/pages/daemon.astro": "d027b8b2f72f417b4438fc7229becfe307ef47c3d68cf839fa083a19c594a390",
     "src/pages/denkarium.astro": "1094dbea038bc026ebda80e5a9a0259b3244600d3e9d6509fb6dc397f4751f81",
-    "src/pages/domains.astro": "025084889ff3a13237b76438a5913e8b661d3ba0ac4c1e9b21d0148ba85b8593",
+    "src/pages/domains.astro": "4510618b437bacd6e30391d4827dcd217ca427e78769257124d0f3cbc25aacbf",
     "src/pages/financial.astro": "7d0eea28820e71f7867cf650627b6d39039f5724b5c4f8b99c526393b8829668",
     "src/pages/gesundheit.astro": "6aebb5437dc06cca3070b7b86a3db13bd0a51e448378c8e37c8fa6f89c0fd1fe",
     "src/pages/governance/funk.astro": "1e9fbb07e993b29adbd9c4aefce3555351ef5c64e5fe5f69f3d4b4aede6065f9",
@@ -300,8 +300,8 @@
     "src/pages/governance/logs.astro": "877c9dd64eb6aad302714a64ebdb0f02ace651abf2e155f7c7b20db14c29ca45",
     "src/pages/governance/usecases.astro": "263f8f759c73b797eeb8792730721687bc7dcfec882fab33c4b22cecdfbeb9b6",
     "src/pages/help.astro": "66a33f3c2469157b01d6f324ff8cfc3d025c318b9c139b662dcbfa48691bb485",
-    "src/pages/inbox.astro": "ed344e5734d6ba45417e4acbbb87605a08bfc2776015e08a6a9e83034de0c070",
-    "src/pages/index.astro": "caca93b87d14665f8855bacdbc90b6a9e74747dd763dc974c4788cf449db2f6c",
+    "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
+    "src/pages/index.astro": "46834cd7f0548b069a24d5964bbb5368699750dcf81ad92ed7720e7c1607ffad",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
     "src/pages/life.astro": "fc46b8cfc17da401c45e4c34d3b6c50e086c74b2069d2ef66226f9e116fe6fdf",
     "src/pages/maintenance.astro": "15e8074968f0c87115642b47762775c5b3e05a4f82398608a444b5e2653e93e5",
@@ -312,7 +312,7 @@
     "src/pages/routinen.astro": "7042654d719461111cb7ea25ca5827c2eb7eb12a94f7a180445488d27b7be2a9",
     "src/pages/sensation.astro": "170ec96af05044f38f2931201fbf7d9e3bdaec54e1177982f38886769646f395",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "c541f92a22bece8b1e00a772f355f68ba5bdb3e1070bb6d5acda111bcfe9186d",
+    "src/pages/settings.astro": "5f99a426351d4d4fa4aa044f46d601dc07b3b464c652ace2022536f5acd8d729",
     "src/pages/skills.astro": "e44d7e24e15b1e54421259f11ff91e17566f7e85ef74b516815e0ff7c00403d2",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -327,7 +327,7 @@
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
     "src/scripts/blueprint-studio.mjs": "0b0703b18692790db8b6849f68f4c3e739a2cbf76d8563eff3d427916aa34de1",
-    "src/scripts/domain-studio.mjs": "cd742e4a4a9a61b6de52296c4c86537aa1df18cd847a1e3b7cfab9e0344dcd14",
+    "src/scripts/domain-studio.mjs": "f7792421e3759f9230d8f9e684cdbe7cf12dea92cea44f082e02676c11d90cbc",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
@@ -436,9 +436,16 @@
     "src/lib/provider-failure.mjs": "9b654c812f6420a5d36b400e4bf17662067b2f769eaef8cbdcc04098db900cfd",
     "tests/provider-failure.test.mjs": "06ae02124960b0763518cb6171bdf45fd6c74b4d8c7e834f04da5e4c3630c569",
     "src/lib/task-timeline.mjs": "67d246b170bd200425cc7cf0f2f07a131bbd4251df7106b8d305da45b07d0cd5",
-    "src/lib/catalog-projection.mjs": "df301f95c8c5d37021cc4e782c9df9806ded46c3588628e55607dd261bb17265",
+    "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
-    "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b"
+    "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
+    "src/components/Mile201Agents.astro": "cb50f425a35bb14c7eabfa1af1c88830c63b33745cd9e38c8eb8966bfec2b2ab",
+    "src/lib/mile201-agents.mjs": "8bed0bf8fe27f316380f958ae87ac556150943ed4acd081975da1cb0f0d4e49e",
+    "tests/mile201-agents.test.mjs": "faeef8d351e9ef8ea98f3c84c09e3544933b14ce8bfbddeae814d6131196ef65",
+    "src/lib/mile201-dom.mjs": "f1d16ee220eb13e222acc9579a326780f98e18d595bc3a2f34de4499016adbb0",
+    "src/scripts/mile201-chat-page.mjs": "f3b4df0bb1d39f353ac8bb36af068d044d33c79fb5ec91291f7f0ed12e2a52d8",
+    "src/styles/native-agent-slots.css": "b6a8c070687d4514000376490f836688b85044192a4bd92bb88ed69ea2c0ce81",
+    "tests/workspace-pages.browser.test.mjs": "5351688be0a7a8c106e22922fb55e53691e4108df4cdc57c12853b3ef4c659aa"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -9921,6 +9928,123 @@
       ]
     },
     {
+      "date": "2026-12-22",
+      "scope": "mile201 device agent run evidence",
+      "summary": "Withhold activity and stop controls for unconfirmed agent runs and recheck the selected generation before stopping.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": null,
+          "sha256": "db17f4841037eadb4ca4514fc12f98519cd5cf20bfd11c29f0e632a24740a6fb"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": null,
+          "sha256": "07e44ec0110cb9f0d2c4273db39c43782e6c0e83b3da679506e6037e2152f768"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": null,
+          "sha256": "1f67834e86a789610ac2a51256299e18bea9dee9e802800b5667d0f9fbfc4cdd"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 run confirmation",
+      "summary": "Check host error codes and UTC microseconds, preflight stop using only core agents and announce only the refreshed run.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "db17f4841037eadb4ca4514fc12f98519cd5cf20bfd11c29f0e632a24740a6fb",
+          "sha256": "e76884f102dc70ad1a7911dbd37e25ad80a1680ab49f018bd30c342e48e587c6"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "07e44ec0110cb9f0d2c4273db39c43782e6c0e83b3da679506e6037e2152f768",
+          "sha256": "3365e9cf3180b9e82796713e42d03461a08a7aac13e4fcc198cf676b2861a659"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "1f67834e86a789610ac2a51256299e18bea9dee9e802800b5667d0f9fbfc4cdd",
+          "sha256": "0fae5410107fbafdd7eb3f7959cb6feafed410f2fc0199b7a5793fa5e8a48ea1"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 run and stop verification",
+      "summary": "Validate active runtime flags and reasons, allow stops during provider outages and require a verified worker execution receipt.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "3365e9cf3180b9e82796713e42d03461a08a7aac13e4fcc198cf676b2861a659",
+          "sha256": "1110d38380d136fee987a34b9afd16242adbd5185ee89ef4da9e14f1a610d0df"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "0fae5410107fbafdd7eb3f7959cb6feafed410f2fc0199b7a5793fa5e8a48ea1",
+          "sha256": "07b3d3866ec18105b310f76f1b12b71d4c884463468e2fb221074f898c0dfb4c"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 agent lifecycle and route checks",
+      "summary": "Keep the stop route discoverable and usable during catalog outages, verify idle runtime fields, blueprint IDs and stop receipts.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "1110d38380d136fee987a34b9afd16242adbd5185ee89ef4da9e14f1a610d0df",
+          "sha256": "46c589adffc1f7bba8cfdb17d3711a394e18b31530868981b8ce914f821b4ddf"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "07b3d3866ec18105b310f76f1b12b71d4c884463468e2fb221074f898c0dfb4c",
+          "sha256": "6e4067f3aacf38fc785a7a6b3b3650f030182b633aa0fd8b8d45554849dbcb16"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 role catalog timeout",
+      "summary": "Bound role loading across headers and body so a stalled request cannot hide verified runs or prevent subsequent actions.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "46c589adffc1f7bba8cfdb17d3711a394e18b31530868981b8ce914f821b4ddf",
+          "sha256": "f1789634e16bdca4f916da0127118990fba36eea1b32b731816b78534c172c49"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "6e4067f3aacf38fc785a7a6b3b3650f030182b633aa0fd8b8d45554849dbcb16",
+          "sha256": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 core and action deadlines",
+      "summary": "Bound agent list, stop preflight and action requests through response parsing. Discard stale controls on failure and refresh uncertain writes without replaying them. Exercise all eight stalled request phases and recovery in the browser.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "f1789634e16bdca4f916da0127118990fba36eea1b32b731816b78534c172c49",
+          "sha256": "36665e470aa9a91c6002b63fb20d83369409513ab46cb9ae62a500be5b914ee0"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "e76884f102dc70ad1a7911dbd37e25ad80a1680ab49f018bd30c342e48e587c6",
+          "sha256": "641d37983ac3fb1847fbb1a2932cbd3893f17a64f8f25ec02875a00a0640cb00"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456",
+          "sha256": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199"
+        }
+      ]
+    },
+    {
       "date": "2026-12-21",
       "scope": "src/components/Mile201Agents.astro, src/lib/mile201-agents.mjs, src/lib/mile201-dom.mjs",
       "summary": "On mile201 each agent has a checkbox that lets it take its assigned tasks by itself.",
@@ -9929,6 +10053,48 @@
           "path": "public/page-reads.v1.json",
           "previous_sha256": "0686f59268c271fe536deb48d294defdaaf05523827d1bb20fc57f096de2b728",
           "sha256": "9d2ba4f89ae8e9e961cd97e3a7e2d737a85a3f95ded99ec34706e9e188a3839b"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 agent settings, run evidence and chat scrolling",
+      "summary": "Keep the explicit auto-work setting during active runs. Bound setting writes through body parsing and recover from uncertain outcomes without replay. Ignore obsolete reads and preserve scroll intent during chat reflow.",
+      "files": [
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "641d37983ac3fb1847fbb1a2932cbd3893f17a64f8f25ec02875a00a0640cb00",
+          "sha256": "cb50f425a35bb14c7eabfa1af1c88830c63b33745cd9e38c8eb8966bfec2b2ab"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "36665e470aa9a91c6002b63fb20d83369409513ab46cb9ae62a500be5b914ee0",
+          "sha256": "8bed0bf8fe27f316380f958ae87ac556150943ed4acd081975da1cb0f0d4e49e"
+        },
+        {
+          "path": "src/lib/mile201-dom.mjs",
+          "previous_sha256": null,
+          "sha256": "f1d16ee220eb13e222acc9579a326780f98e18d595bc3a2f34de4499016adbb0"
+        },
+        {
+          "path": "src/scripts/mile201-chat-page.mjs",
+          "previous_sha256": null,
+          "sha256": "f3b4df0bb1d39f353ac8bb36af068d044d33c79fb5ec91291f7f0ed12e2a52d8"
+        },
+        {
+          "path": "src/styles/native-agent-slots.css",
+          "previous_sha256": null,
+          "sha256": "b6a8c070687d4514000376490f836688b85044192a4bd92bb88ed69ea2c0ce81"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199",
+          "sha256": "faeef8d351e9ef8ea98f3c84c09e3544933b14ce8bfbddeae814d6131196ef65"
+        },
+        {
+          "path": "tests/workspace-pages.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "5351688be0a7a8c106e22922fb55e53691e4108df4cdc57c12853b3ef4c659aa"
         }
       ]
     }

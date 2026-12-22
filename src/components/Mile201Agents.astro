@@ -70,8 +70,9 @@ import '../styles/mile201-tasks.css';
   const view = document.querySelector<HTMLElement>('[data-mile201-agents]')!;
   const el = (name: string) => view.querySelector<HTMLElement>(`[data-agents-${name}]`)!;
   const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
+  const refresh = el('refresh') as HTMLButtonElement;
   const memory = createMemoryDialog({document});
-  let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0, reads = 0;
+  let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
 
   function agentRow(agent: Agent) {
     const {state: now, rows, reason, action} = describeMile201Agent(agent);
@@ -89,13 +90,13 @@ import '../styles/mile201-tasks.css';
     const facts = node('dl');
     for (const line of rows) facts.append(...fact(line, agent.id));
     body.append(facts);
-    if (typeof agent.auto_work === 'boolean' && agent.role) {  // Older hosts have no worker.
+    if (typeof agent.auto_work === 'boolean' && !agent.roleUnavailable && agent.role) {  // Older hosts have no worker.
       body.append(...toggle('auto' + agent.id, 'Arbeitet zugewiesene Aufgaben selbst ab', autoWorkHint(agent), agent.auto_work, wish => change(agent, async () => {
         await setMile201AutoWork(agent, state!.configurationVersion, wish);
         agent.auto_work = wish;  // Confirmed, so it shows even if the next read fails.
         show(state!);
-        return wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
-          : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`;
+        return {wish, message: wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
+          : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`};
       })));
     }
 
@@ -110,7 +111,6 @@ import '../styles/mile201-tasks.css';
     } else if (action === 'stop') {
       actions.append(button(main, 'Anhalten', 'player-stop', () => change(agent, async () => {
         await stopMile201Agent(agent);
-        return `${agent.name} wurde angehalten. Die Aufgabe ist wieder offen.`;
       })));
     } else if (action === 'model') {
       actions.append(link(main, 'Modell auswählen', 'cpu', '/settings#chat-model', true));
@@ -128,6 +128,8 @@ import '../styles/mile201-tasks.css';
     return item;
   }
 
+  let requestVersion = 0;
+
   function show(next: State) {
     state = next;
     const {agents} = next;
@@ -139,55 +141,71 @@ import '../styles/mile201-tasks.css';
     }
     empty.hidden = agents.length > 0;
     const text = agents.length === 0 ? 'Du hast noch keinen Agenten.'
-      : running.length ? `${running[0].name} arbeitet gerade.` : 'Gerade arbeitet kein Agent.';
+      : running.length ? `${running[0].name} arbeitet gerade.`
+      : agents.some(agent => agent.unverified) ? 'Der Laufstatus ist nicht vollständig bestätigt.'
+      : 'Gerade arbeitet kein Agent.';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
     // An agent that works by itself can start at any time.
-    if (running.length || agents.some(agent => agent.auto_work)) timer = window.setTimeout(refresh, running.length ? 4000 : 10000);
+    if (running.length || agents.some(agent => agent.auto_work)) timer = window.setTimeout(poll, running.length ? 4000 : 10000);
   }
 
-  async function load(quiet = false) {
+  function clearList() {
+    state = null;
+    list.replaceChildren();
+    shown = status.textContent = '';
+    empty.hidden = true;
+  }
+
+  function poll() {
+    if (!busy) void load('', true);
+  }
+
+  async function load(notice = '', background = false) {
+    const version = ++requestVersion;
     clearTimeout(timer);
-    const read = ++reads;  // Only the newest answer counts, whatever order they arrive in.
     try {
       const next = await loadMile201Agents();
-      if (read !== reads) return false;
+      if (version !== requestVersion) return;
       show(next);
-      error.textContent = '';
-      return true;
+      error.textContent = notice;
+      return next;
     } catch (caught) {
-      if (read !== reads) return false;
-      if (quiet) {  // Agents go on without the page, so it keeps the list and tries again.
-        error.textContent = mile201AgentMessage(caught);
-        timer = window.setTimeout(refresh, 10000);
-        return false;
+      if (version !== requestVersion) return;
+      if (background && state) {
+        // Keep confirmed settings, never stale run controls. Only reads are retried.
+        show({...state, agents: state.agents.map(agent => ({...agent, unverified: true, last_run: null}))});
+        clearTimeout(timer);
+        timer = window.setTimeout(poll, 10000);
+      } else {
+        clearList();
       }
-      list.replaceChildren();
-      shown = status.textContent = '';
-      empty.hidden = true;
-      error.textContent = mile201AgentMessage(caught);
-      return false;
+      const message = mile201AgentMessage(caught);
+      error.textContent = notice.endsWith(message) ? notice : [notice, message].filter(Boolean).join(' ');
     }
   }
 
-  // A click that is still on its way brings its own answer.
-  function refresh() {
-    if (busy) timer = window.setTimeout(refresh, 4000);
-    else void load(true);
-  }
-
-  async function change(agent: Agent, action: () => Promise<string | void>) {
+  async function change(agent: Agent, action: () => Promise<void | {wish: boolean, message: string}>) {
     if (busy) return;
-    busy = true;
-    reads++;  // An answer from before the click would show the old state.
+    // A poll started before the action cannot confirm its outcome.
+    ++requestVersion;
+    clearTimeout(timer);
+    busy = refresh.disabled = true;
     list.setAttribute('aria-busy', 'true');
     try {
-      const done = await action();
-      if (await load(true) && done) status.textContent = done;
+      const setting = await action();
+      // A newer run may already be active. Announce only the refreshed host state.
+      const next = await load('', !!setting);
+      if (setting && next?.agents.find(item => item.id === agent.id)?.auto_work === setting.wish) {
+        status.textContent = setting.message;
+      }
     } catch (caught) {
-      if (await load(true)) error.textContent = `${agent.name}: ${mile201AgentMessage(caught)}`;
+      clearList();
+      const notice = `${agent.name}: ${mile201AgentMessage(caught)}`;
+      error.textContent = notice;
+      await load(notice);
     } finally {
-      busy = false;
+      busy = refresh.disabled = false;
       list.removeAttribute('aria-busy');
     }
   }
@@ -206,7 +224,7 @@ import '../styles/mile201-tasks.css';
     view.querySelector('[data-memory-close]')!.addEventListener('click', () => dialog.close());
     // The list may have been built anew behind the dialog.
     dialog.addEventListener('close', () => list.querySelector<HTMLElement>(`[data-key="${opener}"]`)?.focus());
-    el('refresh').addEventListener('click', () => load());
+    refresh.addEventListener('click', () => load());
     await load();
   }
 

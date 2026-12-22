@@ -53,9 +53,10 @@ import Icon from "../components/Icon.astro";
     </div>
     <div class="glass-card">
       <h3><Icon name="spy" size={17} /> Querschnitts-Domäne: Datenschutz &amp; Anonymisierung (#2483)</h3>
-      <p>Schwärzung, Pseudonymisierung und De-Anonymisierung sensibler Dokumente (Steuer, Förderung, Therapie, Recht) stehen als domänenübergreifender Fachdienst unter <a href="/anonymizer">Datenschutz &amp; Anonymisierung (/anonymizer)</a> sowie direkt an jedem Eintrag unter <a href="/artefakte">Artefakte &amp; Exporte</a> bereit.</p>
+      <p>Schwärzung, Pseudonymisierung und De-Anonymisierung sensibler Dokumente (Steuer, Förderung, Therapie, Recht) erfordern einen Anonymisierungsdienst. Wenn er verfügbar ist, kannst du ihn auch unter <a href="/artefakte">Artefakte &amp; Exporte</a> öffnen.</p>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
         <a href="/anonymizer" class="btn btn-primary btn-sm"><Icon name="spy" size={15} /> Datenschutz &amp; Anonymisierung öffnen →</a>
+        <span data-anonymizer-notice role="status">Verfügbarkeit der Anonymisierung noch nicht geprüft.</span>
         <a href="/artefakte" class="btn btn-secondary btn-sm"><Icon name="device-floppy" size={15} /> Artefakte &amp; Exporte</a>
       </div>
     </div>
@@ -229,6 +230,15 @@ import Icon from "../components/Icon.astro";
   .btn-sm {
     padding: 0.3rem 0.6rem;
     font-size: 0.8rem;
+  }
+  #main-content .glass-card p a {
+    color: var(--accent-blue-text);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+  #main-content .glass-card p a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
   .glass-card {
     background: var(--bg-card);

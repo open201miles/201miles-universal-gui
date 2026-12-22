@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
-  activeWorkspaceLink, readShortcuts, sanitizeShortcuts, searchWorkspace, shortcutOptions,
+  activeWorkspaceLink, currentPageLabel, readShortcuts, sanitizeShortcuts, searchWorkspace, shortcutOptions,
   workspaceLinks, workspacePreset, workspacePreview, workspaceSearchEntries, writeShortcuts,
 } from '../src/lib/workspace-navigation.mjs';
 
@@ -88,7 +88,7 @@ test('the workspace marks a single best destination for deep links, aliases and 
 });
 
 test('search combines the consolidated tree, documented aliases and verified pins without duplicate targets', () => {
-  const entries = workspaceSearchEntries(config, 'standard', [{label: 'Förderplaner', href: '/domains?domain=foerderplaner'}]);
+  const entries = workspaceSearchEntries(config, 'standard', [{label: 'Förderplaner', href: '/domains?domain=foerderplaner'}], 'shared');
   assert.equal(new Set(entries.map(({href}) => href)).size, entries.length);
   assert.equal(searchWorkspace(entries, 'Forderplaner')[0].href, '/domains?domain=foerderplaner');
   assert.equal(searchWorkspace(entries, 'deine agenten')[0].href, '/agenten/running');
@@ -98,6 +98,15 @@ test('search combines the consolidated tree, documented aliases and verified pin
   assert.equal(searchWorkspace(entries, 'darstellung')[0].href, '/settings?tab=appearance');
   assert.equal(searchWorkspace(entries, 'modelle ressourcen')[0].href, '/settings?tab=core');
   assert.deepEqual(searchWorkspace(entries, 'unauffindbare-seite-abcd'), []);
+});
+
+test('a pinned route cannot establish host availability', () => {
+  const pins = [{label: 'Pinned', href: '/anonymizer?source=pin'}];
+  const offered = (host, available) => workspaceSearchEntries(config, 'standard', pins, host, available)
+    .some(entry => entry.href === pins[0].href);
+  for (const host of ['unknown', 'signed-out', 'mile201', undefined]) assert.equal(offered(host), false);
+  assert.equal(offered('shared', false), false);
+  assert.equal(offered('shared'), true);
 });
 
 test('native presets only offer implemented destinations and preserve the separate shared selection', () => {
@@ -119,4 +128,20 @@ test('native presets only offer implemented destinations and preserve the separa
   assert.ok(writeShortcuts(storage, 'standard', native, ['help']));
   assert.deepEqual(readShortcuts(storage, 'standard', native), ['help']);
   assert.deepEqual(readShortcuts(storage, 'standard', standard), ['notes', 'module-catalogue']);
+});
+
+test('only exact native pages missing from the current tree get a return-to-content control', () => {
+  for (const id of ['classic', 'standard']) {
+    const native = workspacePreset(config, id, 'mile201');
+    for (const path of ['/agenten/blueprints', '/memory', '/skills', '/skills/mcp', '/artefakte', '/inbox', '/domains']) {
+      const active = activeWorkspaceLink(native, config, [], path, '?from=help');
+      assert.ok(currentPageLabel('mile201', active, path, path));
+      for (const host of ['unknown', 'shared', 'signed-out']) assert.equal(currentPageLabel(host, null, path, path), null);
+      assert.equal(currentPageLabel('mile201', {id:'pin'}, path, path), null);
+      assert.equal(currentPageLabel('mile201', null, path, '/other'), null);
+    }
+    for (const path of ['/skills/foreign', '/skills-extra', '/unregistered', '/agenten/sessions']) {
+      assert.equal(currentPageLabel('mile201', null, path, path), null);
+    }
+  }
 });

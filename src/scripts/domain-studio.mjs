@@ -8,7 +8,7 @@ const iconNode=(tag,className,text,icon)=>prependIcon(node(tag,className,text),i
 async function initialize(){
   const grid=document.getElementById('domains-grid');if(!grid)return;
   const host=await getWorkspaceHost().catch(()=> 'unknown');
-  const pinSupported=!['mile201','signed-out'].includes(host);
+  const pinSupported=host==='shared';
   const pinCount=document.getElementById('stat-count-pins');
   if(!pinSupported)pinCount.closest('.stat-card').hidden=true;
   const status=document.getElementById('domains-pin-status'),orphans=document.getElementById('domains-orphan-pins');
