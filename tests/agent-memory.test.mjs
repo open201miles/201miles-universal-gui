@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  addAgentMemory, agentMemoryErrorMessage, hostKeepsAgentMemory, loadAgentMemory, removeAgentMemory,
+  addAgentMemory, agentMemoryErrorMessage, hostKeepsAgentMemory, memoryUnavailableReason, loadAgentMemory, removeAgentMemory,
 } from '../src/lib/agent-memory.mjs';
 
 const agent = 'system-blueprint-7';
@@ -33,4 +33,17 @@ test('only a host that names the memory offers it', () => {
   const entry = {method: 'GET', path: '/api/agents/{id}/memory'};
   assert.equal(hostKeepsAgentMemory({endpoints: [entry]}), true);
   for (const other of [null, {}, {endpoints: [{...entry, method: 'POST'}]}]) assert.equal(hostKeepsAgentMemory(other), false);
+});
+
+test('the host can explicitly withdraw the read capability even while writes are listed', () => {
+  const entry = {method: 'GET', path: '/api/agents/{id}/memory', available: true};
+  const missing = {...entry, available: false, reason_code: 'agent_memory_module_unavailable'};
+  assert.equal(hostKeepsAgentMemory({endpoints: [entry]}), true);
+  assert.equal(memoryUnavailableReason({endpoints: [entry]}), null);
+  assert.equal(memoryUnavailableReason({endpoints: []}), null);
+  for (const endpoints of [[missing], [entry, missing], [missing, {...entry, method: 'POST'}]]) {
+    assert.equal(hostKeepsAgentMemory({endpoints}), false);
+    assert.equal(memoryUnavailableReason({endpoints}), 'moduleMissing');
+  }
+  assert.equal(memoryUnavailableReason({endpoints: [{...entry, available: false}]}), 'unavailable');
 });

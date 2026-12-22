@@ -8,10 +8,16 @@ import Icon from "../components/Icon.astro";
       <div>
         <p class="memory-eyebrow">Langzeitgedächtnis</p>
         <h1 id="memory-title">Langzeitgedächtnis</h1>
-        <p>Fakten und Lessons aus den verfügbaren Gedächtnisquellen prüfen und bearbeiten.</p>
+        <p id="memory-description" hidden>Fakten und Lessons aus den verfügbaren Gedächtnisquellen prüfen und bearbeiten.</p>
+        <div id="memory-unknown" hidden>
+          <p data-i18n="memory.unknown">Der Host wurde nicht erkannt. Fakten und Lessons wurden nicht abgerufen.</p>
+          <div id="memory-legacy-action" hidden><button type="button" class="btn" id="memory-legacy" data-i18n="memory.legacy">Fakten und Lessons vom älteren Host laden</button></div>
+        </div>
+        <p id="memory-local" data-i18n="memory.local" hidden>Fakten und Lessons sind hier nicht verfügbar. Merksätze für einzelne Agenten sind davon getrennt. Die Dokumentation kannst du auch ohne Gedächtniszugriff lesen.</p>
       </div>
-      <a href="/help?tab=architecture#kognitives-system-memory" class="btn btn-secondary btn-sm">Architektur-Dokumentation öffnen</a>
+      <a href="/help?tab=architecture#kognitives-system-memory" data-i18n="memory.open" class="btn btn-secondary btn-sm">Architektur-Dokumentation öffnen</a>
     </header>
+    <div id="memory-shared" hidden>
     <p class="badge" id="chip-sys-status" role="status" aria-live="polite">Bestand wird geprüft …</p>
     <section class="card" id="memory-ltm" aria-labelledby="memory-ltm-title" style="border:1px solid var(--border);padding:1.5rem;background:var(--bg-card);">
       <h2 id="memory-ltm-title" style="margin:0 0 0.5rem 0;font-size:1.35rem;color:var(--text);"><Icon name="database" size={20} /> Langzeitgedächtnis</h2>
@@ -127,6 +133,7 @@ import Icon from "../components/Icon.astro";
         </div>
       </div>
     </section>
+    </div>
   </div>
 </BachLayout>
 <style>
@@ -455,9 +462,20 @@ import Icon from "../components/Icon.astro";
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('memory-shared-ready', () => {
     loadCognitiveState();
     document.getElementById('memory-search-form')?.addEventListener('submit', searchMemory);
+    const tab = new URLSearchParams(location.search).get('tab');
+    switchDbTab(tab === 'lessons' ? 'lessons' : 'facts');
+  }, {once: true});
+</script>
+
+<script>
+  import {getWorkspace} from '../lib/workspace-host.mjs';
+
+  async function openMemory() {
+    const notice = document.getElementById('memory-unknown');
+    if (!notice) return;
     const tab = new URLSearchParams(location.search).get('tab');
     if (tab === 'learn') {
       location.replace('/skills#skill-gardener');
@@ -467,7 +485,30 @@ import Icon from "../components/Icon.astro";
       location.replace('/help?tab=architecture#kognitives-system-memory');
       return;
     }
-    switchDbTab(tab === 'lessons' ? 'lessons' : 'facts');
-  });
+    let workspace = await getWorkspace();
+    // Device expiry replaces the page while the request is in flight.
+    if (!notice.isConnected) return;
+    if (workspace.host === 'unknown') {
+      // Hosts predating capabilities remain accessible on explicit request.
+      notice.hidden = false;
+      if (!workspace.routeMissing) return;
+      document.getElementById('memory-legacy-action')!.hidden = false;
+      await new Promise<void>(resolve => {
+        document.getElementById('memory-legacy')!.addEventListener('click', () => resolve(), {once: true});
+      });
+      if (!notice.isConnected) return;
+      notice.hidden = true;
+      workspace = await getWorkspace({refresh: true});
+      if (!notice.isConnected) return;
+    }
+    if (workspace.host !== 'shared' && !workspace.routeMissing) {
+      document.getElementById('memory-local')!.hidden = false;
+      return;
+    }
+    document.getElementById('memory-description')!.hidden = false;
+    document.getElementById('memory-shared')!.hidden = false;
+    document.dispatchEvent(new Event('memory-shared-ready'));
+  }
 
+  void openMemory();
 </script>

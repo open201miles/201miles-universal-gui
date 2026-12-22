@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
 const source = readFileSync(new URL('../src/pages/memory.astro', import.meta.url), 'utf8');
 const help = readFileSync(new URL('../src/pages/help.astro', import.meta.url), 'utf8');
@@ -31,4 +32,152 @@ test('Skill Keeper bleibt unter Skills bedienbar und nutzt seine bisherigen Live
   assert.match(component, /function approveCandidate/);
   assert.match(component, /function rejectCandidate/);
   assert.match(component, /id="hermes-input-text"/);
+});
+
+test('local memory bookmarks and the documentation link reveal the same diagram without shared requests', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/memory', {host: 'mile201', calls, width: 390});
+  const destination = origin + '/help?tab=architecture#kognitives-system-memory';
+  await page.locator('#memory-local').waitFor();
+  await page.locator('a[href*="kognitives-system-memory"]').click();
+  for (const bookmark of [null, '/memory?tab=model']) {
+    if (bookmark) await page.goto(origin + bookmark);
+    await page.waitForURL(destination);
+    await page.locator('#workspace-help #kognitives-system-memory #memory-process-map').waitFor();
+    assert.equal(await page.locator('#kognitives-system-memory').count(), 1);
+  }
+  assert.deepEqual(calls.filter(path => path.startsWith('/api/') && !path.startsWith('/api/gui/')), []);
+});
+
+test('shared memory still reads lessons and keeps the original architecture tab', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'shared'});
+  await Promise.all([page.waitForRequest(origin + '/api/memory/lessons?limit=50'), page.goto(origin + '/memory?tab=lessons')]);
+  await page.locator('a[href*="kognitives-system-memory"]').click();
+  await page.locator('#shared-help #kognitives-system-memory').waitFor();
+  await page.locator('#help-panel-architecture #memory-process-map').waitFor();
+});
+
+test('unknown memory hosts require an explicit legacy read and a fresh host check', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/memory?tab=lessons', {host: 'unknown', calls});
+  const legacy = page.locator('#memory-legacy');
+  await legacy.waitFor();
+  assert.equal(await page.locator('#memory-shared').isVisible(), false);
+  assert.deepEqual(calls.filter(path => path.startsWith('/api/memory/')), []);
+  await Promise.all([page.waitForRequest(origin + '/api/memory/lessons?limit=50'), legacy.click()]);
+  assert.ok(calls.filter(path => path === '/api/gui/capabilities').length >= 2);
+
+  await page.goto(origin + '/memory');
+  await legacy.waitFor();
+  const before = calls.length;
+  await page.route(origin + '/api/gui/capabilities', r => r.fulfill({status: 401, json: {}}));
+  await legacy.click();
+  await page.locator('#memory-local').waitFor();
+  assert.deepEqual(calls.slice(before).filter(path => path.startsWith('/api/memory/')), []);
+  assert.equal(await page.locator('#memory-shared').isVisible(), false);
+});
+
+test('denied or unavailable capabilities do not authorize a legacy read on retry or on a memory bookmark', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', calls, width: 390});
+  let status;
+  await page.route(origin + '/api/gui/capabilities', route => route.fulfill({status, json: {}}));
+  for (const [failure, lang] of [[403, 'en'], [401, 'de'], [503, 'en'], [200, 'de'], [404, 'de']]) {
+    await page.evaluate(code => localStorage.setItem('bach-lang', code), lang);
+    const before = calls.length;
+    if (failure !== 404) {
+      status = 404;
+      await page.goto(origin + '/memory');
+      await page.locator('#memory-legacy').waitFor();
+      status = failure;
+      await page.locator('#memory-legacy').click();
+      await page.locator('#memory-local').waitFor();
+      assert.equal(await page.locator('#memory-shared').isVisible(), false);
+      await page.goto(origin + '/memory?tab=lessons');
+      await page.locator('#memory-local:visible, #memory-unknown:visible').waitFor();
+      assert.equal(await page.locator('#memory-legacy').isVisible(), false);
+    }
+    status = failure;
+    await page.goto(origin + '/memory?tab=model');
+    await page.waitForURL(origin + '/help?tab=architecture#kognitives-system-memory');
+    await page.locator('#workspace-help #kognitives-system-memory:focus #memory-process-map').waitFor();
+    const title = lang === 'en' ? 'How long-term memory is designed' : 'Wie das Langzeitgedächtnis gedacht ist';
+    await page.getByRole('heading', {name: title, exact: true}).waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+    assert.deepEqual(calls.slice(before).filter(path => /^\/api\/(memory\/|domains\/modules|help\/)/.test(path)), []);
+  }
+});
+
+test('device expiry owns the page and focus during memory and help reads', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [], errors = [], authorized = [];
+  const page = await open(t, '/help', {host: 'mile201', calls, width: 390});
+  page.on('pageerror', error => errors.push(error.message));
+  await page.evaluate(() => localStorage.setItem('bach_device_token', 'fictional-device'));
+  const expired = {status: 401, headers: {'X-GUI-Auth-Mode': 'device'}, json: {}};
+  let reply = expired;
+  const capabilities = origin + '/api/gui/capabilities';
+  await page.route(capabilities, async route => {
+    authorized.push(route.request().headers().authorization === 'Bearer fictional-device');
+    await route.fulfill(await reply);
+  });
+  const login = page.locator('#bach-device-login-needed a[href="/token-dashboard"]:focus');
+  const check = async () => {
+    await login.waitFor();
+    assert.equal(await page.locator('body > *').count(), 1);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(calls.filter(path => /^\/api\/(memory\/|domains\/modules|help\/)/.test(path)), []);
+  };
+  await page.goto(origin + '/memory');
+  await check();
+  await page.reload();
+  await check();
+  reply = {status: 404, json: {}};
+  await page.goto(origin + '/memory?tab=lessons');
+  await page.locator('#memory-legacy').waitFor();
+  reply = expired;
+  await page.locator('#memory-legacy').click();
+  await check();
+  await page.goto(origin + '/help?tab=architecture#kognitives-system-memory');
+  await check();
+
+  await page.route(origin + '/api/expiry-probe', route => route.fulfill(expired));
+  for (const path of ['/memory', '/help?tab=architecture#kognitives-system-memory']) {
+    let release;
+    reply = new Promise(resolve => { release = resolve; });
+    const requested = page.waitForRequest(capabilities);
+    await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
+    await requested;
+    await page.evaluate(async () => { await fetch('/api/expiry-probe'); });
+    await check();
+    const before = await page.locator('body').innerHTML();
+    const received = page.waitForResponse(capabilities);
+    release({status: 404, json: {}});
+    await (await received).finished();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await check();
+    assert.equal(await page.locator('body').innerHTML(), before);
+  }
+  assert.ok(authorized.length >= 7 && authorized.every(Boolean));
+});
+
+test('encoded memory bookmarks focus local help while capabilities are down', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [], errors = [];
+  const page = await open(t, '/help', {host: 'mile201', calls});
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(origin + '/api/gui/capabilities', route => route.fulfill({status: 503, json: {}}));
+  for (const hash of ['kognitives%2Dsystem-memory', '%6Bognitives-system-memory', '%']) {
+    await page.goto(origin + '/memory');
+    await page.goto(origin + '/help?tab=architecture#' + hash);
+    const target = page.locator('#workspace-help #kognitives-system-memory');
+    await target.locator('#memory-process-map').waitFor();
+    assert.equal(await target.evaluate(node => document.activeElement === node), hash !== '%');
+  }
+  assert.deepEqual(errors, []);
+  assert.deepEqual(calls.filter(path => /^\/api\/(memory\/|domains\/modules|help\/)/.test(path)), []);
 });

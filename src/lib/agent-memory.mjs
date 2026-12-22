@@ -8,9 +8,23 @@ const errorMessages = Object.freeze({
   agent_memory_entry_not_found: 'Dieser Merksatz wurde schon gelöscht.',
 });
 
-export function hostKeepsAgentMemory(capabilities) {
+function memoryEndpoints(capabilities) {
   return Array.isArray(capabilities?.endpoints)
-    && capabilities.endpoints.some(entry => entry?.method === 'GET' && entry.path === '/api/agents/{id}/memory');
+    ? capabilities.endpoints.filter(entry => entry?.method === 'GET' && entry.path === '/api/agents/{id}/memory')
+    : [];
+}
+
+export function hostKeepsAgentMemory(capabilities) {
+  const reads = memoryEndpoints(capabilities);
+  // Older hosts advertise the route without an availability field.
+  return reads.length > 0 && reads.every(entry => entry.available === true || !Object.hasOwn(entry, 'available'));
+}
+
+export function memoryUnavailableReason(capabilities) {
+  const reads = memoryEndpoints(capabilities);
+  if (!reads.length || hostKeepsAgentMemory(capabilities)) return null;
+  return reads.some(entry => entry.available === false && entry.reason_code === 'agent_memory_module_unavailable')
+    ? 'moduleMissing' : 'unavailable';
 }
 
 export function agentMemoryErrorMessage(error) {

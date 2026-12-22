@@ -15,6 +15,15 @@
   ],
   "translations": {
     "de": {
+      "memory.unknown": "Der Host wurde nicht erkannt. Fakten und Lessons wurden nicht abgerufen.",
+      "memory.legacy": "Fakten und Lessons vom älteren Host laden",
+      "memory.moduleMissing": "Merksätze sind nicht verfügbar. Auf diesem Host fehlt das Gedächtnismodul für Agenten.",
+      "memory.unavailable": "Der Host bietet derzeit keine Merksätze für Agenten an.",
+      "memory.open": "Architektur-Dokumentation öffnen",
+      "memory.guide": "Wie das Langzeitgedächtnis gedacht ist",
+      "memory.model": "Das Diagramm zeigt ein historisches Modell. Ob Fakten und Lessons gespeichert oder abgerufen werden können, hängt von den Quellen des Hosts ab.",
+      "memory.distinction": "Merksätze gelten jeweils für einen einzelnen Agenten. Sie sind vom allgemeinen Langzeitgedächtnis getrennt.",
+      "memory.local": "Fakten und Lessons sind hier nicht verfügbar. Merksätze für einzelne Agenten sind davon getrennt. Die Dokumentation kannst du auch ohne Gedächtniszugriff lesen.",
       "nav.start": "Start",
       "nav.chat": "Chat",
       "nav.tasks": "Aufgaben",
@@ -54,6 +63,15 @@
       "modules.title": "mile201-Modulkatalog & 7-Schritte-Transferverträge"
     },
     "en": {
+      "memory.unknown": "Host not recognized. No facts or lessons have been retrieved.",
+      "memory.legacy": "Load facts and lessons from the older host",
+      "memory.moduleMissing": "Agent notes are unavailable because this host lacks the agent memory module.",
+      "memory.unavailable": "This host currently does not offer agent notes.",
+      "memory.open": "Open architecture documentation",
+      "memory.guide": "How long-term memory is designed",
+      "memory.model": "The diagram shows a historical model. Storing and retrieving facts and lessons depends on the sources available on the host.",
+      "memory.distinction": "Agent notes apply to one agent at a time. They are separate from general long-term memory.",
+      "memory.local": "Facts and lessons are unavailable here. Notes for individual agents are separate. You can read the documentation without access to memory.",
       "nav.start": "Home",
       "nav.chat": "Chat",
       "nav.tasks": "Tasks",

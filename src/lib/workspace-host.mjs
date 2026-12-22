@@ -14,6 +14,8 @@ export function createWorkspaceReader(fetchImpl = fetch, timeout = 4000) {
       if (response.status === 401 || response.status === 403 && response.headers?.get?.('X-GUI-Auth-Mode') === 'device') {
         return {host: 'signed-out', capabilities: null};
       }
+      // A missing route permits an explicit compatibility check, never host identification.
+      if (response.status === 404) return {host: 'unknown', capabilities: null, routeMissing: true};
       if (!response.ok) return {host: 'unknown', capabilities: null};
       const value = await response.json();
       const provider = capabilityProvider(value);

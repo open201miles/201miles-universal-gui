@@ -26,6 +26,8 @@ import '../styles/mile201-tasks.css';
       </button>
     </header>
     <p class="native-agent-slots-status" role="status"><span data-agents-status>Agenten werden geladen …</span></p>
+    <p class="native-agent-slots-status" data-agents-modulemissing data-i18n="memory.moduleMissing" hidden>Merksätze sind nicht verfügbar. Auf diesem Host fehlt das Gedächtnismodul für Agenten.</p>
+    <p class="native-agent-slots-status" data-agents-unavailable data-i18n="memory.unavailable" hidden>Der Host bietet derzeit keine Merksätze für Agenten an.</p>
     <p class="native-agent-slots-status mile-agents-error" role="alert"><span data-agents-error></span></p>
     <div class="mile-agents-empty" data-agents-empty hidden>
       <p>Wähle eine Rolle aus oder schreibe eine eigene. Richte sie dann als Agent ein, und sie erscheint hier.</p>
@@ -56,7 +58,7 @@ import '../styles/mile201-tasks.css';
 
 <script>
   import {createAvatar} from '../lib/agent-avatar.mjs';
-  import {createMemoryDialog, hostKeepsAgentMemory} from '../lib/agent-memory.mjs';
+  import {createMemoryDialog, hostKeepsAgentMemory, memoryUnavailableReason} from '../lib/agent-memory.mjs';
   import {
     autoWorkHint, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
     stopMile201Agent,
@@ -230,6 +232,8 @@ import '../styles/mile201-tasks.css';
       return;
     }
     keepsMemory = hostKeepsAgentMemory(capabilities);
+    const reason = memoryUnavailableReason(capabilities);
+    if (reason) el(reason.toLowerCase()).hidden = false;
     const dialog = view.querySelector('dialog')!;
     view.querySelector('[data-memory-close]')!.addEventListener('click', () => dialog.close());
     // The list may have been built anew behind the dialog.
