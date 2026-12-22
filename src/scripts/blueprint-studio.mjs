@@ -4,6 +4,7 @@ import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
 import {permissionPolicy} from '../lib/agent-permissions.mjs';
 import {editPermissions, local} from '../lib/agent-permission-dialogs.mjs';
+import {consumerApiHeaders} from '../lib/consumer-api-auth.mjs';
 import {getWorkspace} from '../lib/workspace-host.mjs';
 import {loadChatProvider} from '../lib/chat-provider.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
@@ -121,9 +122,44 @@ function initializeStudio() {
     prompts:null, library:initialLibrary, edit:null, instance:null, instanceVersion:null, instanceConfig:null, promptVersion:null,
     team:null, copy:null, revisionContract:null, avatar:"", symbol:"", modelRequest:0};
   state.pendingModuleRoleOrigin=null;
+  let editorGeneration=0, editorRequest=0, roleRequest=0;
+  // Library events can arrive before shell capabilities. Resolve the host once per document.
+  const credential=()=>consumerApiHeaders().get("Authorization");
+  const originalDevice=credential();
+  let legacyBootstrap;
+  const hostReady=getWorkspace().then(async ({host,routeMissing})=>{
+    if(credential()!==originalDevice)return false;
+    state.mile201=host==="mile201";
+    if(state.mile201 || host==="shared")return true;
+    if(host!=="unknown" || routeMissing!==true)return false;
+    // A missing capability route alone does not distinguish an old shared host.
+    try{
+      const catalogue=await api("/api/agent-studio/blueprints");
+      if(!Array.isArray(catalogue?.blueprints)||!Array.isArray(catalogue.templates))return false;
+      const prompts=await api("/api/system/core-prompts");
+      if(typeof prompts?.configuration_version!=="string" || !prompts.configuration_version.trim() ||
+         !Object.entries(prompts.prompts||{}).some(([key,prompt])=>key.startsWith("role_") &&
+           typeof prompt?.effective==="string" && prompt.effective.trim()))return false;
+      legacyBootstrap={catalogue,prompts};
+      return true;
+    }catch{return false;}
+  });
+  async function editorReady(){
+    const request=++editorRequest, generation=editorGeneration;
+    const ready=await hostReady && credential()===originalDevice;
+    if(request!==editorRequest || generation!==editorGeneration || !$("blueprint-editor"))return false;
+    if(!ready)notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
+    return ready;
+  }
+  const conflictingNames = new Set();
+  function moduleName(role) {
+    const slug=("modul-"+role.module_id+"-"+role.role_id).toLocaleLowerCase("de").replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);
+    const base=slug||"modulrollen-entwurf";
+    return state.mile201 ? roleName(base, [...state.blueprints.map(bp => bp.name), ...conflictingNames]) : base;
+  }
   const noun = () => state.mile201?"Rolle":"Blueprint";
   const labels = {agent:"Agent",role:"Rolle",skill:"Skill-Vorlage",workflow:"Workflow-Vorlage",service:"Service-Vorlage",contractus:"Arbeitsvertrag"};
-  const notify = (id,text,error=false) => { $(id).textContent=text; $(id).dataset.error=String(error); };
+  const notify = (id,text,error=false) => { const node=$(id); if(node){node.textContent=text;node.dataset.error=String(error);} };
   const close = id => $(id).close();
   const byId = id => state.blueprints.find(bp => Number(bp.id) === Number(id));
   const currentLocal = () => state.core?.agents?.find(slot => slot.id === "buddha_chat") || {};
@@ -132,12 +168,13 @@ function initializeStudio() {
   async function api(path, options={}) {
     const response = await fetch(path, {...options,headers:{"Content-Type":"application/json",...options.headers}});
     let data; try { data = await response.json(); } catch { throw new Error("Antwort nicht lesbar (HTTP "+response.status+")"); }
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "HTTP "+response.status);
+    if (credential()!==originalDevice) throw new Error("device_session_changed");
+    if (!response.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "HTTP "+response.status), {status: response.status});
     return data;
   }
   const post = (path,payload) => api(path,{method:"POST",body:JSON.stringify(payload)});
   const revisions=createRevisionDialog({document,onRestored:async saved=>{
-    await loadData();const current=byId(saved.id);
+    const current=await loadData() && byId(saved.id);
     if(!current||current.version!==saved.version)throw new Error('Die neue Vorlagenversion ist gespeichert, ihr Readback ist noch nicht bestätigt. Bitte neu laden.');
     notify('studio-status','Vorlage als neue Version '+saved.version+' wiederhergestellt. Bestehende Agenten bleiben unverändert.');
   }});
@@ -259,29 +296,62 @@ function initializeStudio() {
     if(result.slot_id!=="system-blueprint-"+bp.id)throw new Error("Der Agent wurde nicht bestätigt. Lade die Seite neu.");
     location.assign("/agenten/running");
   }
-  async function loadData() {
-    state.mile201=(await getWorkspace()).host==="mile201";
-    if(state.mile201)return loadMile201Roles();
+  async function loadData(current=()=>true) {
+    if(!await hostReady || !$("studio-status")){
+      notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
+      return false;
+    }
+    if(state.mile201)return loadMile201Roles(current);
+    const request=++roleRequest;
+    const relevant=()=>request===roleRequest && current() && credential()===originalDevice && $("studio-status");
+    if(!relevant())return false;
     notify("studio-status","Bibliothek wird geladen…");
-    const data=await api("/api/agent-studio/blueprints");
-    state.blueprints=[...(data.templates||[]),...(data.blueprints||[])];
-    state.colorSupported=data.color_contract==="bach.agent-colors.v1";
-    state.revisionContract=data.blueprint_revision_contract;
+    const bootstrap=legacyBootstrap;
+    legacyBootstrap=undefined;
+    let data;
+    try{data=bootstrap?.catalogue ?? await api("/api/agent-studio/blueprints");}
+    catch(error){
+      if(!relevant())return false;
+      throw error;
+    }
+    if(!relevant())return false;
     const requests=[["teams","/api/agenten/teams","teams"],["skills","/api/capabilities/skills","skills"],
       ["tools","/api/agent-studio/tools","tools"],["contracts","/api/agent-studio/contractus-presets","presets"],
       ["governance","/api/agent-studio/governance-presets","presets"],["core","/api/system/core-agents",null],
       ["prompts","/api/system/core-prompts",null]];
-    const results=await Promise.allSettled(requests.map(async([key,url,field])=>{const value=await api(url);state[key]=field?value[field]||[]:value;}));
+    // Auxiliary responses belong to the same catalogue. Do not publish partial state.
+    const results=await Promise.allSettled(requests.map(async([key,url,field])=>{
+      const value=key==="prompts" && bootstrap ? bootstrap.prompts : await api(url);
+      return field ? value[field]||[] : value;
+    }));
+    if(!relevant() || results.some(result=>result.status==="rejected" &&
+        result.reason?.message==="device_session_changed"))return false;
+    state.blueprints=[...(data.templates||[]),...(data.blueprints||[])];
+    state.colorSupported=data.color_contract==="bach.agent-colors.v1";
+    state.revisionContract=data.blueprint_revision_contract;
+    results.forEach((result,index)=>{
+      if(result.status==="fulfilled")state[requests[index][0]]=result.value;
+    });
     const unavailable=results.map((result,index)=>result.status==="rejected"?requests[index][0]:null).filter(Boolean);
     render(); notify("studio-status",unavailable.length?"Bibliothek geladen; nicht erreichbar: "+unavailable.join(", "):state.blueprints.length+" Blueprints · Änderungen werden mit ihrer aktuellen Version gespeichert.",!!unavailable.length);
+    return true;
   }
-  async function loadMile201Roles() {
+  async function loadMile201Roles(current=()=>true) {
     const panel=$("ocean-role-socket-panel");
     panel.parentElement.append(panel); // Own roles come first.
     $("bp-name").required=false;
-    const data=await api("/api/agent-studio/blueprints");
+    const request=++roleRequest;
+    const relevant=()=>request===roleRequest && current() && $("studio-status");
+    let data;
+    try{data=await api("/api/agent-studio/blueprints");}
+    catch(error){
+      if(!relevant())return false;
+      throw error;
+    }
+    if(!relevant())return false;
     state.blueprints=data.blueprints||[];state.revisionContract=data.blueprint_revision_contract;
     render();notify("studio-status","");
+    return true;
   }
   function renderRoles(value) {
     const roles=Object.keys(state.prompts?.prompts||{}).filter(key=>key.startsWith("role_")).map(key=>({value:key.slice(5),label:key.slice(5).replaceAll("_"," ")}));
@@ -318,6 +388,9 @@ function initializeStudio() {
     state.edit=blueprint&&!copy?blueprint:null;
     state.pendingModuleRoleOrigin=null;
     const bp=blueprint||{}, config=executionSettings(bp,currentLocal());
+    editorGeneration++;
+    $("bp-save").disabled=false;
+    $("blueprint-form").toggleAttribute("data-role-editor",state.mile201);
     $("blueprint-form").reset();$("bp-name").readOnly=!!state.edit;
     $("bp-persona").maxLength=rolePromptMaxLength(state.edit?.module_role_origin);
     $("bp-name").value=copy?(bp.name+"-kopie-"+crypto.randomUUID().slice(0,6)):bp.name||"";
@@ -382,7 +455,7 @@ function initializeStudio() {
     try {
       const result=await post("/api/agent-studio/blueprints/"+bp.id+"/start",{expected_version:bp.version,configuration_version:core.configuration_version,start_request_id:requestId});
       if(!correlatedStart(result,slot.id,requestId))throw new Error("Startbeleg nicht bestätigt. Status vor einem weiteren Start prüfen.");
-      await loadData();
+      if(!await loadData())return;
       notify("studio-status",result.execution.terminal?"Lauf beendet · "+(result.execution.error_code||result.execution.state):
         result.execution.worker_thread_started?"Worker gestartet · Aufgaben im Taskboard zuweisen.":"Start angenommen · Startvorgang läuft.");
     }finally{button.disabled=false;}
@@ -447,10 +520,11 @@ function initializeStudio() {
       selectLibrary(libraryTabs[next].dataset.library);
     });
   });
-  handle("studio-refresh","click",loadData);handle("studio-new","click",()=>{openEditor();if(state.library==="roles")$("bp-kind").value="role";});
-  document.addEventListener("ocean-module-role-select",event=>{
+  handle("studio-refresh","click",()=>loadData());handle("studio-new","click",async()=>{if(!await editorReady())return;openEditor();if(state.library==="roles")$("bp-kind").value="role";});
+  document.addEventListener("ocean-module-role-select",async event=>{
     const role=event.detail;
     if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt_text!=="string"||!role.prompt_text.trim())return;
+    if(!await editorReady())return;
     const editor=$("blueprint-editor");
     if(editor.open&&!confirm("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?"))return;
     if(editor.open)editor.close();
@@ -458,8 +532,7 @@ function initializeStudio() {
     state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",
       module_id:role.module_id,role_id:role.role_id,source_revision:null};
     $("bp-persona").maxLength=rolePromptMaxLength(state.pendingModuleRoleOrigin);
-    const slug=("modul-"+role.module_id+"-"+role.role_id).toLocaleLowerCase("de").replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);
-    $("bp-name").value=slug||"modulrollen-entwurf";
+    $("bp-name").value=moduleName(role);
     $("bp-title").value=role.label;
     $("bp-kind").value="role";
     $("bp-role").value="task_worker";
@@ -489,10 +562,58 @@ function initializeStudio() {
   },"editor-status");
   handle("bp-preview","click",async()=>{const data=await post("/api/agent-studio/synthesize-prompt",{blueprint:editorPayload()});$("bp-preview-text").textContent=data.start_prompt;$("bp-preview-text").hidden=false;},"editor-status");
   handle("blueprint-form","submit",async event=>{
-    event.preventDefault();const payload=editorPayload();$("bp-save").disabled=true;
+    event.preventDefault();
+    const button=$("bp-save"), dialog=$("blueprint-editor"), generation=editorGeneration;
+    const current=()=>generation===editorGeneration && dialog.isConnected && dialog.open;
+    if (button.disabled || !current() || !generation) return;
+    const mile201=state.mile201;
+    const originalName=$("bp-name").value;
+    let retry=true, showStatus=false;
+    const payload=editorPayload();
+    const moduleDraft=state.mile201 && !state.edit && !state.copy && state.pendingModuleRoleOrigin;
+    const knownIds=mile201 && new Set(state.blueprints.map(bp => bp.id));
+    button.disabled=true;
     const expectedModuleOrigin=state.pendingModuleRoleOrigin||state.edit?.module_role_origin||null;
     try{
-      const saved=await post("/api/agent-studio/blueprints",payload);await loadData();
+      let saved;
+      try {
+        saved=await post("/api/agent-studio/blueprints",payload);
+      } catch (error) {
+        if (!current()) return;
+        if (!moduleDraft || error.status !== 409 || error.message !== "blueprint_name_conflict") {
+          if(mile201 && (!error.status || error.status>=500))retry=false;
+          throw error;
+        }
+        // Another window won this name. Never switch to editing its role or repeat a write.
+        conflictingNames.add(payload.name);
+        showStatus=true;
+        $("bp-name").value=moduleName(moduleDraft);
+        notify("editor-status", local(
+          "Kennung belegt. Speichere erneut, um eine neue Kennung zu verwenden.",
+          "ID taken. Save again to use a new ID."), true);
+        return;
+      }
+      if (!current()) return;
+      if (mile201) {
+        // An ambiguous write must be checked in the catalogue before another attempt.
+        retry=false;
+        if (saved?.success!==true || saved.status!=="saved" || !Number.isSafeInteger(saved.id) || saved.id<=0 ||
+            saved.version!==payload.expected_version+1 || !/^[a-f0-9]{64}$/.test(saved.snapshot_sha256) ||
+            (state.edit ? saved.id!==state.edit.id : knownIds.has(saved.id))) throw new Error("receipt");
+        if (!await loadMile201Roles(current)) throw new Error("superseded");
+        if (!current()) return;
+        const role=byId(saved.id);
+        if (role?.id!==saved.id || role.version!==saved.version || role.content_sha256!==saved.snapshot_sha256 ||
+            ["kind","name","title","description","persona_role"].some(key=>role[key]!==payload[key])) throw new Error("readback");
+      } else {
+        const loaded=await loadData(current);
+        if (!current()) return;
+        if (!loaded || credential()!==originalDevice) {
+          retry=false;
+          notify("editor-status",local("Speichern unbestätigt. Bitte neu laden.","Save unconfirmed. Please reload."),true);
+          return;
+        }
+      }
       const readback=byId(saved.id);if(!readback||Number(readback.version)!==payload.expected_version+1||readback.persona_prompt!==payload.persona_prompt||!colorReadbackMatches(readback,payload.color))throw new Error("Gespeicherte Version nicht bestätigt. Entwurf bleibt geöffnet.");
       if(!sameModuleRoleOrigin(readback.module_role_origin,expectedModuleOrigin))throw new Error("Modulherkunft des Entwurfs nicht bestätigt. Bitte aktualisieren.");
       if(!modelBindingMatches(readback.contractus?.execution,payload.contractus.execution))
@@ -502,8 +623,41 @@ function initializeStudio() {
          readback.derived_from.version!==payload.derived_from.version||
          readback.derived_from.sha256!==payload.derived_from.sha256))
          throw new Error("Herkunft der Kopie nicht bestätigt. Bitte die Bibliothek neu laden.");
+       if (!mile201 && !state.edit && $("bp-name").value!==originalName) {
+         notify("editor-status",local("Neue Kennung noch nicht gespeichert. Erneutes Speichern legt einen eigenen Entwurf an.",
+           "The new ID is unsaved. Saving again creates a separate draft."),true);
+         return;
+       }
+       if (JSON.stringify({...editorPayload(),name:payload.name})!==JSON.stringify(payload)) {
+         // The user kept typing. A deliberate follow-up save edits the verified version.
+         state.edit=readback;
+         state.copy=null;
+         state.pendingModuleRoleOrigin=null;
+         $("bp-name").value=readback.name;
+         $("bp-name").readOnly=true;
+         $("editor-title").textContent=mile201?local("Rolle bearbeiten","Edit role"):"Blueprint bearbeiten";
+         $("editor-revision").textContent="Version "+readback.version;
+         retry=true;
+         notify("editor-status",local("Neue Änderungen sind noch nicht gespeichert.","Your latest changes are not saved yet."),true);
+         return;
+       }
        close("blueprint-editor");state.library=payload.kind==="role"?"roles":"custom";render();notify("studio-status",noun()+" gespeichert · Version "+readback.version);
-    }finally{$("bp-save").disabled=false;}
+    }catch(error){
+      if (!current()) return;
+      if (!mile201) throw error;
+      showStatus=true;
+      notify("editor-status",retry?blueprintEditorErrorMessage(error):local(
+        "Speichern unbestätigt. Sichere deinen Text und prüfe die Rollenliste vor einem neuen Versuch.",
+        "Save unconfirmed. Copy your text and check the role list before trying again."),true);
+    }finally{
+      if(current()){
+        button.disabled=!retry;
+        if(showStatus){
+          if(retry)button.focus({preventScroll:true});
+          $("editor-status").scrollIntoView({block:"nearest",behavior:"instant"});
+        }
+      }
+    }
   },"editor-status");
   handle("instance-backend","change",()=>loadModels("instance"),"instance-status");
   handle("instance-form","submit",async event=>{
@@ -517,7 +671,7 @@ function initializeStudio() {
       if(typeof result.configuration_version!=="string"||observed.configuration_version!==result.configuration_version||
          !modelBindingMatches(slot,{...execution,model_fallbacks:execution.model_fallbacks??[]}))
         throw new Error("Modellbindung des Agenten nicht bestätigt. Bitte aktualisieren.");
-      close("instance-editor");await loadData();notify("studio-status","Agent eingerichtet · "+(slot.living===true?"Living-Agent bereit":"Runtime-Status wird unter Living & Running geprüft"));
+      close("instance-editor");if(!await loadData())return;notify("studio-status","Agent eingerichtet · "+(slot.living===true?"Living-Agent bereit":"Runtime-Status wird unter Living & Running geprüft"));
     }finally{$("instance-save").disabled=false;}
   },"instance-status");
   handle("studio-prompts","click",async()=>{
@@ -545,7 +699,9 @@ function initializeStudio() {
     await post("/api/agenten/teams"+(state.team?"/"+state.team.id:""),payload);close("team-editor");await loadData();
   },"team-status");
   render();
-  loadData().then(()=>{
+  const initialEditor=editorGeneration;
+  loadData().then(loaded=>{
+    if(loaded===false || credential()!==originalDevice || editorGeneration!==initialEditor || !$("blueprint-editor"))return;
     const params=new URLSearchParams(location.search),id=params.get("edit")||params.get("copy");
     const bp=id?byId(id):state.blueprints.find(item=>item.name===params.get("blueprint"));
     const tab=params.get("tab")==="subscription-agents"?"prompt-agents":params.get("tab");

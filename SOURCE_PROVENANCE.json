@@ -280,7 +280,7 @@
     "src/lib/worker-lease-countdown.mjs": "1f25d802e7ba42a57560ff3b95daa426201603577ad13e517cd751febc9ee9e9",
     "src/lib/worker-policy-settings.mjs": "cf8e63a8d2c90ca67e198596395f1467550b3605d0f332bcb7a1569a8f92ae1a",
     "src/lib/worker-selection-policy.mjs": "9dc7e0573eee2f62c755764d266041551c199f9c2bc843b871d161fc435591db",
-    "src/pages/agenten/blueprints.astro": "7622902eb33913f13a00eba55e46bfa5d4622010caf6efff8098d2ce743f485c",
+    "src/pages/agenten/blueprints.astro": "7c2d8aac65b3dbf42a232e3f0dc26aad6038977af43e3c1dc5f797945392fa7b",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "b614171301bc60a6e2ce797fee0661ee68f9aec6247d348df6908100c89db583",
     "src/pages/agenten/running.astro": "0a81171e91b504af00dec65122f372a48ae5cc48f54f317db2f2341843739e36",
@@ -326,7 +326,7 @@
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "f4e4cfd85ba9b8d1119192a63e1d34ef485518af0536f2687813f9f2a410280e",
+    "src/scripts/blueprint-studio.mjs": "32d4ddfe3575aea8f7708164d5039a099e0f5ea11cc7682186ba879f2abc4876",
     "src/scripts/domain-studio.mjs": "f7792421e3759f9230d8f9e684cdbe7cf12dea92cea44f082e02676c11d90cbc",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79",
@@ -334,7 +334,7 @@
     "src/styles/main.css": "52e27f5e9a0322f7a3c4cefc6a3a96ed8e5f20934a31bb35c1e5ca9ab7f97083",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
     "tests/agent-avatar.test.mjs": "5001f4e17a5c4df5ee56a1cb04053ab5377abc49dad7a1198ec3b4a9e0b6d4c5",
-    "tests/agent-color.test.mjs": "58c51a9ba37abb591db405ce7fa1f3d1262b23427cc790eb30ec1890b8fbbb75",
+    "tests/agent-color.test.mjs": "687555a79f53e6aed10743845895016b2706c13c67dba2ff44a690b99585ac65",
     "tests/agent-history.test.mjs": "ed197be2bc69665feed7ded3ba358e2c1287140a5334f24761ae43d597ff217c",
     "tests/agent-overview.test.mjs": "b019c7e128e0c4c88113d6e1b0b61c549e3f1b439e4576b609c4d27c4ee297b6",
     "tests/blueprint-studio.test.mjs": "ec5e880f7127d03f0a490f2006ee02f05b2f039728f29be3c68959a5aecdf483",
@@ -441,7 +441,7 @@
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
     "src/components/Mile201Agents.astro": "5e628e73f5556e39ef24bad7b4d027a057052da5bdbbf348b6cbd8bd57eea92a",
     "src/lib/mile201-agents.mjs": "a7949a6cb58187d95e96476cf806114601c49931175ae1f030d48e85646488c9",
-    "tests/mile201-agents.test.mjs": "e62ee8a9fee08300dae662f53b668367bf185d177a1d73988ceda6b173804a8d",
+    "tests/mile201-agents.test.mjs": "ef358579001cc066feaaf2a78b5603a728b0877a629e529d19aada15665dc7d3",
     "src/lib/agent-memory.mjs": "9d5aea865a7523a8696b6aec27383a7031df3732518af42814adfba2c9e93872",
     "src/lib/workspace-host.mjs": "fe5b7f331c34f542c5a689ae571e7f65713fc4789e794d86908d2bd466fa87d2",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -456,7 +456,8 @@
     "src/styles/mile201-tasks.css": "f3cd0e70434a4f2efc1122bef8584d7d768537f7daf919f465a72de3ae09948f",
     "tests/agent-permissions.browser.test.mjs": "57fbe59ee8a8b17b485fdee463e3f03bbf97a4cf35a1a42c9c0bb76a4503ec92",
     "tests/agent-permissions.test.mjs": "8121c1564cdcc611b817f6e4d57a51e3ae26e432a532be0f8a3de86d57859dd8",
-    "tests/fixtures/mile201-routes.v1.json": "f0e7af466a27ad7411f3381d37c7a3c9520b2ebc9a88284339d19188301bd5da"
+    "tests/fixtures/mile201-routes.v1.json": "f0e7af466a27ad7411f3381d37c7a3c9520b2ebc9a88284339d19188301bd5da",
+    "tests/module-role-drafts.browser.test.mjs": "b3b9f35c8873c2bcbae04725aebc6a3062d173619a39bec3ad8888c28362c9b5"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -10387,6 +10388,94 @@
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "a24b1b733132ad88de06c894b6e47fb1248a73b74bd7935c2265b65bd7b81ed9",
           "sha256": "3a425570b72d31f90a828814924a5ffe9b309e8bcb948b8cde3f073ff40220d3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 module role drafts",
+      "summary": "Allocate separate names for module drafts and keep the conflict notice, input and retry action accessible on small screens.",
+      "files": [
+        {
+          "path": "src/pages/agenten/blueprints.astro",
+          "previous_sha256": "7622902eb33913f13a00eba55e46bfa5d4622010caf6efff8098d2ce743f485c",
+          "sha256": "7c2d8aac65b3dbf42a232e3f0dc26aad6038977af43e3c1dc5f797945392fa7b"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "f4e4cfd85ba9b8d1119192a63e1d34ef485518af0536f2687813f9f2a410280e",
+          "sha256": "474070e898e1697f35ebd1335f34e0c77fed18ec2328abfbb083da25e9842d30"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "e62ee8a9fee08300dae662f53b668367bf185d177a1d73988ceda6b173804a8d",
+          "sha256": "ef358579001cc066feaaf2a78b5603a728b0877a629e529d19aada15665dc7d3"
+        },
+        {
+          "path": "tests/module-role-drafts.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "059b0cfea65f5239de2456406a5e51e0954fb1324f7e8afe40a7a1cd3d31501e"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 module role drafts",
+      "summary": "Wait for workspace resolution, discard superseded catalogue reads and exercise editor lifecycle in the color regression.",
+      "files": [
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "474070e898e1697f35ebd1335f34e0c77fed18ec2328abfbb083da25e9842d30",
+          "sha256": "fd451db7e5a776df73998c9f606d73e0f195e954dfc2550d47a019633093829d"
+        },
+        {
+          "path": "tests/agent-color.test.mjs",
+          "previous_sha256": "58c51a9ba37abb591db405ce7fa1f3d1262b23427cc790eb30ec1890b8fbbb75",
+          "sha256": "da5846fa235c75317d363744171e4c64c41a2df376bdccc64f591f2fa119aff2"
+        },
+        {
+          "path": "tests/module-role-drafts.browser.test.mjs",
+          "previous_sha256": "059b0cfea65f5239de2456406a5e51e0954fb1324f7e8afe40a7a1cd3d31501e",
+          "sha256": "833de5410bc29f7c4a2fcd1ef4228302804b2b8babcff6591be08ddb2b3cb750"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "role editor host verification",
+      "summary": "Verify shared-host compatibility, check the device after JSON parsing and preserve late edits on shared hosts.",
+      "files": [
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "fd451db7e5a776df73998c9f606d73e0f195e954dfc2550d47a019633093829d",
+          "sha256": "94b5d823b15fbb56aa2cba70bb326a869449e91f9483cef88e438e26b2ea7259"
+        },
+        {
+          "path": "tests/module-role-drafts.browser.test.mjs",
+          "previous_sha256": "833de5410bc29f7c4a2fcd1ef4228302804b2b8babcff6591be08ddb2b3cb750",
+          "sha256": "24de50fcc1263bfbdf2cd2916243d6d59ed8e9e8eb2040043fa3e6be27852233"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "shared role catalogue",
+      "summary": "Commit shared catalogue reads atomically after checking the device, editor and request generation.",
+      "files": [
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "94b5d823b15fbb56aa2cba70bb326a869449e91f9483cef88e438e26b2ea7259",
+          "sha256": "32d4ddfe3575aea8f7708164d5039a099e0f5ea11cc7682186ba879f2abc4876"
+        },
+        {
+          "path": "tests/agent-color.test.mjs",
+          "previous_sha256": "da5846fa235c75317d363744171e4c64c41a2df376bdccc64f591f2fa119aff2",
+          "sha256": "687555a79f53e6aed10743845895016b2706c13c67dba2ff44a690b99585ac65"
+        },
+        {
+          "path": "tests/module-role-drafts.browser.test.mjs",
+          "previous_sha256": "24de50fcc1263bfbdf2cd2916243d6d59ed8e9e8eb2040043fa3e6be27852233",
+          "sha256": "b3b9f35c8873c2bcbae04725aebc6a3062d173619a39bec3ad8888c28362c9b5"
         }
       ]
     }

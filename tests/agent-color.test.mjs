@@ -88,18 +88,29 @@ test('actual blueprint submit handler keeps draft open when color reload differs
   const handlerSource=studio.slice(start,end);
   for(const mismatch of [false,true]) {
     let closed=false,loaded=false;
-    const button={disabled:false};
+    const button={disabled:false}, dialog={open:true,isConnected:true};
+    const nodes={'bp-save':button,'blueprint-editor':dialog,'bp-name':{value:'sample'}};
+    const begin=studio.indexOf('editorGeneration++;');
+    const reopen=studio.slice(begin,studio.indexOf('$("blueprint-form")',begin));
     const contractus={execution:{backend:'ollama',model:'fixture-model'}};
     const payload={expected_version:1,persona_prompt:'role',color:'#aabbcc',contractus};
     const readback={id:7,version:2,persona_prompt:'role',color:mismatch?null:'#aabbcc',contractus};
-    const context=vm.createContext({editorPayload:()=>payload,$:()=>button,post:async()=>({id:7}),
-      loadData:async()=>{loaded=true;},byId:()=>readback,colorReadbackMatches,modelBindingMatches,sameModuleRoleOrigin,
-      close:()=>{closed=true;},state:{library:'templates'},render(){},notify(){},noun:()=>'Blueprint'});
+    const context=vm.createContext({editorGeneration:1,editorPayload:()=>payload,$:id=>nodes[id],
+      post:async()=>{assert.equal(button.disabled,true);return {id:7};},
+      credential:()=>null,originalDevice:null,loadData:async current=>{assert.ok(current());loaded=true;return true;},byId:()=>readback,colorReadbackMatches,modelBindingMatches,sameModuleRoleOrigin,
+      close:id=>{assert.equal(nodes[id],dialog);dialog.open=false;closed=true;},state:{library:'templates'},render(){},notify(){},noun:()=>'Blueprint'});
     const handler=vm.runInContext('('+handlerSource+')',context);
     if(mismatch) await assert.rejects(handler({preventDefault(){}}),/Version nicht bestätigt/);
     else await handler({preventDefault(){}});
     assert.equal(loaded,true);
     assert.equal(closed,!mismatch);
+    assert.equal(dialog.open,mismatch);
+    if(!mismatch){
+      assert.ok(begin>=0);
+      vm.runInContext(reopen,context);
+      dialog.open=true;
+      assert.equal(context.editorGeneration,2);
+    }
     assert.equal(button.disabled,false);
   }
 });

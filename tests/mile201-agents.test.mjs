@@ -838,8 +838,8 @@ test('the role page shows only what mile201 can do and sets up an agent in one s
   await page.route(origin + '/api/agent-studio/blueprints', route => {
     if (route.request().method() === 'GET') return route.fulfill({json: {templates: [], blueprints: roles}});
     const sent = route.request().postDataJSON();
-    roles = [{...sent, id: 3, version: 1, module_role_origin: null}];
-    return route.fulfill({json: roles[0]});
+    roles = [{...sent, id: 3, version: 1, module_role_origin: null, content_sha256: 'a'.repeat(64)}];
+    return route.fulfill({json: {success: true, id: 3, version: 1, status: 'saved', snapshot_sha256: roles[0].content_sha256}});
   });
   await page.route(origin + '/api/agenten/library', route => route.fulfill({json: {templates: []}}));
   await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {agents: [], configuration_version: 'v'}}));
