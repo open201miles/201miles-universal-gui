@@ -338,5 +338,9 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
   :global(.subscription-skill input){width:auto;margin-top:.2rem}:global(.subscription-skill span){display:grid;gap:.2rem}:global(.subscription-skill small){color:var(--text-muted);overflow-wrap:anywhere}
   .subscription-submit-row{display:flex;justify-content:flex-end}.preview-heading{align-items:center}.preview-columns{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.preview-columns ul{padding-left:1.25rem;overflow-wrap:anywhere}
   #subscription-status[data-error=true]{border-left:3px solid var(--error);padding-left:.5rem}
+  #blueprint-form[data-role-editor]{display:flex;flex-direction:column;max-height:calc(90vh - 2px);max-height:calc(90dvh - 2px)}
+  #blueprint-form[data-role-editor] .studio-dialog-body{min-height:0}
+  #blueprint-form[data-role-editor] :is(.studio-dialog-header,.studio-dialog-footer,#editor-status){flex:none}
+  #blueprint-form[data-role-editor] #editor-status{overflow-wrap:anywhere;line-height:1.45}
   @media(max-width:640px){.studio-fields,.studio-options,.preview-columns{grid-template-columns:1fr}.studio-actions{justify-content:flex-start}.studio-toolbar{align-items:stretch}.studio-tabs button{padding:.75rem .6rem;font-size:.83rem}.studio-dialog-header,.studio-dialog-footer,.studio-dialog-body{padding:1rem}}
 </style>

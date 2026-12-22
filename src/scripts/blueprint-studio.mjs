@@ -121,9 +121,16 @@ function initializeStudio() {
     prompts:null, library:initialLibrary, edit:null, instance:null, instanceVersion:null, instanceConfig:null, promptVersion:null,
     team:null, copy:null, revisionContract:null, avatar:"", symbol:"", modelRequest:0};
   state.pendingModuleRoleOrigin=null;
+  let editorGeneration=0;
+  const conflictingNames = new Set();
+  function moduleName(role) {
+    const slug=("modul-"+role.module_id+"-"+role.role_id).toLocaleLowerCase("de").replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);
+    const base=slug||"modulrollen-entwurf";
+    return state.mile201 ? roleName(base, [...state.blueprints.map(bp => bp.name), ...conflictingNames]) : base;
+  }
   const noun = () => state.mile201?"Rolle":"Blueprint";
   const labels = {agent:"Agent",role:"Rolle",skill:"Skill-Vorlage",workflow:"Workflow-Vorlage",service:"Service-Vorlage",contractus:"Arbeitsvertrag"};
-  const notify = (id,text,error=false) => { $(id).textContent=text; $(id).dataset.error=String(error); };
+  const notify = (id,text,error=false) => { const node=$(id); if(node){node.textContent=text;node.dataset.error=String(error);} };
   const close = id => $(id).close();
   const byId = id => state.blueprints.find(bp => Number(bp.id) === Number(id));
   const currentLocal = () => state.core?.agents?.find(slot => slot.id === "buddha_chat") || {};
@@ -132,7 +139,7 @@ function initializeStudio() {
   async function api(path, options={}) {
     const response = await fetch(path, {...options,headers:{"Content-Type":"application/json",...options.headers}});
     let data; try { data = await response.json(); } catch { throw new Error("Antwort nicht lesbar (HTTP "+response.status+")"); }
-    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "HTTP "+response.status);
+    if (!response.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "HTTP "+response.status), {status: response.status});
     return data;
   }
   const post = (path,payload) => api(path,{method:"POST",body:JSON.stringify(payload)});
@@ -275,11 +282,12 @@ function initializeStudio() {
     const unavailable=results.map((result,index)=>result.status==="rejected"?requests[index][0]:null).filter(Boolean);
     render(); notify("studio-status",unavailable.length?"Bibliothek geladen; nicht erreichbar: "+unavailable.join(", "):state.blueprints.length+" Blueprints · Änderungen werden mit ihrer aktuellen Version gespeichert.",!!unavailable.length);
   }
-  async function loadMile201Roles() {
+  async function loadMile201Roles(current=()=>true) {
     const panel=$("ocean-role-socket-panel");
     panel.parentElement.append(panel); // Own roles come first.
     $("bp-name").required=false;
     const data=await api("/api/agent-studio/blueprints");
+    if(!current() || !$("studio-status"))return;
     state.blueprints=data.blueprints||[];state.revisionContract=data.blueprint_revision_contract;
     render();notify("studio-status","");
   }
@@ -318,6 +326,9 @@ function initializeStudio() {
     state.edit=blueprint&&!copy?blueprint:null;
     state.pendingModuleRoleOrigin=null;
     const bp=blueprint||{}, config=executionSettings(bp,currentLocal());
+    editorGeneration++;
+    $("bp-save").disabled=false;
+    $("blueprint-form").toggleAttribute("data-role-editor",state.mile201);
     $("blueprint-form").reset();$("bp-name").readOnly=!!state.edit;
     $("bp-persona").maxLength=rolePromptMaxLength(state.edit?.module_role_origin);
     $("bp-name").value=copy?(bp.name+"-kopie-"+crypto.randomUUID().slice(0,6)):bp.name||"";
@@ -458,8 +469,7 @@ function initializeStudio() {
     state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",
       module_id:role.module_id,role_id:role.role_id,source_revision:null};
     $("bp-persona").maxLength=rolePromptMaxLength(state.pendingModuleRoleOrigin);
-    const slug=("modul-"+role.module_id+"-"+role.role_id).toLocaleLowerCase("de").replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64);
-    $("bp-name").value=slug||"modulrollen-entwurf";
+    $("bp-name").value=moduleName(role);
     $("bp-title").value=role.label;
     $("bp-kind").value="role";
     $("bp-role").value="task_worker";
@@ -489,10 +499,53 @@ function initializeStudio() {
   },"editor-status");
   handle("bp-preview","click",async()=>{const data=await post("/api/agent-studio/synthesize-prompt",{blueprint:editorPayload()});$("bp-preview-text").textContent=data.start_prompt;$("bp-preview-text").hidden=false;},"editor-status");
   handle("blueprint-form","submit",async event=>{
-    event.preventDefault();const payload=editorPayload();$("bp-save").disabled=true;
+    event.preventDefault();
+    const button=$("bp-save"), dialog=$("blueprint-editor"), generation=editorGeneration;
+    const current=()=>generation===editorGeneration && dialog.isConnected && dialog.open;
+    if (button.disabled || !current()) return;
+    const mile201=state.mile201;
+    const originalName=$("bp-name").value;
+    let retry=true, showStatus=false;
+    const payload=editorPayload();
+    const moduleDraft=state.mile201 && !state.edit && !state.copy && state.pendingModuleRoleOrigin;
+    const knownIds=mile201 && new Set(state.blueprints.map(bp => bp.id));
+    button.disabled=true;
     const expectedModuleOrigin=state.pendingModuleRoleOrigin||state.edit?.module_role_origin||null;
     try{
-      const saved=await post("/api/agent-studio/blueprints",payload);await loadData();
+      let saved;
+      try {
+        saved=await post("/api/agent-studio/blueprints",payload);
+      } catch (error) {
+        if (!current()) return;
+        if (!moduleDraft || error.status !== 409 || error.message !== "blueprint_name_conflict") {
+          if(mile201 && (!error.status || error.status>=500))retry=false;
+          throw error;
+        }
+        // Another window won this name. Never switch to editing its role or repeat a write.
+        conflictingNames.add(payload.name);
+        showStatus=true;
+        $("bp-name").value=moduleName(moduleDraft);
+        notify("editor-status", local(
+          "Kennung belegt. Speichere erneut, um eine neue Kennung zu verwenden.",
+          "ID taken. Save again to use a new ID."), true);
+        return;
+      }
+      if (!current()) return;
+      if (mile201) {
+        // An ambiguous write must be checked in the catalogue before another attempt.
+        retry=false;
+        if (saved?.success!==true || saved.status!=="saved" || !Number.isSafeInteger(saved.id) || saved.id<=0 ||
+            saved.version!==payload.expected_version+1 || !/^[a-f0-9]{64}$/.test(saved.snapshot_sha256) ||
+            (state.edit ? saved.id!==state.edit.id : knownIds.has(saved.id))) throw new Error("receipt");
+        await loadMile201Roles(current);
+        if (!current()) return;
+        const role=byId(saved.id);
+        if (role?.id!==saved.id || role.version!==saved.version || role.content_sha256!==saved.snapshot_sha256 ||
+            ["kind","name","title","description","persona_role"].some(key=>role[key]!==payload[key])) throw new Error("readback");
+      } else {
+        await loadData();
+        if (!current()) return;
+      }
       const readback=byId(saved.id);if(!readback||Number(readback.version)!==payload.expected_version+1||readback.persona_prompt!==payload.persona_prompt||!colorReadbackMatches(readback,payload.color))throw new Error("Gespeicherte Version nicht bestätigt. Entwurf bleibt geöffnet.");
       if(!sameModuleRoleOrigin(readback.module_role_origin,expectedModuleOrigin))throw new Error("Modulherkunft des Entwurfs nicht bestätigt. Bitte aktualisieren.");
       if(!modelBindingMatches(readback.contractus?.execution,payload.contractus.execution))
@@ -502,8 +555,36 @@ function initializeStudio() {
          readback.derived_from.version!==payload.derived_from.version||
          readback.derived_from.sha256!==payload.derived_from.sha256))
          throw new Error("Herkunft der Kopie nicht bestätigt. Bitte die Bibliothek neu laden.");
+       if (mile201 && JSON.stringify({...editorPayload(),...($("bp-name").value===originalName?{name:payload.name}:{})})!==JSON.stringify(payload)) {
+         // The user kept typing. A deliberate follow-up save edits the verified version.
+         state.edit=readback;
+         state.copy=null;
+         state.pendingModuleRoleOrigin=null;
+         $("bp-name").value=readback.name;
+         $("bp-name").readOnly=true;
+         $("editor-title").textContent=local("Rolle bearbeiten","Edit role");
+         $("editor-revision").textContent="Version "+readback.version;
+         retry=true;
+         notify("editor-status",local("Neue Änderungen sind noch nicht gespeichert.","Your latest changes are not saved yet."),true);
+         return;
+       }
        close("blueprint-editor");state.library=payload.kind==="role"?"roles":"custom";render();notify("studio-status",noun()+" gespeichert · Version "+readback.version);
-    }finally{$("bp-save").disabled=false;}
+    }catch(error){
+      if (!current()) return;
+      if (!mile201) throw error;
+      showStatus=true;
+      notify("editor-status",retry?blueprintEditorErrorMessage(error):local(
+        "Speichern unbestätigt. Sichere deinen Text und prüfe die Rollenliste vor einem neuen Versuch.",
+        "Save unconfirmed. Copy your text and check the role list before trying again."),true);
+    }finally{
+      if(current()){
+        button.disabled=!retry;
+        if(showStatus){
+          if(retry)button.focus({preventScroll:true});
+          $("editor-status").scrollIntoView({block:"nearest",behavior:"instant"});
+        }
+      }
+    }
   },"editor-status");
   handle("instance-backend","change",()=>loadModels("instance"),"instance-status");
   handle("instance-form","submit",async event=>{
@@ -545,7 +626,9 @@ function initializeStudio() {
     await post("/api/agenten/teams"+(state.team?"/"+state.team.id:""),payload);close("team-editor");await loadData();
   },"team-status");
   render();
+  const initialEditor=editorGeneration;
   loadData().then(()=>{
+    if(editorGeneration!==initialEditor || !$("blueprint-editor"))return;
     const params=new URLSearchParams(location.search),id=params.get("edit")||params.get("copy");
     const bp=id?byId(id):state.blueprints.find(item=>item.name===params.get("blueprint"));
     const tab=params.get("tab")==="subscription-agents"?"prompt-agents":params.get("tab");
