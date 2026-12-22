@@ -69,6 +69,7 @@ import '../styles/mile201-tasks.css';
   const view = document.querySelector<HTMLElement>('[data-mile201-agents]')!;
   const el = (name: string) => view.querySelector<HTMLElement>(`[data-agents-${name}]`)!;
   const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
+  const refresh = el('refresh') as HTMLButtonElement;
   const memory = createMemoryDialog({document});
   let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
 
@@ -100,7 +101,6 @@ import '../styles/mile201-tasks.css';
     } else if (action === 'stop') {
       actions.append(button(main, 'Anhalten', 'player-stop', () => change(agent, async () => {
         await stopMile201Agent(agent);
-        return `${agent.name} wurde angehalten. Die Aufgabe ist wieder offen.`;
       })));
     } else if (action === 'model') {
       actions.append(link(main, 'Modell auswählen', 'cpu', '/settings#chat-model', true));
@@ -118,6 +118,8 @@ import '../styles/mile201-tasks.css';
     return item;
   }
 
+  let requestVersion = 0;
+
   function show(next: State) {
     state = next;
     const {agents} = next;
@@ -129,38 +131,55 @@ import '../styles/mile201-tasks.css';
     }
     empty.hidden = agents.length > 0;
     const text = agents.length === 0 ? 'Du hast noch keinen Agenten.'
-      : running.length ? `${running[0].name} arbeitet gerade.` : 'Gerade arbeitet kein Agent.';
+      : running.length ? `${running[0].name} arbeitet gerade.`
+      : agents.some(agent => agent.unverified) ? 'Der Laufstatus ist nicht vollständig bestätigt.'
+      : 'Gerade arbeitet kein Agent.';
     if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
     clearTimeout(timer);
     if (running.length) timer = window.setTimeout(load, 4000);
   }
 
-  async function load() {
+  function clearList() {
+    state = null;
+    list.replaceChildren();
+    shown = status.textContent = '';
+    empty.hidden = true;
+  }
+
+  async function load(notice = '') {
+    const version = ++requestVersion;
     clearTimeout(timer);
     try {
-      show(await loadMile201Agents());
-      error.textContent = '';
-      return true;
+      const next = await loadMile201Agents();
+      if (version !== requestVersion) return;
+      show(next);
+      error.textContent = notice;
     } catch (caught) {
-      list.replaceChildren();
-      shown = status.textContent = '';
-      empty.hidden = true;
-      error.textContent = mile201AgentMessage(caught);
-      return false;
+      if (version !== requestVersion) return;
+      clearList();
+      const message = mile201AgentMessage(caught);
+      error.textContent = notice.endsWith(message) ? notice : [notice, message].filter(Boolean).join(' ');
     }
   }
 
-  async function change(agent: Agent, action: () => Promise<string | void>) {
+  async function change(agent: Agent, action: () => Promise<void>) {
     if (busy) return;
-    busy = true;
+    // A poll started before the action cannot confirm its outcome.
+    ++requestVersion;
+    clearTimeout(timer);
+    busy = refresh.disabled = true;
     list.setAttribute('aria-busy', 'true');
     try {
-      const done = await action();
-      if (await load() && done) status.textContent = done;
+      await action();
+      // A newer run may already be active. Announce only the refreshed host state.
+      await load();
     } catch (caught) {
-      if (await load()) error.textContent = `${agent.name}: ${mile201AgentMessage(caught)}`;
+      clearList();
+      const notice = `${agent.name}: ${mile201AgentMessage(caught)}`;
+      error.textContent = notice;
+      await load(notice);
     } finally {
-      busy = false;
+      busy = refresh.disabled = false;
       list.removeAttribute('aria-busy');
     }
   }
@@ -179,7 +198,7 @@ import '../styles/mile201-tasks.css';
     view.querySelector('[data-memory-close]')!.addEventListener('click', () => dialog.close());
     // The list may have been built anew behind the dialog.
     dialog.addEventListener('close', () => list.querySelector<HTMLElement>(`[data-key="${opener}"]`)?.focus());
-    el('refresh').addEventListener('click', load);
+    refresh.addEventListener('click', () => load());
     await load();
   }
 
