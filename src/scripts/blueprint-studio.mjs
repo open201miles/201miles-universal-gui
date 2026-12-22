@@ -4,6 +4,7 @@ import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
 import {permissionPolicy} from '../lib/agent-permissions.mjs';
 import {editPermissions, local} from '../lib/agent-permission-dialogs.mjs';
+import {consumerApiHeaders} from '../lib/consumer-api-auth.mjs';
 import {getWorkspace} from '../lib/workspace-host.mjs';
 import {loadChatProvider} from '../lib/chat-provider.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
@@ -123,13 +124,29 @@ function initializeStudio() {
   state.pendingModuleRoleOrigin=null;
   let editorGeneration=0, editorRequest=0, roleRequest=0;
   // Library events can arrive before shell capabilities. Resolve the host once per document.
-  const hostReady=getWorkspace().then(({host,routeMissing})=>{
+  const credential=()=>consumerApiHeaders().get("Authorization");
+  const originalDevice=credential();
+  let legacyBootstrap;
+  const hostReady=getWorkspace().then(async ({host,routeMissing})=>{
+    if(credential()!==originalDevice)return false;
     state.mile201=host==="mile201";
-    return state.mile201 || host==="shared" || (host==="unknown" && routeMissing===true);
+    if(state.mile201 || host==="shared")return true;
+    if(host!=="unknown" || routeMissing!==true)return false;
+    // A missing capability route alone does not distinguish an old shared host.
+    try{
+      const catalogue=await api("/api/agent-studio/blueprints");
+      if(!Array.isArray(catalogue?.blueprints)||!Array.isArray(catalogue.templates))return false;
+      const prompts=await api("/api/system/core-prompts");
+      if(typeof prompts?.configuration_version!=="string" || !prompts.configuration_version.trim() ||
+         !Object.entries(prompts.prompts||{}).some(([key,prompt])=>key.startsWith("role_") &&
+           typeof prompt?.effective==="string" && prompt.effective.trim()))return false;
+      legacyBootstrap={catalogue,prompts};
+      return true;
+    }catch{return false;}
   });
   async function editorReady(){
     const request=++editorRequest, generation=editorGeneration;
-    const ready=await hostReady;
+    const ready=await hostReady && credential()===originalDevice;
     if(request!==editorRequest || generation!==editorGeneration || !$("blueprint-editor"))return false;
     if(!ready)notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
     return ready;
@@ -151,6 +168,7 @@ function initializeStudio() {
   async function api(path, options={}) {
     const response = await fetch(path, {...options,headers:{"Content-Type":"application/json",...options.headers}});
     let data; try { data = await response.json(); } catch { throw new Error("Antwort nicht lesbar (HTTP "+response.status+")"); }
+    if (credential()!==originalDevice) throw new Error("device_session_changed");
     if (!response.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "HTTP "+response.status), {status: response.status});
     return data;
   }
@@ -285,7 +303,9 @@ function initializeStudio() {
     }
     if(state.mile201)return loadMile201Roles();
     notify("studio-status","Bibliothek wird geladen…");
-    const data=await api("/api/agent-studio/blueprints");
+    const bootstrap=legacyBootstrap;
+    legacyBootstrap=undefined;
+    const data=bootstrap?.catalogue ?? await api("/api/agent-studio/blueprints");
     state.blueprints=[...(data.templates||[]),...(data.blueprints||[])];
     state.colorSupported=data.color_contract==="bach.agent-colors.v1";
     state.revisionContract=data.blueprint_revision_contract;
@@ -293,7 +313,7 @@ function initializeStudio() {
       ["tools","/api/agent-studio/tools","tools"],["contracts","/api/agent-studio/contractus-presets","presets"],
       ["governance","/api/agent-studio/governance-presets","presets"],["core","/api/system/core-agents",null],
       ["prompts","/api/system/core-prompts",null]];
-    const results=await Promise.allSettled(requests.map(async([key,url,field])=>{const value=await api(url);state[key]=field?value[field]||[]:value;}));
+    const results=await Promise.allSettled(requests.map(async([key,url,field])=>{const value=key==="prompts" && bootstrap ? bootstrap.prompts : await api(url);state[key]=field?value[field]||[]:value;}));
     const unavailable=results.map((result,index)=>result.status==="rejected"?requests[index][0]:null).filter(Boolean);
     render(); notify("studio-status",unavailable.length?"Bibliothek geladen; nicht erreichbar: "+unavailable.join(", "):state.blueprints.length+" Blueprints · Änderungen werden mit ihrer aktuellen Version gespeichert.",!!unavailable.length);
   }
@@ -579,14 +599,19 @@ function initializeStudio() {
          readback.derived_from.version!==payload.derived_from.version||
          readback.derived_from.sha256!==payload.derived_from.sha256))
          throw new Error("Herkunft der Kopie nicht bestätigt. Bitte die Bibliothek neu laden.");
-       if (mile201 && JSON.stringify({...editorPayload(),...($("bp-name").value===originalName?{name:payload.name}:{})})!==JSON.stringify(payload)) {
+       if (!mile201 && !state.edit && $("bp-name").value!==originalName) {
+         notify("editor-status",local("Neue Kennung noch nicht gespeichert. Erneutes Speichern legt einen eigenen Entwurf an.",
+           "The new ID is unsaved. Saving again creates a separate draft."),true);
+         return;
+       }
+       if (JSON.stringify({...editorPayload(),name:payload.name})!==JSON.stringify(payload)) {
          // The user kept typing. A deliberate follow-up save edits the verified version.
          state.edit=readback;
          state.copy=null;
          state.pendingModuleRoleOrigin=null;
          $("bp-name").value=readback.name;
          $("bp-name").readOnly=true;
-         $("editor-title").textContent=local("Rolle bearbeiten","Edit role");
+         $("editor-title").textContent=mile201?local("Rolle bearbeiten","Edit role"):"Blueprint bearbeiten";
          $("editor-revision").textContent="Version "+readback.version;
          retry=true;
          notify("editor-status",local("Neue Änderungen sind noch nicht gespeichert.","Your latest changes are not saved yet."),true);

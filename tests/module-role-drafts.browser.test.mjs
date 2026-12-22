@@ -266,3 +266,68 @@ test('a module choice waits for the host before enabling the editor and checking
   assert.equal(writes.length, 1);
   assert.ok(await page.locator('#bp-save').isDisabled());
 });
+
+const corePrompts = {configuration_version: 'fixture', prompts: {role_task_worker: {effective: 'Test'}}};
+for (const scenario of ['no prompts', 'missing list', 'invalid prompts', 'legacy', 'legacy rename'])
+test('404 requires a working shared host before editing: ' + scenario, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const drafts = [], writes = [];
+  const page = await workshop(t, 390, drafts, writes);
+  await page.route(origin + '/api/gui/capabilities', route => route.fulfill({status: 404, json: {}}));
+  await page.route(origin + '/api/system/core-prompts', route => route.fulfill({
+    status: scenario === 'no prompts' ? 404 : 200,
+    json: scenario === 'invalid prompts' ? {configuration_version: 'bad', prompts: {}} : corePrompts,
+  }));
+  let release, started;
+  const held = new Promise(resolve => { started = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    if (route.request().method() === 'GET') return route.fulfill({
+      status: scenario === 'missing list' ? 503 : 200, json: {blueprints: drafts, templates: []},
+    });
+    writes.push(route.request().postDataJSON());
+    drafts.push({...writes[0], id: 100, version: 1});
+    started();
+    await gate;
+    return route.fulfill({json: {id: 100, version: 1}});
+  });
+  await page.goto(origin + '/agenten/blueprints?tab=roles');
+  await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+  if (!scenario.startsWith('legacy')) {
+    await page.locator('#studio-status').filter({hasText: 'Host nicht bestätigt'}).waitFor();
+    assert.ok(await page.locator('#blueprint-editor').isHidden());
+    assert.equal(writes.length, 0);
+    return;
+  }
+  await page.locator('#bp-save').click();
+  await held;
+  await page.locator('#bp-persona').fill('Neuer Text');
+  if (scenario === 'legacy rename') await page.locator('#bp-name').fill('new-draft');
+  release();
+  await page.locator('#editor-status').filter({hasText: 'noch nicht gespeichert'}).waitFor();
+  if (scenario === 'legacy rename') assert.equal(await page.locator('#bp-name').inputValue(), 'new-draft');
+  assert.equal(await page.locator('#bp-persona').inputValue(), 'Neuer Text');
+  assert.equal(writes.length, 1);
+});
+
+test('a silent device change during final JSON parsing invalidates the role readback', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const drafts = [], writes = [];
+  const page = await workshop(t, 390, drafts, writes);
+  await choose(page, 'Testrolle Linde');
+  await page.evaluate(() => {
+    const json = Response.prototype.json;
+    Response.prototype.json = async function() {
+      const data = await json.call(this);
+      if (this.url.endsWith('/api/agent-studio/blueprints') && data.blueprints?.length) {
+        localStorage.setItem('bach_device_token', 'fictional-other');
+      }
+      return data;
+    };
+  });
+  await page.locator('#bp-save').click();
+  await page.locator('#editor-status').filter({hasText: 'unbestätigt'}).waitFor();
+  assert.ok(await page.locator('#bp-save').isDisabled());
+  assert.equal(await page.getByRole('heading', {name: 'Testrolle Linde'}).count(), 0);
+  assert.equal(writes.length, 1);
+});
