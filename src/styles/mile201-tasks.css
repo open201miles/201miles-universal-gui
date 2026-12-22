@@ -311,3 +311,89 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Permission and result dialogs share the task/notes frame and backdrop. */
+.mile-task-dialog.agent-panel {
+  width: min(32rem, calc(100% - 1.5rem));
+  overflow-wrap: anywhere;
+}
+
+.agent-panel .mile-task-dialog-head h2 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.agent-panel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.agent-panel-content p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.agent-panel-content p:empty {
+  display: none;
+}
+
+.agent-panel-content label {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.agent-panel-content select {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+}
+
+.agent-panel-content .agent-context {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.agent-panel-content .agent-context input {
+  flex: 0 0 1.375rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.agent-panel :is(button, select) {
+  min-height: 44px;
+}
+
+.agent-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.agent-panel .mile-task-dialog-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+@media (max-width: 480px) {
+  .agent-panel .mile-task-dialog-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .agent-panel-content select[data-memory-mode] {
+    padding-inline: 0.375rem;
+    font-size: 0.875rem;
+  }
+}

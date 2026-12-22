@@ -76,6 +76,7 @@ const statuses = Object.entries(mile201TaskStatuses);
         <label class="mile-task-wide">Beschreibung
           <textarea name="description" rows="5" maxlength="20000"></textarea>
         </label>
+        <button class="btn mile-task-wide" type="button" data-task-result hidden></button>
         <button class="ai-report mile-task-wide" type="button" data-report hidden>Antwort des Agenten melden</button>
       </fieldset>
       <p class="mile-task-confirmation" data-confirmation role="status"></p>
@@ -95,9 +96,11 @@ const statuses = Object.entries(mile201TaskStatuses);
   <AiReportDialog />
 </section>
 <script>
+  import {taskResultLink, readTaskResult} from '../lib/agent-permissions.mjs';
+  import {resultTitle, showResult} from '../lib/agent-permission-dialogs.mjs';
   import {agentAnswers, mountAiReport} from '../lib/ai-report.mjs';
   import {prependIcon} from '../lib/icons.mjs';
-  import {getWorkspaceHost, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+  import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
   import {
     createMile201Task, getMile201Task, listMile201Tasks, mile201TaskChanges, mile201TaskErrorMessage,
     mile201TaskNeedsReadback, mile201TaskPageSearch, mile201TaskPriorities, mile201TaskStatuses,
@@ -105,7 +108,10 @@ const statuses = Object.entries(mile201TaskStatuses);
   } from '../lib/mile201-tasks.mjs';
 
   async function mountMile201Tasks() {
-    if (await getWorkspaceHost() !== 'mile201') return;
+    const {host, capabilities} = await getWorkspace();
+    if (host !== 'mile201') return;
+    const supportsResults = Array.isArray(capabilities?.endpoints) && capabilities.endpoints.some(entry =>
+      entry?.method === 'GET' && entry.path === '/api/agent-studio/blueprints/{id}/runs/{run}' && entry.available === true);
     const root = document.querySelector('[data-mile201-tasks]');
     const element = (name) => root.querySelector('[data-' + name + ']');
     const pageLink = readMile201TaskLink(location.search);
@@ -125,6 +131,19 @@ const statuses = Object.entries(mile201TaskStatuses);
     const close = element('close');
     const confirmation = element('confirmation');
     const report = element('report');
+    const result = element('task-result');
+    result.textContent = resultTitle();
+    let closeResult;
+    dialog.addEventListener('close', () => closeResult?.());
+    result.addEventListener('click', () => {
+      const current = activeTask, generation = detailRequest;
+      if (!supportsResults || result.hidden || !taskResultLink(current) || !dialog.open) return;
+      closeResult = showResult('#' + current.id, async signal => {
+        const value = await readTaskResult(current, getMile201Task, undefined, signal);
+        if (!dialog.open || generation !== detailRequest || activeTask !== current) throw new Error('task changed');
+        return value;
+      });
+    });
     const openReport = mountAiReport(element('report-dialog'));
     const fieldNames = ['title', 'status', 'priority', 'assignee', 'description'];
     const isClosedTask = (task) => task.status === 'done' || task.status === 'cancelled';
@@ -234,6 +253,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     function syncDialogActions() {
       const editing = activeTask !== null;
       const dirty = editing && Object.keys(mile201TaskChanges(activeTask, draft())).length > 0;
+      result.disabled = detailLoading || writing || readbackRequired;
       const blocked = detailLoading || writing || readbackRequired || (detailId !== null && !editing);
       const closed = editing && isClosedTask(activeTask);
       fields.disabled = detailLoading || writing || (detailId !== null && !editing);
@@ -255,6 +275,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       } else {
         form.elements.namedItem('assignee').value = pageLink.assignee;
       }
+      result.hidden = !supportsResults || !taskResultLink(task);
       report.hidden = !task || !agentAnswers(task.description);
     }
 

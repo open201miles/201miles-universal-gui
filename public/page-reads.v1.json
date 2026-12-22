@@ -582,6 +582,13 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/lib/mile201-tasks.mjs#updateMile201Task"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints/{id}/runs/{run}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#fetchResult"
    }
   ],
   "/life": [
@@ -1461,6 +1468,13 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/scripts/blueprint-studio.mjs#setUpMile201Agent"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-studio/blueprints/{id}/materialize",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#savePermissions"
    }
   ],
   "/agenten/subscription-agents": [],
@@ -1817,6 +1831,20 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/lib/agent-memory.mjs#removeAgentMemory"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agents/{id}/memory-mode",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#savePermissions"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/blueprints/{id}/runs/{run}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-permissions.mjs#fetchResult"
    }
   ],
   "/agenten/sessions": [

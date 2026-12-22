@@ -12,7 +12,7 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const snapshot = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/backend-routes.v1.json'), 'utf8'));
 const routes = new Set(snapshot.routes);
 const native = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/mile201-routes.v1.json'), 'utf8'));
-const nativeRoutes = new Set(native.routes);
+const nativeRoutes = new Set([...native.routes, ...native.local_contract_additions]);
 // A native handler never satisfies a missing call in a shared-only page.
 const nativeCallers = new Map([
   ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
@@ -20,6 +20,7 @@ const nativeCallers = new Map([
   ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh',
     'GET /api/modules/catalog', 'POST /api/modules/install/preview', 'POST /api/modules/install/apply',
     'POST /api/modules/remove/preview', 'POST /api/modules/remove/apply'])],
+  ['src/lib/agent-permissions.mjs', new Set(['POST /api/agents/{}/memory-mode', 'GET /api/agent-studio/blueprints/{}/runs/{}'])],
   ['src/lib/agent-memory.mjs', new Set(['GET /api/agents/{}/memory',
     'POST /api/agents/{}/memory', 'DELETE /api/agents/{}/memory/{}'])],
   ['src/lib/mile201-agents.mjs', new Set(['POST /api/agent-studio/blueprints/{}/runs/{}/stop'])],

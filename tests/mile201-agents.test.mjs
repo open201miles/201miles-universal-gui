@@ -208,6 +208,9 @@ test('run evidence preserves microseconds and requires matching error codes', as
     [run('interrupted', {error_code: 'agent_run_model_failed'}), false],
     [run('interrupted', {error_code: 'agent_run_interrupted'}), true],
     [run('blocked', {error_code: 'agent_run_stopped'}), false],
+    [run('blocked', {error_code: 'agent_run_legacy_task_list_ambiguous'}), true],
+    [run('running', {error_code: 'agent_run_legacy_task_list_ambiguous'}), false],
+    [run('completed', {error_code: 'agent_run_legacy_task_list_ambiguous'}), false],
     [run('blocked'), false], [run('blocked', {error_code: 'agent_run_not_started'}), true],
     [run('completed', {started_at, finished_at: '2026-12-20T04:00:00.321100Z'}), false],
     [run('completed', {started_at, finished_at: '2026-12-20T04:00:00.3215Z'}), true],
@@ -923,4 +926,34 @@ for (const status of [401, 403]) test('denial closes idle legacy notes and disca
     document.querySelector('#memory-form').dispatchEvent(new Event('submit', {cancelable: true}));
   });
   assert.equal(writes, 0);
+});
+
+test('a blocked legacy list keeps the next task available only for manual start', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 390, height: 844,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  const current = agent({
+    last_run: run('blocked', {error_code: 'agent_run_legacy_task_list_ambiguous', task_status: 'blocked'}),
+    next_task: {id: 9, title: 'Folgeauftrag'},
+  });
+  const writes = [];
+  page.on('request', request => {
+    if (request.method() === 'POST') writes.push(request.url());
+  });
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', agents: [current], configuration_version: 'v',
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  const url = origin + '/api/agent-studio/blueprints/3/start';
+  await page.route(url, route => route.fulfill({status: 409, json: {detail: 'agent_run_task_changed'}}));
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]');
+  await view.getByText(/ältere Aufgabenliste.*Das Modell hat keine Daten erhalten/).waitFor();
+  for (const name of ['Notizen ordnen', 'Folgeauftrag']) assert.ok(await view.getByRole('link', {name}).isVisible());
+  assert.deepEqual(writes, []);
+  const pending = page.waitForRequest(url);
+  await view.getByRole('button', {name: 'Starten'}).click();
+  assert.deepEqual(Object.keys((await pending).postDataJSON()).sort(), ['configuration_version', 'expected_version', 'start_request_id']);
+  await view.getByRole('alert').getByText('Die Aufgabe wurde gerade geändert.').waitFor();
+  assert.deepEqual(writes, [url]);
 });
