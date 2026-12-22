@@ -1,6 +1,13 @@
 // Only explicitly marked interface copy belongs here. Never pass a task title,
 // an assignee, an agent response or a user's draft through this dictionary.
 const english = new Map([
+  ["Schließen", "Close"],
+  ["Meldung", "Report"],
+  ["Text kopieren", "Copy text"],
+  ["Kopiert.", "Copied."],
+  ["Der Text ist markiert. Kopiere ihn mit Strg+C.", "The text is selected. Press Ctrl+C to copy it."],
+  ["Hat das Modell etwas Unpassendes geschrieben? Ergänze, was dich stört, kopiere den Text und schicke ihn an den Support von mile201. Die Adresse steht im Microsoft Store auf der Seite von mile201.", "Did the model write something inappropriate? Describe the problem, copy the text and send it to mile201 support. The support address is on the mile201 page in the Microsoft Store."],
+  ["mile201 verschickt nichts von selbst. Lösche vorher alles, was andere nicht sehen sollen.", "mile201 does not send anything automatically. Remove any private information before you send the report."],
   ["Verbindung zum Chat wird geprüft …", "Checking the chat connection…"],
   ["Verbindung zum Aufgabenbereich wird geprüft …", "Checking the task connection…"],
   ["Melde dich an, um den Chat zu öffnen.", "Sign in to open chat."],
@@ -56,7 +63,7 @@ const english = new Map([
   ["Dunkler Modus (Dark)", "Dark mode"],
   ["Heller Modus", "Light mode"],
   ["Heller Modus (Light)", "Light mode"],
-  ["Ozean Modus", "Ocean mode"],
+  ["Ozean Modus", "Sea blue theme"],
   ["Warmer Modus", "Warm mode"],
   ["Warmer Modus (Sepia/Warm)", "Warm mode (sepia)"],
   ["World Language Pack (10 Sprachen)", "World Language Pack (10 languages)"],

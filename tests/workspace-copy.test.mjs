@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {refreshWorkspaceCopy, taskPriorityLabel, workspaceCopy, writeCopy} from '../src/lib/workspace-copy.mjs';
+import {mountAiReport} from '../src/lib/ai-report.mjs';
 import {backendPillModel} from '../src/lib/header-status.mjs';
 import {describeChatProvider} from '../src/lib/chat-provider.mjs';
 import {mile201TaskErrorMessage, mile201TaskStatuses} from '../src/lib/mile201-tasks.mjs';
@@ -127,4 +128,43 @@ test('translate only trusted status labels, even when data contains label-like w
     'Delivery could not be confirmed. Your draft has been kept.');
   assert.equal(workspaceCopy(mile201ChatMessage({status: 401, detail: 'Aufgabe #25'}), true),
     'Check your device sign-in.');
+});
+
+test('reports localize only the instructions and a fresh template, keeping edits and responses verbatim', async t => {
+  const {element, switchTo} = fixture(t);
+  const oldNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const copied = [];
+  Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {
+    clipboard: {writeText(value) { copied.push(value); }},
+  }});
+  t.after(() => {
+    if (oldNavigator) Object.defineProperty(globalThis, 'navigator', oldNavigator);
+    else delete globalThis.navigator;
+  });
+  const status = element();
+  const text = {setSelectionRange(start) { this.position = start; }, select() { this.selected = true; }};
+  const copy = {addEventListener(_, handler) { this.click = handler; }};
+  const controls = {'[data-report-text]': text, '[data-report-status]': status, '[data-report-copy]': copy};
+  const open = mountAiReport({querySelector: key => controls[key], showModal() {}});
+  const answer = 'Aufgaben\nKopiert.';
+  switchTo('en');
+  open(answer);
+  assert.equal(text.value, 'Report an AI response in mile201\n\nWhat was inappropriate?\n\n\nModel response:\n' + answer);
+  assert.equal(text.position, text.value.indexOf('\n\nModel response:'));
+  text.value = 'Edited draft\n' + answer;
+  switchTo('de');
+  assert.equal(text.value, 'Edited draft\n' + answer);
+  assert.deepEqual(copied, []);
+  await copy.click();
+  assert.deepEqual(copied, [text.value]);
+  assert.equal(status.textContent, 'Kopiert.');
+  switchTo('en');
+  assert.equal(status.textContent, 'Copied.');
+  navigator.clipboard.writeText = () => { throw Error('unavailable'); };
+  await copy.click();
+  assert.ok(text.selected);
+  assert.equal(status.textContent, 'The text is selected. Press Ctrl+C to copy it.');
+  switchTo('en', 'shared');
+  open(answer);
+  assert.equal(text.value, 'Meldung zu einer KI-Antwort in mile201\n\nWas ist daran unpassend?\n\n\nAntwort des Modells:\n' + answer);
 });

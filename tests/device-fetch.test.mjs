@@ -98,3 +98,40 @@ test('a revoked device closes the old workspace without turning a permission den
   await allowed.window.fetch('/api/tasks');
   assert.equal(allowed.calls.length, 2);
 });
+
+test('early English device challenges preserve the original session barriers and targets', async () => {
+  const expired = harness({status: 401, authMode: 'device'});
+  expired.context.localStorage.getItem = key => key === 'bach-lang' ? 'en-US' : 'synthetic-device-fixture';
+  await expired.window.fetch('/api/modules');
+  assert.equal(expired.context.document.title, 'Sign-in expired');
+  assert.equal(expired.notices[0].children[0], 'Your device sign-in has expired. ');
+  assert.equal(expired.notices[0].children[1].href, '/token-dashboard');
+  assert.equal(expired.notices[0].children[1].textContent, 'Sign in on this device');
+  await assert.rejects(expired.window.fetch('/api/tasks'), /device_session_changed/);
+  assert.equal(expired.calls.length, 1);
+
+  const changed = harness();
+  changed.context.document.documentElement = {lang: 'en', dataset: {workspaceHost: 'mile201'}};
+  changed.window.bachI18n = {};
+  changed.context.localStorage.getItem = () => 'synthetic-replacement';
+  await assert.rejects(changed.window.fetch('/api/tasks', {method: 'POST'}), /device_session_changed/);
+  assert.equal(changed.calls.length, 0);
+  assert.equal(changed.context.document.title, 'Sign-in changed');
+  assert.equal(changed.notices[0].children[0], 'Your device sign-in has changed. ');
+  assert.equal(changed.notices[0].children[1].href, '/');
+  assert.doesNotMatch(JSON.stringify(changed.notices), /synthetic/);
+});
+
+test('English challenges preserve login routes and the existing shared-host wording', async () => {
+  for (const [mode, host, text, href] of [
+    ['session', 'unknown', 'Sign in', '/login'],
+    ['device', 'signed-out', 'Sign in on this device', '/token-dashboard'],
+    ['session', 'shared', 'Anmelden', '/login'],
+  ]) {
+    const h = harness({credential: '', status: 401, authMode: mode});
+    h.context.document.documentElement = {lang: 'en', dataset: {workspaceHost: host}};
+    await h.window.fetch('/api/tasks');
+    assert.equal(h.notices[0].children[1].textContent, text);
+    assert.equal(h.notices[0].children[1].href, href);
+  }
+});

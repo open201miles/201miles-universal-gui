@@ -112,7 +112,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
         <div class="header-status-panel" id="header-backend-panel" data-header-status-panel hidden>
           <strong data-workspace-copy data-header-status-text>Backend unbekannt</strong>
           <p data-header-status-detail>Die Backend-Verbindung wird geprüft.</p>
-          <a href="/settings?tab=connections" tabindex="0">Verbindung ansehen <Icon name="arrow-right" /></a>
+          <a href="/settings?tab=connections" tabindex="0" data-workspace-copy>Verbindung ansehen <Icon name="arrow-right" /></a>
         </div>
       </div>
       <div data-header-status-control>
@@ -375,10 +375,10 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
 
 <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true" hidden></div>
 
-<aside data-workspace-copy class="app-sidebar" id="app-sidebar" aria-label="Seitennavigation" data-open-groups-key="bach-ui-nav-open-groups">
+<aside class="app-sidebar" data-workspace-copy id="app-sidebar" aria-label="Seitennavigation" data-open-groups-key="bach-ui-nav-open-groups">
   <button data-workspace-copy class="sidebar-close" id="sidebar-close" type="button" aria-label="Navigation schließen">
     <span aria-hidden="true">×</span>
-    <span>Schließen</span>
+    <span data-workspace-copy>Schließen</span>
   </button>
   <WorkspaceNavigation {currentPath} {currentSearch} />
 </aside>

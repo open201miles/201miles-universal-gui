@@ -9,6 +9,17 @@
         try { return localStorage.getItem('bach_device_token') || null; }
         catch (_) { return null; }
     };
+    // A device challenge can precede both the header and the host response.
+    function englishNotice() {
+        const page = document.documentElement;
+        if (page?.dataset?.workspaceHost === 'shared') return false;
+        if (window.bachI18n) return page?.lang === 'en';
+        try {
+            const saved = localStorage.getItem('bach-lang');
+            if (saved) return /^en(?:[-_]|$)/i.test(saved.trim());
+        } catch { /* Use the document language when storage is blocked. */ }
+        return page?.lang === 'en';
+    }
     const openedWith = readCredential();
     let closed = false;
     function closeWorkspace(expired = false) {
@@ -23,10 +34,13 @@
             notice.setAttribute('role', 'alert');
             const link = document.createElement('a');
             link.href = expired ? '/token-dashboard' : '/';
-            link.textContent = expired ? 'Gerät anmelden' : 'Zur Startseite';
-            notice.append(expired ? 'Die Geräteanmeldung ist abgelaufen. ' : 'Die Geräteanmeldung hat sich geändert. ', link);
+            const en = englishNotice();
+            link.textContent = en ? (expired ? 'Sign in on this device' : 'Go to home') : (expired ? 'Gerät anmelden' : 'Zur Startseite');
+            notice.append(en ? (expired ? 'Your device sign-in has expired. ' : 'Your device sign-in has changed. ')
+                : (expired ? 'Die Geräteanmeldung ist abgelaufen. ' : 'Die Geräteanmeldung hat sich geändert. '), link);
             main.append(notice);
-            document.title = expired ? 'Anmeldung abgelaufen' : 'Anmeldung geändert';
+            document.title = en ? (expired ? 'Sign-in expired' : 'Sign-in changed')
+                : (expired ? 'Anmeldung abgelaufen' : 'Anmeldung geändert');
             document.body.replaceChildren(main);
             link.focus();
         };
@@ -70,9 +84,12 @@
             notice.setAttribute('role', 'alert');
             const link = document.createElement('a');
             link.href = sessionAuth ? '/login' : '/token-dashboard';
-            link.textContent = sessionAuth ? 'Anmelden' : 'Gerät anmelden';
-            notice.append(sessionAuth ? 'Melde dich an, um auf deinen Arbeitsbereich zuzugreifen. '
-                : 'Melde dieses Gerät an, um deinen Arbeitsbereich zu öffnen. ', link);
+            const en = englishNotice();
+            link.textContent = en ? (sessionAuth ? 'Sign in' : 'Sign in on this device') : (sessionAuth ? 'Anmelden' : 'Gerät anmelden');
+            notice.append(en
+                ? (sessionAuth ? 'Sign in to access your workspace. ' : 'Sign in on this device to open your workspace. ')
+                : (sessionAuth ? 'Melde dich an, um auf deinen Arbeitsbereich zuzugreifen. '
+                    : 'Melde dieses Gerät an, um deinen Arbeitsbereich zu öffnen. '), link);
             const region = document.getElementById('workspace-notices') || document.body;
             region.prepend(notice);
         }
