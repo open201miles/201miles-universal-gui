@@ -87,11 +87,11 @@ const homeActive = preset && activeId === preset.home.id;
   <div class="workspace-navigation">
     <button class="workspace-search-trigger nav-item" data-page-search-open type="button" aria-haspopup="dialog" aria-controls="page-search" aria-keyshortcuts="Control+K Meta+K" disabled>
       <Icon name="search" />
-      <span>Seite suchen</span>
-      <kbd aria-hidden="true">Strg K</kbd>
+      <span data-workspace-copy>Seite suchen</span>
+      <kbd data-workspace-copy aria-hidden="true">Strg K</kbd>
     </button>
 
-    <nav class="nav-preset" data-ui-preset={defaultPreset} aria-label="Arbeitsbereiche">
+    <nav data-workspace-copy class="nav-preset" data-ui-preset={defaultPreset} aria-label="Arbeitsbereiche">
       <div class="workspace-navigation-scroll">
         <button type="button" class="nav-item workspace-current-page" data-current-page={currentPath} hidden>
           <span class="nav-label"></span>

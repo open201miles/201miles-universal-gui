@@ -1,0 +1,317 @@
+// Only explicitly marked interface copy belongs here. Never pass a task title,
+// an assignee, an agent response or a user's draft through this dictionary.
+const english = new Map([
+  ["Verbindung zum Chat wird geprüft …", "Checking the chat connection…"],
+  ["Verbindung zum Aufgabenbereich wird geprüft …", "Checking the task connection…"],
+  ["Melde dich an, um den Chat zu öffnen.", "Sign in to open chat."],
+  ["Melde dich an, um Aufgaben zu öffnen.", "Sign in to open tasks."],
+  ["Der Chat konnte nicht geöffnet werden.", "Could not open chat."],
+  ["DB-Schema", "Database schema"],
+  ["GUI-Dateiintegrität", "Interface file integrity"],
+  ["Geprüfte GUI-Dateien", "Verified interface files"],
+  ["GUI-Release-Pin bestätigt", "Interface release pin verified"],
+  ["GUI-Quellcommit", "Interface source commit"],
+  ["Ja", "Yes"],
+  ["Nein", "No"],
+  ["Dieser Bereich ist in dieser Sitzung nicht verfügbar. Du siehst stattdessen die Verbindungen.", "This section is unavailable in this session. Showing Connections instead."],
+  ["Verbindung ansehen", "View connection"],
+  ["Gespräche mit dem eingerichteten Chat-Modell", "Conversations with the configured chat model"],
+  ["Aufgaben bearbeiten und ihren Status ändern", "Edit tasks and change their status"],
+  ["Agentenplätze, Backend und Modell", "Agent slots, backend and model"],
+  ["Verbindungen, Darstellung und Regeln", "Connections, appearance and rules"],
+  ["Verfügbarkeit und Versionen der Module", "Module availability and versions"],
+  ["Kurzanleitung", "Quick guide"],
+  ["Rollen", "Roles"],
+  ["Langzeitgedächtnis", "Long-term memory"],
+  ["Meine Domänen", "My domains"],
+  ["Artefakte & Exporte", "Artifacts and exports"],
+  ["Dateieingang", "File inbox"],
+  ["Skill-Zentrale", "Skills"],
+  ["Backendquelle nicht verifiziert", "Backend source not verified"],
+  ["Backendstatus nicht verfügbar", "Backend status unavailable"],
+  ["Die Backend-Metadaten konnten nicht gelesen werden.", "Could not read backend metadata."],
+  ["Anmeldung erforderlich", "Sign-in required"],
+  ["Melde dich an, um die Optionen für dieses Gerät zu sehen.", "Sign in to see options for this device."],
+  ["Start", "Home"],
+  ["Aufgaben", "Tasks"],
+  ["Einstellungen", "Settings"],
+  ["Darstellung", "Appearance"],
+  ["Menü anpassen", "Customize menu"],
+  ["Agenten", "Agents"],
+  ["Module", "Modules"],
+  ["Hilfe", "Help"],
+  ["Geräteanmeldung", "Device sign-in"],
+  ["Seite suchen", "Find a page"],
+  ["Strg K", "Ctrl K"],
+  ["Arbeitsbereiche", "Workspaces"],
+  ["Seitennavigation", "Page navigation"],
+  ["Navigation schließen", "Close navigation"],
+  ["Navigation öffnen", "Open navigation"],
+  ["Seitensuche schließen", "Close page search"],
+  ["Seitenname eingeben", "Enter a page name"],
+  ["Passende Seiten", "Matching pages"],
+  ["Hilfe & Dokumentation", "Help and documentation"],
+  ["Farbschema", "Color scheme"],
+  ["Dunkler Modus", "Dark mode"],
+  ["Dunkler Modus (Dark)", "Dark mode"],
+  ["Heller Modus", "Light mode"],
+  ["Heller Modus (Light)", "Light mode"],
+  ["Ozean Modus", "Ocean mode"],
+  ["Warmer Modus", "Warm mode"],
+  ["Warmer Modus (Sepia/Warm)", "Warm mode (sepia)"],
+  ["World Language Pack (10 Sprachen)", "World Language Pack (10 languages)"],
+  ["Sprache wählen / Select language", "Select language"],
+  ["Backendstatus", "Backend status"],
+  ["Modell- und RAM-Status", "Model and RAM status"],
+  ["Agentenplätze und Modelle ansehen", "View agent slots and models"],
+  ["Backend lokal", "Local backend"],
+  ["Backend unbekannt", "Unknown backend"],
+  ["RAM-Status nicht verfügbar", "Memory status unavailable"],
+  ["Dieser Host stellt keine Angaben zu geladenen Modellen oder zur RAM-Belegung bereit.", "This host does not report loaded models or memory use."],
+  ["Was möchtest du erledigen?", "What would you like to do?"],
+  ["Chat öffnen", "Open chat"],
+  ["Neue Aufgabe", "New task"],
+  ["Aktuelle Aufgaben", "Current tasks"],
+  ["offen", "open"],
+  ["Aktualisieren", "Refresh"],
+  ["Alle Aufgaben", "All tasks"],
+  ["Aufgaben werden geladen …", "Loading tasks…"],
+  ["Aufgabe", "Task"],
+  ["Zuständig", "Assignee"],
+  ["Priorität", "Priority"],
+  ["Erneut laden", "Reload"],
+  ["Unbekannt", "Unknown"],
+  ["Wichtig", "Important"],
+  ["Zum Inhalt springen", "Skip to content"],
+  ["mile201 Talk / Funkgerät-Sprechhandgerät öffnen", "Open mile201 Talk"],
+  ["mile201 Talk / Funkgerät-Sprechhandgerät — Klicken für Konsole, Alt+Leertaste für Push-to-Talk", "Open mile201 Talk. Press Alt+Space for push-to-talk."],
+  ["mile201 Talk Funkgerät-Sprechhandgerät", "mile201 Talk radio"],
+  ["Funkkanal-Status", "Radio channel status"],
+  ["Agentenplätze ansehen", "View agent slots"],
+  ["Der aktuelle Laufstatus ist hier nicht verfügbar.", "Run status is unavailable here."],
+  ["Unbenannte Aufgabe", "Untitled task"],
+  ["Melde dieses Gerät an, um Aufgaben zu sehen.", "Sign in on this device to see tasks."],
+  ["Die Liste enthält derzeit keine Aufgaben. Aktualisiere sie erneut.", "The list is empty. Refresh it again."],
+  ["Keine offenen Aufgaben vorhanden.", "No open tasks."],
+  ["Eine Aufgabe geladen.", "One task loaded."],
+  ["Aufgaben konnten nicht geladen werden.", "Could not load tasks."],
+  ["Offen", "Open"],
+  ["In Arbeit", "In progress"],
+  ["Blockiert", "Blocked"],
+  ["In Prüfung", "In review"],
+  ["Erledigt", "Done"],
+  ["Abgebrochen", "Cancelled"],
+  ["Niedrig", "Low"],
+  ["Hoch", "High"],
+  ["Kritisch", "Critical"],
+  ["Unzugewiesen", "Unassigned"],
+  ["Alle Status", "All statuses"],
+  ["Diese Seite durchsuchen", "Search this page"],
+  ["Titel, ID oder Zuständigkeit", "Title, ID or assignee"],
+  ["Der Aufgabenlink enthält keine gültige ID.", "This task link does not contain a valid ID."],
+  ["Aufgabenseiten", "Task pages"],
+  ["Vorherige Seite", "Previous page"],
+  ["Weiter", "Next"],
+  ["Seite 1", "Page 1"],
+  ["Dialog schließen", "Close dialog"],
+  ["Titel", "Title"],
+  ["Zuständigkeit", "Assignee"],
+  ["Nicht zugewiesen", "Unassigned"],
+  ["Beschreibung", "Description"],
+  ["Antwort des Agenten melden", "Report agent response"],
+  ["Aktuellen Stand laden", "Load latest version"],
+  ["Abschließen", "Mark as done"],
+  ["Wieder öffnen", "Reopen"],
+  ["Aufgabe erstellen", "Create task"],
+  ["Änderungen speichern", "Save changes"],
+  ["Aufgabe wird geladen …", "Loading task…"],
+  ["Aufgabe wird gespeichert …", "Saving task…"],
+  ["Aufgabe erstellt.", "Task created."],
+  ["Aufgabe gespeichert.", "Task saved."],
+  ["Auf dieser Seite gibt es keine Aufgaben für den gewählten Status.", "No tasks on this page match the selected status."],
+  ["1 Aufgabe auf dieser Seite", "1 task on this page"],
+  ["Gib einen Titel ein.", "Enter a title."],
+  ["Prüfe deine Geräteanmeldung und versuche es erneut.", "Check your device sign-in and try again."],
+  ["Diese Aufgabe ist nicht mehr verfügbar.", "This task is no longer available."],
+  ["Die Aufgabe wurde inzwischen geändert. Lade den aktuellen Stand. Dabei wird dein Entwurf verworfen.", "This task has changed. Load the latest version. This will discard your draft."],
+  ["Prüfe den Titel und die übrigen Eingaben.", "Check the title and other fields."],
+  ["Die Anlage konnte nicht bestätigt werden. Prüfe die Aufgabenliste vor einer erneuten Anlage.", "Creation could not be confirmed. Check the task list before creating another task."],
+  ["Das Speichern konnte nicht bestätigt werden. Lade den aktuellen Stand. Dabei wird dein Entwurf verworfen.", "The save could not be confirmed. Load the latest version. This will discard your draft."],
+  ["Die Aufgaben konnten nicht geladen werden.", "Could not load tasks."],
+  ["Die Aufgabe konnte nicht gespeichert werden.", "Could not save the task."],
+  ["Neuer Chat", "New chat"],
+  ["Verläufe", "Chat history"],
+  ["Geladene Verläufe filtern", "Filter loaded chats"],
+  ["Weitere Verläufe laden", "Load more chats"],
+  ["Worum geht es?", "What would you like to discuss?"],
+  ["Lokales Modell bereit", "Local model ready"],
+  ["Ältere Nachrichten laden", "Load older messages"],
+  ["Nachricht", "Message"],
+  ["Senden", "Send"],
+  ["Enter sendet. Umschalt+Enter fügt einen Zeilenumbruch ein.", "Enter sends. Shift+Enter inserts a line break."],
+  ["Lokales Modell wird geprüft …", "Checking local model…"],
+  ["Erneut prüfen", "Check again"],
+  ["Modell auswählen", "Choose model"],
+  ["Hilfe zum lokalen Modell", "Local model help"],
+  ["Wähle in den", "In"],
+  ["ein Modell aus, das Ollama oder LM Studio auf diesem Rechner anbietet. Ob die Chat-Komponente verfügbar ist, siehst du unter", "choose a model offered by Ollama or LM Studio on this computer. Check chat availability under"],
+  ["Für einen anderen Port legst du Adresse und Modell beim Start von mile201 mit", "To use another port, set the address and model with"],
+  ["und", "and"],
+  ["fest.", "at startup."],
+  ["Antwort melden", "Report response"],
+  ["Titel suchen", "Search titles"],
+  ["Gespräche", "Conversations"],
+  ["Aktuelles Gespräch", "Current conversation"],
+  ["Nachrichten", "Messages"],
+  ["Verläufe erneut laden", "Retry loading chats"],
+  ["Kein Treffer in den geladenen Verläufen.", "No matches in the loaded chats."],
+  ["Entwurf", "Draft"],
+  ["1 Antwort", "1 reply"],
+  ["Senden prüfen", "Check delivery"],
+  ["Du", "You"],
+  ["Lokales Modell", "Local model"],
+  ["Entwurf prüfen", "Review draft"],
+  ["Gespräche seit dem Öffnen dieser Seite", "Conversations since opening this page"],
+  ["Verläufe werden geladen …", "Loading chat history…"],
+  ["Keine gespeicherten Chats gefunden.", "No saved chats found."],
+  ["Gespeicherte Verläufe konnten nicht geladen werden.", "Could not load saved chats."],
+  ["Nachrichten werden geladen …", "Loading messages…"],
+  ["Dieser Entwurf hat noch keine gespeicherte Antwort.", "This draft has no saved reply yet."],
+  ["Dieser Verlauf ist nicht mehr verfügbar.", "This chat is no longer available."],
+  ["Nachrichten konnten nicht geladen werden.", "Could not load messages."],
+  ["Die letzte Antwort ist unbestätigt. Prüfe den Verlauf erneut.", "The last reply is unconfirmed. Check the chat history again."],
+  ["Lade den Gesprächsverlauf vor dem Senden.", "Load chat history before sending."],
+  ["Der Verlauf enthält bereits eine Antwort auf deinen Entwurf.", "There is already a reply to your draft in the chat history."],
+  ["Prüfe den bisherigen Verlauf. Dein Entwurf ist erhalten.", "Check the chat history. Your draft has been kept."],
+  ["Ohne gespeicherten Verlauf bleibt die Zustellung unklar. Dein Entwurf ist erhalten.", "Delivery cannot be confirmed without saved history. Your draft has been kept."],
+  ["Die Nachricht darf höchstens 16.000 Zeichen enthalten.", "Messages are limited to 16,000 characters."],
+  ["Das lokale Modell antwortet …", "The local model is responding…"],
+  ["Antwort empfangen.", "Reply received."],
+  ["Das Senden konnte nicht bestätigt werden.", "Delivery could not be confirmed."],
+  ["Die Konfiguration dieses Gesprächs hat sich geändert. Öffne einen neuen Chat.", "The configuration for this conversation has changed. Open a new chat."],
+  ["Der Verlauf wurde inzwischen geändert. Prüfe den aktuellen Chatverlauf vor einem erneuten Senden.", "The conversation has changed. Check the latest messages before sending again."],
+  ["Gib eine Nachricht mit höchstens 16.000 Zeichen ein.", "Enter a message of up to 16,000 characters."],
+  ["Die lokale Chat-Komponente ist nicht verfügbar.", "The local chat component is unavailable."],
+  ["Die lokale Chat-Anmeldung ist nicht eingerichtet.", "Local chat sign-in is not configured."],
+  ["Dieser Chat ist nur am lokalen Host verfügbar.", "This chat is only available on the local host."],
+  ["Das lokale Modell konnte nicht antworten.", "The local model could not respond."],
+  ["Das lokale Modell hat keinen verwendbaren Antworttext geliefert.", "The local model did not return usable text."],
+  ["Das konfigurierte lokale Modell ist gerade nicht erreichbar.", "The configured local model is currently unreachable."],
+  ["Für diesen Host ist kein lokales Chat-Modell eingerichtet.", "No local chat model is configured for this host."],
+  ["Der lokale Gesprächsspeicher ist gerade nicht erreichbar.", "Local conversation storage is currently unreachable."],
+  ["Prüfe deine Geräteanmeldung.", "Check your device sign-in."],
+  ["Diese Geräteanmeldung hat keinen Zugriff auf den Chat.", "This device sign-in does not allow access to chat."],
+  ["Der lokale Chat konnte nicht erreicht oder geprüft werden.", "Could not reach or verify local chat."],
+  ["Vorherige Reiter anzeigen", "Show previous tabs"],
+  ["Einstellungsbereiche", "Settings sections"],
+  ["Verbindungen", "Connections"],
+  ["& Gerät", "& device"],
+  ["Weitere Reiter anzeigen", "Show more tabs"],
+  ["Backend wird geprüft…", "Checking backend…"],
+  ["Instanz noch nicht bestätigt", "Instance not yet confirmed"],
+  ["Noch kein Prüfzeitpunkt", "Not checked yet"],
+  ["Verbindung erneut prüfen", "Recheck connection"],
+  ["Dieses Gerät", "This device"],
+  ["Adresse der Oberfläche wird gelesen…", "Reading interface address…"],
+  ["Bei einer Tunnelverbindung kann das Backend auf einem anderen Rechner laufen. Betriebssystemzugriffe sind hier nicht geprüft.", "With a tunnel, the backend may run on another computer. Operating system access is not checked here."],
+  ["Geräteanmeldung verwalten", "Manage device sign-in"],
+  ["Lokales Chatmodell", "Local chat model"],
+  ["Nachweis dieser Oberfläche", "Interface provenance"],
+  ["Module öffnen", "Open modules"],
+  ["Prüfe Backend-Herkunft…", "Checking backend origin…"],
+  ["Melde dich an, um die Backend-Herkunft zu prüfen.", "Sign in to check the backend origin."],
+  ["Backend-Herkunft nicht verfügbar. Verbindung prüfen und erneut versuchen.", "Backend origin unavailable. Check your connection and try again."],
+  ["Backend-Herkunft nicht bestätigt", "Backend origin not confirmed"],
+  ["Backend bestätigt · Lokal", "Backend verified · Local"],
+  ["Backend bestätigt · Server", "Backend verified · Server"],
+  ["Modelle werden gesucht …", "Searching for models…"],
+  ["Modell", "Model"],
+  ["Die Auswahl gilt für alle Geräte, die mit diesem mile201 verbunden sind. Gespräche, Rollen und Agenten arbeiten nach einem Wechsel mit dem neuen Modell weiter.", "This selection applies to all devices connected to this mile201 instance. Conversations, roles and agents will use the new model."],
+  ["Modell übernehmen", "Use model"],
+  ["Modelle erneut suchen", "Search again"],
+  ["Auswahl entfernen", "Clear selection"],
+  ["Auswahl wird gespeichert …", "Saving selection…"],
+  ["Auswahl wird entfernt …", "Clearing selection…"],
+  ["Das Modell ist im Startbefehl von mile201 festgelegt und lässt sich hier nicht ändern.", "The mile201 startup command sets the model. You cannot change it here."],
+  ["Das Programm antwortet nicht mehr. Starte es und suche dann erneut.", "The application is not responding. Start it and search again."],
+  ["Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.", "This model is no longer offered. Search again and choose another model."],
+  ["Die Auswahl konnte nicht gespeichert werden.", "Could not save your selection."],
+  ["Die Modellauswahl konnte nicht geladen oder geändert werden.", "Could not load or change the model selection."],
+]);
+
+export function workspaceEnglish() {
+  const page = globalThis.document?.documentElement;
+  return page?.lang === 'en' && ['mile201', 'signed-out'].includes(page.dataset?.workspaceHost);
+}
+
+export function workspaceCopy(text, en = workspaceEnglish()) {
+  if (!en || typeof text !== 'string' || !text) return text;
+  if (english.has(text)) return english.get(text);
+  const suffix = ' Dein Entwurf ist erhalten.';
+  if (text.endsWith(suffix)) return workspaceCopy(text.slice(0, -suffix.length), true) + ' Your draft has been kept.';
+  return text.replace(/^Seite (\d+)$/, 'Page $1')
+    .replace(/^Aufgabe #(\d+)$/, 'Task #$1')
+    .replace(/^(\d+) Antworten$/, '$1 replies')
+    .replace(/^(\d+) Aufgaben geladen\.$/, '$1 tasks loaded.')
+    .replace(/^(\d+) von (\d+) Aufgaben auf dieser Seite$/, '$1 of $2 tasks on this page')
+    .replace(/^(\d+) Aufgaben auf dieser Seite$/, '$1 tasks on this page');
+}
+
+// Bind the exact text node. Replacing it with user content automatically
+// drops the binding, even when the new text happens to equal a UI label.
+const bindings = new WeakMap();
+const attributes = new WeakMap();
+
+function render(node, en) {
+  const value = bindings.get(node);
+  const text = typeof value === 'function' ? value(en) : workspaceCopy(value, en);
+  if (node.data !== text) node.data = text;
+}
+
+export function writeCopy(element, value) {
+  const en = workspaceEnglish();
+  element.textContent = typeof value === 'function' ? value(en) : workspaceCopy(value, en);
+  if (element.firstChild?.nodeType === 3) {
+    if (!attributes.has(element)) attributes.set(element, []);
+    bindings.set(element.firstChild, value);
+    element.setAttribute('data-workspace-copy', '');
+  }
+}
+
+export function refreshWorkspaceCopy(doc = document) {
+  const en = workspaceEnglish();
+  const path = doc.location?.pathname?.replace(/\/$/, '') || '/';
+  const heading = {'/': 'Start', '/tasks': 'Aufgaben', '/settings': 'Einstellungen'}[path];
+  if (heading && doc.title?.includes(' | ')) {
+    const prefix = doc.title.split(' | ')[0];
+    if (prefix === heading || prefix === workspaceCopy(heading, true)) {
+      const title = workspaceCopy(heading, en) + doc.title.slice(prefix.length);
+      if (title !== doc.title) doc.title = title;
+    }
+  }
+  for (const element of doc.querySelectorAll('[data-workspace-copy]')) {
+    if (!attributes.has(element)) {
+      const entries = ['aria-label', 'title', 'placeholder', 'alt'].filter(key => english.has(element.getAttribute(key)));
+      attributes.set(element, entries.map(key => [key, element.getAttribute(key)]));
+      for (const node of element.childNodes) {
+        if (node.nodeType !== 3 || bindings.has(node) || !english.has(node.data.trim())) continue;
+        const original = node.data;
+        bindings.set(node, active => original.replace(original.trim(), workspaceCopy(original.trim(), active)));
+      }
+    }
+    for (const [key, original] of attributes.get(element)) {
+      const label = element.id === 'nav-toggle' && key === 'aria-label'
+        ? (element.getAttribute('aria-expanded') === 'true' ? 'Navigation schließen' : 'Navigation öffnen')
+        : original;
+      const text = workspaceCopy(label, en);
+      if (element.getAttribute(key) !== text) element.setAttribute(key, text);
+    }
+    for (const node of element.childNodes) {
+      if (bindings.has(node)) render(node, en);
+    }
+  }
+}
+
+export function taskPriorityLabel(priority) {
+  return en => workspaceCopy('Priorität', en) + ' ' + workspaceCopy(priority, en).toLowerCase();
+}

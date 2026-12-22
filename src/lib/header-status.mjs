@@ -1,3 +1,5 @@
+import {writeCopy} from './workspace-copy.mjs';
+export {writeCopy};
 // Verified status text and tone for the header controls. The dot supplements the text.
 const BACKEND_UNVERIFIED_TITLE = 'Backendquelle nicht verifiziert';
 
@@ -50,10 +52,12 @@ export function applyHeaderStatus(button, model) {
   button.dataset.tone = model.tone;
   const control = button.closest('[data-header-status-control]');
   for (const label of control?.querySelectorAll('[data-header-status-text]') || []) {
-    if (label.textContent !== model.text) label.textContent = model.text;
+    if (label.textContent !== model.text) writeCopy(label, model.text);
   }
   const detail = control?.querySelector('[data-header-status-detail]');
-  if (detail && detail.textContent !== model.title) detail.textContent = model.title;
+  if (detail && detail.textContent !== model.title) writeCopy(detail, model.tone === 'ok'
+    ? en => en ? model.title.replace(' · geprüft ', ' · checked ') : model.title
+    : model.title);
 }
 
 export function initializeHeaderStatusControls(root = document) {

@@ -1,3 +1,4 @@
+import {workspaceCopy, workspaceEnglish} from './workspace-copy.mjs';
 import { matchesExact, pathOf, resolveSidebarActive } from './area-nav.mjs';
 
 export const shortcutLimit = 4;
@@ -287,7 +288,7 @@ export function initializeWorkspaceNavigation(config) {
     mark(home, active?.id === preset.home.id);
     const label = currentPageLabel(currentHost(), active, currentPage.dataset.currentPage, location.pathname);
     currentPage.hidden = !label;
-    currentPage.querySelector('.nav-label').textContent = label ?? '';
+    currentPage.querySelector('.nav-label').textContent = workspaceCopy(label ?? '');
     mark(currentPage, Boolean(label));
     for (const [linkId, branch] of branches) mark(branch.link, active?.id === linkId);
     for (const branch of branches.values()) {
@@ -301,7 +302,7 @@ export function initializeWorkspaceNavigation(config) {
     const label = link.querySelector('.nav-label');
     label.dataset.originalLabel = text;
     const locale = document.documentElement.lang;
-    const value = locale === 'de' ? text : window.bachI18n?.t('nav.' + link.dataset.navId, locale, text);
+    const value = workspaceEnglish() ? workspaceCopy(text) : locale === 'de' ? text : window.bachI18n?.t('nav.' + link.dataset.navId, locale, text);
     if (value && label.textContent !== value) label.textContent = value;
   }
 
@@ -342,9 +343,11 @@ export function initializeWorkspaceNavigation(config) {
         const branch = branches.get(item.id);
         if (target.children[index] !== branch.element) target.insertBefore(branch.element, target.children[index] ?? null);
         setMenuLabel(branch.link, item.label);
-        if (item.description) branch.link.title = item.description;
+        if (item.description) branch.link.title = workspaceCopy(item.description);
         else branch.link.removeAttribute('title');
         if (!branch.children) return;
+        branch.toggle.setAttribute('aria-label', workspaceEnglish()
+          ? 'Subpages of ' + workspaceCopy(item.label) : 'Unterseiten von ' + item.label);
         const children = (item.children ?? []).filter((child) => !chosen.includes(child.id));
         const hasChildren = children.length > 0 || item.group === 'domains';
         const wasOpen = branch.toggle.getAttribute('aria-expanded') === 'true';
@@ -390,7 +393,11 @@ export function initializeWorkspaceNavigation(config) {
     const selectedHref = preserveSelection ? results[activeIndex]?.getAttribute('href') : null;
     const previousScroll = resultList.scrollTop;
     const available = document.documentElement.dataset.anonymizer === 'available';
-    const matches = searchWorkspace(workspaceSearchEntries(config, currentPreset(), pinEntries(), currentHost(), available), input.value);
+    const entries = workspaceSearchEntries(config, currentPreset(), pinEntries(), currentHost(), available);
+    const matches = searchWorkspace(workspaceEnglish() ? entries.map(entry => ({
+      ...entry, label: workspaceCopy(entry.label), context: workspaceCopy(entry.context),
+      keywords: [entry.keywords, entry.label, workspaceCopy(entry.description)].filter(Boolean).join(' '),
+    })) : entries, input.value);
     const list = document.createDocumentFragment();
     results = matches.map((entry, index) => {
       const link = document.createElement('a');
@@ -417,7 +424,9 @@ export function initializeWorkspaceNavigation(config) {
     resultList.replaceChildren(list);
     resultList.hidden = results.length === 0;
     input.setAttribute('aria-expanded', String(results.length > 0));
-    searchStatus.textContent = results.length === 0 ? 'Keine passenden Seiten.' :
+    searchStatus.textContent = workspaceEnglish()
+      ? (results.length === 0 ? 'No matching pages.' : results.length === 1 ? '1 page found.' : results.length + ' pages found.')
+      : results.length === 0 ? 'Keine passenden Seiten.' :
       results.length === 1 ? '1 Seite gefunden.' : `${results.length} Seiten gefunden.`;
     searchStatus.classList.toggle('workspace-visually-hidden', results.length > 0);
     activeIndex = -1;
@@ -484,7 +493,10 @@ export function initializeWorkspaceNavigation(config) {
     refreshWorkspaceLayout();
     if (dialog.open) renderSearch(true);
   });
-  window.addEventListener('bach-locale-change', refreshActiveNavigation);
+  window.addEventListener('bach-locale-change', () => {
+    refreshWorkspaceLayout();
+    if (dialog.open) renderSearch(true);
+  });
   window.addEventListener('bach-ui-nav-scope-change', refreshWorkspaceLayout);
   window.addEventListener('bach-ui-preset-change', () => {
     refreshWorkspaceLayout();
