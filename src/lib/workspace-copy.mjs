@@ -248,7 +248,10 @@ export function workspaceCopy(text, en = workspaceEnglish()) {
   if (!en || typeof text !== 'string' || !text) return text;
   if (english.has(text)) return english.get(text);
   const suffix = ' Dein Entwurf ist erhalten.';
-  if (text.endsWith(suffix)) return workspaceCopy(text.slice(0, -suffix.length), true) + ' Your draft has been kept.';
+  if (text.endsWith(suffix)) {
+    const status = text.slice(0, -suffix.length);
+    return english.has(status) ? english.get(status) + ' Your draft has been kept.' : text;
+  }
   return text.replace(/^Seite (\d+)$/, 'Page $1')
     .replace(/^Aufgabe #(\d+)$/, 'Task #$1')
     .replace(/^(\d+) Antworten$/, '$1 replies')

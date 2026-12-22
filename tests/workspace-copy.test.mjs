@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {refreshWorkspaceCopy, taskPriorityLabel, workspaceCopy, writeCopy} from '../src/lib/workspace-copy.mjs';
+import {backendPillModel} from '../src/lib/header-status.mjs';
 import {describeChatProvider} from '../src/lib/chat-provider.mjs';
 import {mile201TaskErrorMessage, mile201TaskStatuses} from '../src/lib/mile201-tasks.mjs';
 import {mile201ChatMessage} from '../src/lib/mile201-chat.mjs';
@@ -113,4 +114,17 @@ test('conversation titles, model names, user drafts and answers identical to UI 
   assert.equal(model.textContent, 'Ollama · Aufgaben ist bereit.');
   switchTo('en');
   assert.deepEqual([title, answer, draft].map(node => node.textContent), ['Aufgaben', 'Abschließen', 'Neue Aufgabe']);
+});
+
+test('translate only trusted status labels, even when data contains label-like words', () => {
+  const instance = 'Aufgaben · geprüft Modell';
+  const model = backendPillModel({mode: 'local', instance_label: instance, observed_at: '12:00',
+    connection_verified: true, instance_verified: true, schema_verified: true, adapter_binding_verified: true});
+  assert.equal(model.englishTitle, instance + ' · checked 12:00');
+  const raw = 'Unknown error detail. Dein Entwurf ist erhalten.';
+  assert.equal(workspaceCopy(raw, true), raw);
+  assert.equal(workspaceCopy('Das Senden konnte nicht bestätigt werden. Dein Entwurf ist erhalten.', true),
+    'Delivery could not be confirmed. Your draft has been kept.');
+  assert.equal(workspaceCopy(mile201ChatMessage({status: 401, detail: 'Aufgabe #25'}), true),
+    'Check your device sign-in.');
 });

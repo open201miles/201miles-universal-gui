@@ -8,7 +8,10 @@ export function backendPillModel(state = {}) {
     && state.instance_verified === true && state.adapter_binding_verified === true;
   if (verified && (state.mode === 'server' || state.mode === 'local')) {
     const title = state.instance_label ? `${state.instance_label}${state.observed_at ? ' · geprüft ' + state.observed_at : ''}` : 'Backend verifiziert';
-    return {text: state.mode === 'server' ? 'Backend Server' : 'Backend lokal', tone: 'ok', title};
+    const englishTitle = state.instance_label
+      ? state.instance_label + (state.observed_at ? ' · checked ' + state.observed_at : '')
+      : 'Backend verified';
+    return {text: state.mode === 'server' ? 'Backend Server' : 'Backend lokal', tone: 'ok', title, englishTitle};
   }
   return {text: 'Backend unbekannt', tone: 'unknown', title: BACKEND_UNVERIFIED_TITLE};
 }
@@ -56,7 +59,7 @@ export function applyHeaderStatus(button, model) {
   }
   const detail = control?.querySelector('[data-header-status-detail]');
   if (detail && detail.textContent !== model.title) writeCopy(detail, model.tone === 'ok'
-    ? en => en ? model.title.replace(' · geprüft ', ' · checked ') : model.title
+    ? en => en ? model.englishTitle ?? model.title : model.title
     : model.title);
 }
 
