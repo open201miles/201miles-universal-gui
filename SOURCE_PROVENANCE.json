@@ -439,9 +439,9 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "e76884f102dc70ad1a7911dbd37e25ad80a1680ab49f018bd30c342e48e587c6",
-    "src/lib/mile201-agents.mjs": "f1789634e16bdca4f916da0127118990fba36eea1b32b731816b78534c172c49",
-    "tests/mile201-agents.test.mjs": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456"
+    "src/components/Mile201Agents.astro": "641d37983ac3fb1847fbb1a2932cbd3893f17a64f8f25ec02875a00a0640cb00",
+    "src/lib/mile201-agents.mjs": "36665e470aa9a91c6002b63fb20d83369409513ab46cb9ae62a500be5b914ee0",
+    "tests/mile201-agents.test.mjs": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -10015,6 +10015,28 @@
           "path": "tests/mile201-agents.test.mjs",
           "previous_sha256": "6e4067f3aacf38fc785a7a6b3b3650f030182b633aa0fd8b8d45554849dbcb16",
           "sha256": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 core and action deadlines",
+      "summary": "Bound agent list, stop preflight and action requests through response parsing. Discard stale controls on failure and refresh uncertain writes without replaying them. Exercise all eight stalled request phases and recovery in the browser.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "f1789634e16bdca4f916da0127118990fba36eea1b32b731816b78534c172c49",
+          "sha256": "36665e470aa9a91c6002b63fb20d83369409513ab46cb9ae62a500be5b914ee0"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "e76884f102dc70ad1a7911dbd37e25ad80a1680ab49f018bd30c342e48e587c6",
+          "sha256": "641d37983ac3fb1847fbb1a2932cbd3893f17a64f8f25ec02875a00a0640cb00"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "e3eba72de6a6810ecd1a922b8c351edcd44210f09104e26740b2d62064c4f456",
+          "sha256": "6853ad377448f33686d52ad5e8a0d402739fa135051f377012ce5c8640a59199"
         }
       ]
     }

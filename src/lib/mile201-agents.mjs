@@ -34,6 +34,8 @@ export function hostRunsAgents(capabilities) {
 const errorCode = detail => typeof detail === 'string' ? detail.split(':', 1)[0] : '';
 
 export function mile201AgentMessage(error) {
+  if (error?.outcomeUnknown) return 'Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.';
+  if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
   if (Object.hasOwn(errorMessages, code)) return errorMessages[code];
   if (error?.status === 401 || code.startsWith('gui_chat_')) return mile201ChatMessage({status: error?.status, code});
@@ -44,6 +46,29 @@ async function result(response) {
   const payload = await response.json().catch(() => null);
   if (!response.ok) throw Object.assign(new Error('agent request failed'), {status: response.status, code: payload?.detail});
   return payload;
+}
+
+const unconfirmed = message => Object.assign(new Error(message), {outcomeUnknown: true});
+
+// Bound both headers and body, even when a fetch adapter ignores abort. Never retry a write.
+async function request(send, {timeout = 4000, change = false} = {}) {
+  const controller = new AbortController();
+  let timer;
+  try {
+    const deadline = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(Object.assign(new Error('agent request timed out'), {timedOut: true}));
+        controller.abort();
+      }, timeout);
+    });
+    const read = send(controller.signal).then(response => controller.signal.aborted ? null : result(response));
+    return await Promise.race([read, deadline]);
+  } catch (error) {
+    if (change && !error?.status) throw unconfirmed('agent action not confirmed');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const isTask = task => task === null || (Number.isSafeInteger(task?.id) && typeof task.title === 'string');
@@ -87,7 +112,7 @@ const isAgent = agent => Number.isInteger(agent?.blueprint_id) && agent.blueprin
   && typeof agent.name === 'string' && isTask(agent.next_task);
 
 async function loadCoreAgents(fetchImpl) {
-  const core = await result(await fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error'}));
+  const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
   if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
     || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
   return {
@@ -104,25 +129,13 @@ async function loadCoreAgents(fetchImpl) {
 }
 
 async function loadRoles(fetchImpl) {
-  const controller = new AbortController();
-  let timer;
   try {
-    // Cover headers and body. A fetch adapter may ignore abort, so bound the wait as well.
-    const deadline = new Promise(resolve => {
-      timer = setTimeout(() => {
-        resolve(null);
-        controller.abort();
-      }, 2000);
-    });
-    const read = fetchImpl('/api/agent-studio/blueprints', {
-      cache: 'no-store', redirect: 'error', signal: controller.signal,
-    }).then(response => controller.signal.aborted ? null : result(response));
-    const studio = await Promise.race([read, deadline]);
+    const studio = await request(signal => fetchImpl('/api/agent-studio/blueprints', {
+      cache: 'no-store', redirect: 'error', signal,
+    }), {timeout: 2000});
     return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -144,12 +157,12 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
     throw new Error('agent start unavailable');
   }
   const requestId = crypto.randomUUID().replaceAll('-', '');
-  const {execution} = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
-    method: 'POST', redirect: 'error', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+  const {execution} = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
+    method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
       expected_version: agent.role?.version, configuration_version: configurationVersion, start_request_id: requestId,
     }),
-  })) ?? {};
-  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId) throw new Error('agent start not confirmed');
+  }), {change: true}) ?? {};
+  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId) throw unconfirmed('agent start not confirmed');
 }
 
 export async function stopMile201Agent(agent, fetchImpl = fetch) {
@@ -160,9 +173,9 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
       !when(agent.last_run.started_at) || utcKey(latest.last_run.started_at) !== utcKey(agent.last_run.started_at)) {
     throw new Error('agent run changed');
   }
-  const receipt = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`, {
-    method: 'POST', redirect: 'error',
-  }));
+  const receipt = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`, {
+    method: 'POST', redirect: 'error', signal,
+  }), {change: true});
   const {success, runtime_verified, execution, started_at, finished_at} = receipt ?? {};
   if (success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
       execution.generation !== generation || execution.worker_id !== agent.id ||
@@ -172,7 +185,7 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
       !when(started_at) || !when(finished_at) || utcKey(started_at) !== utcKey(latest.last_run.started_at) ||
       utcKey(finished_at) < utcKey(started_at) ||
       execution.task_id !== task_id || execution.terminal !== true || execution.state !== 'interrupted' ||
-      execution.error_code !== 'agent_run_stopped') throw new Error('agent stop not confirmed');
+      execution.error_code !== 'agent_run_stopped') throw unconfirmed('agent stop not confirmed');
 }
 
 function when(value) {

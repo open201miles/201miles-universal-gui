@@ -270,6 +270,46 @@ test('a stalled role request is aborted through body parsing and late roles cann
   }
 });
 
+test('a late core response cannot authorize a stop and an uncertain write is never repeated', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const active = agent({last_run: run('running')});
+  const ready = agent({next_task: {id: 8, title: 'Notizen ordnen'}, role: {id: 3, version: 1}});
+  for (const step of ['list', 'preflight', 'start', 'stop']) {
+    const change = step === 'start' || step === 'stop';
+    for (const phase of ['headers', 'body']) {
+      let finish, signal, receipt, posts = 0, reading = false;
+      const pending = new Promise(resolve => { finish = resolve; });
+      const send = async (url, options) => {
+        if (options.method === 'POST') posts++;
+        if (url.endsWith('blueprints') || (change && url.endsWith('core-agents'))) return source(active)(url, options);
+        signal = options.signal;
+        receipt = step === 'start' ? {execution: {worker_id: ready.id, start_request_id: JSON.parse(options.body).start_request_id}}
+          : step === 'stop' ? confirmation : {schema: 'bach.core-system-agents.v1', agents: [active], configuration_version: 'v'};
+        if (phase === 'headers') return pending;
+        return {ok: true, json() { reading = true; return pending; }};
+      };
+      const action = step === 'list' ? loadMile201Agents(send)
+        : step === 'start' ? startMile201Agent(ready, 'v', send) : stopMile201Agent(active, send);
+      const rejected = assert.rejects(action, error => {
+        assert.match(mile201AgentMessage(error), change ? /Aktion ausgeführt wurde, ist unklar/ : /Laufstatus.*nicht rechtzeitig/);
+        return true;
+      });
+      await new Promise(setImmediate);
+      assert.equal(reading, phase === 'body');
+      t.mock.timers.tick(3999);
+      assert.equal(signal.aborted, false);
+      t.mock.timers.tick(1);
+      assert.equal(signal.aborted, true);
+      await rejected;
+      // Ignore abort and deliver the exact response that would have authorized the next step.
+      finish(phase === 'headers' ? Response.json(receipt) : receipt);
+      await new Promise(setImmediate);
+      t.mock.timers.tick(300_000);
+      assert.equal(posts, change ? 1 : 0, step + ' ' + phase);
+    }
+  }
+});
+
 test('a stale stop does not post, and a completed run does not count as a successful stop', async () => {
   const active = agent({last_run: run('running')});
   for (const changed of [run('running', {error_code: 'agent_run_stopped'}),
@@ -370,6 +410,87 @@ test('a refresh without a source clears the running badge and stop control', asy
   await view.getByText('Laufstatus unbestätigt', {exact: true}).waitFor();
   assert.equal(await stop.count(), 0);
   assert.doesNotMatch(await view.innerText(), /arbeitet gerade|Notizen ordnen|Geräteprofil in mile201/i);
+});
+
+test('stalled reads clear stale controls and uncertain actions recover only from fresh evidence', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 360, height: 740,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.clock.install();
+  const core = origin + '/api/system/core-agents';
+  const writes = [], errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  let current = agent({last_run: run('running')}), blocked = false;
+  await page.route(core, route => {
+    if (!blocked) return route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents: [current], configuration_version: 'v'}});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/**', route => {
+    writes.push(route.request().url().split('/').at(-1)); // The host never confirms the write.
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]');
+  const refresh = view.locator('[data-agents-refresh]');
+  const idle = view.locator('[data-agents-list]:not([aria-busy])');
+  const stop = view.getByRole('button', {name: 'Anhalten'});
+  const start = view.getByRole('button', {name: 'Starten'});
+  const expire = async (button, url, reload = false) => {
+    const pending = page.waitForRequest(url);
+    await button.click();
+    await pending;
+    const readback = reload && page.waitForRequest(core);
+    await page.clock.fastForward(4100);
+    if (readback) await readback;
+  };
+  await stop.waitFor();
+  blocked = true;
+  await expire(refresh, core);
+  await view.getByText(/Laufstatus.*nicht rechtzeitig/).waitFor();
+  assert.doesNotMatch(await view.innerText(), /arbeitet gerade|Anhalten|Notizen ordnen/i);
+
+  blocked = false;
+  await refresh.click();
+  await stop.waitFor();
+  blocked = true;
+  await expire(stop, core, true);
+  await view.getByText(/Laufstatus.*nicht rechtzeitig/).waitFor();
+  assert.equal(await stop.count(), 0);
+  await page.clock.fastForward(4100);
+  await idle.waitFor({state: 'attached'});
+  assert.deepEqual(writes, []);
+
+  blocked = false;
+  current = agent({next_task: {id: 8, title: 'Notizen ordnen'}});
+  await refresh.click();
+  await start.waitFor();
+  current = agent({last_run: run('running')});
+  await expire(start, '**/3/start');
+  await stop.waitFor();
+  assert.match(await view.innerText(), /Aktion ausgeführt wurde, ist unklar/);
+  assert.deepEqual(writes, ['start']);
+
+  // The stop preflight succeeds. Its POST and the subsequent refresh both stall.
+  const pending = page.waitForRequest('**/stop');
+  await stop.click();
+  await pending;
+  blocked = true;
+  const reload = page.waitForRequest(core);
+  await page.clock.fastForward(4100);
+  await reload;
+  assert.equal(await stop.count(), 0);
+  await page.clock.fastForward(4100);
+  await idle.waitFor({state: 'attached'});
+  assert.match(await view.innerText(), /Aktion ausgeführt wurde, ist unklar.*Laufstatus.*nicht rechtzeitig/);
+  assert.doesNotMatch(await view.innerText(), /arbeitet gerade|Anhalten|Starten/i);
+  await page.clock.fastForward(300_000);
+  assert.deepEqual(writes, ['start', 'stop']);
+  blocked = false;
+  current = agent({last_run: run('running', {generation: 'b'.repeat(32), task_id: 9, task_title: 'Folgeauftrag'})});
+  await refresh.click();
+  await view.getByText('Folgeauftrag').waitFor();
+  assert.equal(await stop.count(), 1);
+  assert.equal(await view.locator('[data-agents-error]').textContent(), '');
+  assert.deepEqual(errors, []);
 });
 
 test('an agent is started and stopped on the page and keeps the focus on its button', async t => {

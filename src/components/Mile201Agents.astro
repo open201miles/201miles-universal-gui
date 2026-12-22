@@ -69,6 +69,7 @@ import '../styles/mile201-tasks.css';
   const view = document.querySelector<HTMLElement>('[data-mile201-agents]')!;
   const el = (name: string) => view.querySelector<HTMLElement>(`[data-agents-${name}]`)!;
   const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
+  const refresh = el('refresh') as HTMLButtonElement;
   const memory = createMemoryDialog({document});
   let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
 
@@ -138,38 +139,47 @@ import '../styles/mile201-tasks.css';
     if (running.length) timer = window.setTimeout(load, 4000);
   }
 
-  async function load() {
+  function clearList() {
+    state = null;
+    list.replaceChildren();
+    shown = status.textContent = '';
+    empty.hidden = true;
+  }
+
+  async function load(notice = '') {
     const version = ++requestVersion;
     clearTimeout(timer);
     try {
       const next = await loadMile201Agents();
-      if (version !== requestVersion) return false;
+      if (version !== requestVersion) return;
       show(next);
-      error.textContent = '';
-      return true;
+      error.textContent = notice;
     } catch (caught) {
-      if (version !== requestVersion) return false;
-      state = null;
-      list.replaceChildren();
-      shown = status.textContent = '';
-      empty.hidden = true;
-      error.textContent = mile201AgentMessage(caught);
-      return false;
+      if (version !== requestVersion) return;
+      clearList();
+      const message = mile201AgentMessage(caught);
+      error.textContent = notice.endsWith(message) ? notice : [notice, message].filter(Boolean).join(' ');
     }
   }
 
   async function change(agent: Agent, action: () => Promise<void>) {
     if (busy) return;
-    busy = true;
+    // A poll started before the action cannot confirm its outcome.
+    ++requestVersion;
+    clearTimeout(timer);
+    busy = refresh.disabled = true;
     list.setAttribute('aria-busy', 'true');
     try {
       await action();
       // A newer run may already be active. Announce only the refreshed host state.
       await load();
     } catch (caught) {
-      if (await load()) error.textContent = `${agent.name}: ${mile201AgentMessage(caught)}`;
+      clearList();
+      const notice = `${agent.name}: ${mile201AgentMessage(caught)}`;
+      error.textContent = notice;
+      await load(notice);
     } finally {
-      busy = false;
+      busy = refresh.disabled = false;
       list.removeAttribute('aria-busy');
     }
   }
@@ -188,7 +198,7 @@ import '../styles/mile201-tasks.css';
     view.querySelector('[data-memory-close]')!.addEventListener('click', () => dialog.close());
     // The list may have been built anew behind the dialog.
     dialog.addEventListener('close', () => list.querySelector<HTMLElement>(`[data-key="${opener}"]`)?.focus());
-    el('refresh').addEventListener('click', load);
+    refresh.addEventListener('click', () => load());
     await load();
   }
 
