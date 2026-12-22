@@ -57,27 +57,33 @@ const interruptedCodes = ['agent_run_stopped', 'agent_run_interrupted'];
 const blockedCodes = ['agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
   'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable'];
 
+// BlueprintStore.agents keeps the active run visible even if the provider goes away.
+function matchesRuntime(agent) {
+  const active = agent.last_run?.state === 'running';
+  if (agent.runtime_verified === true && agent.runtime_reason_code === null) {
+    return agent.running === active && agent.status === (active ? 'running' : 'ready');
+  }
+  return agent.runtime_verified === false && runtimeReasons.includes(agent.runtime_reason_code) &&
+    agent.running === null && agent.status === (active ? 'running' : 'configured');
+}
+
 // The list already includes the device-scoped run. Never fetch task results to render status.
 function hasRunEvidence(agent, profile) {
   const run = agent.last_run;
-  if (run === null) return profile && agent.status !== 'running' && agent.running !== true;
-  if (!profile || run?.blueprint_id !== agent.blueprint_id ||
+  if (!profile || !matchesRuntime(agent)) return false;
+  if (run === null) return true;
+  if (run?.blueprint_id !== agent.blueprint_id ||
       typeof run.generation !== 'string' || !/^[a-f0-9]{32}$/.test(run.generation) ||
       !Number.isSafeInteger(run.task_id) || run.task_id < 1 || !when(run.started_at)) return false;
-  if (run.state === 'running') {
-    // When the provider goes away the host can still report and stop an active worker.
-    return agent.status === 'running' && run.error_code === null && run.finished_at === null &&
-      ((agent.running === true && agent.runtime_verified === true && agent.runtime_reason_code === null) ||
-       (agent.running === null && agent.runtime_verified === false && runtimeReasons.includes(agent.runtime_reason_code)));
-  }
+  if (run.state === 'running') return run.error_code === null && run.finished_at === null;
   const consistent = (run.state === 'completed' && run.error_code === null) ||
     (run.state === 'interrupted' && interruptedCodes.includes(run.error_code)) ||
     (run.state === 'blocked' && blockedCodes.includes(run.error_code));
-  return consistent &&
-    agent.status !== 'running' && agent.running !== true && !!when(run.finished_at) &&
-    utcKey(run.finished_at) >= utcKey(run.started_at);
+  return consistent && !!when(run.finished_at) && utcKey(run.finished_at) >= utcKey(run.started_at);
 }
-const isAgent = agent => Number.isSafeInteger(agent?.blueprint_id) && agent.id === 'system-blueprint-' + agent.blueprint_id
+// The host's blueprint PathID is a positive signed 32-bit integer.
+const isAgent = agent => Number.isInteger(agent?.blueprint_id) && agent.blueprint_id >= 1 && agent.blueprint_id <= 2147483647
+  && agent.id === 'system-blueprint-' + agent.blueprint_id
   && typeof agent.name === 'string' && isTask(agent.next_task);
 
 async function loadCoreAgents(fetchImpl) {
@@ -101,18 +107,23 @@ async function loadCoreAgents(fetchImpl) {
 export async function loadMile201Agents(fetchImpl = fetch) {
   const [core, studio] = await Promise.all([
     loadCoreAgents(fetchImpl),
-    fetchImpl('/api/agent-studio/blueprints', {cache: 'no-store', redirect: 'error'}).then(result),
+    fetchImpl('/api/agent-studio/blueprints', {cache: 'no-store', redirect: 'error'}).then(result).catch(() => null),
   ]);
-  if (!Array.isArray(studio?.blueprints)) throw new Error('invalid agent list');
+  // Only a start needs the current role version. Stop still requires fresh core evidence.
+  const roles = Array.isArray(studio?.blueprints) ? studio.blueprints : [];
   return {
     ...core,
-    agents: core.agents.map(agent => ({
-      ...agent, role: studio.blueprints.find(role => role?.id === agent.blueprint_id) ?? null,
-    })),
+    agents: core.agents.map(agent => {
+      const role = roles.find(role => role?.id === agent.blueprint_id) ?? null;
+      return {...agent, role, roleUnavailable: !Number.isSafeInteger(role?.version) || role.version < 1};
+    }),
   };
 }
 
 export async function startMile201Agent(agent, configurationVersion, fetchImpl = fetch) {
+  if (!isAgent(agent) || !matchesRuntime(agent) || agent.status !== 'ready' || agent.unverified || agent.roleUnavailable) {
+    throw new Error('agent start unavailable');
+  }
   const requestId = crypto.randomUUID().replaceAll('-', '');
   const {execution} = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
     method: 'POST', redirect: 'error', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
@@ -125,14 +136,22 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
 export async function stopMile201Agent(agent, fetchImpl = fetch) {
   const {generation, task_id} = agent.last_run;
   const latest = (await loadCoreAgents(fetchImpl)).agents.find(item => item.id === agent.id);
-  if (latest?.last_run?.state !== 'running' || latest.last_run.generation !== generation ||
-      latest.last_run.task_id !== task_id) throw new Error('agent run changed');
-  const url = `/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`;
-  const {success, runtime_verified, execution} = await result(await fetchImpl(url, {
+  if (latest?.last_run?.state !== 'running' || latest.blueprint_id !== agent.blueprint_id ||
+      latest.last_run.generation !== generation || latest.last_run.task_id !== task_id ||
+      !when(agent.last_run.started_at) || utcKey(latest.last_run.started_at) !== utcKey(agent.last_run.started_at)) {
+    throw new Error('agent run changed');
+  }
+  const receipt = await result(await fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/runs/${generation}/stop`, {
     method: 'POST', redirect: 'error',
-  })) ?? {};
+  }));
+  const {success, runtime_verified, execution, started_at, finished_at} = receipt ?? {};
   if (success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
       execution.generation !== generation || execution.worker_id !== agent.id ||
+      execution.worker_thread_started !== true ||
+      typeof execution.service_instance !== 'string' || !/^[a-f0-9]{32}$/.test(execution.service_instance) ||
+      typeof execution.start_request_id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(execution.start_request_id) ||
+      !when(started_at) || !when(finished_at) || utcKey(started_at) !== utcKey(latest.last_run.started_at) ||
+      utcKey(finished_at) < utcKey(started_at) ||
       execution.task_id !== task_id || execution.terminal !== true || execution.state !== 'interrupted' ||
       execution.error_code !== 'agent_run_stopped') throw new Error('agent stop not confirmed');
 }
@@ -147,7 +166,9 @@ function when(value) {
 
 /** What the page says about one agent. `rows` are label, text, task to link (or null) and a note. */
 export function describeMile201Agent(agent) {
-  const {last_run: run, next_task: next, runtime_reason_code: reason, role} = agent;
+  const {next_task: next, runtime_reason_code: reason, role} = agent;
+  const unverified = agent.unverified || !matchesRuntime(agent);
+  const run = unverified ? null : agent.last_run;
   const running = run?.state === 'running';
   const rows = [];
   if (run) {
@@ -164,7 +185,7 @@ export function describeMile201Agent(agent) {
       rows.push({label: 'Zuletzt', text, task, note: [when(run.finished_at), why].filter(Boolean).join(' · ')});
     }
   }
-  if (!agent.unverified && (next || !reason)) rows.push({label: 'Als Nächstes', text: next ? '' : 'Keine offene Aufgabe', task: next, note: ''});
+  if (!unverified && (next || !reason)) rows.push({label: 'Als Nächstes', text: next ? '' : 'Keine offene Aufgabe', task: next, note: ''});
   if (role && role.version !== agent.blueprint_version) {
     rows.push({label: 'Rolle', text: 'Die Rolle wurde geändert. Der Agent arbeitet bis zur Aktualisierung mit der vorigen Fassung.', task: null, note: ''});
   }
@@ -172,9 +193,13 @@ export function describeMile201Agent(agent) {
     rows.push({label: 'Profilquelle', text: 'Geräteprofil in mile201', task: null, note: ''});
     rows.push({label: 'Zuletzt konfiguriert', text: when(agent.configured_at) || 'Zeitpunkt unbekannt', task: null, note: ''});
   }
-  if (agent.unverified) return {
+  if (unverified) return {
     state: {id: 'unavailable', label: 'Laufstatus unbestätigt', icon: 'alert-circle'},
     rows, reason: 'Der letzte Lauf lässt sich nicht prüfen. Aktualisiere die Ansicht.', action: 'none',
+  };
+  if (!running && !reason && agent.roleUnavailable) return {
+    state: {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'},
+    rows, reason: 'Die Rolle lässt sich nicht prüfen. Aktualisiere die Ansicht.', action: 'none',
   };
   const state = running ? {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}
     : reason ? {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'}
