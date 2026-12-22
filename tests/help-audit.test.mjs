@@ -17,7 +17,7 @@ const report = {
 
 function element() {
   return {
-    style: {}, addEventListener() {},
+    isConnected: true, style: {}, addEventListener() {},
     children: [],
     textContent: "",
     append(...children) { this.children.push(...children); },
@@ -151,4 +151,14 @@ test("memory bookmarks transfer the diagram and focus only the requested local a
   assert.equal(shared.modulesPanel.style.display, "none");
   assert.deepEqual(shared.focus, []);
   assert.deepEqual(shared.requests, ["/api/domains/modules", "/api/help/doc-audit", "/api/help/topics?lang=de&limit=60"]);
+});
+
+test("memory anchors decode once and malformed escapes never move focus", async () => {
+  for (const hash of ["kognitives%2Dsystem-memory", "%6Bognitives-system-memory", "%", "%E0%A4%A"]) {
+    const ui = await renderAudit({ok: false}, "unknown", "/help?tab=architecture#" + hash);
+    assert.deepEqual(ui.requests, []);
+    assert.deepEqual(ui.focus, hash.endsWith("memory") ? [["focus", true], ["scroll"]] : []);
+  }
+  const twice = await renderAudit({ok: false}, "mile201", "/help?tab=architecture#%256Bognitives-system-memory");
+  assert.deepEqual(twice.focus, []);
 });

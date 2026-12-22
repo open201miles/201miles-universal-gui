@@ -474,6 +474,8 @@ import Icon from "../components/Icon.astro";
   import {getWorkspace} from '../lib/workspace-host.mjs';
 
   async function openMemory() {
+    const notice = document.getElementById('memory-unknown');
+    if (!notice) return;
     const tab = new URLSearchParams(location.search).get('tab');
     if (tab === 'learn') {
       location.replace('/skills#skill-gardener');
@@ -484,17 +486,20 @@ import Icon from "../components/Icon.astro";
       return;
     }
     let workspace = await getWorkspace();
+    // Device expiry replaces the page while the request is in flight.
+    if (!notice.isConnected) return;
     if (workspace.host === 'unknown') {
       // Hosts predating capabilities remain accessible on explicit request.
-      const notice = document.getElementById('memory-unknown')!;
       notice.hidden = false;
       if (!workspace.routeMissing) return;
       document.getElementById('memory-legacy-action')!.hidden = false;
       await new Promise<void>(resolve => {
         document.getElementById('memory-legacy')!.addEventListener('click', () => resolve(), {once: true});
       });
+      if (!notice.isConnected) return;
       notice.hidden = true;
       workspace = await getWorkspace({refresh: true});
+      if (!notice.isConnected) return;
     }
     if (workspace.host !== 'shared' && !workspace.routeMissing) {
       document.getElementById('memory-local')!.hidden = false;

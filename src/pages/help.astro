@@ -489,11 +489,21 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
     import { getWorkspaceHost } from "../lib/workspace-host.mjs";
 
     async function initializeHelp() {
+      const workspace = document.getElementById('workspace-help');
+      const sharedHelp = document.getElementById('shared-help');
+      if (!workspace || !sharedHelp) return;
       const host = await getWorkspaceHost();
+      if (!workspace.isConnected || !sharedHelp.isConnected) return;
+      let fragment;
+      try {
+        fragment = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        fragment = null;
+      }
       const localHelp = host === 'mile201' || host === 'signed-out' ||
-        (host === 'unknown' && location.hash === '#kognitives-system-memory');
-      document.getElementById('workspace-help').hidden = !localHelp;
-      document.getElementById('shared-help').hidden = localHelp;
+        (host === 'unknown' && (fragment === 'kognitives-system-memory' || fragment === null));
+      workspace.hidden = !localHelp;
+      sharedHelp.hidden = localHelp;
       if (!localHelp) return initializeSharedHelp();
 
       // Keep old bookmarks and the static diagram without starting the shared help readers.
@@ -503,7 +513,7 @@ if (!route) throw new Error("Fallback-Konfiguration für /help fehlt.");
       shared.id = 'shared-memory';
       target.id = anchor;
       target.append(document.getElementById('memory-process-map'));
-      if (location.hash === '#' + anchor) {
+      if (fragment === anchor) {
         target.focus({preventScroll: true});
         target.scrollIntoView();
       }
