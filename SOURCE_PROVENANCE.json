@@ -440,8 +440,8 @@
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
     "src/components/Mile201Agents.astro": "4a0d9b4072f1d6fc09dbd9df6385ef4948996efe5e00821b7b1324ee19a8d52f",
-    "src/lib/mile201-agents.mjs": "1063cbdb861f636670721d14abf48b4bfdaeb34fb60414252efa49b97cb3e9dd",
-    "tests/mile201-agents.test.mjs": "ca91eafd90b5bcb18e3ddc870c241ec4a83f79b579be1ad1c9c6d07fad6064fa",
+    "src/lib/mile201-agents.mjs": "c2ff412e139020ae3ac0d26f184c00bc7c5bc0d1e4feddbc20c4bfa0d1ca319d",
+    "tests/mile201-agents.test.mjs": "eb1535c5c99932bdaa20997cf7fc8a435cf884675e9a8d3facaf8779ce205729",
     "src/lib/agent-memory.mjs": "46c8d32e8fae8d4e2241115cc8925c6cf657b6ddc1a2f2c16e03fb02c8fa2ba4",
     "src/lib/workspace-host.mjs": "fe5b7f331c34f542c5a689ae571e7f65713fc4789e794d86908d2bd466fa87d2",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -10217,6 +10217,23 @@
           "path": "src/components/Mile201Agents.astro",
           "previous_sha256": "acee30caa3df60d16ec8bfcdd4aa9e69cad8db5463969836216e4ef466384cdc",
           "sha256": "4a0d9b4072f1d6fc09dbd9df6385ef4948996efe5e00821b7b1324ee19a8d52f"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "scope": "mile201 concurrent agent reads",
+      "summary": "Treat access denial as final at response headers. Give denied role reads priority over an earlier core failure within the existing deadline.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "1063cbdb861f636670721d14abf48b4bfdaeb34fb60414252efa49b97cb3e9dd",
+          "sha256": "c2ff412e139020ae3ac0d26f184c00bc7c5bc0d1e4feddbc20c4bfa0d1ca319d"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "ca91eafd90b5bcb18e3ddc870c241ec4a83f79b579be1ad1c9c6d07fad6064fa",
+          "sha256": "eb1535c5c99932bdaa20997cf7fc8a435cf884675e9a8d3facaf8779ce205729"
         }
       ]
     }

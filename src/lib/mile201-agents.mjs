@@ -43,7 +43,14 @@ export function mile201AgentMessage(error) {
   return 'Der Agentenbereich konnte nicht erreicht oder geprüft werden.';
 }
 
-async function result(response) {
+const denied = response => response?.status === 401 || response?.status === 403;
+
+async function result(response, controller) {
+  // Denial is authoritative as soon as the headers arrive, even if the body stalls.
+  if (denied(response)) {
+    controller.abort();
+    throw Object.assign(new Error('agent access denied'), {status: response.status});
+  }
   const payload = await response.json().catch(() => null);
   if (!response.ok) throw Object.assign(new Error('agent request failed'), {status: response.status, code: payload?.detail});
   return payload;
@@ -62,7 +69,7 @@ async function request(send, {timeout = 4000, change = false} = {}) {
         controller.abort();
       }, timeout);
     });
-    const read = send(controller.signal).then(response => controller.signal.aborted ? null : result(response));
+    const read = send(controller.signal).then(response => controller.signal.aborted ? null : result(response, controller));
     return await Promise.race([read, deadline]);
   } catch (error) {
     if (change && !error?.status) throw unconfirmed('agent action not confirmed');
@@ -136,14 +143,21 @@ async function loadRoles(fetchImpl) {
     }), {timeout: 2000});
     return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
   } catch (error) {
-    if (error?.status === 401 || error?.status === 403) throw error;
+    if (denied(error)) throw error;
     return null;
   }
 }
 
 /** The agents of this device together with the roles they were set up from. */
 export async function loadMile201Agents(fetchImpl = fetch) {
-  const [core, roles] = await Promise.all([loadCoreAgents(fetchImpl), loadRoles(fetchImpl)]);
+  // Propagate denial immediately from either source. Defer other core failures
+  // until the concurrent, time-bounded role read can no longer report a denial.
+  const snapshot = loadCoreAgents(fetchImpl).catch(error => {
+    if (denied(error)) throw error;
+    return {error};
+  });
+  const [core, roles] = await Promise.all([snapshot, loadRoles(fetchImpl)]);
+  if ('error' in core) throw core.error;
   // Only a start needs the current role version. Stop still requires fresh core evidence.
   return {
     ...core,

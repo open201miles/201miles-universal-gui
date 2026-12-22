@@ -228,6 +228,41 @@ test('authorization failures from either list cannot become a partial agent snap
   }
 });
 
+test('denied headers take priority without waiting for the body or a stalled peer', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  for (const status of [401, 403]) {
+    for (const denied of ['core-agents', 'blueprints']) {
+      let bodyReads = 0, received;
+      const never = new Promise(() => {});
+      const read = async url => url.endsWith(denied)
+        ? {ok: false, status, json() { bodyReads++; return never; }}
+        : never;
+      const done = loadMile201Agents(read).catch(error => { received = error.status; });
+      await new Promise(setImmediate);
+      assert.equal(received, status);
+      assert.equal(bodyReads, 0);
+      t.mock.timers.tick(4000);
+      await done;
+    }
+  }
+});
+
+test('a later role denial wins over an earlier core failure within the role deadline', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  for (const status of [401, 403, 503]) {
+    let finish, received;
+    const pending = new Promise(resolve => { finish = resolve; });
+    const read = async url => url.endsWith('blueprints') ? pending : Response.json({}, {status: 500});
+    const done = loadMile201Agents(read).catch(error => { received = error.status; });
+    await new Promise(setImmediate);
+    t.mock.timers.tick(1999);
+    assert.equal(received, undefined);
+    finish(Response.json({}, {status}));
+    await done;
+    assert.equal(received, status === 503 ? 500 : status);
+  }
+});
+
 test('stop checks only core agents when the role catalog is unavailable', async () => {
   const active = agent({last_run: run('running')});
   const withoutRoles = current => (url, options) =>
