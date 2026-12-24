@@ -23,7 +23,7 @@
     "ellmos-module.v2.json": "ce8b31417631d679a9940fd9739d90fece5924cf726b242547dda1e5124332b7",
     "package-lock.json": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb",
     "package.json": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6",
-    "public/device-fetch.js": "7cf2b47dcb2a1ab5db38186bf1720b806a62e9e8efcf77a7ae64e8f5aed3873a",
+    "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "fccab33b66d19fe0b1a1257613685a3b29ab5561ef597575474cc530ae168826",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
@@ -339,7 +339,7 @@
     "tests/agent-overview.test.mjs": "b019c7e128e0c4c88113d6e1b0b61c549e3f1b439e4576b609c4d27c4ee297b6",
     "tests/blueprint-studio.test.mjs": "ec5e880f7127d03f0a490f2006ee02f05b2f039728f29be3c68959a5aecdf483",
     "tests/capability-board.test.mjs": "872f1edddd179a590aae093d2ec424767ae4edd91c61f5f0eda7f9b999c6c180",
-    "tests/device-fetch.test.mjs": "29411734981f6ae11a797a78446dcb2a5c7819d51ac489b84e518082fb499168",
+    "tests/device-fetch.test.mjs": "d571e199c1fda435714cec87add6a72f83ff6a1fad50f6534ed5bf6d1c9eaaf8",
     "tests/domain-pins.test.mjs": "0258e308d0f51e2d36a9f6dcf3dd425aac3a3758968997149ed0269455faa0f0",
     "tests/domain-routes.test.mjs": "1608708300425eb6ddb1fb13f4c5cf21f3d9cfdcbe671b0ac37df313c8a24ab3",
     "tests/dompurify-compatibility.test.mjs": "0d37d3d97db02758fc286c632c583f79ed9a56dd677d9de64ba39b455a651ded",
@@ -11333,6 +11333,16 @@
       "scope": "Start in the language of the browser",
       "source_base_commit": "cc9d521c21c09f69e2f5c6fbe9e48c2377375023",
       "files": [
+        {
+          "path": "tests/device-fetch.test.mjs",
+          "previous_sha256": "29411734981f6ae11a797a78446dcb2a5c7819d51ac489b84e518082fb499168",
+          "sha256": "d571e199c1fda435714cec87add6a72f83ff6a1fad50f6534ed5bf6d1c9eaaf8"
+        },
+        {
+          "path": "public/device-fetch.js",
+          "previous_sha256": "7cf2b47dcb2a1ab5db38186bf1720b806a62e9e8efcf77a7ae64e8f5aed3873a",
+          "sha256": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb"
+        },
         {
           "path": "src/lib/i18n.mjs",
           "previous_sha256": "44a879628451276f34cc293321c49b1997e36efd4711dd8de6a7cfec64d988ce",

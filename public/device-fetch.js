@@ -19,8 +19,12 @@
         try {
             const saved = localStorage.getItem('bach-lang');
             if (saved) return other(saved);
-        } catch { /* Use the document language when storage is blocked. */ }
-        return other(page?.lang);
+        } catch { /* Use the browser language when storage is blocked. */ }
+        // The markup always says lang="de". Same rule as browserLocale() in i18n.mjs.
+        const known = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'ar', 'pt', 'hi'];
+        const wanted = globalThis.navigator?.languages;
+        if (!wanted?.length) return other(page?.lang);
+        return wanted.map(code => code.toLowerCase().split(/[-_]/)[0]).find(code => known.includes(code)) !== 'de';
     }
     const openedWith = readCredential();
     let closed = false;
