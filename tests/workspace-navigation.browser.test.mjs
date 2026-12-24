@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {redirectTarget} from '../src/lib/user-inbox.mjs';
 import world from '../src/i18n/world.json' with {type: 'json'};
@@ -790,14 +791,18 @@ test('inbox settings links only point at real shared tabs', async t => {
   }
 });
 
-test('other languages translate the menu and show English page texts, German only when chosen', async t => {
+test('every language translates the menu and the page texts, German only when chosen', async t => {
   if (!browser) return t.skip('Chromium unavailable');
   const page = await open(t, '/tasks', {host: 'mile201'});
   const texts = async () => [await page.locator('#page-search-title').textContent(),
     await activeNav(page).locator('[data-nav-id="tasks"] .nav-label').textContent(), (await page.title()).split(' | ')[0]];
-  for (const [code, menu] of [['fr', world.translations.fr['nav.tasks']], ['ja', world.translations.ja['nav.tasks']], ['en', 'Tasks'], ['de', 'Aufgaben']]) {
+  const own = code => JSON.parse(readFileSync(new URL(`../src/i18n/pages/${code}.json`, import.meta.url), 'utf8')).texts;
+  const fixed = {de: ['Seite suchen', 'Aufgaben'], en: ['Find a page', 'Tasks']};
+  for (const code of ['fr', 'ja', 'ar', 'en', 'de']) {
+    const [search, tasks] = fixed[code] ?? ['Seite suchen', 'Aufgaben'].map(text => own(code)[text]);
     await page.locator('#lang-switcher').selectOption(code);
-    assert.deepEqual(await texts(), code === 'de' ? ['Seite suchen', menu, 'Aufgaben'] : ['Find a page', menu, 'Tasks'], code);
+    await page.waitForFunction(title => document.title.startsWith(title), tasks);  // A language file is loaded when chosen.
+    assert.deepEqual(await texts(), [search, world.translations[code]['nav.tasks'], tasks], code);
   }
 });
 
