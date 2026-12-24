@@ -96,6 +96,7 @@ import "../styles/workspace-start.css";
   import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
   import { mountPersonalCounts } from "../lib/personal-counts.mjs";
   import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+  import { loadMile201AgentNames } from "../lib/mile201-agents.mjs";
   import { createIconElement } from "../lib/icons.mjs";
   import "../lib/agent-avatar-browser.mjs";
   import "../lib/ticket-symbol.mjs";
@@ -133,7 +134,7 @@ import "../styles/workspace-start.css";
     return element;
   }
 
-  function renderTask(task: Parameters<typeof taskPresentation>[0]) {
+  function renderTask(task: Parameters<typeof taskPresentation>[0], agentNames: Map<string, string>) {
     const { assignee, highPriority, priority, status } = taskPresentation(task);
     const item = document.createElement("li");
     const link = taskDetailsHref(task.id);
@@ -155,7 +156,7 @@ import "../styles/workspace-start.css";
     ownerLabel.className = "workspace-task-owner-label";
     writeCopy(ownerLabel, "Zuständig");
     owner.append(ownerLabel);
-    if (task.assigned_to || task.assignee || task.delegated_to) owner.append(assignee);
+    if (task.assigned_to || task.assignee || task.delegated_to) owner.append(agentNames.get(assignee) ?? assignee);
     else {
       const empty = document.createElement("span");
       writeCopy(empty, "Unzugewiesen");
@@ -195,8 +196,11 @@ import "../styles/workspace-start.css";
       }
 
       taskRetry.hidden = false;
-      const { tasks, total } = await loadTaskSummary(undefined, host);
-      taskList.replaceChildren(...tasks.map(renderTask));
+      const [{ tasks, total }, agentNames] = await Promise.all([
+        loadTaskSummary(undefined, host),
+        host === "mile201" ? loadMile201AgentNames() : new Map<string, string>(),
+      ]);
+      taskList.replaceChildren(...tasks.map((task: Parameters<typeof taskPresentation>[0]) => renderTask(task, agentNames)));
       taskColumns.hidden = tasks.length === 0;
       taskTotal.textContent = total === null ? "" : String(total);
       taskTotalLabel.hidden = total === null;

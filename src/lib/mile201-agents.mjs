@@ -158,6 +158,27 @@ async function loadCoreAgents(fetchImpl) {
   };
 }
 
+/** Names of this device's agents by id. Empty if the host cannot say: a task then shows the id as before. */
+export async function loadMile201AgentNames(fetchImpl = fetch) {
+  try {
+    const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
+    return new Map(core.agents.filter(isAgent).map(agent => [agent.id, agent.name]));
+  } catch {
+    return new Map();
+  }
+}
+
+// The number tells agents of the same name apart, and an agent from a person of that name.
+/** How the task form shows an assignee. */
+export function agentAssigneeLabel(names, id) {
+  return names.has(id) ? `${names.get(id)} (Agent ${id.slice('system-blueprint-'.length)})` : id;
+}
+
+/** The id behind such a label. Any other text stays what the person typed. */
+export function agentAssigneeId(names, text) {
+  return [...names.keys()].find(id => agentAssigneeLabel(names, id) === text.trim()) ?? text;
+}
+
 async function loadRoles(fetchImpl) {
   try {
     const studio = await request(signal => fetchImpl('/api/agent-studio/blueprints', {

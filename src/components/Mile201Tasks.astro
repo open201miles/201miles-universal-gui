@@ -72,8 +72,9 @@ const statuses = Object.entries(mile201TaskStatuses);
           </select>
         </label>
         <label data-workspace-copy class="mile-task-wide">Zuständigkeit
-          <input data-workspace-copy name="assignee" maxlength="200" placeholder="Nicht zugewiesen" />
+          <input data-workspace-copy name="assignee" maxlength="200" placeholder="Nicht zugewiesen" list="mile-task-agents" />
         </label>
+        <datalist id="mile-task-agents" data-agents></datalist>
         <label data-workspace-copy class="mile-task-wide">Beschreibung
           <textarea name="description" rows="5" maxlength="20000"></textarea>
         </label>
@@ -102,6 +103,7 @@ const statuses = Object.entries(mile201TaskStatuses);
   import {resultTitle, showResult} from '../lib/agent-permission-dialogs.mjs';
   import {agentAnswers, mountAiReport} from '../lib/ai-report.mjs';
   import {prependIcon} from '../lib/icons.mjs';
+  import {agentAssigneeId, agentAssigneeLabel, hostRunsAgents, loadMile201AgentNames} from '../lib/mile201-agents.mjs';
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
   import {
     createMile201Task, getMile201Task, listMile201Tasks, mile201TaskChanges, mile201TaskErrorMessage,
@@ -149,6 +151,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     const openReport = mountAiReport(element('report-dialog'));
     const fieldNames = ['title', 'status', 'priority', 'assignee', 'description'];
     const isClosedTask = (task) => task.status === 'done' || task.status === 'cancelled';
+    let agentNames = new Map();
     let page = pageLink.page;
     let tasks = [];
     let listRequest = null;
@@ -159,6 +162,17 @@ const statuses = Object.entries(mile201TaskStatuses);
     let writing = false;
     let readbackRequired = false;
     let returnFocus = null;
+
+    async function loadAgentNames() {
+      if (!hostRunsAgents(capabilities)) return;
+      const found = await loadMile201AgentNames();
+      const input = form.elements.namedItem('assignee');
+      const chosen = agentAssigneeId(agentNames, input.value);
+      agentNames = found;
+      input.value = agentAssigneeLabel(found, chosen);
+      element('agents').replaceChildren(...[...found.keys()].map(id => new Option('', agentAssigneeLabel(found, id))));
+      if (!listRequest && feedback.dataset.error !== 'true') renderList();
+    }
 
     function linkTo(id) {
       const url = new URL(location.href);
@@ -192,7 +206,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     }
 
     function renderList() {
-      const filtered = mile201TaskPageSearch(tasks, search.value);
+      const filtered = mile201TaskPageSearch(tasks, search.value, agentNames);
       const rows = document.createDocumentFragment();
       for (const task of filtered) {
         const row = element('row').content.firstElementChild.cloneNode(true);
@@ -207,7 +221,7 @@ const statuses = Object.entries(mile201TaskStatuses);
         prependIcon(status, mile201TaskStatuses[task.status].icon);
         writeCopy(row.querySelector('[data-priority]'), taskPriorityLabel(mile201TaskPriorities[task.priority]));
         const assignee = row.querySelector('[data-assignee]');
-        if (task.assignee) assignee.textContent = task.assignee;
+        if (task.assignee) assignee.textContent = agentNames.get(task.assignee) ?? task.assignee;
         else writeCopy(assignee, 'Nicht zugewiesen');
         if (mile201TaskOrigin(task)) {
           const origin = document.createElement('p');
@@ -270,7 +284,8 @@ const statuses = Object.entries(mile201TaskStatuses);
     }
 
     function draft() {
-      return Object.fromEntries(fieldNames.map(name => [name, form.elements.namedItem(name).value]));
+      const values = Object.fromEntries(fieldNames.map(name => [name, form.elements.namedItem(name).value]));
+      return {...values, assignee: agentAssigneeId(agentNames, values.assignee)};
     }
 
     function syncDialogActions() {
@@ -295,9 +310,8 @@ const statuses = Object.entries(mile201TaskStatuses);
       form.reset();
       if (task) {
         for (const name of fieldNames) form.elements.namedItem(name).value = task[name];
-      } else {
-        form.elements.namedItem('assignee').value = pageLink.assignee;
       }
+      form.elements.namedItem('assignee').value = agentAssigneeLabel(agentNames, task ? task.assignee : pageLink.assignee);
       fillOrigin(element('origin'), task);
       result.hidden = !supportsResults || !taskResultLink(task);
       report.hidden = !task || !agentAnswers(task.description);
@@ -379,7 +393,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     search.addEventListener('input', () => { if (!listRequest && feedback.dataset.error !== 'true') renderList(); });
     previous.addEventListener('click', () => setPage(page - 1));
     next.addEventListener('click', () => setPage(page + 1));
-    element('refresh').addEventListener('click', () => void loadList());
+    element('refresh').addEventListener('click', () => { void loadAgentNames(); void loadList(); });
     list.addEventListener('click', event => {
       const link = event.target.closest('[data-task-link]');
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -425,6 +439,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     placeWorkspaceHeading('mile-tasks-title', root.querySelector('.mile-tasks-head'), 'Aufgaben');
     writeCopy(document.getElementById('mile-tasks-title'), 'Aufgaben');
     root.hidden = false;
+    void loadAgentNames();
     void loadList();
     if (pageLink.create) void openTask(null, element('new'));
     else if (pageLink.id) void openTask(pageLink.id, search);

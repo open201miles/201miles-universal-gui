@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {agentAssigneeId, agentAssigneeLabel, loadMile201AgentNames} from '../src/lib/mile201-agents.mjs';
+import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 import {
   createMile201Task, getMile201Task, listMile201Tasks, mile201TaskChanges, mile201TaskErrorMessage,
   mile201TaskNeedsReadback, mile201TaskPageSearch, readMile201TaskLink, updateMile201Task,
@@ -147,4 +149,52 @@ test('a link from an agent carries its id into the task page', () => {
   assert.equal(readMile201TaskLink('?assigned_slot=system-blueprint-3').assignee, 'system-blueprint-3');
   assert.equal(readMile201TaskLink('').assignee, '');
   assert.equal(readMile201TaskLink('?assigned_slot=%3Cb%3E').assignee, '');
+});
+
+const agentList = agents => ({schema: 'bach.core-system-agents.v1', configuration_version: 'v',
+  agents: agents.map(([number, name]) => ({id: 'system-blueprint-' + number, blueprint_id: number, blueprint_version: 1, name,
+    description: '', profile_version: 1, runtime_verified: true, status: 'ready', running: false, runtime_reason_code: null,
+    last_run: null, next_task: null}))});
+
+test('an agent is chosen by name and stored by id', async () => {
+  const names = await loadMile201AgentNames(async () => Response.json(agentList([[3, 'Lena'], [31, 'Lena']])));
+  assert.deepEqual([...names.keys()].map(id => agentAssigneeLabel(names, id)), ['Lena (Agent 3)', 'Lena (Agent 31)']);
+  assert.equal(agentAssigneeId(names, ' Lena (Agent 31) '), 'system-blueprint-31');
+  // A person can have the name of an agent.
+  assert.equal(agentAssigneeId(names, 'Lena'), 'Lena');
+  assert.equal(agentAssigneeLabel(names, 'system-blueprint-4'), 'system-blueprint-4');
+  assert.equal(mile201TaskPageSearch([{id: 1, title: '', description: '', assignee: 'system-blueprint-3'}], 'lena', names).length, 1);
+  for (const failed of [async () => new Response('', {status: 503}), async () => Response.json({}), async () => { throw new TypeError(); }]) {
+    assert.equal((await loadMile201AgentNames(failed)).size, 0);
+  }
+});
+
+test('the task page shows and saves an agent by name', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents', available: true}]});
+  let task = fixtureTask(8, {assignee: 'system-blueprint-3'});
+  let saved;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: agentList([[3, 'Schreiber'], [4, 'Prüfer']])}));
+  await page.route(origin + '/api/tasks**', route => route.fulfill({json: {ok: true, tasks: [task], total: 1}}));
+  await page.route(origin + '/api/tasks/8', route => {
+    if (route.request().method() === 'PATCH') {
+      const {expected_version, ...changes} = route.request().postDataJSON();
+      saved = changes;
+      task = {...task, ...changes, version: expected_version + 1};
+    }
+    return route.fulfill({json: {ok: true, task}});
+  });
+  await page.goto(origin + '/tasks?task=8');
+  const input = page.locator('[data-form] [name=assignee]');
+  await page.waitForFunction(() => document.querySelector('[data-form] [name=assignee]').value === 'Schreiber (Agent 3)');
+  await page.locator('[data-list] [data-assignee]').getByText('Schreiber', {exact: true}).waitFor({state: 'attached'});
+  // Showing the name is not a change of the task.
+  assert.equal(await page.locator('[data-save]').isDisabled(), true);
+  assert.deepEqual(await page.locator('#mile-task-agents option').evaluateAll(all => all.map(option => option.value)),
+    ['Schreiber (Agent 3)', 'Prüfer (Agent 4)']);
+  await input.fill('Prüfer (Agent 4)');
+  await page.locator('[data-save]').click();
+  await page.locator('[data-list] [data-assignee]').getByText('Prüfer', {exact: true}).waitFor({state: 'attached'});
+  assert.deepEqual(saved, {assignee: 'system-blueprint-4'});
+  assert.equal(await input.inputValue(), 'Prüfer (Agent 4)');
 });
