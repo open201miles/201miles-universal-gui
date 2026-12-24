@@ -94,7 +94,7 @@ function loadCalendarAndAgendaContext({ fetchImpl, onOpen, onDownload } = {}) {
     },
   };
   const start = page.indexOf('function localDateKey(');
-  const end = page.indexOf('const MONTH_NAMES =', start);
+  const end = page.indexOf('let MONTH_NAMES =', start);
   assert.ok(start !== -1 && end > start, 'Kalender-/Agenda-Skriptblock muss in life.astro vorhanden sein');
 
   const context = vm.createContext({
@@ -107,6 +107,7 @@ function loadCalendarAndAgendaContext({ fetchImpl, onOpen, onDownload } = {}) {
     setTimeout: () => 0,
     encodeURIComponent,
     lifeApiFetch: fetchImpl,
+    lifeText: (text) => text,
     loadCalendarEvents: async () => {},
   });
   vm.runInContext(page.slice(start, end), context);
@@ -188,7 +189,7 @@ test('#life-agenda-panel markup and XSS-safe rendering of weight, progress, hori
   }
 
   const fnStart = page.indexOf('// ── AGENDA & SCHWERPUNKTE ──');
-  const fnEnd = page.indexOf('const MONTH_NAMES =', fnStart);
+  const fnEnd = page.indexOf('let MONTH_NAMES =', fnStart);
   const agendaCode = page.slice(fnStart, fnEnd);
   assert.doesNotMatch(agendaCode, /console\.\w+\s*\(/);
   assert.doesNotMatch(agendaCode, /\.innerHTML\s*=/);

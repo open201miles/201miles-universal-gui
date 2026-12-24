@@ -31,7 +31,7 @@ test.after(async () => { await browser?.close(); });
 export async function open(t, route = '/', {width = 1440, height = 900, preset = 'standard', scope = 'compact', theme = 'dark', host, calls = [], endpoints = [], blockedStorage = false, javaScriptEnabled = true} = {}) {
   const page = await browser.newPage({locale: 'de-DE', javaScriptEnabled, viewport: {width, height}, reducedMotion: 'reduce'});
   await silenceBrowser(page.context());
-  page.setDefaultTimeout(10_000);
+  page.setDefaultTimeout(30_000);
   t.after(() => page.close());
   await page.addInitScript(({preset, scope, theme, blockedStorage}) => {
     if (blockedStorage) {

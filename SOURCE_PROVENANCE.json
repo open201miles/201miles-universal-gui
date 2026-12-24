@@ -24,7 +24,7 @@
     "package-lock.json": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb",
     "package.json": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
-    "public/page-reads.v1.json": "90c8fa3625533c9a0e54b621325e4f56affff3b3b9917d0a77488e395a919a9f",
+    "public/page-reads.v1.json": "5730763d7516f156de9546949766c64f2f22925904e89a5ed08e298cd6bad52e",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -233,9 +233,9 @@
     "src/assets/ticket-symbols/topics_uni.svg": "45b565524ec66eff4b5f87a12729afc958d5ff2027af337f8472ecde0fe1bd19",
     "src/assets/ticket-symbols/usr.svg": "33e53da93147ad81a3b26822669ac7465866736b500ac47ea6ef9f849dd2383c",
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
-    "src/components/CapabilityBoard.astro": "5d7f186b0aa861cc6a3e1fde98380b44b87faf32964cd18ed1a7ff0eda058368",
+    "src/components/CapabilityBoard.astro": "673e7652b17a58c864c5e12b9f8bf1ab4f9c51cce430c98dae4a6fc373a4d00a",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "e1a4dbebf23981b0e95a4ac49b589f01c3f5a52aef7489060ca6e8e91c9ec2b0",
+    "src/components/Header.astro": "9bb3e00ca1c0b21b5cf3f209ef46302320e8c4583f8c1f913d97d0585ae05494",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "4b50ff0174362cd8326c4fe9cf4d550390077c707fc4fcb57012ea3c0de2b10b",
@@ -286,13 +286,13 @@
     "src/pages/agenten/running.astro": "de3824333171dd12ea4049b9d69bbe02a02b266bbad9ef0a4d3a7acffe3064ad",
     "src/pages/agenten/sessions.astro": "d3e0d3f45342afdd6012c01d657837702acdf0b9b2c355abdac927562dfdda94",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
-    "src/pages/artefakte.astro": "d8f6ab7bc5b3edf1c76629f9250bb73b361f30114abcc38c132b9e37a90cee3f",
+    "src/pages/artefakte.astro": "31edabeae992fa0c762eb4a62410466a6050e616f5ef1d6d1ba7bc57a9e497e4",
     "src/pages/ati.astro": "13d996a58db3398554e4cbf2b5951867f98471c8d71295886f6248e426df4c86",
     "src/pages/chat.astro": "f90431d04f73f43b8adad69dc6d244a0000f8fc56317c302cbb890e02be16dda",
     "src/pages/connectors.astro": "2b7c3ba5984aed9d95ffa6a4f2f8907c6b6c77d69ab68baed498aa50d667b052",
     "src/pages/daemon.astro": "d027b8b2f72f417b4438fc7229becfe307ef47c3d68cf839fa083a19c594a390",
     "src/pages/denkarium.astro": "1094dbea038bc026ebda80e5a9a0259b3244600d3e9d6509fb6dc397f4751f81",
-    "src/pages/domains.astro": "4510618b437bacd6e30391d4827dcd217ca427e78769257124d0f3cbc25aacbf",
+    "src/pages/domains.astro": "23cdeac6a2128c17ecdcf1026efa71143a380cad1095d549935313425fc90e24",
     "src/pages/financial.astro": "7d0eea28820e71f7867cf650627b6d39039f5724b5c4f8b99c526393b8829668",
     "src/pages/gesundheit.astro": "6aebb5437dc06cca3070b7b86a3db13bd0a51e448378c8e37c8fa6f89c0fd1fe",
     "src/pages/governance/funk.astro": "1e9fbb07e993b29adbd9c4aefce3555351ef5c64e5fe5f69f3d4b4aede6065f9",
@@ -303,7 +303,7 @@
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
     "src/pages/index.astro": "ebe3eba7f86e76dddea10ca1e3ccfca1cfcc7b13477b8b24a68c7c40f4531810",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
-    "src/pages/life.astro": "fc46b8cfc17da401c45e4c34d3b6c50e086c74b2069d2ef66226f9e116fe6fdf",
+    "src/pages/life.astro": "c3025c2ea3edfe6497c5ed3533257e3ba7a64b4b6f54e32b66718c1e4af7b758",
     "src/pages/maintenance.astro": "15e8074968f0c87115642b47762775c5b3e05a4f82398608a444b5e2653e93e5",
     "src/pages/memory.astro": "e1a179806afb92056aeb6c45018f7b4a261d6fe35534649548fa3537748c8ec1",
     "src/pages/modules.astro": "0c4d05749a00751dcf93db9c6e52271a10c67dd848adfc9693f84eec13bd10f9",
@@ -331,7 +331,7 @@
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
-    "src/styles/main.css": "0ba1b9e7d4cae6ea196a2d68544dcf4661800c8dde79fbe547df53d2212b3464",
+    "src/styles/main.css": "c8bf8038adbca55934a63d1ff186ef2bb5c48d96c1f4d2c2bbb34b8a469dd2fb",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
     "tests/agent-avatar.test.mjs": "5001f4e17a5c4df5ee56a1cb04053ab5377abc49dad7a1198ec3b4a9e0b6d4c5",
     "tests/agent-color.test.mjs": "687555a79f53e6aed10743845895016b2706c13c67dba2ff44a690b99585ac65",
@@ -472,7 +472,7 @@
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
     "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
-    "src/lib/workspace-copy-pages.mjs": "23f5dff1cb852d110215a0d5f0476725fcfd583efa47476c12e6a01a9e246499",
+    "src/lib/workspace-copy-pages.mjs": "2b452dd1098e2fdcdf1d84a4d961cbe9e3bf3981be7438ca58216c9095c2ff01",
     "src/lib/workspace-modules.mjs": "f937262e1345889f0df15427f38bc3327dc1ca721b4d32091639db2316342a5a",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "6392de47d115db7acf29ea64378de871603708ef75cec354f5ced25fe8ca4249",
@@ -492,7 +492,7 @@
     "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
     "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
     "tests/mile201-schedules.test.mjs": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c",
-    "tests/page-copy.test.mjs": "bd0bd52b2ce51f604fcc68807070387e85a1f97b6a8e467626b2ad280f9e62ec",
+    "tests/page-copy.test.mjs": "3fa84e303a81061d40c9ce1dbebc7d770e7d6497cabe73740d9a2b0f425049ae",
     "tests/page-states.browser.test.mjs": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6",
     "src/i18n/pages/ar.json": "94ebab577def51f7ca7019f0f32dbe7620494f4845ac262a34b06f49853490c5",
     "src/i18n/pages/es.json": "e2737cf44a71834a625628268a24150d9d6a7dd45297e984bd76392fffcf3133",
@@ -501,7 +501,13 @@
     "src/i18n/pages/ja.json": "1c2a65876a2c23c78af64a9b831e4cc4772892a93d9a9215a057179ea6e32f5a",
     "src/i18n/pages/pt.json": "988e361ab7b1f8af9e5e27221300b7ab9ee73d12324d4ca8c72a46c372b304b4",
     "src/i18n/pages/ru.json": "21952d53c8859094aa7c248f4e6bcce58430e18d972823e163c783d03dc0850c",
-    "src/i18n/pages/zh.json": "15077c8390dba0e491f2ba61927a7036150383dc11b4b6b7be85c9872b2c7e3e"
+    "src/i18n/pages/zh.json": "15077c8390dba0e491f2ba61927a7036150383dc11b4b6b7be85c9872b2c7e3e",
+    "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
+    "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
+    "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
+    "tests/life-mile201.browser.test.mjs": "5d1e87e39e3d5fd64dcbf86d5c652568e9207ddb81b304735f0d67264bf0770e",
+    "tests/fixtures/workspace-browser.mjs": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb",
+    "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -11550,6 +11556,104 @@
           "path": "tests/unconnected-pages.test.mjs",
           "previous_sha256": "6eabc8da29e2e13472587ec20e5671cf966dc252950363ff18b96d5c71c1438f",
           "sha256": "fb8eed2106dc39b535f9e034d65ca925dd237c1bae04c7802a4735c11d084b58"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "Calendar and routines in mile201",
+      "summary": "The page /life works with mile201: text ids, whole-day entries, quarterly and half-yearly routines, deleting events, English texts. Areas without data stay hidden there.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "90c8fa3625533c9a0e54b621325e4f56affff3b3b9917d0a77488e395a919a9f",
+          "sha256": "5730763d7516f156de9546949766c64f2f22925904e89a5ed08e298cd6bad52e"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "23f5dff1cb852d110215a0d5f0476725fcfd583efa47476c12e6a01a9e246499",
+          "sha256": "20bea14aa18320e65bb9c65ba4f8d20762544f4376d81f63daa0e431cb455619"
+        },
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "fc46b8cfc17da401c45e4c34d3b6c50e086c74b2069d2ef66226f9e116fe6fdf",
+          "sha256": "e77516ad17532caffd09a333063b724a45005e5170236911c79d9cdd5623928c"
+        },
+        {
+          "path": "src/styles/agent-workshop.css",
+          "sha256": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7"
+        },
+        {
+          "path": "src/styles/workspace.css",
+          "sha256": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb"
+        },
+        {
+          "path": "tests/life-agenda-calendar.test.mjs",
+          "sha256": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad"
+        },
+        {
+          "path": "tests/life-mile201.browser.test.mjs",
+          "sha256": "1eccba6f1bf52550faa19cb822c4896975f87460b4b9ee3f6af2a5eb87c72f9a"
+        },
+        {
+          "path": "tests/page-copy.test.mjs",
+          "previous_sha256": "bd0bd52b2ce51f604fcc68807070387e85a1f97b6a8e467626b2ad280f9e62ec",
+          "sha256": "3fa84e303a81061d40c9ce1dbebc7d770e7d6497cabe73740d9a2b0f425049ae"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "life-page-review-follow-ups",
+      "summary": "Controls keep their place on hover; the life page waits for the host signal even when it came first; error codes stay hidden.",
+      "files": [
+        {
+          "path": "src/components/CapabilityBoard.astro",
+          "previous_sha256": "5d7f186b0aa861cc6a3e1fde98380b44b87faf32964cd18ed1a7ff0eda058368",
+          "sha256": "673e7652b17a58c864c5e12b9f8bf1ab4f9c51cce430c98dae4a6fc373a4d00a"
+        },
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "e1a4dbebf23981b0e95a4ac49b589f01c3f5a52aef7489060ca6e8e91c9ec2b0",
+          "sha256": "9bb3e00ca1c0b21b5cf3f209ef46302320e8c4583f8c1f913d97d0585ae05494"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "20bea14aa18320e65bb9c65ba4f8d20762544f4376d81f63daa0e431cb455619",
+          "sha256": "2b452dd1098e2fdcdf1d84a4d961cbe9e3bf3981be7438ca58216c9095c2ff01"
+        },
+        {
+          "path": "src/pages/artefakte.astro",
+          "previous_sha256": "d8f6ab7bc5b3edf1c76629f9250bb73b361f30114abcc38c132b9e37a90cee3f",
+          "sha256": "31edabeae992fa0c762eb4a62410466a6050e616f5ef1d6d1ba7bc57a9e497e4"
+        },
+        {
+          "path": "src/pages/domains.astro",
+          "previous_sha256": "4510618b437bacd6e30391d4827dcd217ca427e78769257124d0f3cbc25aacbf",
+          "sha256": "23cdeac6a2128c17ecdcf1026efa71143a380cad1095d549935313425fc90e24"
+        },
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "e77516ad17532caffd09a333063b724a45005e5170236911c79d9cdd5623928c",
+          "sha256": "c3025c2ea3edfe6497c5ed3533257e3ba7a64b4b6f54e32b66718c1e4af7b758"
+        },
+        {
+          "path": "src/styles/main.css",
+          "previous_sha256": "0ba1b9e7d4cae6ea196a2d68544dcf4661800c8dde79fbe547df53d2212b3464",
+          "sha256": "c8bf8038adbca55934a63d1ff186ef2bb5c48d96c1f4d2c2bbb34b8a469dd2fb"
+        },
+        {
+          "path": "tests/fixtures/workspace-browser.mjs",
+          "sha256": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb"
+        },
+        {
+          "path": "tests/hover-stable.test.mjs",
+          "sha256": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a"
+        },
+        {
+          "path": "tests/life-mile201.browser.test.mjs",
+          "previous_sha256": "1eccba6f1bf52550faa19cb822c4896975f87460b4b9ee3f6af2a5eb87c72f9a",
+          "sha256": "5d1e87e39e3d5fd64dcbf86d5c652568e9207ddb81b304735f0d67264bf0770e"
         }
       ]
     }
