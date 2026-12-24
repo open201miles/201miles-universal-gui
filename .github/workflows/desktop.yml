@@ -121,13 +121,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            bundles: deb,appimage
-          - os: windows-latest
-            bundles: nsis
-          - os: macos-latest
-            bundles: app,dmg
+        # GitHub has few macOS runners: the macOS bundle is built and checked on main and on manual runs, not in pull requests.
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"ubuntu-latest","bundles":"deb,appimage"},{"os":"windows-latest","bundles":"nsis"}]' || '[{"os":"ubuntu-latest","bundles":"deb,appimage"},{"os":"windows-latest","bundles":"nsis"},{"os":"macos-latest","bundles":"app,dmg"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
