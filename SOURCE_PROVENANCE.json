@@ -492,7 +492,7 @@
     "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
     "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
     "tests/mile201-schedules.test.mjs": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c",
-    "tests/page-copy.test.mjs": "bd0bd52b2ce51f604fcc68807070387e85a1f97b6a8e467626b2ad280f9e62ec",
+    "tests/page-copy.test.mjs": "3fa84e303a81061d40c9ce1dbebc7d770e7d6497cabe73740d9a2b0f425049ae",
     "tests/page-states.browser.test.mjs": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6",
     "src/i18n/pages/ar.json": "94ebab577def51f7ca7019f0f32dbe7620494f4845ac262a34b06f49853490c5",
     "src/i18n/pages/es.json": "e2737cf44a71834a625628268a24150d9d6a7dd45297e984bd76392fffcf3133",
@@ -11592,6 +11592,11 @@
         {
           "path": "tests/life-mile201.browser.test.mjs",
           "sha256": "1eccba6f1bf52550faa19cb822c4896975f87460b4b9ee3f6af2a5eb87c72f9a"
+        },
+        {
+          "path": "tests/page-copy.test.mjs",
+          "previous_sha256": "bd0bd52b2ce51f604fcc68807070387e85a1f97b6a8e467626b2ad280f9e62ec",
+          "sha256": "3fa84e303a81061d40c9ce1dbebc7d770e7d6497cabe73740d9a2b0f425049ae"
         }
       ]
     }
