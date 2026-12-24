@@ -244,7 +244,7 @@
     "src/components/TaskWorkerPolicySettings.astro": "05e7dd0922a685ae13c370fd92768d9e0d3f9ccdddaed86e3e120cada8e7429a",
     "src/components/WorkerLeaseCountdown.astro": "c60b7c2e33e83d833ffdd85066c1aed3d18144108af9ffb0ef09c8960f33c52d",
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
-    "src/config/nav_config.json": "03b038abd5180c228e438742a8f34fea6b98d1537bc7f931fc2a36d5363034c9",
+    "src/config/nav_config.json": "ef5dcff1938127f03935c74cf023c27168a88c17b902d1a1149b3a3d2e288551",
     "src/i18n/world.json": "3b9be8f0ddc440a6d26eb8c5a2fdd8fee5a88c643e47abecb855d06b1b09ff04",
     "src/layouts/BachLayout.astro": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
@@ -467,12 +467,12 @@
     "src/lib/header-status.mjs": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950",
     "src/lib/workspace-copy.mjs": "47418cb6d2320c276c5326eeda656de7c78ca2959b84a9d15f4f0e2da5ebed59",
     "src/lib/workspace-navigation.mjs": "f91440ca229dc421dec864bbe19305551b1370f8d34bc7cbce467b036beef289",
-    "tests/workspace-copy.test.mjs": "a1fa06719ff8ee390b7f5aa3cd3679d0aa4f3e640f8de5e07a7b98e9314cf9d8",
+    "tests/workspace-copy.test.mjs": "1bd7f77c6489f028bfb516d1c343128cc2b41c6e335d2b39b481de388a48106f",
     "src/components/Mile201Schedules.astro": "cbc20c937c3a2972f11349892a276c3f7c1b04366a51f590d7c1d54a8104c7d8",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
     "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
-    "src/lib/workspace-copy-pages.mjs": "2b452dd1098e2fdcdf1d84a4d961cbe9e3bf3981be7438ca58216c9095c2ff01",
+    "src/lib/workspace-copy-pages.mjs": "979204a207bfbcc836f25cb97b205cadcf8cc9a3b66fdb292bf9643cbe574a2f",
     "src/lib/workspace-modules.mjs": "f937262e1345889f0df15427f38bc3327dc1ca721b4d32091639db2316342a5a",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "6392de47d115db7acf29ea64378de871603708ef75cec354f5ced25fe8ca4249",
@@ -484,8 +484,8 @@
     "src/components/UnconnectedNotice.astro": "af1ee612f2f865b6943bb14e6dc0d5907376028815cec72e565dcd55e0cdd592",
     "src/lib/unconnected-pages.mjs": "5dfc2fe946bca76f47ce230704cfb98cee1596aa1c4b0cf2db1a755d4156832d",
     "tests/unconnected-pages.test.mjs": "fb8eed2106dc39b535f9e034d65ca925dd237c1bae04c7802a4735c11d084b58",
-    "tests/workspace-navigation.browser.test.mjs": "c0c8337e3f46facd09650021410a5b0f80fea6da6f7e0f5bb2d035edf7c20ced",
-    "tests/workspace-navigation.test.mjs": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761",
+    "tests/workspace-navigation.browser.test.mjs": "2f8da200ea7c881fbee126462ad7ac562f5afd85b84361bfc7955fdbd2fc0e49",
+    "tests/workspace-navigation.test.mjs": "5333eb1d7e63fb22176221a28b2c2ea274c73f89fc44fecfc84ca6cc0fb19361",
     "src/styles/workspace-header.css": "53c17a2feb47d1daf9620e39f0e910c84940bff86966ce6b122dcda26474f515",
     "src/lib/personal-counts.mjs": "eaa80a3e775bd7dff97d37e4709082643117ff735ca84e869008c46af6273722",
     "tests/personal-counts.browser.test.mjs": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109",
@@ -11654,6 +11654,38 @@
           "path": "tests/life-mile201.browser.test.mjs",
           "previous_sha256": "1eccba6f1bf52550faa19cb822c4896975f87460b4b9ee3f6af2a5eb87c72f9a",
           "sha256": "5d1e87e39e3d5fd64dcbf86d5c652568e9207ddb81b304735f0d67264bf0770e"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "calendar-in-menu",
+      "summary": "The mile201 menu shows the calendar and routines page.",
+      "files": [
+        {
+          "path": "src/config/nav_config.json",
+          "previous_sha256": "03b038abd5180c228e438742a8f34fea6b98d1537bc7f931fc2a36d5363034c9",
+          "sha256": "ef5dcff1938127f03935c74cf023c27168a88c17b902d1a1149b3a3d2e288551"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "2b452dd1098e2fdcdf1d84a4d961cbe9e3bf3981be7438ca58216c9095c2ff01",
+          "sha256": "979204a207bfbcc836f25cb97b205cadcf8cc9a3b66fdb292bf9643cbe574a2f"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "previous_sha256": "a1fa06719ff8ee390b7f5aa3cd3679d0aa4f3e640f8de5e07a7b98e9314cf9d8",
+          "sha256": "1bd7f77c6489f028bfb516d1c343128cc2b41c6e335d2b39b481de388a48106f"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "c0c8337e3f46facd09650021410a5b0f80fea6da6f7e0f5bb2d035edf7c20ced",
+          "sha256": "2f8da200ea7c881fbee126462ad7ac562f5afd85b84361bfc7955fdbd2fc0e49"
+        },
+        {
+          "path": "tests/workspace-navigation.test.mjs",
+          "previous_sha256": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761",
+          "sha256": "5333eb1d7e63fb22176221a28b2c2ea274c73f89fc44fecfc84ca6cc0fb19361"
         }
       ]
     }
