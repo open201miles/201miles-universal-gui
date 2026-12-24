@@ -221,7 +221,7 @@ const statuses = Object.entries(mile201TaskStatuses);
         prependIcon(status, mile201TaskStatuses[task.status].icon);
         writeCopy(row.querySelector('[data-priority]'), taskPriorityLabel(mile201TaskPriorities[task.priority]));
         const assignee = row.querySelector('[data-assignee]');
-        if (task.assignee) assignee.textContent = agentNames.get(task.assignee) ?? task.assignee;
+        if (task.assignee) assignee.textContent = agentAssigneeLabel(agentNames, task.assignee);
         else writeCopy(assignee, 'Nicht zugewiesen');
         if (mile201TaskOrigin(task)) {
           const origin = document.createElement('p');

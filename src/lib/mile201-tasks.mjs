@@ -1,3 +1,5 @@
+import {agentAssigneeLabel} from './mile201-agents.mjs';
+
 export const MILE201_PAGE_SIZE = 25;
 
 export const mile201TaskStatuses = Object.freeze({
@@ -46,7 +48,7 @@ export function mile201TaskOrigin(task) {
 export function mile201TaskPageSearch(tasks, input, agentNames = new Map()) {
   const terms = input.trim().toLocaleLowerCase('de-DE').split(/\s+/).filter(Boolean);
   return tasks.filter(task => {
-    const text = [task.title, task.description, task.assignee, agentNames.get(task.assignee) ?? '', String(task.id), '#' + task.id]
+    const text = [task.title, task.description, task.assignee, agentAssigneeLabel(agentNames, task.assignee), String(task.id), '#' + task.id]
       .join(' ').toLocaleLowerCase('de-DE');
     // "system-blueprint-3" is a complete id and must not also find "system-blueprint-31".
     return terms.every(term => /-[0-9]+$/.test(term)
