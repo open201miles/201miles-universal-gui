@@ -740,6 +740,13 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/pages/life.astro#runEventSiloAction"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/calendar/events/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#deleteCalendarEvent"
    }
   ],
   "/memory": [

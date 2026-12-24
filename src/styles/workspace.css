@@ -155,3 +155,9 @@ html[data-anonymizer="available"] [data-anonymizer-notice] {
     background-image: none;
   }
 }
+
+/* The shell names the host on the root element. What only the shared host can do stays hidden on mile201. */
+:root[data-workspace-host="mile201"] [data-shared-only],
+:root:not([data-workspace-host="mile201"]) [data-mile201-only] {
+  display: none !important;
+}

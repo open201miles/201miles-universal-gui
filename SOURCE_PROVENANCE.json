@@ -24,7 +24,7 @@
     "package-lock.json": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb",
     "package.json": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
-    "public/page-reads.v1.json": "90c8fa3625533c9a0e54b621325e4f56affff3b3b9917d0a77488e395a919a9f",
+    "public/page-reads.v1.json": "5730763d7516f156de9546949766c64f2f22925904e89a5ed08e298cd6bad52e",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -303,7 +303,7 @@
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
     "src/pages/index.astro": "ebe3eba7f86e76dddea10ca1e3ccfca1cfcc7b13477b8b24a68c7c40f4531810",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
-    "src/pages/life.astro": "fc46b8cfc17da401c45e4c34d3b6c50e086c74b2069d2ef66226f9e116fe6fdf",
+    "src/pages/life.astro": "e77516ad17532caffd09a333063b724a45005e5170236911c79d9cdd5623928c",
     "src/pages/maintenance.astro": "15e8074968f0c87115642b47762775c5b3e05a4f82398608a444b5e2653e93e5",
     "src/pages/memory.astro": "e1a179806afb92056aeb6c45018f7b4a261d6fe35534649548fa3537748c8ec1",
     "src/pages/modules.astro": "0c4d05749a00751dcf93db9c6e52271a10c67dd848adfc9693f84eec13bd10f9",
@@ -472,7 +472,7 @@
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
     "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
-    "src/lib/workspace-copy-pages.mjs": "23f5dff1cb852d110215a0d5f0476725fcfd583efa47476c12e6a01a9e246499",
+    "src/lib/workspace-copy-pages.mjs": "20bea14aa18320e65bb9c65ba4f8d20762544f4376d81f63daa0e431cb455619",
     "src/lib/workspace-modules.mjs": "f937262e1345889f0df15427f38bc3327dc1ca721b4d32091639db2316342a5a",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "6392de47d115db7acf29ea64378de871603708ef75cec354f5ced25fe8ca4249",
@@ -501,7 +501,11 @@
     "src/i18n/pages/ja.json": "1c2a65876a2c23c78af64a9b831e4cc4772892a93d9a9215a057179ea6e32f5a",
     "src/i18n/pages/pt.json": "988e361ab7b1f8af9e5e27221300b7ab9ee73d12324d4ca8c72a46c372b304b4",
     "src/i18n/pages/ru.json": "21952d53c8859094aa7c248f4e6bcce58430e18d972823e163c783d03dc0850c",
-    "src/i18n/pages/zh.json": "15077c8390dba0e491f2ba61927a7036150383dc11b4b6b7be85c9872b2c7e3e"
+    "src/i18n/pages/zh.json": "15077c8390dba0e491f2ba61927a7036150383dc11b4b6b7be85c9872b2c7e3e",
+    "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
+    "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
+    "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
+    "tests/life-mile201.browser.test.mjs": "1eccba6f1bf52550faa19cb822c4896975f87460b4b9ee3f6af2a5eb87c72f9a"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -11550,6 +11554,44 @@
           "path": "tests/unconnected-pages.test.mjs",
           "previous_sha256": "6eabc8da29e2e13472587ec20e5671cf966dc252950363ff18b96d5c71c1438f",
           "sha256": "fb8eed2106dc39b535f9e034d65ca925dd237c1bae04c7802a4735c11d084b58"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "Calendar and routines in mile201",
+      "summary": "The page /life works with mile201: text ids, whole-day entries, quarterly and half-yearly routines, deleting events, English texts. Areas without data stay hidden there.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "90c8fa3625533c9a0e54b621325e4f56affff3b3b9917d0a77488e395a919a9f",
+          "sha256": "5730763d7516f156de9546949766c64f2f22925904e89a5ed08e298cd6bad52e"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "23f5dff1cb852d110215a0d5f0476725fcfd583efa47476c12e6a01a9e246499",
+          "sha256": "20bea14aa18320e65bb9c65ba4f8d20762544f4376d81f63daa0e431cb455619"
+        },
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "fc46b8cfc17da401c45e4c34d3b6c50e086c74b2069d2ef66226f9e116fe6fdf",
+          "sha256": "e77516ad17532caffd09a333063b724a45005e5170236911c79d9cdd5623928c"
+        },
+        {
+          "path": "src/styles/agent-workshop.css",
+          "sha256": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7"
+        },
+        {
+          "path": "src/styles/workspace.css",
+          "sha256": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb"
+        },
+        {
+          "path": "tests/life-agenda-calendar.test.mjs",
+          "sha256": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad"
+        },
+        {
+          "path": "tests/life-mile201.browser.test.mjs",
+          "sha256": "1eccba6f1bf52550faa19cb822c4896975f87460b4b9ee3f6af2a5eb87c72f9a"
         }
       ]
     }

@@ -1,10 +1,4 @@
 /* Agent templates and sequences share a page frame and a responsive toolbar. */
-/* The shell names the host on the root element. What only the shared host can do stays hidden on mile201. */
-:root[data-workspace-host="mile201"] [data-shared-only],
-:root:not([data-workspace-host="mile201"]) [data-mile201-only] {
-  display: none !important;
-}
-
 .workshop-scene,
 .chain-studio {
   position: relative;
