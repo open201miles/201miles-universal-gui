@@ -140,7 +140,7 @@ import '../styles/mile201-tasks.css';
     head.append(node('h3', '', agent.name), badge(now.id, now.label, now.icon));
     body.append(head);
     if (agent.description) body.append(node('p', 'mile-agent-description', agent.description));
-    if (reason) body.append(node('p', 'mile-agent-reason', reason));
+    if (reason) body.append(node('p', 'mile-agent-reason', workspaceCopy(reason)));
 
     const facts = node('dl');
     for (const line of rows) facts.append(...fact(line, agent.id));

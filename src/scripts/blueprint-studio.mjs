@@ -151,7 +151,7 @@ function initializeStudio() {
     const request=++editorRequest, generation=editorGeneration;
     const ready=await hostReady && credential()===originalDevice;
     if(request!==editorRequest || generation!==editorGeneration || !$("blueprint-editor"))return false;
-    if(!ready)notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
+    if(!ready)notify("studio-status",()=>local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
     return ready;
   }
   const conflictingNames = new Set();
@@ -308,7 +308,7 @@ function initializeStudio() {
   async function loadData(current=()=>true) {
     if(!await hostReady || !$("studio-status")){
       failed();
-      notify("studio-status",local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
+      notify("studio-status",()=>local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."),true);
       return false;
     }
     if(state.mile201)return loadMile201Roles(current);
@@ -603,7 +603,7 @@ function initializeStudio() {
         conflictingNames.add(payload.name);
         showStatus=true;
         $("bp-name").value=moduleName(moduleDraft);
-        notify("editor-status", local(
+        notify("editor-status", ()=>local(
           "Kennung belegt. Speichere erneut, um eine neue Kennung zu verwenden.",
           "ID taken. Save again to use a new ID."), true);
         return;
@@ -625,7 +625,7 @@ function initializeStudio() {
         if (!current()) return;
         if (!loaded || credential()!==originalDevice) {
           retry=false;
-          notify("editor-status",local("Speichern unbestätigt. Bitte neu laden.","Save unconfirmed. Please reload."),true);
+          notify("editor-status",()=>local("Speichern unbestätigt. Bitte neu laden.","Save unconfirmed. Please reload."),true);
           return;
         }
       }
@@ -639,7 +639,7 @@ function initializeStudio() {
          readback.derived_from.sha256!==payload.derived_from.sha256))
          throw new Error("Herkunft der Kopie nicht bestätigt. Bitte die Bibliothek neu laden.");
        if (!mile201 && !state.edit && $("bp-name").value!==originalName) {
-         notify("editor-status",local("Neue Kennung noch nicht gespeichert. Erneutes Speichern legt einen eigenen Entwurf an.",
+         notify("editor-status",()=>local("Neue Kennung noch nicht gespeichert. Erneutes Speichern legt einen eigenen Entwurf an.",
            "The new ID is unsaved. Saving again creates a separate draft."),true);
          return;
        }
@@ -653,7 +653,7 @@ function initializeStudio() {
          $("editor-title").textContent=mile201?local("Rolle bearbeiten","Edit role"):"Blueprint bearbeiten";
          $("editor-revision").textContent="Version "+readback.version;
          retry=true;
-         notify("editor-status",local("Neue Änderungen sind noch nicht gespeichert.","Your latest changes are not saved yet."),true);
+         notify("editor-status",()=>local("Neue Änderungen sind noch nicht gespeichert.","Your latest changes are not saved yet."),true);
          return;
        }
        close("blueprint-editor");state.library=payload.kind==="role"?"roles":"custom";render();notify("studio-status",noun()+" gespeichert · Version "+readback.version);
@@ -661,7 +661,7 @@ function initializeStudio() {
       if (!current()) return;
       if (!mile201) throw error;
       showStatus=true;
-      notify("editor-status",retry?blueprintEditorErrorMessage(error):local(
+      notify("editor-status",retry?blueprintEditorErrorMessage(error):()=>local(
         "Speichern unbestätigt. Sichere deinen Text und prüfe die Rollenliste vor einem neuen Versuch.",
         "Save unconfirmed. Copy your text and check the role list before trying again."),true);
     }finally{

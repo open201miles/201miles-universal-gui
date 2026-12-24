@@ -216,7 +216,7 @@ test('the language pack covers the whole menu and holds no unknown or empty text
   const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
   const {translations} = read('../src/i18n/world.json'), config = read('../src/config/nav_config.json');
   for (const {id} of workspaceLinks(workspacePreset(config, config.default_preset, 'mile201'))) {
-    assert.ok(translations.en['nav.' + id], id);
+    for (const code of Object.keys(translations)) assert.ok(translations[code]['nav.' + id], code + ' ' + id);
   }
   for (const [code, texts] of Object.entries(translations)) for (const [key, text] of Object.entries(texts)) {
     assert.ok(Object.hasOwn(translations.en, key) && text.trim(), code + ' ' + key);

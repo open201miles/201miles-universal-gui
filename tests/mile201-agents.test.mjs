@@ -45,6 +45,7 @@ test('the last run says what came out of it', () => {
   assert.match(last(['blocked', {error_code: 'agent_run_timeout'}]).note, /nicht rechtzeitig geantwortet/);
   assert.match(last(['blocked', {error_code: 'toString'}]).note, /internen Fehler/);
   assert.match(last(['interrupted', {error_code: 'agent_run_stopped'}]).note, /angehalten/);
+  assert.match(last(['blocked', {error_code: 'agent_run_retry_expired'}]).note, /mehr als 24 Stunden/);
   assert.equal(last(['completed', {task_title: null}]).task.title, 'Aufgabe 8');
   assert.equal(last(['running']).label, 'Jetzt');
 });
@@ -466,6 +467,20 @@ test('a configured device profile shows the last configuration, never a year zer
   await profile.getByText('Zuletzt konfiguriert', {exact: true}).waitFor();
   await profile.getByText('Zeitpunkt unbekannt', {exact: true}).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('the reason why an agent cannot start follows the language', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 360, height: 740,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v', agents: [agent()]}}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({status: 503, json: {}}));
+  await page.goto(origin + '/agenten/running');
+  const reason = page.locator('[data-mile201-agents] .mile-agent-reason').first();
+  await reason.filter({hasText: 'Die Rolle lässt sich nicht prüfen.'}).waitFor();
+  await page.evaluate(() => window.bachI18n.setLocale('en'));
+  await reason.filter({hasText: 'The role cannot be checked.'}).waitFor();
 });
 
 test('a refresh without a source clears the running badge and stop control', async t => {

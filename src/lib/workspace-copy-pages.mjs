@@ -139,6 +139,7 @@ export const pages = [
   ['Die Merksätze des Agenten waren nicht lesbar.', "The agent's notes could not be read."],
   ['Der Host wurde während des Laufs beendet.', 'The host was shut down during the run.'],
   ['Der Lauf wurde angehalten.', 'The run was stopped.'],
+  ['Der Lauf wurde nicht wiederholt, weil seit seinem Beginn mehr als 24 Stunden vergangen sind.', 'The run was not repeated because more than 24 hours have passed since it started.'],
   ['Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.', 'It is unclear whether the action was carried out. Check the current run status before you try again.'],
   ['Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.', 'The run status could not be checked in time. Refresh this page.'],
   ['Der Agentenbereich konnte nicht erreicht oder geprüft werden.', 'Could not reach or check the agents.'],

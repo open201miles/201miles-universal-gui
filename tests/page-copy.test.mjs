@@ -86,6 +86,11 @@ test('the list for translators holds every text, and each language file fits it'
   const [sentence] = Object.keys(all.patterns);
   assert.deepEqual(packErrors({texts: {'Neue Aufgabe': 'x', '{0} arbeitet gerade.': '{0}'}, patterns: {[sentence]: '$1'}}, all), []);
   assert.equal(packErrors({text: {}, texts: {Unbekanntes: 'x', 'Neue Aufgabe': ' ', '{0} arbeitet gerade.': 'x'}, patterns: {[sentence]: 'x'}}, all).length, 5);
+  for (const text of ['<img src=x>', 'a" onfocus=x']) {
+    assert.deepEqual(packErrors({texts: {'Neue Aufgabe': text}}, all), ['markup: Neue Aufgabe']);
+  }
+  const dated = Object.keys(all.patterns).find(key => all.patterns[key].includes('$<date>'));
+  assert.deepEqual(packErrors({patterns: {[dated]: all.patterns[dated]}}, all), []);
   const folder = new URL('../src/i18n/pages/', import.meta.url);
   const codes = JSON.parse(readFileSync(new URL('../src/i18n/world.json', import.meta.url))).supported_locales.map(({code}) => code);
   for (const name of existsSync(folder) ? readdirSync(folder) : []) {
