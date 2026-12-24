@@ -46,6 +46,7 @@
   "native_workspace_structure": [
     "chat",
     "tasks",
+    "notes",
     { "link": "living-running", "group": "agents", "label": "Agenten" },
     { "link": "settings", "children": ["appearance", "module-catalogue", "help"] }
   ],
@@ -63,6 +64,7 @@
     "chat": { "description": "Gespräche mit dem eingerichteten Chat-Modell" },
     "assistant": { "href": "/chat", "label": "Chat", "description": "Gespräche mit dem eingerichteten Chat-Modell" },
     "tasks": { "description": "Aufgaben bearbeiten und ihren Status ändern" },
+    "notes": { "description": "Gedanken und Logbuch" },
     "living-running": { "label": "Deine Agenten", "description": "Agentenplätze, Backend und Modell" },
     "module-catalogue": { "description": "Verfügbarkeit und Versionen der Module" },
     "messages": { "description": "Zugänge zu Chatverläufen und Aufgaben" },

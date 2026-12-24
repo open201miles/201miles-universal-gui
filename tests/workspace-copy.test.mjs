@@ -40,7 +40,7 @@ test('native navigation uses the configured destinations with English labels, in
   const config = JSON.parse(readFileSync(new URL('../src/config/nav_config.json', import.meta.url)));
   const menu = workspaceLinks(workspacePreset(config, config.default_preset, 'mile201'));
   assert.deepEqual(menu.map(item => workspaceCopy(item.label, true)),
-    ['Home', 'Chat', 'Tasks', 'Agents', 'Settings', 'Customize menu', 'Modules', 'Help']);
+    ['Home', 'Chat', 'Tasks', 'Notes', 'Agents', 'Settings', 'Customize menu', 'Modules', 'Help']);
   for (const item of menu) {
     assert.equal(workspaceCopy(item.label, false), item.label);
     if (item.description) assert.notEqual(workspaceCopy(item.description, true), item.description);

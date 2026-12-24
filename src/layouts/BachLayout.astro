@@ -3,6 +3,7 @@
 import Header from "../components/Header.astro";
 import AreaNav from "../components/AreaNav.astro";
 import BackButton from "../components/BackButton.astro";
+import UnconnectedNotice from "../components/UnconnectedNotice.astro";
 import navConfig from "../config/nav_config.json";
 import { areaForPath } from "../lib/area-nav.mjs";
 import "@fontsource/ibm-plex-sans/400.css";
@@ -81,6 +82,7 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
           fallbackLabel={fallbackArea ? (fallbackArea.id === "betrieb" ? "Verbindungen öffnen" : fallbackArea.label + " öffnen") : "Zur Startseite"} />
       </nav>
       {area && currentPath !== "/settings" && <noscript><AreaNav area={area} currentPath={currentPath} currentSearch={Astro.url.search} /></noscript>}
+      <UnconnectedNotice path={Astro.url.pathname.replace(/(\/index)?\.html$|\/$/, "")} />
       <slot />
     </main>
 

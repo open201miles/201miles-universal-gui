@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import {unconnectedPage} from '../lib/unconnected-pages.mjs';
+
+const {path} = Astro.props;
+const notice = unconnectedPage(path);
+---
+{notice && (
+  <section class="unconnected-notice card" data-unconnected={path} aria-labelledby="unconnected-title" hidden>
+    <h1 id="unconnected-title">Diese Seite ist noch nicht angebunden</h1>
+    <p>{notice.missing}</p>
+    <p><a class="btn btn-primary" href={notice.href}><Icon name="chevron-right" size={16} /> {notice.label}</a></p>
+  </section>
+)}
+<script>
+  import {pageIsUnconnected} from '../lib/unconnected-pages.mjs';
+  import {getWorkspace} from '../lib/workspace-host.mjs';
+
+  const notice = document.querySelector<HTMLElement>('[data-unconnected]');
+  if (notice) void getWorkspace().then(({host, capabilities}) => {
+    if (!pageIsUnconnected(notice.dataset.unconnected!, host, capabilities)) return;
+    notice.hidden = false;
+    document.documentElement.dataset.pageUnconnected = '';
+  });
+</script>

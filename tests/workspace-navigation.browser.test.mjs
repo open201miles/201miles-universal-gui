@@ -469,11 +469,11 @@ test('native navigation keeps Agenten and puts Modules under Settings without le
   const page = await open(t, '/domains', {host: 'mile201', calls});
   const nav = activeNav(page);
   assert.deepEqual(await nav.locator('[data-workspace-home] .nav-label, [data-workspace-root] > li:not([hidden]) > .workspace-nav-row .nav-label').allTextContents(),
-    ['Start', 'Chat', 'Aufgaben', 'Agenten']);
+    ['Start', 'Chat', 'Aufgaben', 'Notizen', 'Agenten']);
   assert.equal(await nav.getByRole('link', {name: 'Nachrichten', exact: true}).count(), 0);
   assert.equal(await nav.getByRole('link', {name: 'Domänen', exact: true}).count(), 0);
   await nav.getByRole('button', {name: 'Unterseiten von Einstellungen'}).click();
-  await page.locator('.domain-card[data-domain-id="foerderplaner"]').waitFor();
+  await page.getByRole('heading', {name: 'Diese Seite ist noch nicht angebunden'}).waitFor();
   await page.locator('footer [data-gui-brand-label]').filter({hasText: 'mile201'}).waitFor({state: 'attached'});
   assert.equal(await page.locator('footer [data-gui-brand-detail]').isVisible(), false);
   assert.equal(await page.locator('#gui-brand-image').getAttribute('src'), '/favicon.png');
@@ -583,7 +583,7 @@ test('native search, classic shortcuts and settings agree on supported pages', a
   await nav.locator('[data-workspace-root] a[href="/chat"]').waitFor();
   assert.equal(await page.locator('.quick-action-btn[href="/kontakte"]').isVisible(), false);
   assert.equal(await page.locator('.quick-action-btn[href="/life?tab=kalender"]').isVisible(), false);
-  assert.equal(await nav.locator('a[href="/notizen"]').isVisible(), false);
+  assert.equal(await nav.locator('a[href="/notizen"]').isVisible(), true);
   assert.equal(await nav.locator('a[href="/user-inbox"]').isVisible(), false);
   await page.locator('#ui-nav-scope-select').selectOption('custom');
   const editor = page.locator('[data-workspace-preferences]');

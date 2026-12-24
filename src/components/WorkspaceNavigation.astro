@@ -144,10 +144,16 @@ const homeActive = preset && activeId === preset.home.id;
       if (narrow) {
         menu.dataset.narrowPreview = '';
         for (const [key, row] of rows) row.hidden = !Object.hasOwn(preview.narrow, key);
+        let previous;
         for (const [key, {parent, label}] of Object.entries(preview.narrow)) {
           const row = rows.get(key);
           row.querySelector('.nav-label').textContent = label;
           if (parent) rows.get(parent).querySelector(':scope > [data-workspace-children]').append(row);
+          else {
+            // A main entry can sit inside another branch of the shared tree.
+            if (row.parentElement.closest('[data-workspace-branch]')) previous?.after(row);
+            previous = row;
+          }
         }
       }
 
