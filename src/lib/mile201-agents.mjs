@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
-import {workspaceCopy} from './workspace-copy.mjs';
+import {pageEnglish, workspaceCopy} from './workspace-copy.mjs';
 
 const errorMessages = Object.freeze({
   agent_run_already_active: 'Gerade arbeitet schon ein Agent auf diesem Host. Starte diesen, sobald der andere fertig ist.',
@@ -15,7 +15,7 @@ const errorMessages = Object.freeze({
 });
 const runReasons = Object.freeze({
   get agent_run_legacy_task_list_ambiguous() {
-    return globalThis.document?.documentElement?.lang === 'en'
+    return pageEnglish()
       ? 'An older task list could not be separated from the assignment. Nothing was sent to the model.'
       : 'Eine ältere Aufgabenliste ließ sich nicht sicher vom Auftrag trennen. Das Modell hat keine Daten erhalten.';
   },
@@ -52,7 +52,7 @@ function agentMessage(error) {
   if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
   if (memoryReasons.includes(code)) {
-    const english = globalThis.document?.documentElement?.lang === 'en';
+    const english = pageEnglish();
     if (code === 'agent_memory_module_unavailable') return english
       ? 'The agent memory module is unavailable. You can turn memory off in Permissions.'
       : 'Das Gedächtnismodul ist nicht verfügbar. Unter Berechtigungen kannst du das Gedächtnis ausschalten.';
@@ -254,7 +254,7 @@ export function when(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1 || !date.toISOString().startsWith(value.slice(0, 19))) return '';
-  return globalThis.document?.documentElement?.lang === 'en'
+  return pageEnglish()
     ? date.toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'})
     : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
@@ -265,7 +265,7 @@ export const runReason = code => Object.hasOwn(runReasons, code ?? '') ? runReas
 /** What the checkbox for working by itself does, and what it leaves alone. */
 export function autoWorkHint(agent) {
   if (agent.role && agent.role.version !== agent.blueprint_version) {
-    return globalThis.document?.documentElement?.lang === 'en'
+    return pageEnglish()
       ? 'The role has changed. Review it and update the agent before changing automatic work.'
       : 'Die Rolle hat sich geändert. Prüfe sie und richte den Agenten erneut ein, bevor du die Automatik änderst.';
   }

@@ -249,10 +249,14 @@ const english = new Map([
   ["Die Modellauswahl konnte nicht geladen oder geändert werden.", "Could not load or change the model selection."],
 ]);
 
+/** Page texts exist in German and English. Every language but German gets the English ones. */
 export function workspaceEnglish() {
   const page = globalThis.document?.documentElement;
-  return page?.lang === 'en' && ['mile201', 'signed-out'].includes(page.dataset?.workspaceHost);
+  return Boolean(page?.lang) && page.lang !== 'de' && ['mile201', 'signed-out'].includes(page.dataset?.workspaceHost);
 }
+
+/** For texts that shared hosts show in English as well. */
+export const pageEnglish = () => globalThis.document?.documentElement?.lang === 'en' || workspaceEnglish();
 
 export function workspaceCopy(text, en = workspaceEnglish()) {
   if (!en || typeof text !== 'string' || !text) return text;

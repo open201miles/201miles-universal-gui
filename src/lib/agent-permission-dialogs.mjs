@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 import {permissionFields, readRunResult, savePermissions} from './agent-permissions.mjs';
+import {pageEnglish} from './workspace-copy.mjs';
 
-export const local = (de, en) => document.documentElement.lang === 'en' ? en : de;
+export const local = (de, en) => pageEnglish() ? en : de;
 export const permissionTitle = () => local('Berechtigungen', 'Permissions');
 export const resultTitle = () => local('Ergebnis ansehen', 'View result');
 const modeLabel = mode => ({

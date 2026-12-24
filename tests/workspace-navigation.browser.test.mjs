@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {redirectTarget} from '../src/lib/user-inbox.mjs';
+import world from '../src/i18n/world.json' with {type: 'json'};
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
 const sidebar = (page) => page.locator('#app-sidebar');
@@ -786,6 +787,17 @@ test('inbox settings links only point at real shared tabs', async t => {
       assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute('href'))),
         ['/settings?tab=core#inbox-rules', '/settings?tab=connections#cloud-mounts']);
     }
+  }
+});
+
+test('other languages translate the menu and show English page texts, German only when chosen', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const page = await open(t, '/tasks', {host: 'mile201'});
+  const texts = async () => [await page.locator('#page-search-title').textContent(),
+    await activeNav(page).locator('[data-nav-id="tasks"] .nav-label').textContent(), (await page.title()).split(' | ')[0]];
+  for (const [code, menu] of [['fr', world.translations.fr['nav.tasks']], ['ja', world.translations.ja['nav.tasks']], ['en', 'Tasks'], ['de', 'Aufgaben']]) {
+    await page.locator('#lang-switcher').selectOption(code);
+    assert.deepEqual(await texts(), code === 'de' ? ['Seite suchen', menu, 'Aufgaben'] : ['Find a page', menu, 'Tasks'], code);
   }
 });
 

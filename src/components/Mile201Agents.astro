@@ -72,7 +72,7 @@ import '../styles/mile201-tasks.css';
     stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
   import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
-  import {workspaceEnglish, writeCopy} from '../lib/workspace-copy.mjs';
+  import {pageEnglish, workspaceEnglish, writeCopy} from '../lib/workspace-copy.mjs';
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
   type State = Awaited<ReturnType<typeof loadMile201Agents>>;
@@ -274,8 +274,8 @@ import '../styles/mile201-tasks.css';
       show(next);
       if (stale) {
         empty.hidden = true;
-        if (!agents.length) status.textContent = document.documentElement.lang === 'en' ? 'Run status unverified' : 'Laufstatus unbestätigt';
-        const warning = document.documentElement.lang === 'en'
+        if (!agents.length) status.textContent = pageEnglish() ? 'Run status unverified' : 'Laufstatus unbestätigt';
+        const warning = pageEnglish()
           ? 'An outdated or unverified profile was hidden. Please refresh.'
           : 'Ein veraltetes Profil oder ein Profil ohne Nachweis wurde ausgeblendet. Bitte aktualisieren.';
         error.textContent = [notice, warning].filter(Boolean).join(' ');

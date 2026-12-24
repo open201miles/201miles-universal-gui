@@ -68,8 +68,17 @@ test('native page title, open mobile drawer and input hints follow host and lang
   assert.equal(control.getAttribute('placeholder'), 'Nicht zugewiesen');
   switchTo('en', 'shared');
   assert.equal(control.textContent, ' Neue Aufgabe ');
-  switchTo('fr');
+  switchTo('fr', 'shared');
   assert.equal(control.textContent, ' Neue Aufgabe ');
+  // Page texts exist in German and English. Every other language gets the English ones.
+  for (const code of ['es', 'fr', 'pt', 'zh', 'ja', 'ru', 'ar', 'hi']) {
+    switchTo('de');
+    assert.equal(control.textContent, ' Neue Aufgabe ');
+    switchTo(code);
+    assert.equal(control.textContent, ' New task ', code);
+    assert.equal(doc.title, 'Tasks | Fixture', code);
+    assert.equal(drawer.getAttribute('aria-label'), 'Close navigation', code);
+  }
 });
 
 test('task states, assignment, completion and empty pages switch without changing saved values', t => {

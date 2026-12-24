@@ -122,6 +122,16 @@ test('early English device challenges preserve the original session barriers and
   assert.doesNotMatch(JSON.stringify(changed.notices), /synthetic/);
 });
 
+test('every language but German gets the English notice', async () => {
+  const pack = JSON.parse(readFileSync(new URL('../src/i18n/world.json', import.meta.url), 'utf8'));
+  for (const {code} of [...pack.supported_locales, {code: 'xx'}]) {
+    const h = harness({status: 401, authMode: 'device'});
+    h.context.localStorage.getItem = key => key === 'bach-lang' ? code : 'synthetic-device-fixture';
+    await h.window.fetch('/api/modules');
+    assert.equal(h.notices[0].children[1].textContent, ['de', 'xx'].includes(code) ? 'Gerät anmelden' : 'Sign in on this device', code);
+  }
+});
+
 test('English challenges preserve login routes and the existing shared-host wording', async () => {
   for (const [mode, host, text, href] of [
     ['session', 'unknown', 'Sign in', '/login'],

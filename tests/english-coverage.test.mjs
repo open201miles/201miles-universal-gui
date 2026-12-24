@@ -46,7 +46,7 @@ const ELSEWHERE = ['Keine Transferverträge gemeldet.', 'Keine Transferverträge
   'Unbekannte Transferverträge', 'Transfervertrag ohne Modul oder Aufgaben-ID', 'Prüfabweichung', 'Ungültige Katalog-ID',
   'Ungültige Modulantwort', 'Ungültige Modulvorschau',
   'Übernehmen legt sie in den Notizen an; das ursprüngliche Datum wird nicht übernommen. Danach werden sie aus dem Browser entfernt.'];
-const BILINGUAL = /\blocal\(|\ben\b|workspaceEnglish\(\)|\benglish\b/;
+const BILINGUAL = /\blocal\(|\ben\b|(?:workspace|page)English\(\)|\benglish\b/;
 
 // ponytail: reads line by line, so pieces of a sentence are not checked. Those need a pattern and their own test.
 function germanLiterals(source) {

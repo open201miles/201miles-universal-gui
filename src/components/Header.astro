@@ -678,7 +678,7 @@ const partial = (code: string) => !complete.includes(code);
       document.querySelector('body > footer'),
     ].filter(Boolean);
     const page = document.documentElement;
-    const english = page?.lang === 'en' && ['mile201', 'signed-out'].includes(page.dataset.workspaceHost);
+    const english = page?.lang && page.lang !== 'de' && ['mile201', 'signed-out'].includes(page.dataset.workspaceHost);
     const openLabel = english ? 'Open navigation' : 'Navigation öffnen';
     const closeLabel = english ? 'Close navigation' : 'Navigation schließen';
     if (!usesDrawer()) {

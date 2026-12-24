@@ -13,12 +13,15 @@
     function englishNotice() {
         const page = document.documentElement;
         if (page?.dataset?.workspaceHost === 'shared') return false;
-        if (window.bachI18n) return page?.lang === 'en';
+        // The notice exists in German and English. Every language but German gets the English one,
+        // an unknown code the default German one (see normalizeLocale).
+        const other = code => /^(?:en|es|fr|pt|zh|ja|ru|ar|hi)(?:[-_]|$)/i.test(code?.trim() ?? '');
+        if (window.bachI18n) return other(page?.lang);
         try {
             const saved = localStorage.getItem('bach-lang');
-            if (saved) return /^en(?:[-_]|$)/i.test(saved.trim());
+            if (saved) return other(saved);
         } catch { /* Use the document language when storage is blocked. */ }
-        return page?.lang === 'en';
+        return other(page?.lang);
     }
     const openedWith = readCredential();
     let closed = false;

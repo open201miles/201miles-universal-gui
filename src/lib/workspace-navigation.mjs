@@ -302,7 +302,8 @@ export function initializeWorkspaceNavigation(config) {
     const label = link.querySelector('.nav-label');
     label.dataset.originalLabel = text;
     const locale = document.documentElement.lang;
-    const value = workspaceEnglish() ? workspaceCopy(text) : locale === 'de' ? text : window.bachI18n?.t('nav.' + link.dataset.navId, locale, text);
+    const value = locale === 'de' || locale === 'en' && workspaceEnglish() ? workspaceCopy(text)
+      : window.bachI18n?.t('nav.' + link.dataset.navId, locale, workspaceCopy(text));
     if (value && label.textContent !== value) label.textContent = value;
   }
 

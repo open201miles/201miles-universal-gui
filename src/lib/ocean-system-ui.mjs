@@ -1,6 +1,7 @@
 // Browser wiring for System/Ocean (#2017/#2019). DOM via createElement/textContent only; no inline handlers.
 import {loadCatalog} from './catalog-projection.mjs';
 import {VIEWS, viewFromSearch, schaltplanModel, moduleListModel, gesamtModel, satelliteModel, STATUS_LABEL} from './ocean-system.mjs';
+import {pageEnglish} from './workspace-copy.mjs';
 
 const root = document.getElementById('ocean-system');
 const SVG = 'http://www.w3.org/2000/svg';
@@ -8,7 +9,7 @@ const el = (tag, className, text) => { const n = document.createElement(tag); if
 const clear = n => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
 const part = id => root.querySelector('[data-part="' + id + '"]');
 // Short description in the UI language (html lang) when the manifest provides description_i18n, else the single default text.
-const describe = item => (item.descriptionI18n && item.descriptionI18n[document.documentElement.lang === 'en' ? 'en' : 'de']) || item.description;
+const describe = item => (item.descriptionI18n && item.descriptionI18n[pageEnglish() ? 'en' : 'de']) || item.description;
 const badge = (text, tone) => el('span', 'os-badge' + (tone ? ' os-' + tone : ''), text);
 
 function archiveLink(url) {
