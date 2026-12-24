@@ -30,7 +30,7 @@ test.before(async () => {
 test.after(() => browser?.close());
 
 async function openChat(t, {holdReopen = false, reject = false, failReadback = false} = {}) {
-  const context = await browser.newContext();
+  const context = await browser.newContext({locale: 'de-DE'});
   await silenceBrowser(context);
   const page = await context.newPage();
   page.setDefaultTimeout(5000);

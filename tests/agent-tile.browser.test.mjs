@@ -71,7 +71,7 @@ test.after(async () => {
 });
 
 async function open(path, {theme = 'dark', width = 1440, compute, iconStyle = 'line'} = {}) {
-  const context = await browser.newContext({viewport: {width, height: 900}});
+  const context = await browser.newContext({locale: 'de-DE', viewport: {width, height: 900}});
   await silenceBrowser(context);
   await context.addInitScript(([t, i]) => { localStorage.setItem('bach-theme', t); localStorage.setItem('bach-ui-icon-style', i); }, [theme, iconStyle]);
   const requests = [];

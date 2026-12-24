@@ -88,7 +88,7 @@ const colorsOf = node => {
 for (const variant of VARIANTS) {
   test(`module list: status, contrast, honest description, order and controls (${variant.name})`, async t => {
     if (!browser) return t.skip('Kein Playwright-Browser verfügbar.');
-    const context = await browser.newContext({viewport: {width: variant.width, height: 900}, hasTouch: variant.touch, isMobile: variant.touch});
+    const context = await browser.newContext({locale: 'de-DE', viewport: {width: variant.width, height: 900}, hasTouch: variant.touch, isMobile: variant.touch});
     await silenceBrowser(context);
     await context.addInitScript(theme => { localStorage.setItem('bach-theme', theme); }, variant.theme);
     await context.route('**/api/capabilities/catalog', route => route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(catalogBody())}));
@@ -142,7 +142,7 @@ for (const variant of VARIANTS) {
 for (const language of ['de', 'en']) {
   test(`module list shows the description_i18n text in the UI language (${language}) and falls back to description`, async t => {
     if (!browser) return t.skip('Kein Playwright-Browser verfügbar.');
-    const context = await browser.newContext({viewport: {width: 1360, height: 900}});
+    const context = await browser.newContext({locale: 'de-DE', viewport: {width: 1360, height: 900}});
     await silenceBrowser(context);
     await context.addInitScript(code => { localStorage.setItem('bach-lang', code); }, language);
     await context.route('**/api/capabilities/catalog', route => {

@@ -38,7 +38,7 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
-Current source metadata is **0.2.46**. On top of 0.2.45 it carries the merges #254–#278: page texts in eleven languages (#267, #269, #274), a clear notice on pages whose data source is not connected (#272), agents shown and picked by name in tasks (#277, #278), agents that take their assigned tasks by themselves (#259), agent memory and schedule access at setup and later (#265), module install and removal with a click (#258), reporting of AI answers (#256), a data backup in the Windows package (#255) and a demo without a host (#276).
+Current source metadata is **0.2.46**. On top of 0.2.45 it carries the merges #254–#278: page texts in ten languages (#267, #269, #274), of which the browser language is used first, a clear notice on pages whose data source is not connected (#272), agents shown and picked by name in tasks (#277, #278), agents that take their assigned tasks by themselves (#259), agent memory and schedule access at setup and later (#265), module install and removal with a click (#258), reporting of AI answers (#256), a data backup in the Windows package (#255) and a demo without a host (#276).
 
 Version **0.2.45** is the preceding release. It contains the shared mile201 branding and 201 buoy (#216, #217, #221), improved chat reconciliation and worker activity (#218), the native capability read contract (#219), and the production dependency updates from #194. The version prepares the shared static package and desktop metadata. See the [0.2.45 release gate](RELEASE_GATE.md#release-preparation-0245--2026-12-11).
 

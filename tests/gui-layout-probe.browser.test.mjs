@@ -53,7 +53,7 @@ const LEGACY_ROW_CSS = `
 const ROW_HTML = ['Starten', 'Modellbindung ändern', 'Chat öffnen', 'Zuweisen'].map(label => `<button class="btn" data-action="${label}">${label}</button>`).join('');
 
 async function probeHtml(css, html) {
-  const context = await browser.newContext({viewport: {width: 800, height: 400}});
+  const context = await browser.newContext({locale: 'de-DE', viewport: {width: 800, height: 400}});
   await silenceBrowser(context);
   const page = await context.newPage();
   try {
@@ -104,7 +104,7 @@ test('summarize counts overlaps and clipped text and fails the run', () => {
 for (const variant of VARIANTS) {
   test(`running: agent tile actions neither overlap nor cut off a label (${variant.name})`, async t => {
     if (!browser) return t.skip('kein Playwright-Browser installiert');
-    const context = await browser.newContext({viewport: {width: variant.width, height: 900}});
+    const context = await browser.newContext({locale: 'de-DE', viewport: {width: variant.width, height: 900}});
     await silenceBrowser(context);
     await context.addInitScript(theme => { localStorage.setItem('bach-theme', theme); }, variant.theme);
     await context.route('**/api/**', backend([], {}));
@@ -127,7 +127,7 @@ for (const variant of VARIANTS) {
 // L1 (A12): the first walkthrough over the p9 preview reported 38 overlaps. Measured at scroll 0 most were not defects: content
 // that scrolls under the sticky header, links that wrap over several lines, and the header's decorative waterline.
 async function probePage(body, {viewport = {width: 390, height: 600}, scroll = 0} = {}) {
-  const context = await browser.newContext({viewport});
+  const context = await browser.newContext({locale: 'de-DE', viewport});
   await silenceBrowser(context);
   const page = await context.newPage();
   try {
@@ -173,7 +173,7 @@ test('probe: decoration marked data-layout-probe="ignore" is skipped, the same o
 
 test('running (390 px): the team and relay cards stay inside their section', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
-  const context = await browser.newContext({viewport: {width: 390, height: 900}});
+  const context = await browser.newContext({locale: 'de-DE', viewport: {width: 390, height: 900}});
   await silenceBrowser(context);
   await context.route('**/api/**', backend([], {}));
   const page = await context.newPage();
@@ -205,7 +205,7 @@ test('probe at scroll 0: a floating button over a page button, a header covering
 
 test('probe: content scrolled inside a scroll container under that container\'s sticky bar is not an overlap, unscrolled it is', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
-  const context = await browser.newContext({viewport: {width: 390, height: 600}});
+  const context = await browser.newContext({locale: 'de-DE', viewport: {width: 390, height: 600}});
   await silenceBrowser(context);
   const page = await context.newPage();
   try {

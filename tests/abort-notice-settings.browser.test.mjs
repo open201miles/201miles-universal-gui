@@ -33,7 +33,7 @@ test.before(async () => {
 test.after(async () => { await browser?.close(); });
 
 async function open(t, handle) {
-  const page = await browser.newPage();
+  const page = await browser.newPage({locale: 'de-DE'});
   await silenceBrowser(page.context());
   t.after(() => page.close());
   await page.route(`${origin}/**`, async route => {

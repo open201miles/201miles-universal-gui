@@ -11,13 +11,17 @@ export function normalizeLocale(code) {
   return VALID_CODES.has(short) ? short : worldPack.default_locale;
 }
 
+/** First browser language that exists here, else English. */
+export function browserLocale(languages) {
+  return languages.map((code) => code.toLowerCase().split(/[-_]/)[0]).find((code) => VALID_CODES.has(code)) ?? "en";
+}
+
+// The markup always says lang="de", so it does not tell what the reader wants.
+let applied = null;
+
 export function getActiveLocale() {
   if (typeof window === "undefined") return worldPack.default_locale;
-  return normalizeLocale(
-    localStorage.getItem(STORAGE_KEY) ||
-      document.documentElement.getAttribute("lang") ||
-      navigator.language
-  );
+  return normalizeLocale(localStorage.getItem(STORAGE_KEY) || applied || browserLocale(navigator.languages));
 }
 
 export function translate(key, locale = getActiveLocale(), fallback = "") {
@@ -30,7 +34,7 @@ export function translate(key, locale = getActiveLocale(), fallback = "") {
 
 export function applyLocaleToDocument(code, persist = true) {
   if (typeof document === "undefined") return worldPack.default_locale;
-  const locale = normalizeLocale(code);
+  const locale = applied = normalizeLocale(code);
   document.documentElement.setAttribute("lang", locale);
   document.documentElement.setAttribute("dir", worldPack.supported_locales.find(({ code }) => code === locale)?.dir ?? "ltr");
   if (persist && typeof localStorage !== "undefined") {

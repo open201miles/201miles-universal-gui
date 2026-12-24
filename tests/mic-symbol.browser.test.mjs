@@ -64,7 +64,7 @@ for (const variant of VARIANTS) {
   for (const entry of ENTRIES) {
     test(`${entry.route} ${entry.selector}: approved symbol, no emoji, recording state, keyboard (${variant.name})`, async t => {
       if (!browser) return t.skip('kein Playwright-Browser installiert');
-      const context = await browser.newContext({viewport: {width: variant.width, height: 900}});
+      const context = await browser.newContext({locale: 'de-DE', viewport: {width: variant.width, height: 900}});
       await silenceBrowser(context);
       await context.addInitScript(theme => {
         localStorage.setItem('bach-theme', theme);
@@ -114,7 +114,7 @@ for (const variant of VARIANTS) {
 for (const variant of VARIANTS) {
   test(`dictation buttons injected into text fields use the approved symbol (${variant.name})`, async t => {
     if (!browser) return t.skip('kein Playwright-Browser installiert');
-    const context = await browser.newContext({viewport: {width: variant.width, height: 900}});
+    const context = await browser.newContext({locale: 'de-DE', viewport: {width: variant.width, height: 900}});
     await silenceBrowser(context);
     await context.addInitScript(theme => { localStorage.setItem('bach-theme', theme); }, variant.theme);
     await context.route('**/api/**', backend([], {}));

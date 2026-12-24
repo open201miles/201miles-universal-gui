@@ -70,7 +70,7 @@ test.after(async () => {
 });
 
 async function open({theme = 'dark', width = 1440, readiness = NER_BLOCK, handle, ignoreAbort = false} = {}) {
-  const context = await browser.newContext({viewport: {width, height: 900}});
+  const context = await browser.newContext({locale: 'de-DE', viewport: {width, height: 900}});
   await silenceBrowser(context);
   await context.addInitScript(value => localStorage.setItem('bach-theme', value), theme);
   if (ignoreAbort) {

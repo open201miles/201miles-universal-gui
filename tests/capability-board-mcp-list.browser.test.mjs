@@ -58,7 +58,7 @@ test.after(async () => {
 });
 
 async function openMcp(path = '/skills/mcp') {
-  const context = await browser.newContext();
+  const context = await browser.newContext({locale: 'de-DE'});
   await silenceBrowser(context);
   await context.route('**/api/**', route => {
     const pathname = new URL(route.request().url()).pathname;

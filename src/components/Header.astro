@@ -1077,7 +1077,7 @@ const partial = (code: string) => !complete.includes(code);
             try {
               window.speechSynthesis.cancel();
               const u = new SpeechSynthesisUtterance(data.spoken_text);
-              u.lang = lang === 'en' ? 'en-US' : 'de-DE';
+              u.lang = lang;
               window.speechSynthesis.speak(u);
             } catch (_) {}
           }
@@ -1283,7 +1283,7 @@ const partial = (code: string) => !complete.includes(code);
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SR) {
         const rec = new SR();
-        rec.lang = (document.documentElement.lang || 'de') === 'en' ? 'en-US' : 'de-DE';
+        rec.lang = document.documentElement.lang || 'de';
         pttBtn?.classList.add('is-recording');
         if (pttLabel) pttLabel.textContent = 'Kanal offen · jetzt sprechen …';
         rec.onresult = (ev) => {
@@ -1419,7 +1419,7 @@ const partial = (code: string) => !complete.includes(code);
       if (SR) {
         try {
           const rec = new SR();
-          rec.lang = (document.documentElement.lang || "de") === "en" ? "en-US" : "de-DE";
+          rec.lang = document.documentElement.lang || "de";
           rec.continuous = false;
           rec.interimResults = false;
           setMicButtonRecording(btn, true);

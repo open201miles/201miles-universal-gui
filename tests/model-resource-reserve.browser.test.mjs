@@ -34,7 +34,7 @@ test('conflict reload failure preserves the installed-model draft until explicit
   let resourceReads = 0;
   let resourceWrites = 0;
   let lastPayload = null;
-  const page = await browser.newPage();
+  const page = await browser.newPage({locale: 'de-DE'});
   await silenceBrowser(page.context());
   t.after(() => page.close());
   await page.route(`${origin}/**`, async route => {
