@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {refreshWorkspaceCopy, taskPriorityLabel, workspaceCopy, writeCopy} from '../src/lib/workspace-copy.mjs';
+import {appendCopy, refreshWorkspaceCopy, taskPriorityLabel, workspaceCopy, writeCopy} from '../src/lib/workspace-copy.mjs';
 import {mountAiReport} from '../src/lib/ai-report.mjs';
 import {backendPillModel} from '../src/lib/header-status.mjs';
 import {describeChatProvider} from '../src/lib/chat-provider.mjs';
@@ -167,4 +167,38 @@ test('reports localize only the instructions and a fresh template, keeping edits
   switchTo('en', 'shared');
   open(answer);
   assert.equal(text.value, 'Meldung zu einer KI-Antwort in mile201\n\nWas ist daran unpassend?\n\n\nAntwort des Modells:\n' + answer);
+});
+
+test('shipped text needs no marks, and what a person wrote later is never translated', t => {
+  const {element, switchTo} = fixture(t);
+  const shipped = element(' Neue\n Rolle '), name = element('Module'), input = element('', {placeholder: 'Rolle oder Modul suchen'});
+  globalThis.pageCopy = [[shipped.firstChild, ' Neue\n Rolle '], [name.firstChild, 'Module'], [input, 'Rolle oder Modul suchen', 'placeholder']];
+  t.after(() => { delete globalThis.pageCopy; });
+  name.textContent = 'Rolle';  // Somebody called a role "Rolle".
+  switchTo('en');
+  assert.equal(shipped.textContent, ' New role ');
+  assert.equal(name.textContent, 'Rolle');
+  assert.equal(input.getAttribute('placeholder'), 'Search roles or modules');
+  switchTo('de');
+  assert.equal(shipped.textContent, ' Neue\n Rolle ');
+  assert.equal(input.getAttribute('placeholder'), 'Rolle oder Modul suchen');
+});
+
+test('sentences with a time, a number or a name follow the language', t => {
+  const {element, switchTo} = fixture(t);
+  const button = element(), status = element();
+  button.append = text => { button.childNodes = [...button.childNodes, {nodeType: 3, data: text}]; };
+  Object.defineProperty(button, 'lastChild', {get: () => button.childNodes.at(-1)});
+  appendCopy(button, 'Starten', ' ');
+  writeCopy(status, en => 'Bereit' + (en ? ' is working right now.' : ' arbeitet gerade.'));
+  switchTo('en');
+  assert.equal(button.textContent, ' Start');
+  assert.equal(status.textContent, 'Bereit is working right now.');
+  for (const [de, en] of [['Täglich um 07:30 Uhr', 'Daily at 07:30'], ['Mo, Fr um 08:00 Uhr', 'Mon, Fri at 08:00'],
+    ['Alle 1.440 Minuten', 'Every 1,440 minutes'], ['Einmalig am 24.12.2026, 18:00 Uhr', 'Once on 2026-12-24, 18:00'],
+    ['1 Einträge · 2 archiviert', '1 entry · 2 archived'], ['3 von 12 Module', '3 of 12 modules'], ['1 von 1 Modul', '1 of 1 module'],
+    ['Aufgabe 7', 'Task 7'], ['Notizen nicht verfügbar (HTTP 503: ohne Begründung).', 'Notes are not available (HTTP 503: no reason given).']]) {
+    assert.equal(workspaceCopy(de, true), en);
+    assert.equal(workspaceCopy(de, false), de);
+  }
 });

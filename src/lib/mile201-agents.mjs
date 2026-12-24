@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
+import {workspaceCopy} from './workspace-copy.mjs';
 
 const errorMessages = Object.freeze({
   agent_run_already_active: 'Gerade arbeitet schon ein Agent auf diesem Host. Starte diesen, sobald der andere fertig ist.',
@@ -42,6 +43,10 @@ export function hostRunsAgents(capabilities) {
 const errorCode = detail => typeof detail === 'string' ? detail.split(':', 1)[0] : '';
 
 export function mile201AgentMessage(error) {
+  return workspaceCopy(agentMessage(error));
+}
+
+function agentMessage(error) {
   if (error?.outcomeUnknown) return 'Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.';
   if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
@@ -248,7 +253,9 @@ function when(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1 || !date.toISOString().startsWith(value.slice(0, 19))) return '';
-  return date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
+  return globalThis.document?.documentElement?.lang === 'en'
+    ? date.toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'})
+    : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
 /** What the checkbox for working by itself does, and what it leaves alone. */
@@ -269,17 +276,17 @@ export function describeMile201Agent(agent) {
   const running = run?.state === 'running';
   const rows = [];
   if (run) {
-    const task = {id: run.task_id, title: run.task_title || 'Aufgabe ' + run.task_id};
+    const task = {id: run.task_id, title: run.task_title || workspaceCopy('Aufgabe ' + run.task_id)};
     if (running) {
       const start = when(run.started_at);
-      rows.push({label: 'Jetzt', text: '', task, note: start ? 'seit ' + start : ''});
+      rows.push({label: 'Jetzt', text: '', task, note: start ? workspaceCopy('seit') + ' ' + start : ''});
     } else {
       const text = run.state === 'completed'
         ? run.task_status === 'review' ? 'Fertig, wartet auf deine Prüfung:' : 'Fertig:'
         : run.state === 'interrupted' ? 'Nicht fertig:' : 'Gescheitert:';
       const why = run.state === 'completed' ? ''
         : Object.hasOwn(runReasons, run.error_code ?? '') ? runReasons[run.error_code] : 'Der Lauf ist an einem internen Fehler gescheitert.';
-      rows.push({label: 'Zuletzt', text, task, note: [when(run.finished_at), why].filter(Boolean).join(' · ')});
+      rows.push({label: 'Zuletzt', text, task, note: [when(run.finished_at), workspaceCopy(why)].filter(Boolean).join(' · ')});
     }
   }
   if (!unverified && (next || !reason)) rows.push({label: 'Als Nächstes', text: next ? '' : 'Keine offene Aufgabe', task: next, note: ''});

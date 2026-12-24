@@ -22,11 +22,15 @@ const mermaidCode = `flowchart TD
 </details>
 <script>
   import mermaid from 'mermaid';
+  import {workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
+
+  const german = document.getElementById('memory-model-mermaid-code')?.textContent ?? '';
 
   const renderMemoryModel = async () => {
     const target = document.getElementById('memory-model-mermaid');
     const source = document.getElementById('memory-model-mermaid-code');
     if (!target || !source) return;
+    source.textContent = german.replace(/(\[|\{|-\. )([^\]}]+?)(\]|\}| \.->)/g, (all, open, label, close) => open + workspaceCopy(label) + close);
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const themeName = isLight ? 'default' : 'dark';
     try {
@@ -40,12 +44,15 @@ const mermaidCode = `flowchart TD
       target.innerHTML = svg;
       target.dataset.renderState = 'rendered';
     } catch {
-      target.textContent = 'Das Diagramm konnte nicht gerendert werden. Der beschreibende Text und der Diagrammcode bleiben verfügbar.';
+      writeCopy(target, 'Das Diagramm konnte nicht gerendert werden. Der beschreibende Text und der Diagrammcode bleiben verfügbar.');
     }
   };
 
   const details = document.getElementById('memory-process-map');
   details?.addEventListener('toggle', () => {
     if (details.open) renderMemoryModel();
+  });
+  window.addEventListener('bach-locale-change', () => {
+    if (details instanceof HTMLDetailsElement && details.open) renderMemoryModel();
   });
 </script>

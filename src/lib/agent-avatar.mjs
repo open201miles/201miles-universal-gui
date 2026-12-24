@@ -1,3 +1,5 @@
+import {workspaceCopy} from './workspace-copy.mjs';
+
 export const ATLAS_PRESETS = [
   {id:'preset:companion',name:'Begleiter',x:0,y:0},
   {id:'preset:guardian',name:'Hintergrund',x:1,y:0},
@@ -460,13 +462,13 @@ export function mountAvatarPicker(container,value,identity,atlasUrl,onSelect) {
     const start=page*PICKER_PAGE_SIZE;const presets=AVATAR_PRESETS.slice(start,start+PICKER_PAGE_SIZE);
     for(const preset of presets){
       const button=document.createElement('button');button.type='button';
-      button.className='avatar-preset-choice';button.dataset.preset=preset.id;button.title=preset.name;
-      button.setAttribute('aria-label',preset.name);
+      button.className='avatar-preset-choice';button.dataset.preset=preset.id;button.title=workspaceCopy(preset.name);
+      button.setAttribute('aria-label',button.title);
       button.setAttribute('aria-pressed',String(selectedId===preset.id));
       const image=createAvatar(document,preset.id,identity,atlasUrl,'avatar-preset-image');
       if(image.dataset.avatarVariant)pageImages.push(image);
       button.append(image);
-      const name=document.createElement('span');name.textContent=preset.name;button.append(name);
+      const name=document.createElement('span');name.textContent=button.title;button.append(name);
       button.addEventListener('click',async()=>{
         if(disposed)return;
         const selectionToken=++selectionGeneration;
@@ -493,16 +495,16 @@ export function mountAvatarPicker(container,value,identity,atlasUrl,onSelect) {
     }
     const controls=document.createElement('div');controls.className='avatar-preset-pagination';
     const previous=document.createElement('button');previous.type='button';previous.className='button button-secondary';
-    previous.textContent='Zurück';previous.setAttribute('aria-label','Vorherige Avatar-Seite');previous.disabled=page===0;
+    previous.textContent=workspaceCopy('Zurück');previous.setAttribute('aria-label',workspaceCopy('Vorherige Avatar-Seite'));previous.disabled=page===0;
     previous.addEventListener('click',()=>{if(page>0){page-=1;statusText='';render();}});
     const pageLabel=document.createElement('span');pageLabel.setAttribute('aria-live','polite');
-    pageLabel.textContent=`${start+1}–${Math.min(start+PICKER_PAGE_SIZE,AVATAR_PRESETS.length)} von ${AVATAR_PRESETS.length}`;
+    pageLabel.textContent=workspaceCopy(`${start+1}–${Math.min(start+PICKER_PAGE_SIZE,AVATAR_PRESETS.length)} von ${AVATAR_PRESETS.length}`);
     const next=document.createElement('button');next.type='button';next.className='button button-secondary';
-    next.textContent='Weiter';next.setAttribute('aria-label','Nächste Avatar-Seite');next.disabled=start+PICKER_PAGE_SIZE>=AVATAR_PRESETS.length;
+    next.textContent=workspaceCopy('Weiter');next.setAttribute('aria-label',workspaceCopy('Nächste Avatar-Seite'));next.disabled=start+PICKER_PAGE_SIZE>=AVATAR_PRESETS.length;
     next.addEventListener('click',()=>{if(start+PICKER_PAGE_SIZE<AVATAR_PRESETS.length){page+=1;statusText='';render();}});
     controls.append(previous,pageLabel,next);
     const status=document.createElement('p');status.className='avatar-preset-status';status.setAttribute('role','status');
-    status.textContent=statusText;
+    status.textContent=workspaceCopy(statusText);
     container.replaceChildren(grid,controls,status);
   };
   render();

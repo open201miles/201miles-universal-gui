@@ -90,6 +90,18 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
         <span><a data-workspace-copy class="workspace-help-link" href="/help">Hilfe</a></span>
       </div>
     </footer>
+    <script is:inline>
+      // Everything in the page before the first module runs is interface copy, see workspace-copy.mjs.
+      globalThis.pageCopy = (function () {
+        const found = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+          const node = walk.currentNode;
+          if (node.nodeType === 3) { if (node.data.trim()) found.push([node, node.data]); continue; }
+          for (const key of ['aria-label', 'title', 'placeholder', 'alt']) if (node.getAttribute(key)) found.push([node, node.getAttribute(key), key]);
+        }
+        return found;
+      })();
+    </script>
     <script>
       // The inline header can receive a challenge before the main region exists.
       const login = document.getElementById('bach-device-login-needed');

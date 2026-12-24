@@ -46,6 +46,7 @@ import BachLayout from "../layouts/BachLayout.astro";
 <script>
   import { redirectTarget } from "../lib/user-inbox.mjs";
   import { getWorkspaceHost } from "../lib/workspace-host.mjs";
+  import { writeCopy } from "../lib/workspace-copy.mjs";
 
   const pending = document.getElementById('workspace-inbox-pending');
   pending.hidden = false;
@@ -54,8 +55,8 @@ import BachLayout from "../layouts/BachLayout.astro";
   if (host === 'mile201' || host === 'signed-out') {
     document.getElementById('workspace-inbox').hidden = false;
     if (host === 'signed-out') {
-      document.getElementById('workspace-inbox-notice').textContent =
-        'Melde dieses Gerät an, um auf die Arbeitsdaten zuzugreifen.';
+      writeCopy(document.getElementById('workspace-inbox-notice'),
+        'Melde dieses Gerät an, um auf die Arbeitsdaten zuzugreifen.');
       document.getElementById('workspace-inbox-device-link').hidden = false;
     }
   } else {

@@ -1,3 +1,5 @@
+import {workspaceCopy} from "./workspace-copy.mjs";
+
 const MODULE_NAMES = new Map([
   ["mile201", "mile201-Laufzeit"],
   ["ellmos-system-gui", "mile201-Oberfläche"],
@@ -206,7 +208,7 @@ function searchText(value) {
 export function filterModules(modules, query) {
   const needle = searchText(query);
   return modules.filter(module => [module.name, module.id, module.packageName, module.group,
-    module.version, module.status.label, ...module.capabilities].some(value => searchText(value).includes(needle)));
+    module.version, module.status.label, workspaceCopy(module.name), workspaceCopy(module.status.label), ...module.capabilities].some(value => searchText(value).includes(needle)));
 }
 
 export function filterContracts(contracts, query) {

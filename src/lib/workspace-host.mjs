@@ -1,4 +1,5 @@
 import {capabilityProvider} from './gui-capabilities.mjs';
+import {writeCopy} from './workspace-copy.mjs';
 
 // A label, URL, locally stored value or missing endpoint cannot identify a host.
 // Share one capability read per document between the shell and page components.
@@ -58,6 +59,6 @@ export function placeWorkspaceHeading(id, target, label) {
   if (!title || !target) return;
   title.removeAttribute('style');
   title.removeAttribute('data-i18n');
-  title.textContent = label;
+  writeCopy(title, label);
   target.prepend(title);
 }

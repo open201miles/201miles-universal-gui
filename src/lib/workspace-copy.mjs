@@ -1,6 +1,9 @@
+import {pages, patterns} from './workspace-copy-pages.mjs';
+
 // Only explicitly marked interface copy belongs here. Never pass a task title,
 // an assignee, an agent response or a user's draft through this dictionary.
 const english = new Map([
+  ...pages,
   ["Schließen", "Close"],
   ["Meldung", "Report"],
   ["Text kopieren", "Copy text"],
@@ -66,7 +69,7 @@ const english = new Map([
   ["Ozean Modus", "Sea blue theme"],
   ["Warmer Modus", "Warm mode"],
   ["Warmer Modus (Sepia/Warm)", "Warm mode (sepia)"],
-  ["World Language Pack (10 Sprachen)", "World Language Pack (10 languages)"],
+  ["Sprache wählen", "Choose language"],
   ["Sprache wählen / Select language", "Select language"],
   ["Backendstatus", "Backend status"],
   ["Modell- und RAM-Status", "Model and RAM status"],
@@ -259,45 +262,68 @@ export function workspaceCopy(text, en = workspaceEnglish()) {
     const status = text.slice(0, -suffix.length);
     return english.has(status) ? english.get(status) + ' Your draft has been kept.' : text;
   }
-  return text.replace(/^Seite (\d+)$/, 'Page $1')
-    .replace(/^Aufgabe #(\d+)$/, 'Task #$1')
-    .replace(/^(\d+) Antworten$/, '$1 replies')
-    .replace(/^(\d+) Aufgaben geladen\.$/, '$1 tasks loaded.')
-    .replace(/^(\d+) von (\d+) Aufgaben auf dieser Seite$/, '$1 of $2 tasks on this page')
-    .replace(/^(\d+) Aufgaben auf dieser Seite$/, '$1 tasks on this page');
+  const [pattern, replacement] = patterns.find(([known]) => known.test(text)) ?? [];
+  return pattern ? text.replace(pattern, replacement) : text;
 }
 
 // Bind the exact text node. Replacing it with user content automatically
 // drops the binding, even when the new text happens to equal a UI label.
 const bindings = new WeakMap();
 const attributes = new WeakMap();
+const titles = new WeakMap();
+const say = (value, en) => typeof value === 'function' ? value(en) : workspaceCopy(value, en);
 
 function render(node, en) {
-  const value = bindings.get(node);
-  const text = typeof value === 'function' ? value(en) : workspaceCopy(value, en);
+  const text = say(bindings.get(node), en);
   if (node.data !== text) node.data = text;
 }
 
+function bind(element, node, value) {
+  if (node?.nodeType !== 3) return;
+  if (!attributes.has(element)) attributes.set(element, []);
+  bindings.set(node, value);
+  element.setAttribute('data-workspace-copy', '');
+}
+
+/** `value` is a text of the dictionary, or a function of the language that may put a name into the sentence. */
 export function writeCopy(element, value) {
-  const en = workspaceEnglish();
-  element.textContent = typeof value === 'function' ? value(en) : workspaceCopy(value, en);
-  if (element.firstChild?.nodeType === 3) {
-    if (!attributes.has(element)) attributes.set(element, []);
-    bindings.set(element.firstChild, value);
-    element.setAttribute('data-workspace-copy', '');
+  element.textContent = say(value, workspaceEnglish());
+  bind(element, element.firstChild, value);
+}
+
+/** The same behind an icon or another control. */
+export function appendCopy(element, value, before = '') {
+  element.append(before + say(value, workspaceEnglish()));
+  bind(element, element.lastChild, en => before + say(value, en));
+}
+
+// BachLayout lists the texts a page ships before any other script runs. Whatever a script
+// writes later sits in a new text node, so user data is never mistaken for interface copy.
+function refreshShipped(entries, en) {
+  for (const [node, original, key] of entries) {
+    const text = original.trim(), label = workspaceCopy(text.replace(/\s+/g, ' '), true);
+    if (key) {
+      const now = node.getAttribute(key), wanted = en ? label : original;
+      if (attributes.get(node)?.some(([known]) => known === key) || ![original, label].includes(now)) continue;
+      if (now !== wanted) node.setAttribute(key, wanted);
+    } else {
+      if (!bindings.has(node) && node.data === original && label !== text) {
+        bindings.set(node, active => active ? original.replace(text, () => label) : original);
+      }
+      if (bindings.has(node)) render(node, en);
+    }
   }
 }
 
 export function refreshWorkspaceCopy(doc = document) {
   const en = workspaceEnglish();
-  const path = doc.location?.pathname?.replace(/\/$/, '') || '/';
-  const heading = {'/': 'Start', '/tasks': 'Aufgaben', '/settings': 'Einstellungen'}[path];
-  if (heading && doc.title?.includes(' | ')) {
-    const prefix = doc.title.split(' | ')[0];
-    if (prefix === heading || prefix === workspaceCopy(heading, true)) {
-      const title = workspaceCopy(heading, en) + doc.title.slice(prefix.length);
-      if (title !== doc.title) doc.title = title;
-    }
+  // The header may still replace the product name behind the bar.
+  const [prefix, ...brand] = (doc.title ?? '').split(' | ');
+  if (!titles.has(doc)) titles.set(doc, prefix);
+  const heading = titles.get(doc);
+  if (brand.length && [heading, workspaceCopy(heading, true)].includes(prefix)) {
+    const title = [workspaceCopy(heading, en), ...brand].join(' | ');
+    if (title !== doc.title) doc.title = title;
   }
   for (const element of doc.querySelectorAll('[data-workspace-copy]')) {
     if (!attributes.has(element)) {
@@ -320,6 +346,7 @@ export function refreshWorkspaceCopy(doc = document) {
       if (bindings.has(node)) render(node, en);
     }
   }
+  refreshShipped(globalThis.pageCopy ?? [], en);
 }
 
 export function taskPriorityLabel(priority) {

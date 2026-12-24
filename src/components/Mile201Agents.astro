@@ -69,6 +69,7 @@ import '../styles/mile201-tasks.css';
     stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
   import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
+  import {workspaceEnglish, writeCopy} from '../lib/workspace-copy.mjs';
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
   type State = Awaited<ReturnType<typeof loadMile201Agents>>;
@@ -146,8 +147,9 @@ import '../styles/mile201-tasks.css';
         show({...current, configurationVersion: receipt.configuration_version,
           agents: current.agents.map(item => item.id === agent.id
             ? {...item, auto_work: wish, profile_version: receipt.profile_version} : item)});
-        return {wish, message: wish ? `${agent.name} darf zugewiesene Aufgaben jetzt selbst beginnen.`
-          : `${agent.name} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.`};
+        return {wish, message: (en: boolean) => agent.name + (wish
+          ? en ? ' may now start assigned tasks by itself.' : ' darf zugewiesene Aufgaben jetzt selbst beginnen.'
+          : en ? ' no longer takes tasks by itself. Schedules keep running.' : ' nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.')};
       })));
     }
 
@@ -218,22 +220,29 @@ import '../styles/mile201-tasks.css';
     state = next;
     const {agents} = next;
     const running = agents.filter(agent => agent.last_run?.state === 'running');
-    const signature = JSON.stringify([agents, next.permissions, next.configurationVersion]);
+    const signature = JSON.stringify([agents, next.permissions, next.configurationVersion, workspaceEnglish()]);
     if (signature !== shown) {
       replaceRows(list, agents.map(agentRow));
       shown = signature;
     }
     empty.hidden = agents.length > 0;
     const text = agents.length === 0 ? 'Du hast noch keinen Agenten.'
-      : running.length ? `${running[0].name} arbeitet gerade.`
+      : running.length ? (en: boolean) => running[0].name + (en ? ' is working right now.' : ' arbeitet gerade.')
       : agents.some(agent => agent.unverified) ? 'Der Laufstatus ist nicht vollständig bestätigt.'
       : 'Gerade arbeitet kein Agent.';
-    if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
+    announce(text);
     clearTimeout(timer);
     if (sensitive) checkWhileOpen();
     else if (running.length || agents.some(agent => agent.deviceProfile && agent.auto_work === true)) {
       timer = window.setTimeout(poll, running.length ? 4000 : 10000);
     }
+  }
+
+  // Only a change is announced.
+  function announce(text: string | ((en: boolean) => string)) {
+    const next = document.createElement('span');
+    writeCopy(next, text);
+    if (status.textContent !== next.textContent) writeCopy(status, text);
   }
 
   function clearList() {
@@ -285,7 +294,7 @@ import '../styles/mile201-tasks.css';
     }
   }
 
-  async function change(agent: Agent, action: () => Promise<void | {wish: boolean, message: string}>) {
+  async function change(agent: Agent, action: () => Promise<void | {wish: boolean, message: (en: boolean) => string}>) {
     if (busy) return;
     // A poll started before the action cannot confirm its outcome.
     ++requestVersion;
@@ -297,7 +306,7 @@ import '../styles/mile201-tasks.css';
       // A newer run may already be active. Announce only the refreshed host state.
       const next = await load('', !!setting);
       if (setting && next?.agents.find(item => item.id === agent.id)?.auto_work === setting.wish) {
-        status.textContent = setting.message;
+        writeCopy(status, setting.message);
       }
     } catch (caught) {
       if (!view.isConnected) return;
@@ -337,5 +346,9 @@ import '../styles/mile201-tasks.css';
   }
 
   window.addEventListener('pagehide', invalidateDialogs);
+  window.addEventListener('bach-locale-change', () => {
+    if (state) show(state);
+    if (error.textContent && !busy) void load();
+  });
   void openAgents();
 </script>

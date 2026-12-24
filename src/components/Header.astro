@@ -4,6 +4,7 @@ import WorkspaceNavigation from "./WorkspaceNavigation.astro";
 import talkHandmicImg from "../assets/talk-handmic-comic.jpg";
 import Icon from "./Icon.astro";
 import UiIcon from "./UiIcon.astro";
+import world from "../i18n/world.json";
 import "../styles/workspace-header.css";
 
 interface Props {
@@ -12,6 +13,10 @@ interface Props {
 }
 
 const { currentPath = "/", currentSearch = "" } = Astro.props;
+// Only these two cover whole pages. The other packs translate the navigation.
+const complete = ["de", "en"];
+const languages = world.supported_locales.map(({ code }) => code);
+const partial = (code: string) => !complete.includes(code);
 ---
 
 <a data-workspace-copy class="skip-link" href="#main-content">Zum Inhalt springen</a>
@@ -350,17 +355,11 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     </div>
 
     <!-- World Language Pack Switcher -->
-    <select data-workspace-copy id="lang-switcher" class="lang-switcher" aria-label="Sprache wählen / Select language" title="World Language Pack (10 Sprachen)">
-      <option value="de">DE</option>
-      <option value="en">EN</option>
-      <option value="es">ES</option>
-      <option value="fr">FR</option>
-      <option value="zh">ZH</option>
-      <option value="ja">JA</option>
-      <option value="ru">RU</option>
-      <option value="ar">AR</option>
-      <option value="pt">PT</option>
-      <option value="hi">HI</option>
+    <select data-workspace-copy id="lang-switcher" class="lang-switcher" aria-label="Sprache wählen / Select language" title="Sprache wählen">
+      {languages.filter(code => !partial(code)).map(code => <option value={code}>{code.toUpperCase()}</option>)}
+      <optgroup label="Nur Menü / Menu only">
+        {languages.filter(partial).map(code => <option value={code}>{code.toUpperCase()}</option>)}
+      </optgroup>
     </select>
 
     <!-- Theme Switcher -->

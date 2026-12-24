@@ -6,6 +6,7 @@ import {permissionPolicy} from '../lib/agent-permissions.mjs';
 import {editPermissions, local} from '../lib/agent-permission-dialogs.mjs';
 import {consumerApiHeaders} from '../lib/consumer-api-auth.mjs';
 import {getWorkspace} from '../lib/workspace-host.mjs';
+import {workspaceCopy, workspaceEnglish, writeCopy} from '../lib/workspace-copy.mjs';
 import {loadChatProvider} from '../lib/chat-provider.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
 import {createAvatar,mountAvatarPicker} from '../lib/agent-avatar.mjs';
@@ -159,7 +160,7 @@ function initializeStudio() {
   }
   const noun = () => state.mile201?"Rolle":"Blueprint";
   const labels = {agent:"Agent",role:"Rolle",skill:"Skill-Vorlage",workflow:"Workflow-Vorlage",service:"Service-Vorlage",contractus:"Arbeitsvertrag"};
-  const notify = (id,text,error=false) => { const node=$(id); if(node){node.textContent=text;node.dataset.error=String(error);} };
+  const notify = (id,text,error=false) => { const node=$(id); if(node){writeCopy(node,text);node.dataset.error=String(error);} };
   const close = id => $(id).close();
   const byId = id => state.blueprints.find(bp => Number(bp.id) === Number(id));
   const currentLocal = () => state.core?.agents?.find(slot => slot.id === "buddha_chat") || {};
@@ -238,7 +239,7 @@ function initializeStudio() {
         (slot?'<a class="btn" href="/tasks?assigned_slot='+encodeURIComponent(slot.id)+'">Aufgaben</a>':"")+
         (slot&&slot.runtime_verified===true&&slot.running===false&&slot.enabled!==false?'<button class="btn btn-primary" data-start="'+id+'">'+startLabel(slot)+'</button>':"")+
         (!bp.is_template&&deletable(slot)?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
-    }).join("") || '<div class="studio-empty">'+(state.mile201?"Du hast noch keine Rolle. Wähle unten eine mitgelieferte aus oder schreibe eine eigene.":query||(!showRoles&&kind)?"Keine passenden Blueprints.":showRoles?"Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
+    }).join("") || '<div class="studio-empty">'+(state.mile201?workspaceCopy("Du hast noch keine Rolle. Wähle unten eine mitgelieferte aus oder schreibe eine eigene."):query||(!showRoles&&kind)?"Keine passenden Blueprints.":showRoles?"Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.":"Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.")+'</div>';
     for (const card of grid.querySelectorAll("[data-color-blueprint]")) {
       const bp = byId(card.dataset.colorBlueprint);
       applyAgentColor(card, bp.instance || {color:bp.color,color_source:"blueprint"});
@@ -257,24 +258,24 @@ function initializeStudio() {
   function mile201Card(bp) {
     const id=Number(bp.id),slot=bp.instance,outdated=slot&&slot.blueprint_version!==bp.version;
     return '<article class="studio-card" data-color-blueprint="'+id+'"><div class="studio-card-top"><span data-portrait-blueprint="'+id+'"></span>'+
-      (slot?'<span class="studio-state">Als Agent eingerichtet</span>':"")+'</div>'+
+      (slot?'<span class="studio-state">'+workspaceCopy('Als Agent eingerichtet')+'</span>':"")+'</div>'+
       '<div><h3>'+escapeHtml(bp.title||bp.name)+'</h3>'+(bp.description?'<p>'+escapeHtml(bp.description)+'</p>':"")+
-      (bp.module_role_origin?'<p class="studio-note">Aus dem Modul '+escapeHtml(bp.module_role_origin.module_id)+'</p>':"")+
-      (outdated?'<p class="studio-note">Der Agent arbeitet noch mit Version '+escapeHtml(slot.blueprint_version)+' dieser Rolle.</p>':"")+'</div>'+
+      (bp.module_role_origin?'<p class="studio-note">'+local("Aus dem Modul ","From the module ")+escapeHtml(bp.module_role_origin.module_id)+'</p>':"")+
+      (outdated?'<p class="studio-note">'+local("Der Agent arbeitet noch mit Version ","The agent still uses version ")+escapeHtml(slot.blueprint_version)+local(" dieser Rolle."," of this role.")+'</p>':"")+'</div>'+
       '<div class="studio-card-details"><span>Version '+escapeHtml(bp.version)+'</span></div>'+
       '<div class="studio-card-actions">'+
       (!slot||outdated?'<button class="btn btn-primary" data-instance="'+id+'">'+(slot?local("Agent aktualisieren","Update agent"):local("Als Agent einrichten","Set up as agent"))+'</button>':"")+
-      (slot?'<a class="btn" href="/agenten/running">Zum Agenten</a>':"")+
-      '<button class="btn" data-edit="'+id+'">Bearbeiten</button><button class="btn" data-copy="'+id+'">Duplizieren</button>'+
-      '<button class="btn" data-revisions="'+id+'">Versionen</button>'+
-      (deletable(slot)?'<button class="btn" data-delete="'+id+'">Entfernen</button>':"")+'</div></article>';
+      (slot?'<a class="btn" href="/agenten/running">'+workspaceCopy('Zum Agenten')+'</a>':"")+
+      '<button class="btn" data-edit="'+id+'">'+workspaceCopy('Bearbeiten')+'</button><button class="btn" data-copy="'+id+'">'+workspaceCopy('Duplizieren')+'</button>'+
+      '<button class="btn" data-revisions="'+id+'">'+workspaceCopy('Versionen')+'</button>'+
+      (deletable(slot)?'<button class="btn" data-delete="'+id+'">'+workspaceCopy('Entfernen')+'</button>':"")+'</div></article>';
   }
   // The host has one local model, so there is nothing to choose here.
   async function setUpMile201Agent(bp) {
     const [core,{selected}]=await Promise.all([api("/api/system/core-agents",{cache:"no-store",redirect:"error"}),loadChatProvider()]);
     if(!selected){
       notify("studio-status","Dafür braucht der Host ein lokales Chatmodell. ",true);
-      $("studio-status").append(Object.assign(document.createElement("a"),{href:"/settings#chat-model",textContent:"Modell auswählen"}));
+      $("studio-status").append(Object.assign(document.createElement("a"),{href:"/settings#chat-model",textContent:workspaceCopy("Modell auswählen")}));
       return;
     }
     const policy = permissionPolicy(core);
@@ -394,7 +395,7 @@ function initializeStudio() {
     $("blueprint-form").reset();$("bp-name").readOnly=!!state.edit;
     $("bp-persona").maxLength=rolePromptMaxLength(state.edit?.module_role_origin);
     $("bp-name").value=copy?(bp.name+"-kopie-"+crypto.randomUUID().slice(0,6)):bp.name||"";
-    $("bp-title").value=copy?(bp.title||bp.name)+" · Kopie":bp.title||"";
+    $("bp-title").value=copy?(bp.title||bp.name)+(state.mile201?local(" · Kopie"," · Copy"):" · Kopie"):bp.title||"";
     $("bp-description").value=bp.description||"";choose($("bp-kind"),bp.kind||"agent");
     $("bp-use-color").checked=!!normalizeAgentColor(bp.color);
     $("bp-color").value=normalizeAgentColor(bp.color)||"#3b82f6";
@@ -424,8 +425,8 @@ function initializeStudio() {
     for(const name of selected)if(!toolItems.some(item=>item.id===name))toolItems.push({id:name,name,description:"Nicht im aktuellen Toolkatalog · Freigabe vor Instanziierung ändern"});
     optionList($("bp-tools"),toolItems,selected);
     $("bp-tools-source").textContent="Native Toolfreigaben werden bei Ankündigung und Ausführung geprüft. Hooker-Anbindung wird hier nicht als Laufnachweis ausgewiesen.";
-    $("editor-title").textContent=noun()+(state.edit?" bearbeiten":" anlegen");$("bp-save").textContent=noun()+" speichern";
-    $("editor-revision").textContent=state.edit?"Version "+bp.version:copy?(state.mile201?"Kopie":"Kopie einer Vorlage"):state.mile201?"":"Neuer Blueprint";
+    writeCopy($("editor-title"),noun()+(state.edit?" bearbeiten":" anlegen"));writeCopy($("bp-save"),noun()+" speichern");
+    writeCopy($("editor-revision"),state.edit?"Version "+bp.version:copy?(state.mile201?"Kopie":"Kopie einer Vorlage"):state.mile201?"":"Neuer Blueprint");
     $("bp-preview-text").hidden=true;notify("editor-status","");$("blueprint-editor").showModal();
     if(!state.mile201)loadModels("bp").catch(error=>notify("editor-status",error.message,true));
   }
@@ -526,7 +527,7 @@ function initializeStudio() {
     if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt_text!=="string"||!role.prompt_text.trim())return;
     if(!await editorReady())return;
     const editor=$("blueprint-editor");
-    if(editor.open&&!confirm("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?"))return;
+    if(editor.open&&!confirm(local("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?","Discard the open editor and start a new role draft?")))return;
     if(editor.open)editor.close();
     openEditor();
     state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",
@@ -545,7 +546,7 @@ function initializeStudio() {
     const button=event.target.closest("[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions]");if(!button)return;
     const attr=Object.keys(button.dataset).find(key=>["edit","copy","instance","start","delete","revisions"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
     if(attr==="revisions")await revisions.open(bp,state.revisionContract);else if(attr==="edit")openEditor(bp);else if(attr==="copy")openEditor(bp,true);else if(attr==="instance")await openInstance(bp);else if(attr==="start")await runBlueprint(bp,button);
-    else if(confirm(noun()+" „"+(bp.title||bp.name)+"“"+(bp.instance?" und den eingerichteten Agenten „"+(bp.instance.name||bp.instance.id)+"“":"")+" entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
+    else if(confirm(workspaceEnglish()?"Remove the role “"+(bp.title||bp.name)+"”"+(bp.instance?" and its agent “"+(bp.instance.name||bp.instance.id)+"”":"")+"?":noun()+" „"+(bp.title||bp.name)+"“"+(bp.instance?" und den eingerichteten Agenten „"+(bp.instance.name||bp.instance.id)+"“":"")+" entfernen?")){await api("/api/agent-studio/blueprints/"+bp.id+"?expected_version="+encodeURIComponent(bp.version),{method:"DELETE"});await loadData();}
   };
   handle("studio-grid","click",handleBlueprintGridClick);
   handle("studio-role-grid","click",handleBlueprintGridClick);
@@ -699,6 +700,7 @@ function initializeStudio() {
     await post("/api/agenten/teams"+(state.team?"/"+state.team.id:""),payload);close("team-editor");await loadData();
   },"team-status");
   render();
+  window.addEventListener('bach-locale-change',()=>{if(state.mile201)render();});
   const initialEditor=editorGeneration;
   loadData().then(loaded=>{
     if(loaded===false || credential()!==originalDevice || editorGeneration!==initialEditor || !$("blueprint-editor"))return;
