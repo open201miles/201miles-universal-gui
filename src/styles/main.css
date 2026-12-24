@@ -242,7 +242,7 @@ body {
 .dropdown-arrow {
     font-size: 0.625rem;
     opacity: 0.5;
-    transition: transform var(--duration) var(--ease),
+    transition:
                 opacity var(--duration) var(--ease);
 }
 
@@ -390,7 +390,6 @@ body {
 .quick-action-btn:hover {
     background: var(--bg-panel);
     border-color: var(--accent);
-    transform: translateY(-1px);
 }
 
 /* ── Header Status ── */
@@ -1028,15 +1027,14 @@ pre {
    Design Enhancements — Animations & Micro-Interactions
    ══════════════════════════════════════ */
 
-/* Card hover — subtle lift + border glow */
+/* Card hover — border glow */
 [class*="bg-"][class*="border"][class*="rounded"] {
-    transition: transform var(--duration) var(--ease),
+    transition:
                 border-color var(--duration) var(--ease),
                 box-shadow var(--duration) var(--ease);
 }
 
 [class*="bg-"][class*="border"][class*="rounded"]:hover {
-    transform: translateY(-1px);
     border-color: var(--border-hover);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2),
                 0 0 0 1px rgba(212, 72, 90, 0.06);
@@ -1513,7 +1511,6 @@ html[data-page-unconnected] #main-content > :not([data-unconnected], #workspace-
 .btn:hover {
     border-color: var(--accent);
     color: var(--text);
-    transform: translateY(-1px);
 }
 
 .btn-primary {

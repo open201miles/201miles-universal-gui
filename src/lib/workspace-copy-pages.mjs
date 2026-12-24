@@ -607,6 +607,7 @@ export const pages = [
   ['Transferieren', 'Move'],
   ['Klonen', 'Copy'],
   ['Termin löschen', 'Delete event'],
+  ['Verschieben oder löschen', 'Move or delete'],
   ['Gesamtkalender', 'All calendars'],
   ['Nutzer', 'My calendar'],
   ['Nutzerkalender', 'My calendar'],

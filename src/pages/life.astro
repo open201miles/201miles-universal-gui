@@ -1443,7 +1443,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
                     <span class="badge badge-secondary" style="margin-left:0.4rem;font-size:0.65rem;">${escapeHtml(lifeText(DEFAULT_CAL_PROFILE_MAP[e.calendar_id || 'user']?.name || e.calendar_id))}</span>
                     <span class="badge badge-accent" data-shared-only style="margin-left:0.3rem;font-size:0.65rem;">${escapeHtml(e.origin === 'user' ? 'Nutzertermin' : e.origin === 'system' ? 'Systemtermin' : 'Herkunft unbekannt')}</span>
                   </div>
-                  ${!e.is_routine && !e.read_only ? `<button type="button" class="btn btn-secondary btn-sm" data-open-silo-action="${escapeHtml(String(e.id))}" style="padding:0.18rem 0.5rem;font-size:0.72rem;display:inline-flex;align-items:center;gap:0.3rem;"><svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 4l3 3l-3 3"/><path d="M18 20l3 -3l-3 -3"/><path d="M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5"/><path d="M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3"/></svg>Silo-Aktion</button>` : ''}
+                  ${!e.is_routine && !e.read_only ? `<button type="button" class="btn btn-secondary btn-sm" data-open-silo-action="${escapeHtml(String(e.id))}" style="padding:0.18rem 0.5rem;font-size:0.72rem;display:inline-flex;align-items:center;gap:0.3rem;"><svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 4l3 3l-3 3"/><path d="M18 20l3 -3l-3 -3"/><path d="M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5"/><path d="M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3"/></svg>${lifeText('Verschieben oder löschen')}</button>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -1668,7 +1668,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         }
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data.ok === false) {
-          if (feedback) feedback.textContent = data.detail || lifeText(`Das hat nicht geklappt (HTTP ${res.status}).`);
+          if (feedback) feedback.textContent = (/\s/.test(data.detail) && data.detail) || lifeText(`Das hat nicht geklappt (HTTP ${res.status}).`);
           return;
         }
         if (feedback) feedback.textContent = lifeText('Erledigt.');
@@ -2400,12 +2400,12 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       setupTabs();
       setupAgendaControls();
       loadCalendarEvents();
-      document.addEventListener('bach:workspace-host-ready', event => {
-        if (event.detail === 'mile201') return; // It has no agenda, agent binding or app links for this page yet.
+      workspaceHostReady.then(host => {
+        if (host === 'mile201') return; // It has no agenda, agent binding or app links for this page yet.
         loadAgendaItems();
         loadAgentOptions();
         checkLifeProviders();
-      }, {once: true});
+      });
       document.getElementById('routine-add')?.addEventListener('click', () => openRoutineForm());
       document.getElementById('routine-refresh')?.addEventListener('click', loadPersonalRoutines);
       document.getElementById('routine-cancel')?.addEventListener('click', () => document.getElementById('life-routine-form').classList.add('hidden'));
