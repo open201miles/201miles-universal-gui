@@ -55,6 +55,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       <h2 data-workspace-copy id="mile-task-dialog-title" tabindex="-1">Neue Aufgabe</h2>
       <button data-workspace-copy class="btn" type="button" data-close aria-label="Dialog schließen"><Icon name="x" /></button>
     </header>
+    <p class="mile-task-origin" data-origin hidden></p>
     <form method="dialog" data-form>
       <fieldset class="mile-task-fields" data-fields>
         <label data-workspace-copy class="mile-task-wide">Titel
@@ -104,7 +105,7 @@ const statuses = Object.entries(mile201TaskStatuses);
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
   import {
     createMile201Task, getMile201Task, listMile201Tasks, mile201TaskChanges, mile201TaskErrorMessage,
-    mile201TaskNeedsReadback, mile201TaskPageSearch, mile201TaskPriorities, mile201TaskStatuses,
+    mile201TaskNeedsReadback, mile201TaskOrigin, mile201TaskPageSearch, mile201TaskPriorities, mile201TaskStatuses,
     readMile201TaskLink, updateMile201Task,
   } from '../lib/mile201-tasks.mjs';
 
@@ -177,6 +178,19 @@ const statuses = Object.entries(mile201TaskStatuses);
       feedback.dataset.error = String(error);
     }
 
+    // Where the state of a task comes from: a run to look at, or the system it was imported from.
+    function fillOrigin(place, task) {
+      const origin = task ? mile201TaskOrigin(task) : '';
+      place.hidden = !origin;
+      place.replaceChildren();
+      if (origin === 'run') {
+        const link = document.createElement('a');
+        link.href = '/agenten/running?task=' + task.id;
+        writeCopy(link, 'Lauf des Agenten ansehen');
+        place.append(link);
+      } else if (origin) writeCopy(place, 'Aus dem alten System übernommen');
+    }
+
     function renderList() {
       const filtered = mile201TaskPageSearch(tasks, search.value);
       const rows = document.createDocumentFragment();
@@ -195,6 +209,12 @@ const statuses = Object.entries(mile201TaskStatuses);
         const assignee = row.querySelector('[data-assignee]');
         if (task.assignee) assignee.textContent = task.assignee;
         else writeCopy(assignee, 'Nicht zugewiesen');
+        if (mile201TaskOrigin(task)) {
+          const origin = document.createElement('p');
+          origin.className = 'mile-task-origin';
+          fillOrigin(origin, task);
+          row.append(origin);
+        }
         rows.append(row);
       }
       list.replaceChildren(rows);
@@ -278,6 +298,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       } else {
         form.elements.namedItem('assignee').value = pageLink.assignee;
       }
+      fillOrigin(element('origin'), task);
       result.hidden = !supportsResults || !taskResultLink(task);
       report.hidden = !task || !agentAnswers(task.description);
     }

@@ -1529,6 +1529,11 @@
   "/agenten/running": [
    {
     "method": "GET",
+    "path": "/api/agent-studio/runs",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/slots",
     "required": false
    },

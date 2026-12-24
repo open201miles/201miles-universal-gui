@@ -26,6 +26,7 @@ const runReasons = Object.freeze({
   agent_run_memory_unavailable: 'Die Merksätze des Agenten waren nicht lesbar.',
   agent_run_interrupted: 'Der Host wurde während des Laufs beendet.',
   agent_run_stopped: 'Der Lauf wurde angehalten.',
+  agent_run_not_started: 'Der Lauf konnte nicht beginnen.',
 });
 
 const roleReasons = ['agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];
@@ -79,7 +80,7 @@ async function result(response, controller) {
 const unconfirmed = message => Object.assign(new Error(message), {outcomeUnknown: true});
 
 // Bound both headers and body, even when a fetch adapter ignores abort. Never retry a write.
-async function request(send, {timeout = 4000, change = false} = {}) {
+export async function request(send, {timeout = 4000, change = false} = {}) {
   const controller = new AbortController();
   let timer;
   try {
@@ -248,7 +249,7 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
       execution.error_code !== 'agent_run_stopped') throw unconfirmed('agent stop not confirmed');
 }
 
-function when(value) {
+export function when(value) {
   // The host writes UTC timestamps with optional microseconds. Reject calendar rollovers too.
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)) return '';
   const date = new Date(value);
@@ -257,6 +258,9 @@ function when(value) {
     ? date.toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'})
     : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
+
+export const runReason = code => Object.hasOwn(runReasons, code ?? '') ? runReasons[code]
+  : 'Der Lauf ist an einem internen Fehler gescheitert.';
 
 /** What the checkbox for working by itself does, and what it leaves alone. */
 export function autoWorkHint(agent) {
@@ -284,8 +288,7 @@ export function describeMile201Agent(agent) {
       const text = run.state === 'completed'
         ? run.task_status === 'review' ? 'Fertig, wartet auf deine Prüfung:' : 'Fertig:'
         : run.state === 'interrupted' ? 'Nicht fertig:' : 'Gescheitert:';
-      const why = run.state === 'completed' ? ''
-        : Object.hasOwn(runReasons, run.error_code ?? '') ? runReasons[run.error_code] : 'Der Lauf ist an einem internen Fehler gescheitert.';
+      const why = run.state === 'completed' ? '' : runReason(run.error_code);
       rows.push({label: 'Zuletzt', text, task, note: [when(run.finished_at), workspaceCopy(why)].filter(Boolean).join(' · ')});
     }
   }

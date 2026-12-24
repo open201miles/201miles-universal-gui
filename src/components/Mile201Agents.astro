@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Mile201Runs from './Mile201Runs.astro';
 import NativeAgentSlots from './NativeAgentSlots.astro';
 import portraitAtlas from '../assets/agent-portraits.png';
 import '../styles/native-agent-slots.css';
@@ -35,6 +36,8 @@ import '../styles/mile201-tasks.css';
     </div>
     <ul class="mile-agents-list" data-agents-list aria-label="Agenten"></ul>
   </section>
+
+  <Mile201Runs />
 
   <NativeAgentSlots />
 
@@ -223,6 +226,7 @@ import '../styles/mile201-tasks.css';
     const signature = JSON.stringify([agents, next.permissions, next.configurationVersion, workspaceEnglish()]);
     if (signature !== shown) {
       replaceRows(list, agents.map(agentRow));
+      if (shown) window.dispatchEvent(new Event('mile201-agents-changed'));
       shown = signature;
     }
     empty.hidden = agents.length > 0;
