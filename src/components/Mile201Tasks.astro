@@ -8,35 +8,35 @@ const statuses = Object.entries(mile201TaskStatuses);
 <section class="mile-tasks" data-mile201-tasks aria-labelledby="mile-tasks-title" hidden>
   <header class="mile-tasks-head">
     <div class="mile-tasks-actions">
-      <button class="btn" type="button" data-refresh><Icon name="refresh" /> Aktualisieren</button>
-      <button class="btn btn-primary" type="button" data-new><Icon name="plus" /> Neue Aufgabe</button>
+      <button data-workspace-copy class="btn" type="button" data-refresh><Icon name="refresh" /> Aktualisieren</button>
+      <button data-workspace-copy class="btn btn-primary" type="button" data-new><Icon name="plus" /> Neue Aufgabe</button>
     </div>
   </header>
 
   <div class="mile-tasks-filters">
     <label>Status
       <select data-status-filter>
-        <option value="">Alle Status</option>
-        {statuses.map(([value, {label}]) => <option value={value}>{label}</option>)}
+        <option data-workspace-copy value="">Alle Status</option>
+        {statuses.map(([value, {label}]) => <option data-workspace-copy value={value}>{label}</option>)}
       </select>
     </label>
-    <label>Diese Seite durchsuchen
-      <input type="search" data-search placeholder="Titel, ID oder Zuständigkeit" />
+    <label data-workspace-copy>Diese Seite durchsuchen
+      <input data-workspace-copy type="search" data-search placeholder="Titel, ID oder Zuständigkeit" />
     </label>
   </div>
 
-  <p class="mile-task-error" data-invalid-link role="alert" hidden>
+  <p data-workspace-copy class="mile-task-error" data-invalid-link role="alert" hidden>
     <Icon name="alert-circle" /> Der Aufgabenlink enthält keine gültige ID.
   </p>
   <p class="mile-tasks-feedback" data-list-feedback role="status" tabindex="-1">
     <span data-list-error-icon hidden><Icon name="alert-circle" /></span>
-    <span data-list-message>Aufgaben werden geladen …</span>
+    <span data-workspace-copy data-list-message>Aufgaben werden geladen …</span>
   </p>
-  <ul class="mile-tasks-list" aria-label="Aufgaben" data-list aria-busy="true"></ul>
-  <nav class="mile-tasks-pagination" aria-label="Aufgabenseiten">
-    <button class="btn" type="button" data-previous disabled><Icon name="chevron-left" /> Vorherige Seite</button>
-    <span data-page>Seite 1</span>
-    <button class="btn" type="button" data-next disabled>Weiter <Icon name="chevron-right" /></button>
+  <ul data-workspace-copy class="mile-tasks-list" aria-label="Aufgaben" data-list aria-busy="true"></ul>
+  <nav data-workspace-copy class="mile-tasks-pagination" aria-label="Aufgabenseiten">
+    <button data-workspace-copy class="btn" type="button" data-previous disabled><Icon name="chevron-left" /> Vorherige Seite</button>
+    <span data-workspace-copy data-page>Seite 1</span>
+    <button data-workspace-copy class="btn" type="button" data-next disabled>Weiter <Icon name="chevron-right" /></button>
   </nav>
 
   <template data-row>
@@ -52,50 +52,52 @@ const statuses = Object.entries(mile201TaskStatuses);
 
   <dialog class="mile-task-dialog" aria-labelledby="mile-task-dialog-title" data-dialog>
     <header class="mile-task-dialog-head">
-      <h2 id="mile-task-dialog-title" tabindex="-1">Neue Aufgabe</h2>
-      <button class="btn" type="button" data-close aria-label="Dialog schließen"><Icon name="x" /></button>
+      <h2 data-workspace-copy id="mile-task-dialog-title" tabindex="-1">Neue Aufgabe</h2>
+      <button data-workspace-copy class="btn" type="button" data-close aria-label="Dialog schließen"><Icon name="x" /></button>
     </header>
+    <p class="mile-task-origin" data-origin hidden></p>
     <form method="dialog" data-form>
       <fieldset class="mile-task-fields" data-fields>
-        <label class="mile-task-wide">Titel
+        <label data-workspace-copy class="mile-task-wide">Titel
           <input name="title" maxlength="500" required />
         </label>
         <label>Status
           <select name="status">
-            {statuses.map(([value, {label}]) => <option value={value}>{label}</option>)}
+            {statuses.map(([value, {label}]) => <option data-workspace-copy value={value}>{label}</option>)}
           </select>
         </label>
-        <label>Priorität
+        <label data-workspace-copy>Priorität
           <select name="priority">
-            {Object.entries(mile201TaskPriorities).map(([value, label]) => <option value={value} selected={value === 'normal'}>{label}</option>)}
+            {Object.entries(mile201TaskPriorities).map(([value, label]) => <option data-workspace-copy value={value} selected={value === 'normal'}>{label}</option>)}
           </select>
         </label>
-        <label class="mile-task-wide">Zuständigkeit
-          <input name="assignee" maxlength="200" placeholder="Nicht zugewiesen" />
+        <label data-workspace-copy class="mile-task-wide">Zuständigkeit
+          <input data-workspace-copy name="assignee" maxlength="200" placeholder="Nicht zugewiesen" />
         </label>
-        <label class="mile-task-wide">Beschreibung
+        <label data-workspace-copy class="mile-task-wide">Beschreibung
           <textarea name="description" rows="5" maxlength="20000"></textarea>
         </label>
         <button class="btn mile-task-wide" type="button" data-task-result hidden></button>
-        <button class="ai-report mile-task-wide" type="button" data-report hidden>Antwort des Agenten melden</button>
+        <button data-workspace-copy class="ai-report mile-task-wide" type="button" data-report hidden>Antwort des Agenten melden</button>
       </fieldset>
       <p class="mile-task-confirmation" data-confirmation role="status"></p>
       <p class="mile-task-error" data-detail-error role="alert" tabindex="-1" hidden>
         <Icon name="alert-circle" /><span data-detail-message></span>
       </p>
       <footer class="mile-task-dialog-actions">
-        <button class="btn" type="button" data-reload hidden><Icon name="refresh" /> Aktuellen Stand laden</button>
+        <button data-workspace-copy class="btn" type="button" data-reload hidden><Icon name="refresh" /> Aktuellen Stand laden</button>
         <button class="btn" type="button" data-toggle hidden>
-          <span data-finish><Icon name="check" /> Abschließen</span>
-          <span data-reopen hidden><Icon name="arrow-back-up" /> Wieder öffnen</span>
+          <span data-workspace-copy data-finish><Icon name="check" /> Abschließen</span>
+          <span data-workspace-copy data-reopen hidden><Icon name="arrow-back-up" /> Wieder öffnen</span>
         </button>
-        <button class="btn btn-primary" type="submit" data-save><Icon name="device-floppy" /> <span>Aufgabe erstellen</span></button>
+        <button class="btn btn-primary" type="submit" data-save><Icon name="device-floppy" /> <span data-workspace-copy>Aufgabe erstellen</span></button>
       </footer>
     </form>
   </dialog>
   <AiReportDialog />
 </section>
 <script>
+  import {writeCopy, workspaceCopy, taskPriorityLabel} from '../lib/workspace-copy.mjs';
   import {taskResultLink, readTaskResult} from '../lib/agent-permissions.mjs';
   import {resultTitle, showResult} from '../lib/agent-permission-dialogs.mjs';
   import {agentAnswers, mountAiReport} from '../lib/ai-report.mjs';
@@ -103,7 +105,7 @@ const statuses = Object.entries(mile201TaskStatuses);
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
   import {
     createMile201Task, getMile201Task, listMile201Tasks, mile201TaskChanges, mile201TaskErrorMessage,
-    mile201TaskNeedsReadback, mile201TaskPageSearch, mile201TaskPriorities, mile201TaskStatuses,
+    mile201TaskNeedsReadback, mile201TaskOrigin, mile201TaskPageSearch, mile201TaskPriorities, mile201TaskStatuses,
     readMile201TaskLink, updateMile201Task,
   } from '../lib/mile201-tasks.mjs';
 
@@ -132,7 +134,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     const confirmation = element('confirmation');
     const report = element('report');
     const result = element('task-result');
-    result.textContent = resultTitle();
+    writeCopy(result, resultTitle);
     let closeResult;
     dialog.addEventListener('close', () => closeResult?.());
     result.addEventListener('click', () => {
@@ -171,9 +173,22 @@ const statuses = Object.entries(mile201TaskStatuses);
     }
 
     function listMessage(message, error = false) {
-      element('list-message').textContent = message;
+      writeCopy(element('list-message'), message);
       element('list-error-icon').hidden = !error;
       feedback.dataset.error = String(error);
+    }
+
+    // Where the state of a task comes from: a run to look at, or the system it was imported from.
+    function fillOrigin(place, task) {
+      const origin = task ? mile201TaskOrigin(task) : '';
+      place.hidden = !origin;
+      place.replaceChildren();
+      if (origin === 'run') {
+        const link = document.createElement('a');
+        link.href = '/agenten/running?task=' + task.id;
+        writeCopy(link, 'Lauf des Agenten ansehen');
+        place.append(link);
+      } else if (origin) writeCopy(place, 'Aus dem alten System übernommen');
     }
 
     function renderList() {
@@ -187,11 +202,19 @@ const statuses = Object.entries(mile201TaskStatuses);
         row.querySelector('[data-id]').textContent = '#' + task.id;
         row.querySelector('[data-title]').textContent = task.title;
         const status = row.querySelector('[data-status]');
-        status.textContent = mile201TaskStatuses[task.status].label;
+        writeCopy(status, mile201TaskStatuses[task.status].label);
         status.dataset.state = task.status;
         prependIcon(status, mile201TaskStatuses[task.status].icon);
-        row.querySelector('[data-priority]').textContent = 'Priorität ' + mile201TaskPriorities[task.priority].toLocaleLowerCase('de-DE');
-        row.querySelector('[data-assignee]').textContent = task.assignee || 'Nicht zugewiesen';
+        writeCopy(row.querySelector('[data-priority]'), taskPriorityLabel(mile201TaskPriorities[task.priority]));
+        const assignee = row.querySelector('[data-assignee]');
+        if (task.assignee) assignee.textContent = task.assignee;
+        else writeCopy(assignee, 'Nicht zugewiesen');
+        if (mile201TaskOrigin(task)) {
+          const origin = document.createElement('p');
+          origin.className = 'mile-task-origin';
+          fillOrigin(origin, task);
+          row.append(origin);
+        }
         rows.append(row);
       }
       list.replaceChildren(rows);
@@ -213,7 +236,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       tasks = [];
       previous.disabled = true;
       next.disabled = true;
-      element('page').textContent = 'Seite ' + page;
+      writeCopy(element('page'), 'Seite ' + page);
       listMessage('Aufgaben werden geladen …');
       const status = statusFilter.value;
       try {
@@ -242,7 +265,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     }
 
     function detailError(message) {
-      element('detail-message').textContent = message;
+      writeCopy(element('detail-message'), message);
       element('detail-error').hidden = !message;
     }
 
@@ -259,7 +282,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       fields.disabled = detailLoading || writing || (detailId !== null && !editing);
       close.disabled = writing;
       save.disabled = blocked || (editing && !dirty);
-      save.querySelector('span').textContent = detailId === null ? 'Aufgabe erstellen' : 'Änderungen speichern';
+      writeCopy(save.querySelector('span'), detailId === null ? 'Aufgabe erstellen' : 'Änderungen speichern');
       toggle.hidden = !editing;
       toggle.disabled = blocked || dirty;
       element('finish').hidden = closed;
@@ -275,6 +298,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       } else {
         form.elements.namedItem('assignee').value = pageLink.assignee;
       }
+      fillOrigin(element('origin'), task);
       result.hidden = !supportsResults || !taskResultLink(task);
       report.hidden = !task || !agentAnswers(task.description);
     }
@@ -288,8 +312,8 @@ const statuses = Object.entries(mile201TaskStatuses);
       detailId = id;
       detailLoading = id !== null;
       readbackRequired = false;
-      title.textContent = id === null ? 'Neue Aufgabe' : 'Aufgabe #' + id;
-      confirmation.textContent = '';
+      writeCopy(title, id === null ? 'Neue Aufgabe' : 'Aufgabe #' + id);
+      writeCopy(confirmation, '');
       detailError('');
       if (!retrying) fillForm(null);
       syncDialogActions();
@@ -300,7 +324,7 @@ const statuses = Object.entries(mile201TaskStatuses);
         return;
       }
       title.focus();
-      confirmation.textContent = 'Aufgabe wird geladen …';
+      writeCopy(confirmation, 'Aufgabe wird geladen …');
       try {
         const task = await getMile201Task(id);
         if (generation !== detailRequest) return;
@@ -313,7 +337,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       } finally {
         if (generation === detailRequest) {
           detailLoading = false;
-          confirmation.textContent = '';
+          writeCopy(confirmation, '');
           syncDialogActions();
         }
       }
@@ -325,20 +349,20 @@ const statuses = Object.entries(mile201TaskStatuses);
       if (!creating && !Object.keys(changes).length) return;
       writing = true;
       detailError('');
-      confirmation.textContent = 'Aufgabe wird gespeichert …';
+      writeCopy(confirmation, 'Aufgabe wird gespeichert …');
       syncDialogActions();
       try {
         const stored = creating ? await createMile201Task(changes) : await updateMile201Task(activeTask, changes);
         activeTask = stored;
         detailId = stored.id;
-        title.textContent = 'Aufgabe #' + stored.id;
+        writeCopy(title, 'Aufgabe #' + stored.id);
         fillForm(stored);
         history.replaceState(null, '', linkTo(stored.id));
-        confirmation.textContent = creating ? 'Aufgabe erstellt.' : 'Aufgabe gespeichert.';
+        writeCopy(confirmation, creating ? 'Aufgabe erstellt.' : 'Aufgabe gespeichert.');
         title.focus();
         void loadList();
       } catch (error) {
-        confirmation.textContent = '';
+        writeCopy(confirmation, '');
         readbackRequired = mile201TaskNeedsReadback(error);
         detailError(mile201TaskErrorMessage(error, creating ? 'create' : 'update'));
         element('detail-error').focus();
@@ -382,12 +406,16 @@ const statuses = Object.entries(mile201TaskStatuses);
     report.addEventListener('click', () => openReport(agentAnswers(activeTask.description)));
     reload.addEventListener('click', () => void openTask(detailId));
     toggle.addEventListener('click', () => void saveTask({status: isClosedTask(activeTask) ? 'open' : 'done'}));
+    window.addEventListener('bach-locale-change', () => {
+      const input = form.elements.namedItem('title');
+      if (input.validity.customError) input.setCustomValidity(workspaceCopy('Gib einen Titel ein.'));
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       const values = draft();
       if (!values.title.trim()) {
         const titleInput = form.elements.namedItem('title');
-        titleInput.setCustomValidity('Gib einen Titel ein.');
+        titleInput.setCustomValidity(workspaceCopy('Gib einen Titel ein.'));
         titleInput.reportValidity();
         return;
       }
@@ -395,6 +423,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     });
 
     placeWorkspaceHeading('mile-tasks-title', root.querySelector('.mile-tasks-head'), 'Aufgaben');
+    writeCopy(document.getElementById('mile-tasks-title'), 'Aufgaben');
     root.hidden = false;
     void loadList();
     if (pageLink.create) void openTask(null, element('new'));

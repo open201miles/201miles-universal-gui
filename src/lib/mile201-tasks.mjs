@@ -36,6 +36,13 @@ export function readMile201TaskLink(search) {
   };
 }
 
+/** 'run': an agent's run explains the state. 'imported': the state came from mile200 and no agent here worked on it. */
+export function mile201TaskOrigin(task) {
+  if (task.has_agent_run === true) return ['blocked', 'review'].includes(task.status) ? 'run' : '';
+  // Older hosts leave the field out. That means unknown, not "no run".
+  return task.has_agent_run === false && task.metadata?.mile200 ? 'imported' : '';
+}
+
 export function mile201TaskPageSearch(tasks, input) {
   const terms = input.trim().toLocaleLowerCase('de-DE').split(/\s+/).filter(Boolean);
   return tasks.filter(task => {

@@ -6,15 +6,14 @@ const routePath = '/notizen';
 <BachLayout title="Notizen · Gedanken & Logbuch" currentPath={routePath}>
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
     <div>
-      <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Notizen · Gedanken · Logbuch (#2455, #2480)</p>
       <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="notes" size={24} /> Notizen (Gedanken &amp; Logbuch)</h1>
       <p style="margin:0;opacity:0.85;font-size:0.9rem;">
-        Schnelle Gedankenablage (vormals Denkarium) und chronologisches Arbeits- &amp; Tageslogbuch, gespeichert in der Notiz-Engine llm-note.
+        Halte Gedanken fest und führe ein Logbuch.
       </p>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
       <a href="/memory" class="btn btn-secondary btn-sm"><Icon name="device-floppy" size={15} /> Langzeitgedächtnis</a>
-      <a href="/life" class="btn btn-secondary btn-sm"><Icon name="leaf" size={15} /> Life-Zentrale</a>
+      <a href="/life" class="btn btn-secondary btn-sm" data-shared-settings><Icon name="leaf" size={15} /> Life-Zentrale</a>
     </div>
   </div>
 
@@ -35,10 +34,12 @@ const routePath = '/notizen';
 
   <p id="notes-status" role="status" hidden style="margin:0 0 1rem 0;padding:0.6rem 0.9rem;border:1px solid var(--border);border-radius:8px;font-size:0.85rem;"></p>
   <p id="notes-notice" role="status" hidden style="margin:0 0 1rem 0;padding:0.6rem 0.9rem;border:1px solid var(--border);border-radius:8px;font-size:0.85rem;color:var(--text-muted);"></p>
-  <section id="notes-import" hidden style="margin:0 0 1rem 0;padding:0.75rem 1rem;border:1px solid var(--border);border-radius:8px;font-size:0.85rem;display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+  <section id="notes-import" hidden style="margin:0 0 1rem 0;padding:0.75rem 1rem;border:1px solid var(--border);border-radius:8px;font-size:0.85rem;">
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
     <span id="notes-import-text" style="flex:1;min-width:220px;"></span>
     <button type="button" id="notes-import-button" class="btn btn-primary btn-sm">Übernehmen</button>
     <button type="button" id="notes-import-later" class="btn btn-secondary btn-sm">Später</button>
+    </div>
   </section>
 
   <!-- Neue Notiz anlegen + Notizen-Liste -->
@@ -69,7 +70,7 @@ const routePath = '/notizen';
         </label>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
           <button type="submit" class="btn btn-primary btn-sm"><Icon name="device-floppy" size={15} /> Notiz sichern</button>
-          <span id="note-save-status" style="font-size:0.8rem;color:var(--text-muted);">Wird in der Notiz-Engine llm-note gespeichert</span>
+          <span id="note-save-status" style="font-size:0.8rem;color:var(--text-muted);">Wird auf diesem Host gespeichert</span>
         </div>
       </form>
     </section>

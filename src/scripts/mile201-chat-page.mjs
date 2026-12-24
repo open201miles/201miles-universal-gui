@@ -1,3 +1,4 @@
+import {writeCopy} from '../lib/workspace-copy.mjs';
 import {mountAiReport} from '../lib/ai-report.mjs';
 import {
   checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatNeedsModelChoice, mile201ChatTitle,
@@ -80,7 +81,7 @@ export function mountMile201Chat(root, capabilities) {
   let pendingPrompt = '';
 
   function status(text, error = false) {
-    el('status-text').textContent = text;
+    writeCopy(el('status-text'), text);
     el('error-icon').hidden = !error;
     el('status').dataset.error = String(error);
   }
@@ -95,7 +96,7 @@ export function mountMile201Chat(root, capabilities) {
     older.hidden = !active?.hasOlder;
     older.disabled = sending || !!transcriptRequest;
     el('history-more').hidden = !archiveHasMore && !archiveFailed;
-    el('history-more').textContent = archiveFailed ? 'Verläufe erneut laden' : 'Weitere Verläufe laden';
+    writeCopy(el('history-more'), archiveFailed ? 'Verläufe erneut laden' : 'Weitere Verläufe laden');
     el('history-more').disabled = !!historyRequest || sending;
     for (const button of sessionList.querySelectorAll('button')) button.disabled = sending;
   }
@@ -109,7 +110,7 @@ export function mountMile201Chat(root, capabilities) {
       row.hidden = !words.every(word => title.includes(word));
       if (!row.hidden) matches++;
     }
-    el('filter-status').textContent = words.length && !matches ? 'Kein Treffer in den geladenen Verläufen.' : '';
+    writeCopy(el('filter-status'), words.length && !matches ? 'Kein Treffer in den geladenen Verläufen.' : '');
   }
 
   function renderSessions() {
@@ -126,12 +127,14 @@ export function mountMile201Chat(root, capabilities) {
       button.dataset.session = id;
       if (id === active?.id) button.setAttribute('aria-current', 'true');
       button.disabled = sending;
-      row.querySelector('[data-session-title]').textContent = chat?.title ||
-        mile201ChatTitle(server?.title || chat?.draft || '') || 'Entwurf';
+      const heading = row.querySelector('[data-session-title]');
+      const title = chat?.title || mile201ChatTitle(server?.title || chat?.draft || '');
+      if (title) heading.textContent = title;
+      else writeCopy(heading, 'Entwurf');
       const count = chat?.title && chat.turns.length ? Math.max(chat.turns.length, server?.turn_count ?? 0) : server?.turn_count ?? 0;
       const replyCount = count === 1 ? '1 Antwort' : count + ' Antworten';
-      row.querySelector('[data-session-count]').textContent = chat?.uncertain ? 'Senden prüfen'
-        : chat?.draft ? 'Entwurf' : replyCount;
+      writeCopy(row.querySelector('[data-session-count]'), chat?.uncertain ? 'Senden prüfen'
+        : chat?.draft ? 'Entwurf' : replyCount);
       list.append(row);
     }
     const focused = document.activeElement?.dataset.session;
@@ -146,7 +149,8 @@ export function mountMile201Chat(root, capabilities) {
   function appendMessage(target, role, content) {
     const item = el('message-template').content.firstElementChild.cloneNode(true);
     item.dataset.role = role;
-    item.querySelector('[data-author]').textContent = role === 'user' ? 'Du' : 'Lokales Modell';
+    writeCopy(item.querySelector('[data-report]'), 'Antwort melden');
+    writeCopy(item.querySelector('[data-author]'), role === 'user' ? 'Du' : 'Lokales Modell');
     const message = item.querySelector('[data-message]');
     const report = item.querySelector('[data-report]');
     if (role === 'assistant') {
@@ -189,7 +193,8 @@ export function mountMile201Chat(root, capabilities) {
     }
     if (pendingPrompt) appendMessage(rows, 'user', pendingPrompt);
     log.replaceChildren(rows);
-    current.textContent = active.title || (active.uncertain ? 'Entwurf prüfen' : 'Worum geht es?');
+    if (active.title) current.textContent = active.title;
+    else writeCopy(current, active.uncertain ? 'Entwurf prüfen' : 'Worum geht es?');
     scroll.scrollTop = preserveScroll ? scroll.scrollHeight - position : scroll.scrollHeight;
     size = measure();
   }
@@ -197,13 +202,13 @@ export function mountMile201Chat(root, capabilities) {
   async function fetchArchive(reset = true) {
     const message = el('history-status');
     if (!hasArchive) {
-      message.textContent = 'Gespräche seit dem Öffnen dieser Seite';
+      writeCopy(message, 'Gespräche seit dem Öffnen dieser Seite');
       return;
     }
     historyRequest?.abort();
     const request = new AbortController();
     historyRequest = request;
-    message.textContent = 'Verläufe werden geladen …';
+    writeCopy(message, 'Verläufe werden geladen …');
     syncControls();
     try {
       const result = await readMile201ChatHistory({offset: reset ? 0 : archiveOffset, signal: request.signal});
@@ -212,13 +217,13 @@ export function mountMile201Chat(root, capabilities) {
       archiveOffset = (reset ? 0 : archiveOffset) + result.sessions.length;
       archiveHasMore = result.hasMore && result.sessions.length > 0;
       archiveFailed = false;
-      message.textContent = archiveRows.length ? '' : 'Keine gespeicherten Chats gefunden.';
+      writeCopy(message, archiveRows.length ? '' : 'Keine gespeicherten Chats gefunden.');
       renderSessions();
     } catch {
       if (historyRequest !== request) return;
       archiveHasMore = false;
       archiveFailed = true;
-      message.textContent = 'Gespeicherte Verläufe konnten nicht geladen werden.';
+      writeCopy(message, 'Gespeicherte Verläufe konnten nicht geladen werden.');
     } finally {
       if (historyRequest === request) {
         historyRequest = null;
@@ -232,7 +237,7 @@ export function mountMile201Chat(root, capabilities) {
     const request = new AbortController();
     transcriptRequest = request;
     const message = el('transcript-status');
-    message.textContent = 'Nachrichten werden geladen …';
+    writeCopy(message, 'Nachrichten werden geladen …');
     syncControls();
     try {
       const result = await readMile201ChatHistory({
@@ -244,7 +249,7 @@ export function mountMile201Chat(root, capabilities) {
       chat.historyOffset = (appendOlder ? chat.historyOffset : 0) + result.turns.length;
       chat.hasOlder = result.hasMore && result.turns.length > 0;
       chat.needsTranscript = false;
-      message.textContent = '';
+      writeCopy(message, '');
       if (!chat.title && chat.turns.length) chat.title = mile201ChatTitle(chat.turns[0].prompt);
       if (!appendOlder && ready && !chat.uncertain) status('');
       renderTranscript({preserveScroll: appendOlder});
@@ -252,12 +257,12 @@ export function mountMile201Chat(root, capabilities) {
     } catch (error) {
       if (transcriptRequest !== request || active !== chat) return false;
       if (chat.uncertain && !chat.turns.length && !chat.needsTranscript && error?.code === 'gui_chat_not_found') {
-        message.textContent = 'Dieser Entwurf hat noch keine gespeicherte Antwort.';
+        writeCopy(message, 'Dieser Entwurf hat noch keine gespeicherte Antwort.');
         return true;
       }
-      message.textContent = error?.status === 404
+      writeCopy(message, error?.status === 404
         ? 'Dieser Verlauf ist nicht mehr verfügbar.'
-        : 'Nachrichten konnten nicht geladen werden.';
+        : 'Nachrichten konnten nicht geladen werden.');
       return false;
     } finally {
       if (transcriptRequest === request && active === chat) {

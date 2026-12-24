@@ -9,12 +9,12 @@ import "../styles/workspace-start.css";
 <BachLayout title="Start" currentPath="/">
   <div class="workspace-start">
     <header class="workspace-start-intro">
-      <h1>Was möchtest du erledigen?</h1>
+      <h1 data-workspace-copy>Was möchtest du erledigen?</h1>
       <div class="workspace-start-actions">
-        <a href="/chat" class="btn workspace-start-chat">
+        <a data-workspace-copy href="/chat" class="btn workspace-start-chat">
           <Icon name="message-circle" /> Chat öffnen
         </a>
-        <a href="/tasks?new=1" class="btn workspace-start-new-task">
+        <a data-workspace-copy href="/tasks?new=1" class="btn workspace-start-new-task">
           <Icon name="plus" /> Neue Aufgabe
         </a>
       </div>
@@ -23,25 +23,25 @@ import "../styles/workspace-start.css";
     <section class="workspace-start-section" aria-labelledby="workspace-tasks-title">
       <div class="workspace-start-section-header">
         <div class="workspace-start-heading">
-          <h2 id="workspace-tasks-title"><Icon name="checklist" size={20} /> Aktuelle Aufgaben</h2>
-          <p id="workspace-task-total-label" class="workspace-start-total" hidden><span id="stat-tasks"></span> offen</p>
+          <h2 data-workspace-copy id="workspace-tasks-title"><Icon name="checklist" size={20} /> Aktuelle Aufgaben</h2>
+          <p data-workspace-copy id="workspace-task-total-label" class="workspace-start-total" hidden><span id="stat-tasks"></span> offen</p>
         </div>
         <div class="workspace-start-section-actions">
           <button type="button" class="workspace-start-action" id="tasks-retry" aria-disabled="true" hidden>
-            <Icon name="refresh" /> <span>Aktualisieren</span>
+            <Icon name="refresh" /> <span data-workspace-copy>Aktualisieren</span>
           </button>
-          <a href="/tasks" class="workspace-start-action">Alle Aufgaben <Icon name="arrow-right" /></a>
+          <a data-workspace-copy href="/tasks" class="workspace-start-action">Alle Aufgaben <Icon name="arrow-right" /></a>
         </div>
       </div>
 
       <p class="workspace-start-state" id="workspace-task-status" role="status">
-        <Icon name="clock" /> <span>Aufgaben werden geladen …</span>
+        <Icon name="clock" /> <span data-workspace-copy>Aufgaben werden geladen …</span>
       </p>
       <div id="tasks-container" aria-busy="true">
         <div id="workspace-task-columns" class="workspace-task-columns" aria-hidden="true" hidden>
-          <span>Aufgabe</span><span>Zuständig</span><span>Priorität</span><span></span>
+          <span data-workspace-copy>Aufgabe</span><span data-workspace-copy>Zuständig</span><span data-workspace-copy>Priorität</span><span></span>
         </div>
-        <ul id="workspace-task-list" class="workspace-task-list" aria-label="Aktuelle Aufgaben"></ul>
+        <ul data-workspace-copy id="workspace-task-list" class="workspace-task-list" aria-label="Aktuelle Aufgaben"></ul>
       </div>
     </section>
 
@@ -81,13 +81,14 @@ import "../styles/workspace-start.css";
       <div id="dashboard-running-agents" class="dashboard-running-agents agent-overview-list" data-agent-overview-lane="running"></div>
     </section>
     <p id="workspace-agent-unavailable" class="workspace-agent-unavailable" hidden>
-      <a href="/agenten/running">Agentenplätze ansehen</a>
-      <span>Der aktuelle Laufstatus ist hier nicht verfügbar.</span>
+      <a data-workspace-copy href="/agenten/running">Agentenplätze ansehen</a>
+      <span data-workspace-copy>Der aktuelle Laufstatus ist hier nicht verfügbar.</span>
     </p>
   </div>
 </BachLayout>
 
 <script>
+  import {writeCopy, taskPriorityLabel} from "../lib/workspace-copy.mjs";
   import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
   import { getWorkspaceHost } from "../lib/workspace-host.mjs";
   import { createIconElement } from "../lib/icons.mjs";
@@ -111,17 +112,18 @@ import "../styles/workspace-start.css";
     element.classList.remove("workspace-start-visually-hidden");
     element.dataset.tone = tone;
     const label = document.createElement("span");
-    label.textContent = message;
+    if (element === taskStatus) writeCopy(label, message);
+    else label.textContent = message;
     const graphic = createIconElement(document, icon);
     element.replaceChildren(...(graphic ? [graphic, label] : [label]));
   }
 
-  function labeledIcon(name: string, label: string, className: string) {
+  function labeledIcon(name: string, label: string | ((en: boolean) => string), className: string) {
     const element = document.createElement("span");
     element.className = className;
     const icon = createIconElement(document, name, { size: 14 });
-    if (icon) element.append(icon);
-    element.append(label);
+    writeCopy(element, label);
+    if (icon) element.prepend(icon);
     return element;
   }
 
@@ -137,17 +139,24 @@ import "../styles/workspace-start.css";
     const main = document.createElement("span");
     main.className = "workspace-task-main";
     const title = document.createElement("strong");
-    title.textContent = task.title || task.name || "Unbenannte Aufgabe";
+    if (task.title || task.name) title.textContent = task.title || task.name;
+    else writeCopy(title, "Unbenannte Aufgabe");
     main.append(title, labeledIcon(status === "In Arbeit" ? "activity" : "clock", status, "workspace-task-status"));
 
     const owner = document.createElement("span");
     owner.className = "workspace-task-owner";
     const ownerLabel = document.createElement("span");
     ownerLabel.className = "workspace-task-owner-label";
-    ownerLabel.textContent = "Zuständig";
-    owner.append(ownerLabel, assignee);
+    writeCopy(ownerLabel, "Zuständig");
+    owner.append(ownerLabel);
+    if (task.assigned_to || task.assignee || task.delegated_to) owner.append(assignee);
+    else {
+      const empty = document.createElement("span");
+      writeCopy(empty, "Unzugewiesen");
+      owner.append(empty);
+    }
 
-    const priorityText = "Priorität " + priority.toLowerCase();
+    const priorityText = taskPriorityLabel(priority);
     const priorityLabel = "workspace-task-priority" + (highPriority ? " is-high" : "");
     const priorityNode = highPriority
       ? labeledIcon("alert-circle", priorityText, priorityLabel)
@@ -185,7 +194,7 @@ import "../styles/workspace-start.css";
       taskColumns.hidden = tasks.length === 0;
       taskTotal.textContent = total === null ? "" : String(total);
       taskTotalLabel.hidden = total === null;
-      taskRetryLabel.textContent = "Aktualisieren";
+      writeCopy(taskRetryLabel, "Aktualisieren");
       if (tasks.length) {
         setStatus(taskStatus, "", tasks.length === 1 ? "Eine Aufgabe geladen." : tasks.length + " Aufgaben geladen.");
         taskStatus?.classList.add("workspace-start-visually-hidden");
@@ -200,7 +209,7 @@ import "../styles/workspace-start.css";
       taskColumns.hidden = true;
       taskTotalLabel.hidden = true;
       taskRetry.hidden = false;
-      taskRetryLabel.textContent = "Erneut laden";
+      writeCopy(taskRetryLabel, "Erneut laden");
       setStatus(taskStatus, "alert-circle", "Aufgaben konnten nicht geladen werden.", "warning");
     } finally {
       taskRequestPending = false;

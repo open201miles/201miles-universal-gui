@@ -4,6 +4,7 @@ import WorkspaceNavigation from "./WorkspaceNavigation.astro";
 import talkHandmicImg from "../assets/talk-handmic-comic.jpg";
 import Icon from "./Icon.astro";
 import UiIcon from "./UiIcon.astro";
+import world from "../i18n/world.json";
 import "../styles/workspace-header.css";
 
 interface Props {
@@ -12,13 +13,17 @@ interface Props {
 }
 
 const { currentPath = "/", currentSearch = "" } = Astro.props;
+// Only these two cover whole pages. The other packs translate the navigation.
+const complete = ["de", "en"];
+const languages = world.supported_locales.map(({ code }) => code);
+const partial = (code: string) => !complete.includes(code);
 ---
 
-<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<a data-workspace-copy class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
 <header class="main-header" id="main-header">
   <div class="header-left">
-    <button
+    <button data-workspace-copy
       class="nav-toggle"
       id="nav-toggle"
       type="button"
@@ -103,20 +108,20 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     <!-- Explicit tab stops keep the controls and links keyboard- and click-focusable in WebKit. -->
     <div class="header-status-controls">
       <div data-header-status-control>
-        <button id="backend-origin-badge" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
+        <button data-workspace-copy id="backend-origin-badge" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
           data-header-status-trigger aria-label="Backendstatus" aria-describedby="header-backend-summary"
           aria-controls="header-backend-panel" aria-expanded="false">
           <Icon name="server" size={19} />
         </button>
-        <span id="header-backend-summary" class="workspace-visually-hidden" data-header-status-text>Backend unbekannt</span>
+        <span data-workspace-copy id="header-backend-summary" class="workspace-visually-hidden" data-header-status-text>Backend unbekannt</span>
         <div class="header-status-panel" id="header-backend-panel" data-header-status-panel hidden>
-          <strong data-header-status-text>Backend unbekannt</strong>
+          <strong data-workspace-copy data-header-status-text>Backend unbekannt</strong>
           <p data-header-status-detail>Die Backend-Verbindung wird geprüft.</p>
-          <a href="/settings?tab=connections" tabindex="0">Verbindung ansehen <Icon name="arrow-right" /></a>
+          <a href="/settings?tab=connections" tabindex="0" data-workspace-copy>Verbindung ansehen <Icon name="arrow-right" /></a>
         </div>
       </div>
       <div data-header-status-control>
-        <button id="header-ram-claim-btn" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
+        <button data-workspace-copy id="header-ram-claim-btn" class="header-status-trigger" type="button" tabindex="0" data-tone="unknown"
           data-header-status-trigger aria-label="Modell- und RAM-Status" aria-describedby="header-ram-claim-label"
           aria-controls="header-resource-panel" aria-expanded="false">
           <Icon name="cpu" size={19} />
@@ -142,7 +147,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       <a href="/kontakte" class="quick-action-btn" data-shared-shortcut title="Kontakte & Netzwerk" aria-label="Kontakte">
         <UiIcon name="contacts" />
       </a>
-      <a href="/help" class="quick-action-btn" title="Hilfe & Dokumentation" aria-label="Hilfe">
+      <a data-workspace-copy href="/help" class="quick-action-btn" title="Hilfe & Dokumentation" aria-label="Hilfe">
         <UiIcon name="help" />
       </a>
     </div>
@@ -150,7 +155,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     <!-- ELLMOS Talk / Funkgerät-Sprechhandgerät Bildlink + Pop-over (Instrument / Transceiver Console) -->
     <div class="header-talk-radio-wrap" id="header-talk-radio-wrap" hidden>
       <button
-        id="header-talk-radio-btn"
+        data-workspace-copy id="header-talk-radio-btn"
         type="button"
         class="quick-action-btn talk-trigger-btn talk-handmic-img-btn"
         aria-expanded="false"
@@ -159,13 +164,13 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
         title="mile201 Talk / Funkgerät-Sprechhandgerät — Klicken für Konsole, Alt+Leertaste für Push-to-Talk"
       >
         <img
-          src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';"
+          data-workspace-copy src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';"
           alt="mile201 Talk Funkgerät-Sprechhandgerät"
           class="talk-handmic-thumb"
           width="36"
           height="36"
         />
-        <span id="header-talk-dot" class="talk-trigger-dot" title="Funkkanal-Status"></span>
+        <span data-workspace-copy id="header-talk-dot" class="talk-trigger-dot" title="Funkkanal-Status"></span>
         <span id="header-talk-btn-label" class="talk-sr-label">Funk / Talk</span>
       </button>
 
@@ -180,7 +185,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
         <div class="talk-console-header">
           <div class="talk-console-identity">
             <div id="header-talk-mini-orb" class="talk-console-orb">
-              <img src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';" alt="" class="talk-console-orb-img" width="36" height="36" />
+              <img data-workspace-copy src={talkHandmicImg.src} onerror="this.onerror=null;this.src='/assets/icons/talk-handmic-comic.jpg';" alt="" class="talk-console-orb-img" width="36" height="36" />
               <span id="header-talk-mini-emoji" class="talk-console-orb-emoji"><Icon name="user" size={14} /></span>
             </div>
             <div class="talk-console-titles">
@@ -350,52 +355,46 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     </div>
 
     <!-- World Language Pack Switcher -->
-    <select id="lang-switcher" class="lang-switcher" aria-label="Sprache wählen / Select language" title="World Language Pack (10 Sprachen)">
-      <option value="de">DE</option>
-      <option value="en">EN</option>
-      <option value="es">ES</option>
-      <option value="fr">FR</option>
-      <option value="zh">ZH</option>
-      <option value="ja">JA</option>
-      <option value="ru">RU</option>
-      <option value="ar">AR</option>
-      <option value="pt">PT</option>
-      <option value="hi">HI</option>
+    <select data-workspace-copy id="lang-switcher" class="lang-switcher" aria-label="Sprache wählen / Select language" title="Sprache wählen">
+      {languages.filter(code => !partial(code)).map(code => <option value={code}>{code.toUpperCase()}</option>)}
+      <optgroup label="Nur Menü / Menu only">
+        {languages.filter(partial).map(code => <option value={code}>{code.toUpperCase()}</option>)}
+      </optgroup>
     </select>
 
     <!-- Theme Switcher -->
-    <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Farbschema">
-      <button class="theme-btn" data-theme="dark" aria-label="Dunkler Modus" title="Dunkler Modus (Dark)" type="button"><UiIcon name="theme-dark" size={14} /></button>
-      <button class="theme-btn" data-theme="light" aria-label="Heller Modus" title="Heller Modus (Light)" type="button"><UiIcon name="theme-light" size={14} /></button>
-      <button class="theme-btn" data-theme="ocean" aria-label="Ozean Modus" title="Ozean Modus" type="button"><UiIcon name="theme-ocean" size={14} /></button>
-      <button class="theme-btn" data-theme="warm" aria-label="Warmer Modus" title="Warmer Modus (Sepia/Warm)" type="button"><UiIcon name="theme-warm" size={14} /></button>
+    <div data-workspace-copy class="theme-switcher" id="theme-switcher" role="group" aria-label="Farbschema">
+      <button data-workspace-copy class="theme-btn" data-theme="dark" aria-label="Dunkler Modus" title="Dunkler Modus (Dark)" type="button"><UiIcon name="theme-dark" size={14} /></button>
+      <button data-workspace-copy class="theme-btn" data-theme="light" aria-label="Heller Modus" title="Heller Modus (Light)" type="button"><UiIcon name="theme-light" size={14} /></button>
+      <button data-workspace-copy class="theme-btn" data-theme="ocean" aria-label="Ozean Modus" title="Ozean Modus" type="button"><UiIcon name="theme-ocean" size={14} /></button>
+      <button data-workspace-copy class="theme-btn" data-theme="warm" aria-label="Warmer Modus" title="Warmer Modus (Sepia/Warm)" type="button"><UiIcon name="theme-warm" size={14} /></button>
     </div>
   </div>
 </header>
 
 <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true" hidden></div>
 
-<aside class="app-sidebar" id="app-sidebar" aria-label="Seitennavigation" data-open-groups-key="bach-ui-nav-open-groups">
-  <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Navigation schließen">
+<aside class="app-sidebar" data-workspace-copy id="app-sidebar" aria-label="Seitennavigation" data-open-groups-key="bach-ui-nav-open-groups">
+  <button data-workspace-copy class="sidebar-close" id="sidebar-close" type="button" aria-label="Navigation schließen">
     <span aria-hidden="true">×</span>
-    <span>Schließen</span>
+    <span data-workspace-copy>Schließen</span>
   </button>
   <WorkspaceNavigation {currentPath} {currentSearch} />
 </aside>
 
 <dialog id="page-search" class="page-search" aria-labelledby="page-search-title">
   <div class="page-search-heading">
-    <h2 id="page-search-title">Seite suchen</h2>
+    <h2 data-workspace-copy id="page-search-title">Seite suchen</h2>
     <form method="dialog">
-      <button class="page-search-close" type="submit" aria-label="Seitensuche schließen"><Icon name="x" /></button>
+      <button data-workspace-copy class="page-search-close" type="submit" aria-label="Seitensuche schließen"><Icon name="x" /></button>
     </form>
   </div>
   <div class="page-search-input-row">
     <Icon name="search" />
-    <label class="workspace-visually-hidden" for="page-search-input">Seitenname eingeben</label>
-    <input id="page-search-input" type="search" role="combobox" aria-controls="page-search-results" aria-expanded="false" aria-autocomplete="list" spellcheck="false" autocomplete="off" placeholder="Seitenname eingeben" />
+    <label data-workspace-copy class="workspace-visually-hidden" for="page-search-input">Seitenname eingeben</label>
+    <input data-workspace-copy id="page-search-input" type="search" role="combobox" aria-controls="page-search-results" aria-expanded="false" aria-autocomplete="list" spellcheck="false" autocomplete="off" placeholder="Seitenname eingeben" />
   </div>
-  <div id="page-search-results" class="page-search-results" role="listbox" aria-label="Passende Seiten" hidden></div>
+  <div data-workspace-copy id="page-search-results" class="page-search-results" role="listbox" aria-label="Passende Seiten" hidden></div>
   <p class="page-search-status" data-search-status role="status"></p>
 </dialog>
 
@@ -525,7 +524,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       const status = await headerStatusReady;
       status.applyHeaderStatus(button, status.computePillUnavailable(host));
       action.href = host === 'mile201' ? '/agenten/running' : '/settings?tab=connections';
-      action.querySelector('span').textContent = host === 'mile201' ? 'Agentenplätze und Modelle ansehen' : 'Verbindung ansehen';
+      status.writeCopy(action.querySelector('span'), host === 'mile201' ? 'Agentenplätze und Modelle ansehen' : 'Verbindung ansehen');
     } else {
       refreshHeaderRamClaim();
       setInterval(refreshHeaderRamClaim, 18000);
@@ -678,6 +677,10 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       document.getElementById('main-content'),
       document.querySelector('body > footer'),
     ].filter(Boolean);
+    const page = document.documentElement;
+    const english = page?.lang === 'en' && ['mile201', 'signed-out'].includes(page.dataset.workspaceHost);
+    const openLabel = english ? 'Open navigation' : 'Navigation öffnen';
+    const closeLabel = english ? 'Close navigation' : 'Navigation schließen';
     if (!usesDrawer()) {
       mobileNavigationOpen = false;
       sidebar.classList.remove('is-open');
@@ -688,7 +691,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       backgroundShell.forEach((element) => { element.inert = false; });
       backdrop.hidden = true;
       navToggle.setAttribute('aria-expanded', 'false');
-      navToggle.setAttribute('aria-label', 'Navigation öffnen');
+      navToggle.setAttribute('aria-label', openLabel);
       document.body.classList.remove('nav-open');
       return;
     }
@@ -705,7 +708,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
     }
     backdrop.hidden = !mobileNavigationOpen;
     navToggle.setAttribute('aria-expanded', String(mobileNavigationOpen));
-    navToggle.setAttribute('aria-label', mobileNavigationOpen ? 'Navigation schließen' : 'Navigation öffnen');
+    navToggle.setAttribute('aria-label', mobileNavigationOpen ? closeLabel : openLabel);
     document.body.classList.toggle('nav-open', mobileNavigationOpen);
   }
 
@@ -1497,6 +1500,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
         wrap.append(el, btn);
         count++;
       });
+      if (count) document.dispatchEvent(new Event('bach:voice-inputs-ready'));
       return count;
     }
 
@@ -1528,6 +1532,7 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
 <script>
   import {enhancePageIconGlyphs, initializeDomainMenu} from "../lib/domain-pins.mjs";
   import { getWorkspace, anonymizerNotice } from "../lib/workspace-host.mjs";
+  import {refreshWorkspaceCopy, workspaceEnglish} from "../lib/workspace-copy.mjs";
   import {initializeWorldI18n} from "../lib/i18n.mjs";
   import * as HeaderStatus from "../lib/header-status.mjs";
   import { initializeHeaderBoat } from "../lib/header-boat.mjs";
@@ -1549,6 +1554,20 @@ const { currentPath = "/", currentSearch = "" } = Astro.props;
       enhancePageIconGlyphs();
     }
   });
+  const refreshMicrophones = () => {
+    const en = workspaceEnglish();
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-voice-mic-btn]')) {
+      button.setAttribute('aria-label', en ? 'Voice input / dictation (/api/voice/stt)' : 'Spracheingabe / Direkt-Diktat (/api/voice/stt)');
+      button.title = en ? 'Dictate with the microphone (/api/voice/stt · voice-io)' : 'Direkt-Diktat per Mikrofon (/api/voice/stt · voice-io)';
+    }
+  };
+  const refreshCopy = () => {
+    refreshWorkspaceCopy(document);
+    refreshMicrophones();
+  };
+  window.addEventListener('bach-locale-change', refreshCopy);
+  document.addEventListener('bach:workspace-host-ready', refreshCopy);
+  document.addEventListener('bach:voice-inputs-ready', refreshMicrophones);
   initializeWorldI18n();
   HeaderStatus.initializeHeaderStatusControls();
   initializeHeaderBoat();

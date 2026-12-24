@@ -1,3 +1,5 @@
+import {writeCopy} from './workspace-copy.mjs';
+export {writeCopy};
 // Verified status text and tone for the header controls. The dot supplements the text.
 const BACKEND_UNVERIFIED_TITLE = 'Backendquelle nicht verifiziert';
 
@@ -6,7 +8,10 @@ export function backendPillModel(state = {}) {
     && state.instance_verified === true && state.adapter_binding_verified === true;
   if (verified && (state.mode === 'server' || state.mode === 'local')) {
     const title = state.instance_label ? `${state.instance_label}${state.observed_at ? ' · geprüft ' + state.observed_at : ''}` : 'Backend verifiziert';
-    return {text: state.mode === 'server' ? 'Backend Server' : 'Backend lokal', tone: 'ok', title};
+    const englishTitle = state.instance_label
+      ? state.instance_label + (state.observed_at ? ' · checked ' + state.observed_at : '')
+      : 'Backend verified';
+    return {text: state.mode === 'server' ? 'Backend Server' : 'Backend lokal', tone: 'ok', title, englishTitle};
   }
   return {text: 'Backend unbekannt', tone: 'unknown', title: BACKEND_UNVERIFIED_TITLE};
 }
@@ -50,10 +55,12 @@ export function applyHeaderStatus(button, model) {
   button.dataset.tone = model.tone;
   const control = button.closest('[data-header-status-control]');
   for (const label of control?.querySelectorAll('[data-header-status-text]') || []) {
-    if (label.textContent !== model.text) label.textContent = model.text;
+    if (label.textContent !== model.text) writeCopy(label, model.text);
   }
   const detail = control?.querySelector('[data-header-status-detail]');
-  if (detail && detail.textContent !== model.title) detail.textContent = model.title;
+  if (detail && detail.textContent !== model.title) writeCopy(detail, model.tone === 'ok'
+    ? en => en ? model.englishTitle ?? model.title : model.title
+    : model.title);
 }
 
 export function initializeHeaderStatusControls(root = document) {

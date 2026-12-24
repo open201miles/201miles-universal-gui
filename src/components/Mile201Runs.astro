@@ -1,0 +1,130 @@
+---
+import Icon from './Icon.astro';
+---
+<div data-host-runs hidden>
+<section class="native-agent-slots-panel" data-runs-others aria-labelledby="mile201-others-title" hidden>
+  <header><h2 id="mile201-others-title"><Icon name="robot" size={20} /> Agenten anderer Geräte</h2></header>
+  <p class="native-agent-slots-status">Diese Agenten werden von einem anderen Gerät gesteuert. Du siehst hier, was sie tun, kannst sie aber nicht ändern.</p>
+  <ul class="mile-agents-list" aria-labelledby="mile201-others-title" data-runs-agents></ul>
+</section>
+<section class="native-agent-slots-panel" aria-labelledby="mile201-runs-title">
+  <header>
+    <h2 id="mile201-runs-title" tabindex="-1"><Icon name="activity" size={20} /> <span data-runs-title>Läufe auf diesem Host</span></h2>
+    <a class="btn" href="/agenten/running" data-runs-all hidden>Alle Läufe zeigen</a>
+  </header>
+  <p class="native-agent-slots-status" role="status" data-runs-status>Läufe werden geladen …</p>
+  <ul class="mile-agents-list" aria-label="Läufe" data-runs-list></ul>
+  <p class="native-agent-slots-status" data-runs-more hidden>
+    <button class="btn" type="button" data-runs-older>Ältere Läufe laden</button>
+  </p>
+</section>
+</div>
+<script>
+  import {mile201AgentMessage} from '../lib/mile201-agents.mjs';
+  import {describeMile201Run, hostListsRuns, loadMile201Runs, loadMile201TaskRuns, mergeMile201Runs} from '../lib/mile201-runs.mjs';
+  import {badge, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
+  import {readMile201TaskLink} from '../lib/mile201-tasks.mjs';
+  import {workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
+  import {getWorkspace} from '../lib/workspace-host.mjs';
+
+  const states = {running: ['running', 'Arbeitet gerade', 'activity'], ready: ['ready', 'Bereit', 'circle-check'],
+    configured: ['unavailable', 'Nicht startbar', 'alert-circle']};
+
+  function entry(title, state, facts, key) {
+    const item = node('li'), body = node('div', 'mile-agent-body'), head = node('div', 'mile-agent-head');
+    head.append(title, badge(state.id, state.label, state.icon));
+    body.append(head);
+    if (facts.length) {
+      const lines = node('dl');
+      for (const line of facts) lines.append(...fact(line, key));
+      body.append(lines);
+    }
+    item.append(body);
+    return item;
+  }
+
+  function agentRow(agent) {
+    const [id, label, icon] = states[agent.status];
+    return entry(node('h3', '', agent.agent_name), {id, label, icon}, [], agent.agent_id);
+  }
+
+  function runRow(run) {
+    const title = node('h3'), {state, rows} = describeMile201Run(run);
+    if (run.task_title === null) title.textContent = workspaceCopy('Aufgabe ' + run.task_id);
+    else {
+      const target = document.createElement('a');
+      target.href = '/tasks?task=' + run.task_id;
+      target.dataset.key = run.run;
+      target.textContent = run.task_title;
+      title.append(target);
+    }
+    return entry(title, state, rows, run.run);
+  }
+
+  async function mountRuns() {
+    const {host, capabilities} = await getWorkspace();
+    const root = document.querySelector('[data-host-runs]');
+    if (host !== 'mile201' || !root) return;
+    const el = name => root.querySelector('[data-runs-' + name + ']');
+    const status = el('status'), older = el('older'), task = readMile201TaskLink(location.search).id;
+    let data = null, error = null, drawn = '', version = 0, timer = 0, arrived = !task;
+    root.hidden = false;
+    if (task) {
+      writeCopy(el('title'), 'Läufe zu Aufgabe ' + task);
+      el('all').hidden = false;
+    }
+    if (!hostListsRuns(capabilities)) {
+      writeCopy(status, 'Dieser Host zeigt nur die Läufe deiner eigenen Agenten. Für alle Läufe braucht er eine neuere Version.');
+      return;
+    }
+
+    function show() {
+      if (!data && !error) return;
+      const {agents = [], runs = [], hasMore = false} = data ?? {};
+      const signature = JSON.stringify([data, document.documentElement.lang]);
+      if (signature !== drawn) {
+        const others = task ? [] : agents.filter(agent => !agent.own);
+        replaceRows(el('agents'), others.map(agentRow));
+        replaceRows(el('list'), runs.map(runRow));
+        el('others').hidden = !others.length;
+        drawn = signature;
+      }
+      el('more').hidden = !hasMore || !!task;
+      const empty = !task ? 'Auf diesem Host hat noch kein Agent gearbeitet.'
+        : hasMore ? 'Unter den letzten Läufen ist keiner zu dieser Aufgabe.' : 'Zu dieser Aufgabe gibt es keinen Lauf.';
+      writeCopy(status, error ? mile201AgentMessage(error) : runs.length ? '' : empty);
+      status.hidden = !status.textContent;
+    }
+
+    async function load(before = '') {
+      const current = ++version;
+      clearTimeout(timer);
+      let next = null, failure = null;
+      try {
+        next = task ? await loadMile201TaskRuns(task) : await loadMile201Runs({before});
+      } catch (caught) {
+        failure = caught;
+      }
+      if (current !== version) return;
+      // After an error nothing old stays on the page: the device may have lost its access.
+      data = !next ? null : before ? {...next, runs: [...data.runs, ...next.runs]} : task ? next : mergeMile201Runs(data, next);
+      error = failure;
+      show();
+      if (!arrived) {
+        arrived = true;
+        root.querySelector('#mile201-runs-title').focus();
+      }
+      if (data?.runs.some(run => run.state === 'running') || data?.agents.some(agent => agent.auto_work === true)) {
+        timer = window.setTimeout(() => void load(), 10_000);
+      }
+    }
+
+    older.addEventListener('click', () => void load(data.runs.at(-1).run));
+    document.querySelector('[data-agents-refresh]')?.addEventListener('click', () => void load());
+    window.addEventListener('mile201-agents-changed', () => void load());
+    window.addEventListener('bach-locale-change', show);
+    void load();
+  }
+
+  void mountRuns();
+</script>
