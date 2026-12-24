@@ -24,7 +24,7 @@
     "package-lock.json": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb",
     "package.json": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
-    "public/page-reads.v1.json": "fccab33b66d19fe0b1a1257613685a3b29ab5561ef597575474cc530ae168826",
+    "public/page-reads.v1.json": "90c8fa3625533c9a0e54b621325e4f56affff3b3b9917d0a77488e395a919a9f",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -11470,7 +11470,7 @@
         },
         {
           "path": "src/scripts/plain-governance.mjs",
-          "sha256": "e0a6931bb9e9c91b9a426f564edf242a8a4712904e450fa445a13ac07bce9926"
+          "sha256": "1fd854ff0b12795161fae8b64f27ec8d92f0750613d08bd95f564d1a19da29e1"
         },
         {
           "path": "src/pages/governance/sperren.astro",
@@ -11540,6 +11540,11 @@
         {
           "path": "tests/plain-governance.browser.test.mjs",
           "sha256": "3c7977bc5541c65ffc56232e9a269752225b410494c3188b91c3988a5148a802"
+        },
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "fccab33b66d19fe0b1a1257613685a3b29ab5561ef597575474cc530ae168826",
+          "sha256": "90c8fa3625533c9a0e54b621325e4f56affff3b3b9917d0a77488e395a919a9f"
         }
       ]
     }

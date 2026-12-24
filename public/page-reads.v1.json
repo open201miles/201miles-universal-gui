@@ -824,6 +824,16 @@
   "/governance": [
    {
     "method": "GET",
+    "path": "/api/governance/locks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/policy-registry",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/governance/status",
     "required": false
    },
@@ -865,6 +875,16 @@
    }
   ],
   "/governance/regeln": [
+   {
+    "method": "GET",
+    "path": "/api/governance/locks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/policy-registry",
+    "required": false
+   },
    {
     "method": "GET",
     "path": "/api/governance/status",
@@ -938,6 +958,16 @@
    }
   ],
   "/governance/sperren": [
+   {
+    "method": "GET",
+    "path": "/api/governance/locks",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/governance/policy-registry",
+    "required": false
+   },
    {
     "method": "GET",
     "path": "/api/governance/locks",

@@ -13,7 +13,8 @@ const KINDS = {
 };
 const LISTS = {
   locks: {
-    url: '/api/governance/locks', parse: parseLocks,
+    load: request => request.load('/api/governance/locks', parseLocks,
+      (_url, {signal}) => fetch('/api/governance/locks', {method: 'GET', cache: 'no-store', signal})),
     title: () => pair('Sperren', 'Locks'),
     about: () => pair('Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.',
       'A lock tells the agents that someone is working in a place. They should not change anything there.'),
@@ -23,7 +24,8 @@ const LISTS = {
     row: lock => [lock.scope ?? lock.name, lock.scope ? lock.name : ''],
   },
   rules: {
-    url: '/api/governance/policy-registry', parse: parseRegistry,
+    load: request => request.load('/api/governance/policy-registry', parseRegistry,
+      (_url, {signal}) => fetch('/api/governance/policy-registry', {method: 'GET', cache: 'no-store', signal})),
     title: () => pair('Regeln', 'Rules'),
     about: () => pair('Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.',
       'Here are the rules and decisions you have entered. The list does not show whether an agent follows them.'),
@@ -51,7 +53,7 @@ export function mountPlainGovernance() {
     part.status.setAttribute('role', 'status');
     part.list.dataset.list = name;
     const request = createGovernanceRequest(result => { part.result = result; draw(); });
-    part.load = () => request.load(part.url, part.parse, (url, options) => fetch(url, options));
+    part.reload = () => part.load(request);
     return part;
   });
 
@@ -80,8 +82,8 @@ export function mountPlainGovernance() {
   technical.append(document.querySelector('#main-content [data-source]'));
   technical.open = new URLSearchParams(location.search).has('tab');
   box.hidden = technical.hidden = false;
-  reload.addEventListener('click', () => parts.forEach(part => part.load()));
+  reload.addEventListener('click', () => parts.forEach(part => part.reload()));
   window.addEventListener('bach-locale-change', draw);
   draw();
-  parts.forEach(part => part.load());
+  parts.forEach(part => part.reload());
 }
