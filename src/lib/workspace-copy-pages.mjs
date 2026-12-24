@@ -650,6 +650,8 @@ export const pages = [
 
   // Pages without a data source, see unconnected-pages.mjs
   ['Gedanken und Logbuch', 'Ideas and journal'],
+  ['Kalender & Routinen', 'Calendar & routines'],
+  ['Termine und persönliche Routinen', 'Appointments and personal routines'],
   ['Diese Seite ist noch nicht angebunden', 'This page is not connected yet'],
   ['Notizen öffnen', 'Open notes'],
   ['Agenten öffnen', 'Open agents'],

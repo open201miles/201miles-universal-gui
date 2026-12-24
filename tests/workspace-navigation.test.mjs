@@ -110,7 +110,7 @@ test('a pinned route cannot establish host availability', () => {
 });
 
 test('native presets only offer implemented destinations and preserve the separate shared selection', () => {
-  const expected = new Set(['/', '/chat', '/tasks', '/notizen', '/agenten/running', '/settings', '/settings?tab=appearance', '/modules', '/help']);
+  const expected = new Set(['/', '/chat', '/tasks', '/notizen', '/life', '/agenten/running', '/settings', '/settings?tab=appearance', '/modules', '/help']);
   for (const id of ['standard', 'classic']) {
     const preset = workspacePreset(config, id, 'mile201');
     assert.deepEqual(new Set(workspaceLinks(preset).map((link) => link.href)), expected);
