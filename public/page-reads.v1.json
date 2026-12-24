@@ -413,6 +413,11 @@
   "/": [
    {
     "method": "GET",
+    "path": "/api/personal/counts",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/system/workers",
     "required": false
    },
