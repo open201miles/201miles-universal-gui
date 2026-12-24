@@ -246,7 +246,7 @@
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
     "src/config/nav_config.json": "03b038abd5180c228e438742a8f34fea6b98d1537bc7f931fc2a36d5363034c9",
     "src/i18n/world.json": "d8ee90ca50e7a3851c37ea5ffbe9ff8577fa1728a5c767060c6ae0619aeb856a",
-    "src/layouts/BachLayout.astro": "e985190a962591100eab55efa1ba433904deca4add824b8e129fd181c6482d93",
+    "src/layouts/BachLayout.astro": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
     "src/lib/agent-avatar-catalog.mjs": "6da91323ab28c22ddbe8555a3f59497c61c1d406bcd692fcd5bfb26643a82fc0",
     "src/lib/agent-avatar.mjs": "487536e4bf6935f37b0ec65e41e97f6d8f1376f04a8db95ef0f640dbe1805a17",
@@ -10842,7 +10842,7 @@
         {
           "path": "src/layouts/BachLayout.astro",
           "previous_sha256": "1698c243ec0083432d91e56e83fd55e11a9cfaeee94cc13d8ca29a924008cf8d",
-          "sha256": "e985190a962591100eab55efa1ba433904deca4add824b8e129fd181c6482d93"
+          "sha256": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc"
         },
         {
           "path": "src/lib/unconnected-pages.mjs",

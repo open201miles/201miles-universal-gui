@@ -82,8 +82,8 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
           fallbackLabel={fallbackArea ? (fallbackArea.id === "betrieb" ? "Verbindungen öffnen" : fallbackArea.label + " öffnen") : "Zur Startseite"} />
       </nav>
       {area && currentPath !== "/settings" && <noscript><AreaNav area={area} currentPath={currentPath} currentSearch={Astro.url.search} /></noscript>}
-      <UnconnectedNotice path={Astro.url.pathname.replace(/(\/index)?\.html$|\/$/, "")} />
       <slot />
+      <UnconnectedNotice path={Astro.url.pathname.replace(/(\/index)?\.html$|\/$/, "")} />
     </main>
 
     <footer style="margin-top:auto;border-top:1px solid var(--border);padding:1.25rem 1rem;text-align:center;font-size:0.75rem;color:var(--text-muted);background:var(--bg-panel);">
