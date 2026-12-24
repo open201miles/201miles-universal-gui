@@ -67,8 +67,10 @@ export function mountPlainGovernance() {
       part.lead.textContent = part.about();
       const status = {loading: () => pair('Wird geladen …', 'Loading…'), ok: () => '', empty: part.empty}[state] ?? part.unknown;
       if (part.status.textContent !== status()) part.status.textContent = status();
-      part.list.hidden = state !== 'ok';
-      part.list.replaceChildren(...(state === 'ok' ? model.rows : []).map(row => {
+      // With a missing folder (partial) the locks found elsewhere still count.
+      const rows = state === 'ok' || model?.availability === 'partial' ? model.rows : [];
+      part.list.hidden = !rows.length;
+      part.list.replaceChildren(...rows.map(row => {
         const [title, note] = part.row(row), item = node('li'), name = node('span', title);
         name.dir = 'auto';
         item.append(name);

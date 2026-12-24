@@ -482,8 +482,8 @@
     "src/lib/mile201-tasks.mjs": "73f200d8f72acca93d8dfca76b71ee7068355d7b46353c5572ce663c25391e6c",
     "tests/mile201-runs.test.mjs": "69395c261b97cbf39d6de9368b9e055715d2d3b1d11c58a86d486e384eea8181",
     "src/components/UnconnectedNotice.astro": "af1ee612f2f865b6943bb14e6dc0d5907376028815cec72e565dcd55e0cdd592",
-    "src/lib/unconnected-pages.mjs": "1d08fac5243d9e31b7c2a4292416eb7bf52c2c35be72b32aabb9b6b75a5b1477",
-    "tests/unconnected-pages.test.mjs": "6eabc8da29e2e13472587ec20e5671cf966dc252950363ff18b96d5c71c1438f",
+    "src/lib/unconnected-pages.mjs": "5dfc2fe946bca76f47ce230704cfb98cee1596aa1c4b0cf2db1a755d4156832d",
+    "tests/unconnected-pages.test.mjs": "fb8eed2106dc39b535f9e034d65ca925dd237c1bae04c7802a4735c11d084b58",
     "tests/workspace-navigation.browser.test.mjs": "c0c8337e3f46facd09650021410a5b0f80fea6da6f7e0f5bb2d035edf7c20ced",
     "tests/workspace-navigation.test.mjs": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761",
     "src/styles/workspace-header.css": "53c17a2feb47d1daf9620e39f0e910c84940bff86966ce6b122dcda26474f515",
@@ -11470,7 +11470,7 @@
         },
         {
           "path": "src/scripts/plain-governance.mjs",
-          "sha256": "1fd854ff0b12795161fae8b64f27ec8d92f0750613d08bd95f564d1a19da29e1"
+          "sha256": "6fba1ea25351d2df60cf07407c93b4489d663de50aeb90c353a34bb2c6187880"
         },
         {
           "path": "src/pages/governance/sperren.astro",
@@ -11490,7 +11490,7 @@
         {
           "path": "src/lib/unconnected-pages.mjs",
           "previous_sha256": "dac9514a418b54d0c88ec84039b6197c056fcb1e8c55d58dea8d69fa8fcc57ec",
-          "sha256": "1d08fac5243d9e31b7c2a4292416eb7bf52c2c35be72b32aabb9b6b75a5b1477"
+          "sha256": "5dfc2fe946bca76f47ce230704cfb98cee1596aa1c4b0cf2db1a755d4156832d"
         },
         {
           "path": "src/lib/workspace-copy-pages.mjs",
@@ -11539,12 +11539,17 @@
         },
         {
           "path": "tests/plain-governance.browser.test.mjs",
-          "sha256": "3c7977bc5541c65ffc56232e9a269752225b410494c3188b91c3988a5148a802"
+          "sha256": "90da6c92253fc88885a29523788d298961bcf47f90a61e18749a64599af1490c"
         },
         {
           "path": "public/page-reads.v1.json",
           "previous_sha256": "fccab33b66d19fe0b1a1257613685a3b29ab5561ef597575474cc530ae168826",
           "sha256": "90c8fa3625533c9a0e54b621325e4f56affff3b3b9917d0a77488e395a919a9f"
+        },
+        {
+          "path": "tests/unconnected-pages.test.mjs",
+          "previous_sha256": "6eabc8da29e2e13472587ec20e5671cf966dc252950363ff18b96d5c71c1438f",
+          "sha256": "fb8eed2106dc39b535f9e034d65ca925dd237c1bae04c7802a4735c11d084b58"
         }
       ]
     }

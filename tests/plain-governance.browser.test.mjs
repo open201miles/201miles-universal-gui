@@ -60,6 +60,15 @@ test('the overview shows both lists, and says when one is unknown', async t => {
   await box.getByText('Zurzeit ist nichts gesperrt.').waitFor();
 });
 
+test('a missing lock folder keeps the warning and the locks that were found', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const found = locks([{name: 'LOCK.api.txt', scope: 'Projekt/api', type: 'scoped', status: 'active'}]);
+  const {page} = await visit(t, '/governance/sperren', {locks: {json: {...found, availability: 'partial'}}});
+  const box = page.locator('[data-plain-governance]');
+  await box.getByText('Projekt/api').waitFor();
+  assert.ok(await box.getByText('Es kann trotzdem etwas gesperrt sein.', {exact: false}).isVisible());
+});
+
 test('an address with a tab opens the technical part, and a shared host keeps its page', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const own = await visit(t, '/governance/regeln?tab=registry', {'policy-registry': {json: registry([])}});

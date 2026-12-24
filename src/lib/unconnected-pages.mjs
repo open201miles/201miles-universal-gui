@@ -20,6 +20,7 @@ const pages = {
   '/financial': [personal, notes],
   '/foerderplaner': ['Förderberichte kann mile201 noch nicht erstellen.', modules],
   '/gesundheit': [personal, notes],
+  '/governance': [rules, agents],
   '/governance/hooks': [rules, agents],
   '/governance/logs': [rules, agents],
   '/governance/rechte': [rules, agents],
@@ -54,5 +55,7 @@ export function unconnectedPage(path) {
 export function pageIsUnconnected(path, host, capabilities) {
   if (host !== 'mile201' || !Object.hasOwn(pages, path)) return false;
   const declared = Array.isArray(capabilities?.pages) ? capabilities.pages : [];
-  return !declared.some(page => page?.path === path && ['configured', 'available'].includes(page.status));
+  // The overview has no entry of its own: it is connected as soon as one of its two lists is.
+  const paths = path === '/governance' ? ['/governance/regeln', '/governance/sperren'] : [path];
+  return !declared.some(page => paths.includes(page?.path) && ['configured', 'available'].includes(page.status));
 }
