@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "O aplicativo não está respondendo. Inicie-o e procure novamente.",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "Este modelo não é mais oferecido. Procure novamente e escolha outro modelo.",
     "Die Auswahl konnte nicht gespeichert werden.": "Não foi possível salvar sua seleção.",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "Não foi possível carregar nem alterar a seleção de modelo."
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "Não foi possível carregar nem alterar a seleção de modelo.",
+    "Regel": "Regra",
+    "Entscheidung": "Decisão",
+    "Nachweis": "Comprovação",
+    "Vorschlag": "Proposta",
+    "Sperren": "Bloqueios",
+    "Regeln": "Regras",
+    "Regeln und Sperren": "Regras e bloqueios",
+    "Regeln & Entscheidungen": "Regras e decisões",
+    "Technische Angaben": "Dados técnicos",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "Um bloqueio informa aos agentes que alguém está trabalhando em um local. Eles não devem alterar nada ali.",
+    "Zurzeit ist nichts gesperrt.": "Nada está bloqueado no momento.",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "Não foi possível carregar os bloqueios. Ainda assim, algo pode estar bloqueado.",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "Aqui estão as regras e decisões que você registrou. A lista não mostra se um agente as cumpre.",
+    "Es sind noch keine Regeln eingetragen.": "Ainda não há regras registradas.",
+    "Die Regeln konnten nicht geladen werden.": "Não foi possível carregar as regras."
   },
   "patterns": {
     "^Seite (\\d+)$": "Página $1",

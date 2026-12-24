@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "アプリが応答していません。起動してからもう一度検索してください。",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "このモデルは提供されなくなりました。もう一度検索して別のモデルを選んでください。",
     "Die Auswahl konnte nicht gespeichert werden.": "選択を保存できませんでした。",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "モデルの選択を読み込みまたは変更できませんでした。"
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "モデルの選択を読み込みまたは変更できませんでした。",
+    "Regel": "ルール",
+    "Entscheidung": "決定",
+    "Nachweis": "証拠",
+    "Vorschlag": "提案",
+    "Sperren": "ロック",
+    "Regeln": "ルール",
+    "Regeln und Sperren": "ルールとロック",
+    "Regeln & Entscheidungen": "ルールと決定",
+    "Technische Angaben": "技術情報",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "ロックは、その場所で作業中であることをエージェントに知らせます。エージェントはそこを変更しないことになっています。",
+    "Zurzeit ist nichts gesperrt.": "現在ロックされているものはありません。",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "ロックを読み込めませんでした。何かがロックされている可能性はあります。",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "登録したルールと決定の一覧です。エージェントが守っているかどうかは表示されません。",
+    "Es sind noch keine Regeln eingetragen.": "ルールはまだ登録されていません。",
+    "Die Regeln konnten nicht geladen werden.": "ルールを読み込めませんでした。"
   },
   "patterns": {
     "^Seite (\\d+)$": "$1 ページ",

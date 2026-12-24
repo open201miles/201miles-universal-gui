@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "L’application ne répond pas. Lancez-la et relancez la recherche.",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "Ce modèle n’est plus proposé. Relancez la recherche et choisissez-en un autre.",
     "Die Auswahl konnte nicht gespeichert werden.": "Impossible d’enregistrer votre sélection.",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "Impossible de charger ou de modifier la sélection du modèle."
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "Impossible de charger ou de modifier la sélection du modèle.",
+    "Regel": "Règle",
+    "Entscheidung": "Décision",
+    "Nachweis": "Preuve",
+    "Vorschlag": "Proposition",
+    "Sperren": "Verrous",
+    "Regeln": "Règles",
+    "Regeln und Sperren": "Règles et verrous",
+    "Regeln & Entscheidungen": "Règles et décisions",
+    "Technische Angaben": "Informations techniques",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "Un verrou indique aux agents que quelqu’un travaille à cet endroit. Ils ne doivent rien y modifier.",
+    "Zurzeit ist nichts gesperrt.": "Rien n’est verrouillé pour le moment.",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "Impossible de charger les verrous. Quelque chose peut tout de même être verrouillé.",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "Voici les règles et décisions que vous avez enregistrées. La liste ne montre pas si un agent les respecte.",
+    "Es sind noch keine Regeln eingetragen.": "Aucune règle n’est encore enregistrée.",
+    "Die Regeln konnten nicht geladen werden.": "Impossible de charger les règles."
   },
   "patterns": {
     "^Seite (\\d+)$": "Page $1",

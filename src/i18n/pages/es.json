@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "La aplicación no responde. Iníciala y vuelve a buscar.",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "Este modelo ya no se ofrece. Vuelve a buscar y elige otro.",
     "Die Auswahl konnte nicht gespeichert werden.": "No se ha podido guardar tu selección.",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "No se ha podido cargar ni cambiar la selección de modelo."
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "No se ha podido cargar ni cambiar la selección de modelo.",
+    "Regel": "Regla",
+    "Entscheidung": "Decisión",
+    "Nachweis": "Prueba",
+    "Vorschlag": "Propuesta",
+    "Sperren": "Bloqueos",
+    "Regeln": "Reglas",
+    "Regeln und Sperren": "Reglas y bloqueos",
+    "Regeln & Entscheidungen": "Reglas y decisiones",
+    "Technische Angaben": "Datos técnicos",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "Un bloqueo indica a los agentes que alguien está trabajando en un lugar. No deben cambiar nada allí.",
+    "Zurzeit ist nichts gesperrt.": "Ahora mismo no hay nada bloqueado.",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "No se pudieron cargar los bloqueos. Aun así, puede haber algo bloqueado.",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "Aquí están las reglas y decisiones que has registrado. La lista no muestra si un agente las cumple.",
+    "Es sind noch keine Regeln eingetragen.": "Todavía no hay reglas registradas.",
+    "Die Regeln konnten nicht geladen werden.": "No se pudieron cargar las reglas."
   },
   "patterns": {
     "^Seite (\\d+)$": "Página $1",

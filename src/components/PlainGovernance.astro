@@ -1,0 +1,28 @@
+---
+// Locks and rules in plain words for mile201. The technical view of the page moves into a closed section below.
+// All texts come from the script, in the chosen language. Other hosts keep the technical view.
+const {lists} = Astro.props;
+---
+<section class="card plain-governance" data-plain-governance={lists} hidden></section>
+<details class="card plain-governance" data-plain-technical hidden><summary></summary></details>
+<script>
+  import {mountPlainGovernance} from '../scripts/plain-governance.mjs';
+  import {pageIsUnconnected} from '../lib/unconnected-pages.mjs';
+  import {getWorkspace} from '../lib/workspace-host.mjs';
+
+  void getWorkspace().then(({host, capabilities}) => {
+    const path = location.pathname.replace(/(\/index)?\.html$|\/$/, '');
+    if (host === 'mile201' && !pageIsUnconnected(path, host, capabilities)) mountPlainGovernance();
+  });
+</script>
+<style is:global>
+  .plain-governance { margin-bottom: 1rem; }
+  .plain-governance h1 { margin: 0 0 .75rem; font-size: 1.75rem; }
+  .plain-governance h2 { margin: 1.5rem 0 .25rem; font-size: 1.15rem; }
+  .plain-governance > p { max-width: 45rem; line-height: 1.5; }
+  .plain-governance ul { list-style: none; margin: .75rem 0; padding: 0; }
+  .plain-governance li { padding: .6rem 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+  .plain-governance li small { display: block; color: var(--text-muted); }
+  .plain-governance > summary { cursor: pointer; }
+  .plain-governance[open] > summary { margin-bottom: 1rem; }
+</style>

@@ -2,10 +2,12 @@
 // src/pages/governance/index.astro - Governance Control Room: Kennzahlen und Verweise auf die Teilbereiche (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
 import Icon from "../../components/Icon.astro";
+import PlainGovernance from "../../components/PlainGovernance.astro";
 import "../../styles/governance.css";
 ---
 
-<BachLayout title="Governance CONTROL" currentPath="/governance">
+<BachLayout title="Regeln und Sperren | Governance" currentPath="/governance">
+  <PlainGovernance lists="locks rules" />
   <div data-source="governance-status">
     <header class="gov-head">
       <div>

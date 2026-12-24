@@ -18,6 +18,11 @@ test('only 201miles shows the notice, and only until its host declares the page'
   assert.equal(pageIsUnconnected('/life', 'mile201', declared('unavailable')), true);
   assert.equal(pageIsUnconnected('/life', 'mile201', declared('configured')), false);
   assert.equal(pageIsUnconnected('/tasks', 'mile201', {pages: []}), false);
+  // The overview of rules and locks is connected as soon as one of its two lists is.
+  const lists = (rules, locks) => ({pages: [{path: '/governance/regeln', status: rules}, {path: '/governance/sperren', status: locks}]});
+  assert.equal(pageIsUnconnected('/governance', 'mile201', lists('unavailable', 'unavailable')), true);
+  assert.equal(pageIsUnconnected('/governance', 'mile201', lists('unavailable', 'configured')), false);
+  assert.equal(pageIsUnconnected('/governance', 'mile201', lists('configured', 'unavailable')), false);
   for (const host of ['shared', 'unknown', 'signed-out']) assert.equal(pageIsUnconnected('/life', host, null), false);
   assert.equal(unconnectedPage('constructor'), null);
 });

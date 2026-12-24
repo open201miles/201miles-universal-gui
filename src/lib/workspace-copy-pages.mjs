@@ -507,6 +507,11 @@ export const pages = [
   ['Melde dieses Gerät an, um auf die Arbeitsdaten zuzugreifen.', 'Sign in this device to access your work data.'],
   ['Fakten und Lessons aus den verfügbaren Gedächtnisquellen prüfen und bearbeiten.', 'Review and edit facts and lessons from the available memory sources.'],
 
+  // Titles of the pages for rules and locks
+  ['Regeln und Sperren', 'Rules and locks'],
+  ['Sperren', 'Locks'],
+  ['Regeln & Entscheidungen', 'Rules and decisions'],
+
   // Pages without a data source, see unconnected-pages.mjs
   ['Gedanken und Logbuch', 'Ideas and journal'],
   ['Diese Seite ist noch nicht angebunden', 'This page is not connected yet'],

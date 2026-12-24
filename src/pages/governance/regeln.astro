@@ -2,10 +2,12 @@
 // src/pages/governance/regeln.astro - Regeln & Entscheidungen: Register, Policies, Registry, wirksame Policy (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
 import Icon from "../../components/Icon.astro";
+import PlainGovernance from "../../components/PlainGovernance.astro";
 import "../../styles/governance.css";
 ---
 
 <BachLayout title="Regeln & Entscheidungen | Governance" currentPath="/governance/regeln">
+  <PlainGovernance lists="rules" />
   <div data-source="policy-registry">
   <header class="gov-head">
     <div>
