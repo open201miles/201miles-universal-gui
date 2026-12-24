@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "应用程序没有响应。请启动它后重新查找。",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "该模型已不再提供。请重新查找并选择其他模型。",
     "Die Auswahl konnte nicht gespeichert werden.": "无法保存你的选择。",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "无法加载或更改模型选择。"
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "无法加载或更改模型选择。",
+    "Regel": "规则",
+    "Entscheidung": "决定",
+    "Nachweis": "证明",
+    "Vorschlag": "建议",
+    "Sperren": "锁定",
+    "Regeln": "规则",
+    "Regeln und Sperren": "规则与锁定",
+    "Regeln & Entscheidungen": "规则与决定",
+    "Technische Angaben": "技术信息",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "锁定会告诉智能体某处正有人在工作，它们不应更改那里的任何内容。",
+    "Zurzeit ist nichts gesperrt.": "目前没有任何锁定。",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "无法加载锁定。仍可能有内容被锁定。",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "这里列出你登记的规则和决定。列表不显示智能体是否遵守它们。",
+    "Es sind noch keine Regeln eingetragen.": "尚未登记任何规则。",
+    "Die Regeln konnten nicht geladen werden.": "无法加载规则。"
   },
   "patterns": {
     "^Seite (\\d+)$": "第 $1 页",

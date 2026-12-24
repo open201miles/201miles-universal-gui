@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "ऐप जवाब नहीं दे रहा है। उसे शुरू करें और फिर खोजें।",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "यह मॉडल अब उपलब्ध नहीं है। फिर खोजें और कोई दूसरा मॉडल चुनें।",
     "Die Auswahl konnte nicht gespeichert werden.": "आपका चयन सहेजा नहीं जा सका।",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "मॉडल चयन लोड या बदला नहीं जा सका।"
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "मॉडल चयन लोड या बदला नहीं जा सका।",
+    "Regel": "नियम",
+    "Entscheidung": "निर्णय",
+    "Nachweis": "प्रमाण",
+    "Vorschlag": "सुझाव",
+    "Sperren": "लॉक",
+    "Regeln": "नियम",
+    "Regeln und Sperren": "नियम और लॉक",
+    "Regeln & Entscheidungen": "नियम और निर्णय",
+    "Technische Angaben": "तकनीकी जानकारी",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "लॉक एजेंटों को बताता है कि किसी जगह पर अभी काम चल रहा है। उन्हें वहाँ कुछ नहीं बदलना चाहिए।",
+    "Zurzeit ist nichts gesperrt.": "अभी कुछ भी लॉक नहीं है।",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "लॉक लोड नहीं हो सके। फिर भी कुछ लॉक हो सकता है।",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "यहाँ आपके दर्ज किए गए नियम और निर्णय हैं। सूची यह नहीं दिखाती कि कोई एजेंट उनका पालन करता है या नहीं।",
+    "Es sind noch keine Regeln eingetragen.": "अभी कोई नियम दर्ज नहीं है।",
+    "Die Regeln konnten nicht geladen werden.": "नियम लोड नहीं हो सके।"
   },
   "patterns": {
     "^Seite (\\d+)$": "पेज $1",

@@ -2,10 +2,12 @@
 // src/pages/governance/sperren.astro - Sperren: Lock-Scan-Cache lesen, Fail-Closed (B-12)
 import BachLayout from "../../layouts/BachLayout.astro";
 import Icon from "../../components/Icon.astro";
+import PlainGovernance from "../../components/PlainGovernance.astro";
 import "../../styles/governance.css";
 ---
 
 <BachLayout title="Sperren | Governance" currentPath="/governance/sperren">
+  <PlainGovernance lists="locks" />
   <div data-source="lock-scan-cache">
   <header class="gov-head">
     <div>

@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "التطبيق لا يستجيب. شغّله ثم ابحث من جديد.",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "لم يعد هذا النموذج معروضًا. ابحث من جديد واختر نموذجًا آخر.",
     "Die Auswahl konnte nicht gespeichert werden.": "تعذّر حفظ اختيارك.",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "تعذّر تحميل اختيار النموذج أو تغييره."
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "تعذّر تحميل اختيار النموذج أو تغييره.",
+    "Regel": "قاعدة",
+    "Entscheidung": "قرار",
+    "Nachweis": "إثبات",
+    "Vorschlag": "اقتراح",
+    "Sperren": "الأقفال",
+    "Regeln": "القواعد",
+    "Regeln und Sperren": "القواعد والأقفال",
+    "Regeln & Entscheidungen": "القواعد والقرارات",
+    "Technische Angaben": "بيانات تقنية",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "يخبر القفل الوكلاء بأن هناك من يعمل في موضع ما، وعليهم ألا يغيّروا شيئًا فيه.",
+    "Zurzeit ist nichts gesperrt.": "لا يوجد شيء مقفل الآن.",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "تعذّر تحميل الأقفال. قد يكون هناك شيء مقفل رغم ذلك.",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "هنا القواعد والقرارات التي سجّلتها. لا تُظهر القائمة ما إذا كان الوكيل يلتزم بها.",
+    "Es sind noch keine Regeln eingetragen.": "لم تُسجَّل أي قواعد بعد.",
+    "Die Regeln konnten nicht geladen werden.": "تعذّر تحميل القواعد."
   },
   "patterns": {
     "^Seite (\\d+)$": "الصفحة $1",

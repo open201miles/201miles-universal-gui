@@ -20,7 +20,6 @@ const pages = {
   '/financial': [personal, notes],
   '/foerderplaner': ['Förderberichte kann mile201 noch nicht erstellen.', modules],
   '/gesundheit': [personal, notes],
-  '/governance': [rules, agents],
   '/governance/hooks': [rules, agents],
   '/governance/logs': [rules, agents],
   '/governance/rechte': [rules, agents],

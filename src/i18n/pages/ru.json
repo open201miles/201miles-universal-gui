@@ -848,7 +848,22 @@
     "Das Programm antwortet nicht mehr. Starte es und suche dann erneut.": "Приложение не отвечает. Запустите его и повторите поиск.",
     "Dieses Modell wird nicht mehr angeboten. Suche erneut und wähle ein anderes.": "Эта модель больше не предлагается. Повторите поиск и выберите другую.",
     "Die Auswahl konnte nicht gespeichert werden.": "Не удалось сохранить выбор.",
-    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "Не удалось загрузить или изменить выбор модели."
+    "Die Modellauswahl konnte nicht geladen oder geändert werden.": "Не удалось загрузить или изменить выбор модели.",
+    "Regel": "Правило",
+    "Entscheidung": "Решение",
+    "Nachweis": "Подтверждение",
+    "Vorschlag": "Предложение",
+    "Sperren": "Блокировки",
+    "Regeln": "Правила",
+    "Regeln und Sperren": "Правила и блокировки",
+    "Regeln & Entscheidungen": "Правила и решения",
+    "Technische Angaben": "Технические данные",
+    "Eine Sperre sagt den Agenten, dass an einer Stelle gerade gearbeitet wird. Dort sollen sie nichts ändern.": "Блокировка сообщает агентам, что в этом месте кто-то работает. Они не должны ничего там менять.",
+    "Zurzeit ist nichts gesperrt.": "Сейчас ничего не заблокировано.",
+    "Die Sperren konnten nicht geladen werden. Es kann trotzdem etwas gesperrt sein.": "Не удалось загрузить блокировки. Что-то всё же может быть заблокировано.",
+    "Hier stehen deine eingetragenen Regeln und Entscheidungen. Die Liste zeigt nicht, ob ein Agent sich daran hält.": "Здесь перечислены внесённые вами правила и решения. Список не показывает, соблюдает ли их агент.",
+    "Es sind noch keine Regeln eingetragen.": "Правил пока нет.",
+    "Die Regeln konnten nicht geladen werden.": "Не удалось загрузить правила."
   },
   "patterns": {
     "^Seite (\\d+)$": "Страница $1",
