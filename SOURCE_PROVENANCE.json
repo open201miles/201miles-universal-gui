@@ -6,7 +6,7 @@
   "license": "MIT",
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
-    ".github/workflows/tests.yml": "d46b12b4d886e9fd62576b6fc82509d2f9d5440c8aaa02db156ac7a3a0adae26",
+    ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
     "README.md": "11b7dc4fd833fc1e6a284a1b48bd04592683bd69762ebf22bc662fe60b4cd297",
     "RELEASE_GATE.md": "2263c0b836a43766f76adc2112e48446da1c296ec21ae713156c63e08227106c",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
