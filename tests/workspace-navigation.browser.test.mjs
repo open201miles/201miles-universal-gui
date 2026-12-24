@@ -788,3 +788,14 @@ test('inbox settings links only point at real shared tabs', async t => {
     }
   }
 });
+
+test('the buoy stays inside its place in both writing directions', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const page = await open(t, '/help', {host: 'mile201'});
+  for (const code of ['de', 'ar']) {
+    await page.locator('#lang-switcher').selectOption(code);
+    const [place, buoy] = await page.locator('#header-ocean-waterline, .header-paper-boat-hull')
+      .evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+    assert.ok(buoy.left >= place.left && buoy.right <= place.right, code + JSON.stringify([place, buoy]));
+  }
+});

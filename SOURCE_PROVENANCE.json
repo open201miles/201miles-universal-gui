@@ -484,8 +484,9 @@
     "src/components/UnconnectedNotice.astro": "af1ee612f2f865b6943bb14e6dc0d5907376028815cec72e565dcd55e0cdd592",
     "src/lib/unconnected-pages.mjs": "dac9514a418b54d0c88ec84039b6197c056fcb1e8c55d58dea8d69fa8fcc57ec",
     "tests/unconnected-pages.test.mjs": "6eabc8da29e2e13472587ec20e5671cf966dc252950363ff18b96d5c71c1438f",
-    "tests/workspace-navigation.browser.test.mjs": "bbab88c45b7151beb40daf22972b5d58239c4b147bf3af4a264a428699e43ca4",
-    "tests/workspace-navigation.test.mjs": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761"
+    "tests/workspace-navigation.browser.test.mjs": "835f31ef65ff7572f4fb74e80cdf45ef24d05d75093d3d3358db8c3950827e13",
+    "tests/workspace-navigation.test.mjs": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761",
+    "src/styles/workspace-header.css": "53c17a2feb47d1daf9620e39f0e910c84940bff86966ce6b122dcda26474f515"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -10887,7 +10888,7 @@
     {
       "date": "2026-12-24",
       "scope": "world-drafts",
-      "summary": "Drafts for the missing menu and shell texts in eight languages. Existing texts are unchanged.",
+      "summary": "Drafts for the missing menu and shell texts in eight languages. Existing texts are unchanged. The buoy is centered in both writing directions.",
       "files": [
         {
           "path": "src/i18n/world.json",
@@ -10895,9 +10896,19 @@
           "sha256": "e94ffcf1f0adaf423850fbc77675bcd10d5bb771f49c3f06ed712e9f6fe1c25e"
         },
         {
+          "path": "src/styles/workspace-header.css",
+          "previous_sha256": "a9177b2413e005aaacb8ad58dbf7b8344a29ee7e7e22b4b8b45b74d667e7e590",
+          "sha256": "53c17a2feb47d1daf9620e39f0e910c84940bff86966ce6b122dcda26474f515"
+        },
+        {
           "path": "tests/workspace-copy.test.mjs",
           "previous_sha256": "b348db777c921edc72be62cbeebe2f92c3d00549daca6b10cda270711e7a499b",
           "sha256": "f8930815760d7f9e3181d053d190b821a08aa9108942d3f80f68bdbc7c837e41"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "bbab88c45b7151beb40daf22972b5d58239c4b147bf3af4a264a428699e43ca4",
+          "sha256": "835f31ef65ff7572f4fb74e80cdf45ef24d05d75093d3d3358db8c3950827e13"
         }
       ]
     }
