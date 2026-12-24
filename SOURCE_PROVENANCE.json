@@ -467,7 +467,7 @@
     "src/lib/header-status.mjs": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950",
     "src/lib/workspace-copy.mjs": "47418cb6d2320c276c5326eeda656de7c78ca2959b84a9d15f4f0e2da5ebed59",
     "src/lib/workspace-navigation.mjs": "f91440ca229dc421dec864bbe19305551b1370f8d34bc7cbce467b036beef289",
-    "tests/workspace-copy.test.mjs": "a1fa06719ff8ee390b7f5aa3cd3679d0aa4f3e640f8de5e07a7b98e9314cf9d8",
+    "tests/workspace-copy.test.mjs": "1bd7f77c6489f028bfb516d1c343128cc2b41c6e335d2b39b481de388a48106f",
     "src/components/Mile201Schedules.astro": "cbc20c937c3a2972f11349892a276c3f7c1b04366a51f590d7c1d54a8104c7d8",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
@@ -11671,6 +11671,11 @@
           "path": "src/lib/workspace-copy-pages.mjs",
           "previous_sha256": "2b452dd1098e2fdcdf1d84a4d961cbe9e3bf3981be7438ca58216c9095c2ff01",
           "sha256": "979204a207bfbcc836f25cb97b205cadcf8cc9a3b66fdb292bf9643cbe574a2f"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "previous_sha256": "a1fa06719ff8ee390b7f5aa3cd3679d0aa4f3e640f8de5e07a7b98e9314cf9d8",
+          "sha256": "1bd7f77c6489f028bfb516d1c343128cc2b41c6e335d2b39b481de388a48106f"
         },
         {
           "path": "tests/workspace-navigation.browser.test.mjs",
