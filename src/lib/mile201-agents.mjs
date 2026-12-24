@@ -26,6 +26,7 @@ const runReasons = Object.freeze({
   agent_run_memory_unavailable: 'Die Merksätze des Agenten waren nicht lesbar.',
   agent_run_interrupted: 'Der Host wurde während des Laufs beendet.',
   agent_run_stopped: 'Der Lauf wurde angehalten.',
+  agent_run_not_started: 'Der Lauf konnte nicht beginnen.',
 });
 
 const roleReasons = ['agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];

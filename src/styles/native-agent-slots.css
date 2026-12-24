@@ -9,6 +9,10 @@
   overflow-wrap: anywhere;
 }
 
+[data-host-runs] {
+  display: contents;
+}
+
 .native-agent-slots[hidden],
 .native-agent-slots [hidden],
 [data-shared-agent-runtime][hidden] {
@@ -222,6 +226,7 @@
   margin: 0;
 }
 
+.mile-agent-head h3 a,
 .mile-agent-body dd a {
   color: var(--accent-blue-text);
   text-decoration: underline;
