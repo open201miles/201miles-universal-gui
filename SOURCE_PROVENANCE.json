@@ -326,7 +326,7 @@
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "945736ce8694bfeadc9025584fd6216996e1400b35a2383614c4bf530684d5ce",
+    "src/scripts/blueprint-studio.mjs": "ca81d25668a60b2ca85298bb72f8068f2a0af361513f3bef68c9e3e6ed2ec697",
     "src/scripts/domain-studio.mjs": "f7792421e3759f9230d8f9e684cdbe7cf12dea92cea44f082e02676c11d90cbc",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79",
@@ -439,9 +439,9 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "e6bc04116ebb8afccb6785b0696c0093b4107ddc724c9b1069618d4878ac5c8b",
-    "src/lib/mile201-agents.mjs": "762d0129d2b8ef0af71c6eb445f658443c1f8532717b577790e0f5ef6ab759d1",
-    "tests/mile201-agents.test.mjs": "ef358579001cc066feaaf2a78b5603a728b0877a629e529d19aada15665dc7d3",
+    "src/components/Mile201Agents.astro": "870393e4b2c4a8aadb2a6801406a7c7b084577d9ff090a005ca45ff8b5695276",
+    "src/lib/mile201-agents.mjs": "2a111c79893e2b07847fa680301467b6ec2226d2de3d250e90d7e9d3088ea287",
+    "tests/mile201-agents.test.mjs": "5239c68f3bb00b89f858980e04d8e75d4b5ad29cfcccea7d08877683c4ade6e7",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -457,7 +457,7 @@
     "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
     "tests/agent-permissions.test.mjs": "8121c1564cdcc611b817f6e4d57a51e3ae26e432a532be0f8a3de86d57859dd8",
     "tests/fixtures/mile201-routes.v1.json": "fc52028e40bce15cfafac6a2feff099b53a187182f791dc68c8c9f696b15b6a0",
-    "tests/module-role-drafts.browser.test.mjs": "64d54f217c76c7917ae47a42441d80d49035df418dd46d1d092d77e441fd0dd3",
+    "tests/module-role-drafts.browser.test.mjs": "ea662d89ad53310b4736e16d43941519099cc434eed73620a1751cbc9a7e9f3b",
     "src/components/AiReportDialog.astro": "af72308ef5f75ba110188c8518d27c145350ddcf07f4fa5b83199eeb24f8459b",
     "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
     "src/components/Mile201Chat.astro": "de2f7e56307b45465e391c03b5f0e343b9792ab96f088db3d665712762d0e704",
@@ -472,7 +472,7 @@
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
     "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
-    "src/lib/workspace-copy-pages.mjs": "be2af681593706cc4a97acd0022cc63925de9fa9d169763185ee438cfcd88a68",
+    "src/lib/workspace-copy-pages.mjs": "9ac546d8c0d505df131527b609ca1d561fc12b9cb46fc232b29eaf24dc69faf9",
     "src/lib/workspace-modules.mjs": "f937262e1345889f0df15427f38bc3327dc1ca721b4d32091639db2316342a5a",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "6392de47d115db7acf29ea64378de871603708ef75cec354f5ced25fe8ca4249",
@@ -490,9 +490,9 @@
     "src/lib/personal-counts.mjs": "eaa80a3e775bd7dff97d37e4709082643117ff735ca84e869008c46af6273722",
     "tests/personal-counts.browser.test.mjs": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109",
     "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
-    "scripts/page-copy.mjs": "33ec3fee1ec4c1ff58ceb31debb48f71d6756b6262cae033f3c35524360e941b",
+    "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
     "tests/mile201-schedules.test.mjs": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c",
-    "tests/page-copy.test.mjs": "0a4d5935f1c1d43538ae175c97fa167898ba57086cd9c4021ea3abfa5124e254",
+    "tests/page-copy.test.mjs": "bd0bd52b2ce51f604fcc68807070387e85a1f97b6a8e467626b2ad280f9e62ec",
     "tests/page-states.browser.test.mjs": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
@@ -11169,6 +11169,53 @@
           "path": "tests/workspace-copy.test.mjs",
           "previous_sha256": "7aa78b11f66f1c76c78ffcce0cdde2d8e2f6b5e21976ef81218f534c4b9df750",
           "sha256": "58e731598709d9c2cc67a3a45590b34d677df8683835ecb62bd2f46dfc35cd52"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "second-review-follow-ups",
+      "summary": "A run that was not repeated within 24 hours has its own reason; the reason why an agent cannot start and the save messages of the role editor follow the language; language files with markup are rejected.",
+      "files": [
+        {
+          "path": "scripts/page-copy.mjs",
+          "previous_sha256": "33ec3fee1ec4c1ff58ceb31debb48f71d6756b6262cae033f3c35524360e941b",
+          "sha256": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "e6bc04116ebb8afccb6785b0696c0093b4107ddc724c9b1069618d4878ac5c8b",
+          "sha256": "870393e4b2c4a8aadb2a6801406a7c7b084577d9ff090a005ca45ff8b5695276"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "762d0129d2b8ef0af71c6eb445f658443c1f8532717b577790e0f5ef6ab759d1",
+          "sha256": "2a111c79893e2b07847fa680301467b6ec2226d2de3d250e90d7e9d3088ea287"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "be2af681593706cc4a97acd0022cc63925de9fa9d169763185ee438cfcd88a68",
+          "sha256": "9ac546d8c0d505df131527b609ca1d561fc12b9cb46fc232b29eaf24dc69faf9"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "945736ce8694bfeadc9025584fd6216996e1400b35a2383614c4bf530684d5ce",
+          "sha256": "ca81d25668a60b2ca85298bb72f8068f2a0af361513f3bef68c9e3e6ed2ec697"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "ef358579001cc066feaaf2a78b5603a728b0877a629e529d19aada15665dc7d3",
+          "sha256": "5239c68f3bb00b89f858980e04d8e75d4b5ad29cfcccea7d08877683c4ade6e7"
+        },
+        {
+          "path": "tests/module-role-drafts.browser.test.mjs",
+          "previous_sha256": "64d54f217c76c7917ae47a42441d80d49035df418dd46d1d092d77e441fd0dd3",
+          "sha256": "ea662d89ad53310b4736e16d43941519099cc434eed73620a1751cbc9a7e9f3b"
+        },
+        {
+          "path": "tests/page-copy.test.mjs",
+          "previous_sha256": "0a4d5935f1c1d43538ae175c97fa167898ba57086cd9c4021ea3abfa5124e254",
+          "sha256": "bd0bd52b2ce51f604fcc68807070387e85a1f97b6a8e467626b2ad280f9e62ec"
         }
       ]
     }

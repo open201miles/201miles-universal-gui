@@ -40,6 +40,8 @@ export function packErrors(pack, all = pageCopy()) {
   for (const part of ['texts', 'patterns']) for (const [key, text] of Object.entries(pack[part] ?? {})) {
     if (!Object.hasOwn(all[part], key)) errors.push('unknown: ' + key);
     else if (typeof text !== 'string' || !text.trim()) errors.push('empty: ' + key);
+    // Some pages write these texts as HTML. Typographic quotation marks are fine.
+    else if (/[<"]/.test(text.replace(/\$<\w+>/g, ''))) errors.push('markup: ' + key);
     else if (marks(text) !== marks(all[part][key])) errors.push('placeholders differ: ' + key);
   }
   return errors;

@@ -25,6 +25,7 @@ const runReasons = Object.freeze({
   agent_run_memory_unavailable: 'Die Merksätze des Agenten waren nicht lesbar.',
   agent_run_interrupted: 'Der Host wurde während des Laufs beendet.',
   agent_run_stopped: 'Der Lauf wurde angehalten.',
+  agent_run_retry_expired: 'Der Lauf wurde nicht wiederholt, weil seit seinem Beginn mehr als 24 Stunden vergangen sind.',
   agent_run_not_started: 'Der Lauf konnte nicht beginnen.',
 });
 

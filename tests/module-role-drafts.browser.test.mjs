@@ -328,6 +328,10 @@ test('a silent device change during final JSON parsing invalidates the role read
   await page.locator('#bp-save').click();
   await page.locator('#editor-status').filter({hasText: 'unbestätigt'}).waitFor();
   assert.ok(await page.locator('#bp-save').isDisabled());
+  for (const [locale, text] of [['en', /^Save unconfirmed/], ['de', /^Speichern unbestätigt/]]) {
+    await page.evaluate(value => window.bachI18n.setLocale(value), locale);
+    await page.locator('#editor-status').filter({hasText: text}).waitFor();
+  }
   assert.equal(await page.getByRole('heading', {name: 'Testrolle Linde'}).count(), 0);
   assert.equal(writes.length, 1);
 });
