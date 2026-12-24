@@ -245,7 +245,7 @@
     "src/components/WorkerLeaseCountdown.astro": "c60b7c2e33e83d833ffdd85066c1aed3d18144108af9ffb0ef09c8960f33c52d",
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
     "src/config/nav_config.json": "03b038abd5180c228e438742a8f34fea6b98d1537bc7f931fc2a36d5363034c9",
-    "src/i18n/world.json": "d8ee90ca50e7a3851c37ea5ffbe9ff8577fa1728a5c767060c6ae0619aeb856a",
+    "src/i18n/world.json": "e94ffcf1f0adaf423850fbc77675bcd10d5bb771f49c3f06ed712e9f6fe1c25e",
     "src/layouts/BachLayout.astro": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
     "src/lib/agent-avatar-catalog.mjs": "6da91323ab28c22ddbe8555a3f59497c61c1d406bcd692fcd5bfb26643a82fc0",
@@ -467,7 +467,7 @@
     "src/lib/header-status.mjs": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950",
     "src/lib/workspace-copy.mjs": "811a249a9e0711bac2039b926cd981e4193e92bf17c956f1cee8bbb068da9e89",
     "src/lib/workspace-navigation.mjs": "a5afc74b61c41b7deb7e00cf6fc7744c86231b31586b1f1db51ca745f54cc2da",
-    "tests/workspace-copy.test.mjs": "b348db777c921edc72be62cbeebe2f92c3d00549daca6b10cda270711e7a499b",
+    "tests/workspace-copy.test.mjs": "f8930815760d7f9e3181d053d190b821a08aa9108942d3f80f68bdbc7c837e41",
     "src/components/Mile201Schedules.astro": "2d0fd8aa04b3451e79003a8adeb86a53f81f3d90e863933822183510ff63c46c",
     "src/components/NativeAgentSlots.astro": "c11f60d2be6f924417ccb2ddcaa408bd164a1265f77c9d33187e7f7b48bcf3cd",
     "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
@@ -10881,6 +10881,23 @@
           "path": "tests/workspace-navigation.test.mjs",
           "previous_sha256": "850d4a096ded6586ee5976faa3bc38bbf8285f65c65156be8f3ae799014c502c",
           "sha256": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "world-drafts",
+      "summary": "Drafts for the missing menu and shell texts in eight languages. Existing texts are unchanged.",
+      "files": [
+        {
+          "path": "src/i18n/world.json",
+          "previous_sha256": "d8ee90ca50e7a3851c37ea5ffbe9ff8577fa1728a5c767060c6ae0619aeb856a",
+          "sha256": "e94ffcf1f0adaf423850fbc77675bcd10d5bb771f49c3f06ed712e9f6fe1c25e"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "previous_sha256": "b348db777c921edc72be62cbeebe2f92c3d00549daca6b10cda270711e7a499b",
+          "sha256": "f8930815760d7f9e3181d053d190b821a08aa9108942d3f80f68bdbc7c837e41"
         }
       ]
     }
