@@ -1,7 +1,7 @@
 {
   "source_repository": "open201miles/mile201",
   "source_commit": "9206326",
-  "local_contract_additions": ["GET /api/agent-studio/runs", "POST /api/agents/{}/memory-mode"],
+  "local_contract_additions": ["GET /api/agent-studio/runs", "GET /api/personal/counts", "POST /api/agents/{}/memory-mode"],
   "export": "mile201.app.create_app().routes, /api/ methods and paths with parameters normalized to {}",
   "routes": [
     "DELETE /api/agent-studio/blueprints/{}",

@@ -84,18 +84,24 @@ import "../styles/workspace-start.css";
       <a data-workspace-copy href="/agenten/running">Agentenplätze ansehen</a>
       <span data-workspace-copy>Der aktuelle Laufstatus ist hier nicht verfügbar.</span>
     </p>
+    <section id="personal-counts" aria-labelledby="personal-title" hidden>
+      <h2 id="personal-title"></h2>
+      <p id="personal-summary" role="status" aria-atomic="true"></p>
+    </section>
   </div>
 </BachLayout>
 
 <script>
   import {writeCopy, taskPriorityLabel} from "../lib/workspace-copy.mjs";
   import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
+  import { mountPersonalCounts } from "../lib/personal-counts.mjs";
   import { getWorkspaceHost } from "../lib/workspace-host.mjs";
   import { createIconElement } from "../lib/icons.mjs";
   import "../lib/agent-avatar-browser.mjs";
   import "../lib/ticket-symbol.mjs";
   import * as AgentOverview from "../lib/agent-overview.mjs";
 
+  void mountPersonalCounts();
   const taskStatus = document.getElementById("workspace-task-status");
   const taskTotal = document.getElementById("stat-tasks");
   const taskTotalLabel = document.getElementById("workspace-task-total-label");

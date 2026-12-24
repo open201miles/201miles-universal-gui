@@ -15,6 +15,7 @@ const native = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/mile201-rou
 const nativeRoutes = new Set([...native.routes, ...native.local_contract_additions]);
 // A native handler never satisfies a missing call in a shared-only page.
 const nativeCallers = new Map([
+  ['src/lib/personal-counts.mjs', new Set(['GET /api/personal/counts'])],
   ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
   ['src/lib/mile201-schedules.mjs', new Set(['GET /api/scheduler/status'])],
   ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh',
