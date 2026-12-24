@@ -160,6 +160,8 @@ test('an agent is chosen by name and stored by id', async () => {
   const names = await loadMile201AgentNames(async () => Response.json(agentList([[3, 'Lena'], [31, 'Lena']])));
   assert.deepEqual([...names.keys()].map(id => agentAssigneeLabel(names, id)), ['Lena (Agent 3)', 'Lena (Agent 31)']);
   assert.equal(agentAssigneeId(names, ' Lena (Agent 31) '), 'system-blueprint-31');
+  const spaced = await loadMile201AgentNames(async () => Response.json(agentList([[5, ' Lena']])));
+  assert.equal(agentAssigneeId(spaced, agentAssigneeLabel(spaced, 'system-blueprint-5')), 'system-blueprint-5');
   // A person can have the name of an agent.
   assert.equal(agentAssigneeId(names, 'Lena'), 'Lena');
   assert.equal(agentAssigneeLabel(names, 'system-blueprint-4'), 'system-blueprint-4');
@@ -187,14 +189,14 @@ test('the task page shows and saves an agent by name', async t => {
   await page.goto(origin + '/tasks?task=8');
   const input = page.locator('[data-form] [name=assignee]');
   await page.waitForFunction(() => document.querySelector('[data-form] [name=assignee]').value === 'Schreiber (Agent 3)');
-  await page.locator('[data-list] [data-assignee]').getByText('Schreiber', {exact: true}).waitFor({state: 'attached'});
+  await page.locator('[data-list] [data-assignee]').getByText('Schreiber (Agent 3)', {exact: true}).waitFor({state: 'attached'});
   // Showing the name is not a change of the task.
   assert.equal(await page.locator('[data-save]').isDisabled(), true);
   assert.deepEqual(await page.locator('#mile-task-agents option').evaluateAll(all => all.map(option => option.value)),
     ['Schreiber (Agent 3)', 'Prüfer (Agent 4)']);
   await input.fill('Prüfer (Agent 4)');
   await page.locator('[data-save]').click();
-  await page.locator('[data-list] [data-assignee]').getByText('Prüfer', {exact: true}).waitFor({state: 'attached'});
+  await page.locator('[data-list] [data-assignee]').getByText('Prüfer (Agent 4)', {exact: true}).waitFor({state: 'attached'});
   assert.deepEqual(saved, {assignee: 'system-blueprint-4'});
   assert.equal(await input.inputValue(), 'Prüfer (Agent 4)');
 });

@@ -169,14 +169,14 @@ export async function loadMile201AgentNames(fetchImpl = fetch) {
 }
 
 // The number tells agents of the same name apart, and an agent from a person of that name.
-/** How the task form shows an assignee. */
+/** How tasks show an assignee. */
 export function agentAssigneeLabel(names, id) {
   return names.has(id) ? `${names.get(id)} (Agent ${id.slice('system-blueprint-'.length)})` : id;
 }
 
 /** The id behind such a label. Any other text stays what the person typed. */
 export function agentAssigneeId(names, text) {
-  return [...names.keys()].find(id => agentAssigneeLabel(names, id) === text.trim()) ?? text;
+  return [...names.keys()].find(id => agentAssigneeLabel(names, id).trim() === text.trim()) ?? text;
 }
 
 async function loadRoles(fetchImpl) {
