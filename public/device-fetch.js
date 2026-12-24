@@ -13,9 +13,8 @@
     function englishNotice() {
         const page = document.documentElement;
         if (page?.dataset?.workspaceHost === 'shared') return false;
-        // The notice exists in German and English. Every language but German gets the English one,
-        // an unknown code the default German one (see normalizeLocale).
-        const other = code => /^(?:en|es|fr|pt|zh|ja|ru|ar|hi)(?:[-_]|$)/i.test(code?.trim() ?? '');
+        // The notice exists in German and English. Every language but German gets the English one.
+        const other = code => /^(?!de(?:[-_]|$))[a-z]{2,3}(?:[-_]|$)/i.test(code?.trim() ?? '');
         if (window.bachI18n) return other(page?.lang);
         try {
             const saved = localStorage.getItem('bach-lang');

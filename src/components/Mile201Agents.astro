@@ -64,7 +64,7 @@ import '../styles/mile201-tasks.css';
 
 <script>
   import {validProfile, scopes} from '../lib/agent-permissions.mjs';
-  import {editPermissions, local, permissionTitle, resultTitle, showRunResult} from '../lib/agent-permission-dialogs.mjs';
+  import {editPermissions, permissionTitle, resultTitle, showRunResult} from '../lib/agent-permission-dialogs.mjs';
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory, memoryUnavailableReason} from '../lib/agent-memory.mjs';
   import {
@@ -72,7 +72,7 @@ import '../styles/mile201-tasks.css';
     stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
   import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
-  import {pageEnglish, workspaceEnglish, writeCopy} from '../lib/workspace-copy.mjs';
+  import {pageLanguage, pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
   import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
   type State = Awaited<ReturnType<typeof loadMile201Agents>>;
@@ -83,7 +83,7 @@ import '../styles/mile201-tasks.css';
   const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
   const refresh = el('refresh') as HTMLButtonElement;
   const memory = createMemoryDialog({document});
-  let state: State | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
+  let state: State & {stale?: boolean} | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
 
   // Bind sensitive views to the profile that opened them, not the lifetime of a list row.
   let sensitive: {matches: (next: State) => boolean, dispose: () => void} | null = null;
@@ -113,13 +113,20 @@ import '../styles/mile201-tasks.css';
       else if (state) show(state);
     }, 4000);
   }
-  function unconfirmed(message: string) {
+  function unconfirmed(message: Part) {
     if (!view.isConnected) return;
     ++requestVersion;
     clearTimeout(timer);
     sensitive = null;
     clearList();
-    error.textContent = message;
+    tell(message);
+  }
+
+  // Parts are read anew for each language, so a message outlives the switch.
+  type Part = string | (() => string);
+  function tell(...parts: Part[]) {
+    writeCopy(error, (en: boolean) => parts.map(part => typeof part === 'string' ? workspaceCopy(part, en) : part())
+      .filter((text, at, all) => text && !(at && all[0].endsWith(text))).join(' '));
   }
 
   function agentRow(agent: Agent) {
@@ -150,9 +157,9 @@ import '../styles/mile201-tasks.css';
         show({...current, configurationVersion: receipt.configuration_version,
           agents: current.agents.map(item => item.id === agent.id
             ? {...item, auto_work: wish, profile_version: receipt.profile_version} : item)});
-        return {wish, message: (en: boolean) => agent.name + (wish
-          ? en ? ' may now start assigned tasks by itself.' : ' darf zugewiesene Aufgaben jetzt selbst beginnen.'
-          : en ? ' no longer takes tasks by itself. Schedules keep running.' : ' nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.')};
+        return {wish, message: (en: boolean) => wish
+          ? pair('{0} darf zugewiesene Aufgaben jetzt selbst beginnen.', '{0} may now start assigned tasks by itself.', en, agent.name)
+          : pair('{0} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.', '{0} no longer takes tasks by itself. Schedules keep running.', en, agent.name)};
       })));
     }
 
@@ -192,7 +199,7 @@ import '../styles/mile201-tasks.css';
     }
     const legacy = !policy && !Object.hasOwn(agent, 'memory_mode');
     if (keepsMemory && (legacy || (supported && policy.modes.includes(agent.memory_mode) && scopes(agent.memory_mode).length))) {
-      actions.append(button('memory' + agent.id, local('Merksätze', 'Notes'), 'notes', () => {
+      actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => {
         opener = 'memory' + agent.id;
         memory.open({id: agent.id, name: agent.name, mode: legacy ? undefined : agent.memory_mode});
         watch(agent, memory.invalidate);
@@ -218,20 +225,20 @@ import '../styles/mile201-tasks.css';
 
   let requestVersion = 0;
 
-  function show(next: State) {
+  function show(next: NonNullable<typeof state>) {
     if (sensitive && !sensitive.matches(next)) invalidateDialogs();
     state = next;
     const {agents} = next;
     const running = agents.filter(agent => agent.last_run?.state === 'running');
-    const signature = JSON.stringify([agents, next.permissions, next.configurationVersion, workspaceEnglish()]);
+    const signature = JSON.stringify([agents, next.permissions, next.configurationVersion, pageLanguage()]);
     if (signature !== shown) {
       replaceRows(list, agents.map(agentRow));
       if (shown) window.dispatchEvent(new Event('mile201-agents-changed'));
       shown = signature;
     }
-    empty.hidden = agents.length > 0;
-    const text = agents.length === 0 ? 'Du hast noch keinen Agenten.'
-      : running.length ? (en: boolean) => running[0].name + (en ? ' is working right now.' : ' arbeitet gerade.')
+    empty.hidden = agents.length > 0 || !!next.stale;
+    const text = agents.length === 0 ? next.stale ? 'Laufstatus unbestätigt' : 'Du hast noch keinen Agenten.'
+      : running.length ? (en: boolean) => pair('{0} arbeitet gerade.', '{0} is working right now.', en, running[0].name)
       : agents.some(agent => agent.unverified) ? 'Der Laufstatus ist nicht vollständig bestätigt.'
       : 'Gerade arbeitet kein Agent.';
     announce(text);
@@ -261,7 +268,7 @@ import '../styles/mile201-tasks.css';
     if (!busy) void load('', true);
   }
 
-  async function load(notice = '', background = false) {
+  async function load(notice: Part = '', background = false) {
     if (!view.isConnected) return;
     const version = ++requestVersion;
     clearTimeout(timer);
@@ -271,15 +278,9 @@ import '../styles/mile201-tasks.css';
       const agents = next.agents.filter(currentProfile);
       const stale = agents.length !== next.agents.length;
       next.agents = agents;
-      show(next);
-      if (stale) {
-        empty.hidden = true;
-        if (!agents.length) status.textContent = pageEnglish() ? 'Run status unverified' : 'Laufstatus unbestätigt';
-        const warning = pageEnglish()
-          ? 'An outdated or unverified profile was hidden. Please refresh.'
-          : 'Ein veraltetes Profil oder ein Profil ohne Nachweis wurde ausgeblendet. Bitte aktualisieren.';
-        error.textContent = [notice, warning].filter(Boolean).join(' ');
-      } else error.textContent = notice;
+      show({...next, stale});
+      tell(notice, stale ? () => pair('Ein veraltetes Profil oder ein Profil ohne Nachweis wurde ausgeblendet. Bitte aktualisieren.',
+        'An outdated or unverified profile was hidden. Please refresh.') : '');
       return next;
     } catch (caught) {
       if (!view.isConnected || version !== requestVersion) return;
@@ -293,8 +294,7 @@ import '../styles/mile201-tasks.css';
       } else {
         clearList();
       }
-      const message = mile201AgentMessage(caught);
-      error.textContent = notice.endsWith(message) ? notice : [notice, message].filter(Boolean).join(' ');
+      tell(notice, () => mile201AgentMessage(caught));
     }
   }
 
@@ -317,8 +317,8 @@ import '../styles/mile201-tasks.css';
       const active = document.activeElement;
       const key = active instanceof HTMLElement && list.contains(active) ? active.dataset.key : undefined;
       clearList();
-      const notice = `${agent.name}: ${mile201AgentMessage(caught)}`;
-      error.textContent = notice;
+      const notice = () => `${agent.name}: ${mile201AgentMessage(caught)}`;
+      tell(notice);
       const next = await load(notice);
       if (next && key && document.activeElement === document.body) {
         list.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus();
@@ -352,7 +352,6 @@ import '../styles/mile201-tasks.css';
   window.addEventListener('pagehide', invalidateDialogs);
   window.addEventListener('bach-locale-change', () => {
     if (state) show(state);
-    if (error.textContent && !busy) void load();
   });
   void openAgents();
 </script>

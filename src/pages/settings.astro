@@ -1129,7 +1129,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
 </script>
 
 <script>
-  import {writeCopy, workspaceCopy} from '../lib/workspace-copy.mjs';
+  import {pageDate, pair, writeCopy, workspaceCopy} from '../lib/workspace-copy.mjs';
   import { describeBackendOrigin, setupSettingsTabs, whenSettingsOpen } from '../lib/settings-connections.mjs';
   import { nativeGuiFacts } from '../lib/gui-capabilities.mjs';
   import { getWorkspace } from '../lib/workspace-host.mjs';
@@ -1186,7 +1186,7 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
       }
     }
     writeCopy(document.getElementById('settings-ui-origin'), en =>
-      (en ? 'Interface address: ' : 'Adresse der Oberfläche: ') + window.location.origin);
+      pair('Adresse der Oberfläche: {0}', 'Interface address: {0}', en, window.location.origin));
     const status = document.getElementById('backend-origin-status');
     const instance = document.getElementById('backend-instance-status');
     const observed = document.getElementById('backend-observed-status');
@@ -1210,10 +1210,10 @@ import WorkspaceNavigationPreferences from "../components/WorkspaceNavigationPre
         const state = describeBackendOrigin(origin, host);
         writeCopy(status, state.summary);
         writeCopy(instance, en => en && state.instance.startsWith('Bestätigte Instanz: ')
-          ? 'Verified instance: ' + state.instance.slice('Bestätigte Instanz: '.length)
+          ? pair('Bestätigte Instanz: {0}', 'Verified instance: {0}', en, state.instance.slice('Bestätigte Instanz: '.length))
           : workspaceCopy(state.instance, en));
         writeCopy(observed, en => en && state.observedAt
-          ? 'Checked on ' + new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeStyle: 'medium'}).format(new Date(state.observedAt))
+          ? pair('Geprüft am {0}', 'Checked on {0}', en, pageDate(new Date(state.observedAt)))
           : workspaceCopy(state.observed, en));
         if (state.observedAt) observed.title = state.observedAt;
       } catch (_) {

@@ -1,6 +1,6 @@
 // The Microsoft Store requires a way to report AI answers (policy 11.16). Nothing is sent from here:
 // the desktop app opens no external links, and the privacy notice promises that chats stay on the device.
-import {workspaceEnglish, writeCopy} from './workspace-copy.mjs';
+import {pair, plain, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
 
 export function mountAiReport(dialog) {
   const text = dialog.querySelector('[data-report-text]');
@@ -16,10 +16,10 @@ export function mountAiReport(dialog) {
   });
   return answer => {
     // Choose the template once. Never rewrite an open draft or the supplied answer.
-    const english = workspaceEnglish();
-    const question = english ? 'Report an AI response in mile201\n\nWhat was inappropriate?\n'
-      : 'Meldung zu einer KI-Antwort in mile201\n\nWas ist daran unpassend?\n';
-    text.value = question + (english ? '\n\nModel response:\n' : '\n\nAntwort des Modells:\n') + answer;
+    const en = workspaceEnglish();
+    const question = plain(pair('Meldung zu einer KI-Antwort in mile201', 'Report an AI response in mile201', en)) + '\n\n'
+      + plain(pair('Was ist daran unpassend?', 'What was inappropriate?', en)) + '\n';
+    text.value = question + '\n\n' + plain(pair('Antwort des Modells:', 'Model response:', en)) + '\n' + answer;
     status.textContent = '';
     dialog.showModal();
     text.setSelectionRange(question.length, question.length);

@@ -2,7 +2,7 @@ import {pages, patterns} from './workspace-copy-pages.mjs';
 
 // Only explicitly marked interface copy belongs here. Never pass a task title,
 // an assignee, an agent response or a user's draft through this dictionary.
-const english = new Map([
+export const english = new Map([
   ...pages,
   ["Schließen", "Close"],
   ["Meldung", "Report"],
@@ -236,6 +236,7 @@ const english = new Map([
   ["Backend bestätigt · Server", "Backend verified · Server"],
   ["Modelle werden gesucht …", "Searching for models…"],
   ["Modell", "Model"],
+  ["Dein Entwurf ist erhalten.", "Your draft has been kept."],
   ["Die Auswahl gilt für alle Geräte, die mit diesem mile201 verbunden sind. Gespräche, Rollen und Agenten arbeiten nach einem Wechsel mit dem neuen Modell weiter.", "This selection applies to all devices connected to this mile201 instance. Conversations, roles and agents will use the new model."],
   ["Modell übernehmen", "Use model"],
   ["Modelle erneut suchen", "Search again"],
@@ -249,7 +250,7 @@ const english = new Map([
   ["Die Modellauswahl konnte nicht geladen oder geändert werden.", "Could not load or change the model selection."],
 ]);
 
-/** Page texts exist in German and English. Every language but German gets the English ones. */
+/** Page texts exist in German and English. Every language but German gets the English ones, or its own from a pack. */
 export function workspaceEnglish() {
   const page = globalThis.document?.documentElement;
   return Boolean(page?.lang) && page.lang !== 'de' && ['mile201', 'signed-out'].includes(page.dataset?.workspaceHost);
@@ -258,16 +259,68 @@ export function workspaceEnglish() {
 /** For texts that shared hosts show in English as well. */
 export const pageEnglish = () => globalThis.document?.documentElement?.lang === 'en' || workspaceEnglish();
 
+// A further language is one data file, src/i18n/pages/<code>.json: {"texts": {German: own}, "patterns": {source: own}}.
+// Whatever it lacks appears in English. scripts/page-copy.mjs lists the missing entries.
+let pack = null;
+export function usePageCopy(code, data) { pack = {code, texts: data.texts ?? {}, patterns: data.patterns ?? {}}; }
+const own = () => pack?.code === globalThis.document?.documentElement?.lang ? pack : null;
+/** Changes whenever the page texts do. For lists that are drawn again only when something is new. */
+export const pageLanguage = () => [globalThis.document?.documentElement?.lang, Boolean(own()), pageEnglish()].join();
+
+// English inside a right-to-left page keeps its own direction, or a number at its start moves to the wrong end.
+function isolate(text) {
+  return globalThis.document?.documentElement?.dir === 'rtl' && /[A-Za-z]/.test(text) && !/[\u0590-\u08FF]/.test(text)
+    && !/^\s*\u2066[^\u2066]*\u2069\s*$/.test(text) ? '\u2066' + text + '\u2069' : text;
+}
+
+function lookup(german) {
+  const texts = own()?.texts;
+  if (texts && Object.hasOwn(texts, german)) return texts[german];
+  return english.has(german) ? isolate(english.get(german)) : undefined;
+}
+
+/** A text that stands next to its English version in the code. Packs know it by the German one.
+ *  {0}, {1} … are names and numbers. Both texts must be plain strings, see scripts/page-copy.mjs. */
+export function pair(german, englishText, en = pageEnglish(), ...values) {
+  const texts = own()?.texts;
+  const text = !en ? german : texts && Object.hasOwn(texts, german) ? texts[german] : isolate(englishText);
+  return text.replace(/\{(\d)\}/g, (all, at) => String(values[at] ?? all));
+}
+
+/** For text that is saved or sent, not shown. */
+export const plain = text => text.replace(/[\u2066\u2069]/g, '');
+
+export const pageDate = (date, timeZone) =>
+  date.toLocaleString(own()?.code ?? 'en-GB', {dateStyle: 'medium', timeStyle: 'short', timeZone});
+
+// Named groups of a pattern are written the way the language writes them.
+const formats = {
+  days: value => value.split(', ').map(day => lookup(day) ?? day).join(', '),
+  amount: value => Number(value.replaceAll('.', '').replace(',', '.')).toLocaleString(own()?.code ?? 'en-GB'),
+  date: value => {
+    const [day, month, year, hour, minute] = value.match(/\d+/g).map(Number);
+    return pageDate(new Date(Date.UTC(year, month - 1, day, hour, minute)), 'UTC');
+  },
+};
+
 export function workspaceCopy(text, en = workspaceEnglish()) {
   if (!en || typeof text !== 'string' || !text) return text;
-  if (english.has(text)) return english.get(text);
-  const suffix = ' Dein Entwurf ist erhalten.';
-  if (text.endsWith(suffix)) {
-    const status = text.slice(0, -suffix.length);
-    return english.has(status) ? english.get(status) + ' Your draft has been kept.' : text;
+  const known = lookup(text);
+  if (known !== undefined) return known;
+  const kept = 'Dein Entwurf ist erhalten.';
+  if (text.endsWith(' ' + kept)) {
+    const status = lookup(text.slice(0, -kept.length - 1));
+    return status === undefined ? text : status + ' ' + lookup(kept);
   }
-  const [pattern, replacement] = patterns.find(([known]) => known.test(text)) ?? [];
-  return pattern ? text.replace(pattern, replacement) : text;
+  for (const [pattern, englishText] of patterns) {
+    const found = pattern.exec(text);
+    if (!found) continue;
+    const template = own()?.patterns[pattern.source];
+    const filled = (template ?? englishText).replace(/\$(?:(\d)|<(\w+)>)/g,
+      (all, number, name) => name ? formats[name](found.groups[name]) : found[number] ?? '');
+    return template ? filled : isolate(filled);
+  }
+  return text;
 }
 
 // Bind the exact text node. Replacing it with user content automatically
@@ -275,7 +328,7 @@ export function workspaceCopy(text, en = workspaceEnglish()) {
 const bindings = new WeakMap();
 const attributes = new WeakMap();
 const titles = new WeakMap();
-const say = (value, en) => typeof value === 'function' ? value(en) : workspaceCopy(value, en);
+const say = (value, en) => typeof value !== 'function' ? workspaceCopy(value, en) : en ? isolate(value(en)) : value(en);
 
 function render(node, en) {
   const text = say(bindings.get(node), en);
@@ -304,15 +357,16 @@ export function appendCopy(element, value, before = '') {
 // BachLayout lists the texts a page ships before any other script runs. Whatever a script
 // writes later sits in a new text node, so user data is never mistaken for interface copy.
 function refreshShipped(entries, en) {
-  for (const [node, original, key] of entries) {
-    const text = original.trim(), label = workspaceCopy(text.replace(/\s+/g, ' '), true);
+  for (const entry of entries) {
+    const [node, original, key, shown = original] = entry;
+    const text = original.trim(), label = () => workspaceCopy(text.replace(/\s+/g, ' '), true);
     if (key) {
-      const now = node.getAttribute(key), wanted = en ? label : original;
-      if (attributes.get(node)?.some(([known]) => known === key) || ![original, label].includes(now)) continue;
-      if (now !== wanted) node.setAttribute(key, wanted);
+      if (attributes.get(node)?.some(([known]) => known === key) || node.getAttribute(key) !== shown) continue;
+      entry[3] = en ? label() : original;
+      if (entry[3] !== shown) node.setAttribute(key, entry[3]);
     } else {
-      if (!bindings.has(node) && node.data === original && label !== text) {
-        bindings.set(node, active => active ? original.replace(text, () => label) : original);
+      if (!bindings.has(node) && node.data === original && label() !== text) {
+        bindings.set(node, active => active ? original.replace(text, label) : original);
       }
       if (bindings.has(node)) render(node, en);
     }
@@ -323,10 +377,11 @@ export function refreshWorkspaceCopy(doc = document) {
   const en = workspaceEnglish();
   // The header may still replace the product name behind the bar.
   const [prefix, ...brand] = (doc.title ?? '').split(' | ');
-  if (!titles.has(doc)) titles.set(doc, prefix);
-  const heading = titles.get(doc);
-  if (brand.length && [heading, workspaceCopy(heading, true)].includes(prefix)) {
-    const title = [workspaceCopy(heading, en), ...brand].join(' | ');
+  if (!titles.has(doc)) titles.set(doc, {heading: prefix, shown: prefix});
+  const known = titles.get(doc);
+  if (brand.length && [known.heading, known.shown].includes(prefix)) {
+    known.shown = workspaceCopy(known.heading, en);
+    const title = [known.shown, ...brand].join(' | ');
     if (title !== doc.title) doc.title = title;
   }
   for (const element of doc.querySelectorAll('[data-workspace-copy]')) {

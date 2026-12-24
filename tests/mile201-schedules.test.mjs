@@ -63,7 +63,10 @@ test('only a host that starts agents gets the schedule page, and deleted schedul
   assert.ok(await says(status()));
   assert.equal(await says({execution_enabled: false}), null);
   assert.equal(await says({...status(), supported_executors: ['noop']}), null);
-  assert.equal(await loadScheduleStatus(async () => { throw new Error('offline'); }), null);
+  // A failing host is not an older one: the page shows the error instead of the shared board.
+  assert.equal(await loadScheduleStatus(async () => Response.json({}, {status: 404})), null);
+  await assert.rejects(loadScheduleStatus(async () => Response.json({}, {status: 503})));
+  await assert.rejects(loadScheduleStatus(async () => { throw new Error('offline'); }));
   const body = {schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available',
     triggers: [trigger(), trigger({id: 'plan-2', deleted: true})]};
   assert.deepEqual((await createSchedules(async () => Response.json(body)).list()).map(item => item.id), ['plan-1']);

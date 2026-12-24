@@ -1,5 +1,5 @@
 /* Catalogue metadata is untrusted: create only static elements and literal text. */
-import {workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
+import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
 
 const PAGE_SIZE = 12;
 const isModuleRole = (template) => template?.source === 'module_manifest_role';
@@ -160,9 +160,9 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
         ? '0 passende Rollen im Katalog.'
         : `${shown} von ${total} Rollen angezeigt`;
       const issueText = moduleRoles.ambiguous || moduleRoles.incomplete
-        ? workspaceEnglish()
-          ? ` Not available in the whole catalog: ${moduleRoles.ambiguous} duplicate and ${moduleRoles.incomplete} incomplete module roles.`
-          : ` Nicht auswählbar im Gesamtkatalog: ${moduleRoles.ambiguous} doppelte und ${moduleRoles.incomplete} unvollständige Modulrollen.`
+        ? ' ' + pair('Nicht auswählbar im Gesamtkatalog: {0} doppelte und {1} unvollständige Modulrollen.',
+          'Not available in the whole catalog: {0} duplicate and {1} incomplete module roles.',
+          workspaceEnglish(), moduleRoles.ambiguous, moduleRoles.incomplete)
         : '';
       status.textContent = workspaceCopy(shownText) + issueText;
     }

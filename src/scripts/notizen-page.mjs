@@ -1,6 +1,6 @@
 // /notizen: Anzeige und Bedienung der llm-note-Notizen (PB-11, #3994). Logik und Backend-Vertrag: src/lib/notes-client.mjs.
 import {prependIcon} from '../lib/icons.mjs';
-import {workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
+import {pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
 import {archiveNote, createNote, findBrowserNotes, importBrowserNotes, loadNotes, pendingNotice, unarchiveNote} from '../lib/notes-client.mjs';
 
 const state = {kind: new URLSearchParams(location.search).get('kind') || 'all', search: '', includeArchived: false};
@@ -137,19 +137,19 @@ function offerBrowserNotes() {
   const found = findBrowserNotes();
   const box = $('notes-import');
   if (!found.length || !box) return;
-  writeCopy($('notes-import-text'), en => en
-    ? `Found ${found.length} notes from earlier browser sessions (without the two sample notes). Import adds them to your notes without their original date and then removes them from the browser.`
-    : `${found.length} Notizen aus früheren Browser-Sitzungen gefunden (ohne die zwei Beispielnotizen). `
-      + 'Übernehmen legt sie in den Notizen an; das ursprüngliche Datum wird nicht übernommen. Danach werden sie aus dem Browser entfernt.');
+  writeCopy($('notes-import-text'), en => pair('{0} Notizen aus früheren Browser-Sitzungen gefunden (ohne die zwei Beispielnotizen). '
+      + 'Übernehmen legt sie in den Notizen an; das ursprüngliche Datum wird nicht übernommen. Danach werden sie aus dem Browser entfernt.',
+  'Found {0} notes from earlier browser sessions (without the two sample notes). '
+      + 'Import adds them to your notes without their original date and then removes them from the browser.', en, found.length));
   box.hidden = false;
   $('notes-import-later')?.addEventListener('click', () => { box.hidden = true; });
   $('notes-import-button')?.addEventListener('click', async event => {
     event.target.disabled = true;
     const {imported, failed} = await importBrowserNotes();
     writeCopy($('notes-import-text'), en => failed
-      ? en ? `${imported} imported, ${failed} not imported (they stay in the browser). Try again later.`
-        : `${imported} übernommen, ${failed} nicht übernommen (sie bleiben im Browser). Bitte später erneut versuchen.`
-      : en ? `${imported} notes imported.` : `${imported} Notizen übernommen.`);
+      ? pair('{0} übernommen, {1} nicht übernommen (sie bleiben im Browser). Bitte später erneut versuchen.',
+        '{0} imported, {1} not imported (they stay in the browser). Try again later.', en, imported, failed)
+      : pair('{0} Notizen übernommen.', '{0} notes imported.', en, imported));
     event.target.hidden = !failed;
     event.target.disabled = false;
     await refresh();

@@ -32,7 +32,7 @@ export function applyLocaleToDocument(code, persist = true) {
   if (typeof document === "undefined") return worldPack.default_locale;
   const locale = normalizeLocale(code);
   document.documentElement.setAttribute("lang", locale);
-  document.documentElement.setAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+  document.documentElement.setAttribute("dir", worldPack.supported_locales.find(({ code }) => code === locale)?.dir ?? "ltr");
   if (persist && typeof localStorage !== "undefined") {
     localStorage.setItem(STORAGE_KEY, locale);
   }

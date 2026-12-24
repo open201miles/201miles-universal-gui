@@ -124,11 +124,11 @@ test('early English device challenges preserve the original session barriers and
 
 test('every language but German gets the English notice', async () => {
   const pack = JSON.parse(readFileSync(new URL('../src/i18n/world.json', import.meta.url), 'utf8'));
-  for (const {code} of [...pack.supported_locales, {code: 'xx'}]) {
+  for (const {code} of [...pack.supported_locales, {code: '?'}]) {
     const h = harness({status: 401, authMode: 'device'});
     h.context.localStorage.getItem = key => key === 'bach-lang' ? code : 'synthetic-device-fixture';
     await h.window.fetch('/api/modules');
-    assert.equal(h.notices[0].children[1].textContent, ['de', 'xx'].includes(code) ? 'Gerät anmelden' : 'Sign in on this device', code);
+    assert.equal(h.notices[0].children[1].textContent, ['de', '?'].includes(code) ? 'Gerät anmelden' : 'Sign in on this device', code);
   }
 });
 

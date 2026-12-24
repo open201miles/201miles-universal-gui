@@ -48,9 +48,14 @@ export const pages = [
   ['Wähle eine Rolle aus oder schreibe eine eigene. Richte sie dann als Agent ein, und sie erscheint hier.',
     'Choose a role or write your own. Then set it up as an agent and it appears here.'],
   ['Rolle auswählen', 'Choose a role'],
-  ['Merksätze', 'Notes'],
-  ['Noch keine Merksätze.', 'No notes yet.'],
-  ['Neuer Merksatz', 'New note'],
+  ['Merksätze', 'Agent notes'],
+  ['Dieser Merksatz ist leer oder zu lang.', 'This agent note is empty or too long.'],
+  ['Wird geladen …', 'Loading …'],
+  ['Nicht geladen.', 'Not loaded.'],
+  ['Die Rollen konnten nicht geladen werden. Versuche es mit „Aktualisieren“ noch einmal.', 'Could not load the roles. Try again with “Refresh”.'],
+  ['Die Modellauswahl ist gerade nicht erreichbar. Versuche es gleich noch einmal.', 'The model selection is not available right now. Try again in a moment.'],
+  ['Noch keine Merksätze.', 'No agent notes yet.'],
+  ['Neuer Merksatz', 'New agent note'],
   ['Du hast noch keinen Agenten.', 'You do not have an agent yet.'],
   ['Der Laufstatus ist nicht vollständig bestätigt.', 'The run status is not fully confirmed.'],
   ['Gerade arbeitet kein Agent.', 'No agent is working right now.'],
@@ -110,6 +115,8 @@ export const pages = [
   ['Geräteprofil in mile201', 'Device profile in mile201'],
   ['Zeitpunkt unbekannt', 'Time unknown'],
   ['Laufstatus unbestätigt', 'Run status unverified'],
+  // The same in German and English, but not in every language.
+  ['Status', 'Status'], ['Version', 'Version'], ['Chat', 'Chat'], ['Backend', 'Backend'], ['Agent', 'Agent'], ['Name', 'Name'], ['Normal', 'Normal'],
   ['Der letzte Lauf lässt sich nicht prüfen. Aktualisiere die Ansicht.', 'The last run cannot be checked. Refresh this page.'],
   ['Die Rolle lässt sich nicht prüfen. Aktualisiere die Ansicht.', 'The role cannot be checked. Refresh this page.'],
   ['Nicht startbar', 'Cannot start'],
@@ -137,11 +144,11 @@ export const pages = [
   ['Der Agentenbereich konnte nicht erreicht oder geprüft werden.', 'Could not reach or check the agents.'],
 
   // Notes an agent keeps
-  ['Das Gedächtnis-Modul fehlt auf diesem Host. Der Agent arbeitet ohne Merksätze.', 'The memory module is missing on this host. The agent works without notes.'],
+  ['Das Gedächtnis-Modul fehlt auf diesem Host. Der Agent arbeitet ohne Merksätze.', 'The memory module is missing on this host. The agent works without agent notes.'],
   ['Das Gedächtnis ist gerade nicht erreichbar. Versuche es gleich noch einmal.', 'Memory is not available right now. Try again in a moment.'],
-  ['Das Gedächtnis dieses Agenten ist voll. Lösche einen Merksatz oder kürze den neuen.', "This agent's memory is full. Delete a note or shorten the new one."],
-  ['Dieser Merksatz wurde schon gelöscht.', 'This note has already been deleted.'],
-  ['Die Merksätze konnten nicht geladen oder geändert werden.', 'Could not load or change the notes.'],
+  ['Das Gedächtnis dieses Agenten ist voll. Lösche einen Merksatz oder kürze den neuen.', "This agent's memory is full. Delete an agent note or shorten the new one."],
+  ['Dieser Merksatz wurde schon gelöscht.', 'This agent note has already been deleted.'],
+  ['Die Merksätze konnten nicht geladen oder geändert werden.', 'Could not load or change the agent notes.'],
 
   // Places of the host
   ['Systemplätze', 'System slots'],
@@ -562,10 +569,11 @@ export const pages = [
   ['nächster Abruf', 'next lookup'],
 ];
 
-const DAYS = {Mo: 'Mon', Di: 'Tue', Mi: 'Wed', Do: 'Thu', Fr: 'Fri', Sa: 'Sat', So: 'Sun'};
-const DATE = '(\\d{2})\\.(\\d{2})\\.(\\d{4}), (\\d{2}:\\d{2})';
+const DAY = '(?:Mo|Di|Mi|Do|Fr|Sa|So)';
+const DATE = '(?<date>\\d{2}\\.\\d{2}\\.\\d{4}, \\d{2}:\\d{2})';
 
-/** Sentences with a number, a time or a code in them. A pattern must match the whole text. */
+/** Sentences with a number, a time or a code in them. A pattern must match the whole text.
+ *  Named groups (days, amount, date) are formatted by workspace-copy.mjs. */
 export const patterns = [
   [/^Seite (\d+)$/, 'Page $1'],
   [/^Aufgabe (#?\d+)$/, 'Task $1'],
@@ -578,21 +586,27 @@ export const patterns = [
   [/^(\d+) Systemplätze$/, '$1 system slots'],
   [/^(\d+) Zeitpläne$/, '$1 schedules'],
   [/^(\d+) Module$/, '$1 modules'],
-  [/^(\d+) von (1 Modul|\d+ Module)$/, (all, shown, total) => `${shown} of ${total.replace(/Module?/, total === '1 Modul' ? 'module' : 'modules')}`],
+  [/^(\d+) von 1 Modul$/, '$1 of 1 module'],
+  [/^(\d+) von (\d+) Module$/, '$1 of $2 modules'],
   [/^(\d+–\d+) von (\d+)$/, '$1 of $2'],
-  [/^(\d+) Einträge(?: · (\d+) archiviert)?$/, (all, count, archived) => `${count} ${count === '1' ? 'entry' : 'entries'}${archived ? ` · ${archived} archived` : ''}`],
-  [/^Notizen werden übernommen – noch im Denkarium(?: \((\d+) Einträge\))?\. Neue Einträge werden mit übernommen\.$/,
-    (all, count) => `Your earlier notes are being moved${count ? ` (${count} entries)` : ''}. New entries are moved as well.`],
+  [/^1 Einträge$/, '1 entry'],
+  [/^(\d+) Einträge$/, '$1 entries'],
+  [/^1 Einträge · (\d+) archiviert$/, '1 entry · $1 archived'],
+  [/^(\d+) Einträge · (\d+) archiviert$/, '$1 entries · $2 archived'],
+  [/^Notizen werden übernommen – noch im Denkarium\. Neue Einträge werden mit übernommen\.$/,
+    'Your earlier notes are being moved. New entries are moved as well.'],
+  [/^Notizen werden übernommen – noch im Denkarium \((\d+) Einträge\)\. Neue Einträge werden mit übernommen\.$/,
+    'Your earlier notes are being moved ($1 entries). New entries are moved as well.'],
   [/^(\d+) Einträge liegen noch im Denkarium und werden mit dem nächsten Migrationslauf übernommen\.$/, '$1 earlier entries will be moved with the next run.'],
-  [/^Notizen nicht verfügbar \(HTTP (\d+): ([\s\S]*)\)\.$/, (all, status, reason) =>
-    `Notes are not available (HTTP ${status}: ${reason === 'ohne Begründung' ? 'no reason given' : reason}).`],
-  [/^Täglich um (\d{2}:\d{2}) Uhr( \(.+\))?$/, (all, time, zone = '') => `Daily at ${time}${zone}`],
-  [/^((?:Mo|Di|Mi|Do|Fr|Sa|So)(?:, (?:Mo|Di|Mi|Do|Fr|Sa|So))*) um (\d{2}:\d{2}) Uhr( \(.+\))?$/,
-    (all, days, time, zone = '') => `${days.split(', ').map(day => DAYS[day]).join(', ')} at ${time}${zone}`],
-  [/^Alle ([\d.,]+) (Stunden|Minuten)$/, (all, amount, unit) =>
-    `Every ${amount.replace(/[.,]/g, mark => mark === ',' ? '.' : ',')} ${unit === 'Stunden' ? 'hours' : 'minutes'}`],
-  [new RegExp(`^Einmalig am ${DATE} Uhr$`), 'Once on $3-$2-$1, $4'],
-  [new RegExp(`^${DATE} Uhr$`), '$3-$2-$1, $4'],
+  [/^Notizen nicht verfügbar \(HTTP (\d+): ohne Begründung\)\.$/, 'Notes are not available (HTTP $1: no reason given).'],
+  [/^Notizen nicht verfügbar \(HTTP (\d+): ([\s\S]*)\)\.$/, 'Notes are not available (HTTP $1: $2).'],
+  [/^Täglich um (\d{2}:\d{2}) Uhr( \(.+\))?$/, 'Daily at $1$2'],
+  [new RegExp(`^(?<days>${DAY}(?:, ${DAY})*) um (\\d{2}:\\d{2}) Uhr( \\(.+\\))?$`), '$<days> at $2$3'],
+  [/^Alle (?<amount>[\d.,]+) Stunden$/, 'Every $<amount> hours'],
+  [/^Alle (?<amount>[\d.,]+) Minuten$/, 'Every $<amount> minutes'],
+  [new RegExp(`^Einmalig am ${DATE} Uhr$`), 'Once on $<date>'],
+  [new RegExp(`^${DATE} Uhr$`), '$<date>'],
+  [/^Version (\d+)$/, 'Version $1'],
   [/^Zeitzone: ([\w/+-]+)$/, 'Time zone: $1'],
   [/^(\d+) von (\d+) Rollen angezeigt$/, 'Showing $1 of $2 roles'],
   [/^Rollenkatalog nicht bestätigt \(HTTP (\d+)\)\.$/, 'Role catalog not confirmed (HTTP $1).'],

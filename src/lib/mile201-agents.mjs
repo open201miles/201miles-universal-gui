@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
-import {pageEnglish, workspaceCopy} from './workspace-copy.mjs';
+import {pageDate, pageEnglish, pair, workspaceCopy} from './workspace-copy.mjs';
 
 const errorMessages = Object.freeze({
   agent_run_already_active: 'Gerade arbeitet schon ein Agent auf diesem Host. Starte diesen, sobald der andere fertig ist.',
@@ -15,9 +15,8 @@ const errorMessages = Object.freeze({
 });
 const runReasons = Object.freeze({
   get agent_run_legacy_task_list_ambiguous() {
-    return pageEnglish()
-      ? 'An older task list could not be separated from the assignment. Nothing was sent to the model.'
-      : 'Eine ältere Aufgabenliste ließ sich nicht sicher vom Auftrag trennen. Das Modell hat keine Daten erhalten.';
+    return pair('Eine ältere Aufgabenliste ließ sich nicht sicher vom Auftrag trennen. Das Modell hat keine Daten erhalten.',
+      'An older task list could not be separated from the assignment. Nothing was sent to the model.');
   },
   agent_run_task_too_long: 'Die Aufgabe war für das Modell zu lang.',
   agent_run_model_requested_tools: 'Das Modell wollte Werkzeuge benutzen. Agenten arbeiten ohne Werkzeuge.',
@@ -52,12 +51,11 @@ function agentMessage(error) {
   if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
   if (memoryReasons.includes(code)) {
-    const english = pageEnglish();
-    if (code === 'agent_memory_module_unavailable') return english
-      ? 'The agent memory module is unavailable. You can turn memory off in Permissions.'
-      : 'Das Gedächtnismodul ist nicht verfügbar. Unter Berechtigungen kannst du das Gedächtnis ausschalten.';
-    return english ? 'The host does not support the saved memory setting. Check Permissions.'
-      : 'Der Host unterstützt die gespeicherte Gedächtnisfreigabe nicht. Prüfe die Berechtigungen.';
+    return code === 'agent_memory_module_unavailable'
+      ? pair('Das Gedächtnismodul ist nicht verfügbar. Unter Berechtigungen kannst du das Gedächtnis ausschalten.',
+        'The agent memory module is unavailable. You can turn memory off in Permissions.')
+      : pair('Der Host unterstützt die gespeicherte Gedächtnisfreigabe nicht. Prüfe die Berechtigungen.',
+        'The host does not support the saved memory setting. Check Permissions.');
   }
   if (Object.hasOwn(errorMessages, code)) return errorMessages[code];
   if (error?.status === 401 || code.startsWith('gui_chat_')) return mile201ChatMessage({status: error?.status, code});
@@ -255,7 +253,7 @@ export function when(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 1 || !date.toISOString().startsWith(value.slice(0, 19))) return '';
   return pageEnglish()
-    ? date.toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'})
+    ? pageDate(date)
     : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
@@ -265,9 +263,8 @@ export const runReason = code => Object.hasOwn(runReasons, code ?? '') ? runReas
 /** What the checkbox for working by itself does, and what it leaves alone. */
 export function autoWorkHint(agent) {
   if (agent.role && agent.role.version !== agent.blueprint_version) {
-    return pageEnglish()
-      ? 'The role has changed. Review it and update the agent before changing automatic work.'
-      : 'Die Rolle hat sich geändert. Prüfe sie und richte den Agenten erneut ein, bevor du die Automatik änderst.';
+    return pair('Die Rolle hat sich geändert. Prüfe sie und richte den Agenten erneut ein, bevor du die Automatik änderst.',
+      'The role has changed. Review it and update the agent before changing automatic work.');
   }
   return 'Das gilt für offene Aufgaben, die du diesem Agenten gibst. Aufgaben aus Zeitplänen beginnen zu ihrer Zeit. Eine Aufgabe, an der schon ein Agent gearbeitet hat, startest du selbst.';
 }

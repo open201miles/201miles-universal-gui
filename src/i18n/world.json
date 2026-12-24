@@ -9,7 +9,7 @@
     { "code": "zh", "label": "中文", "flag": "🇨🇳" },
     { "code": "ja", "label": "日本語", "flag": "🇯🇵" },
     { "code": "ru", "label": "Русский", "flag": "🇷🇺" },
-    { "code": "ar", "label": "العربية", "flag": "🇸🇦" },
+    { "code": "ar", "label": "العربية", "flag": "🇸🇦", "dir": "rtl" },
     { "code": "pt", "label": "Português", "flag": "🇵🇹" },
     { "code": "hi", "label": "हिन्दी", "flag": "🇮🇳" }
   ],

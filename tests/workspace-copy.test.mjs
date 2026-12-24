@@ -204,7 +204,7 @@ test('sentences with a time, a number or a name follow the language', t => {
   assert.equal(button.textContent, ' Start');
   assert.equal(status.textContent, 'Bereit is working right now.');
   for (const [de, en] of [['Täglich um 07:30 Uhr', 'Daily at 07:30'], ['Mo, Fr um 08:00 Uhr', 'Mon, Fri at 08:00'],
-    ['Alle 1.440 Minuten', 'Every 1,440 minutes'], ['Einmalig am 24.12.2026, 18:00 Uhr', 'Once on 2026-12-24, 18:00'],
+    ['Alle 1.440 Minuten', 'Every 1,440 minutes'], ['Einmalig am 24.12.2026, 18:00 Uhr', 'Once on 24 Dec 2026, 18:00'],
     ['1 Einträge · 2 archiviert', '1 entry · 2 archived'], ['3 von 12 Module', '3 of 12 modules'], ['1 von 1 Modul', '1 of 1 module'],
     ['Aufgabe 7', 'Task 7'], ['Notizen nicht verfügbar (HTTP 503: ohne Begründung).', 'Notes are not available (HTTP 503: no reason given).']]) {
     assert.equal(workspaceCopy(de, true), en);

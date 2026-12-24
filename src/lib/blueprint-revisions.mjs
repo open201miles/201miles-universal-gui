@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
+import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
 
 export const REVISION_SCHEMA = 'bach.blueprint-revisions.v1';
 const positive = value => Number.isSafeInteger(value) && value > 0;
@@ -148,7 +148,7 @@ export function createRevisionDialog({document, onRestored}) {
   get('revision-restore').addEventListener('click',()=>perform(async token=>{
     const {blueprint,current,loaded,stale}=state;
     if(stale||blueprint.is_template===1||!positive(current)||!positive(loaded)||loaded===current)reject();
-    if(!document.defaultView.confirm(workspaceEnglish()?'Restore version '+loaded+' as new version '+(current+1)+'? Existing agents keep their configuration.':'Version '+loaded+' als neue Vorlagenversion '+(current+1)+' wiederherstellen? Bestehende Agenten behalten ihre Konfiguration.'))return;
+    if(!document.defaultView.confirm(pair('Version {0} als neue Vorlagenversion {1} wiederherstellen? Bestehende Agenten behalten ihre Konfiguration.','Restore version {0} as new version {1}? Existing agents keep their configuration.',workspaceEnglish(),loaded,current+1)))return;
     mutating=true;controls();
     state.stale=true;
     const saved=await restoreRevision(blueprint.id,loaded,current);

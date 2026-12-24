@@ -5,12 +5,14 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {workspaceCopy} from '../src/lib/workspace-copy.mjs';
+import {pageCopy} from '../scripts/page-copy.mjs';
 import {german, pageTexts} from './fixtures/page-text.mjs';
 import {sharedDist} from './fixtures/shared-dist.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const world = Object.values(JSON.parse(readFileSync(join(root, 'src/i18n/world.json'))).translations.de);
-const translated = text => !german(text) || workspaceCopy(text, true) !== text || world.includes(text);
+const inline = new Set(Object.entries(pageCopy().texts).flat());  // Both sides of pair().
+const translated = text => !german(text) || workspaceCopy(text, true) !== text || world.includes(text) || inline.has(text);
 
 // The parts of a page that 201miles never shows. Everything else counts as visible.
 // The menu is built from the 201miles preset, see workspace-copy.test.mjs. The settings page shows its shared parts by script.
@@ -38,15 +40,29 @@ test('every German text on the pages of 201miles has an English translation', as
 const SCRIPTS = ['components/Mile201Agents.astro', 'components/Mile201Schedules.astro', 'components/NativeAgentSlots.astro',
   'components/WorkspaceModules.astro', 'components/Mile201Tasks.astro', 'components/Mile201Runs.astro', 'lib/mile201-agents.mjs', 'lib/mile201-runs.mjs', 'lib/unconnected-pages.mjs', 'lib/mile201-schedules.mjs',
   'lib/mile201-tasks.mjs', 'lib/mile201-chat.mjs', 'lib/workspace-modules.mjs', 'lib/agent-triggers.mjs',
+  'scripts/blueprint-studio.mjs', 'lib/agent-memory.mjs', 'lib/agent-permission-dialogs.mjs', 'lib/personal-counts.mjs',
   'lib/blueprint-revisions.mjs', 'lib/role-socket-preview.mjs', 'scripts/notizen-page.mjs', 'lib/notes-client.mjs'];
 
 // Texts these scripts hold for other hosts, or next to their own English version.
-const ELSEWHERE = ['Keine Transferverträge gemeldet.', 'Keine Transferverträge passen zur Suche.', 'Transferverträge werden geladen …',
+// The library, its teams, instances and prompts belong to the shared host. 201miles shows its roles only.
+const LIBRARY = ['Konfiguriert · Status unbekannt', 'Living · bereit', 'Lokal starten', 'Cloud/API starten', 'Keine passenden Blueprints.',
+  'Noch keine Rollen-Blueprints. Wähle oben eine Modul- oder Koordinationsrolle als Vorschlag.',
+  'Noch keine eigenen Blueprints. Lege einen an oder übernimm eine Vorlage.', 'Bibliothek wird geladen…', 'Eigene Rolle',
+  'Akzent der Kachel; Status und Text bleiben unabhängig.', 'Farbkonfiguration ist an diesem Backend noch nicht verfügbar.',
+  'Systemvorlage derzeit nicht erreichbar.', 'Katalogeintrag · Installation nicht bestätigt', 'Gespeichert · Quelle nicht verfügbar',
+  'Nicht im aktuellen Toolkatalog · Freigabe vor Instanziierung ändern',
+  'Native Toolfreigaben werden bei Ankündigung und Ausführung geprüft. Hooker-Anbindung wird hier nicht als Laufnachweis ausgewiesen.',
+  'Kopie einer Vorlage', 'Aktueller Workerzustand erlaubt keinen Start. Living & Running prüfen.',
+  'Startbeleg nicht bestätigt. Status vor einem weiteren Start prüfen.', 'Worker gestartet · Aufgaben im Taskboard zuweisen.',
+  'Start angenommen · Startvorgang läuft.', 'Noch keine Teams gespeichert.', 'Team bearbeiten', 'Instanziierung nicht bestätigt.',
+  'Modellbindung des Agenten nicht bestätigt. Bitte aktualisieren.', 'Living-Agent bereit', 'Runtime-Status wird unter Living & Running geprüft',
+  'Promptanpassung nicht bestätigt.', 'Anpassung gespeichert.', 'Bitte mindestens ein Mitglied auswählen.'];
+const ELSEWHERE = [...LIBRARY, 'Keine Transferverträge gemeldet.', 'Keine Transferverträge passen zur Suche.', 'Transferverträge werden geladen …',
   'Dieser Host stellt keine Transferverträge bereit.', 'Transferverträge konnten nicht geladen werden.', 'Name, Modul-ID oder Paket',
   'Unbekannte Transferverträge', 'Transfervertrag ohne Modul oder Aufgaben-ID', 'Prüfabweichung', 'Ungültige Katalog-ID',
   'Ungültige Modulantwort', 'Ungültige Modulvorschau',
   'Übernehmen legt sie in den Notizen an; das ursprüngliche Datum wird nicht übernommen. Danach werden sie aus dem Browser entfernt.'];
-const BILINGUAL = /\blocal\(|\ben\b|(?:workspace|page)English\(\)|\benglish\b/;
+const BILINGUAL = /\b(?:local|pair)\(|\ben\b/;
 
 // ponytail: reads line by line, so pieces of a sentence are not checked. Those need a pattern and their own test.
 function germanLiterals(source) {

@@ -1,4 +1,5 @@
 import { getWorkspace } from "./workspace-host.mjs";
+import {pair} from "./workspace-copy.mjs";
 import { bindConsumerDevice } from "./consumer-api-auth.mjs";
 
 export async function readPersonalCounts(fetchImpl = fetch) {
@@ -60,13 +61,11 @@ export async function mountPersonalCounts() {
   const counts = await readPersonalCounts();
   if (!current() || !counts) return clear();
   function show() {
-    const en = document.documentElement.lang === "en";
-    title.textContent = en ? "Contacts, subscriptions and tax documents" : "Kontakte, Abos und Steuerbelege";
+    title.textContent = pair("Kontakte, Abos und Steuerbelege", "Contacts, subscriptions and tax documents");
     summary.textContent = counts.unavailable
-      ? (en ? "The local snapshot is unavailable." : "Die lokale Kopie ist nicht verfügbar.")
-      : en
-        ? `Local snapshot · Contacts: ${counts.contacts} · Subscriptions: ${counts.subscriptions} · Tax documents: ${counts.tax_documents}`
-        : `Lokale Kopie · Kontakte: ${counts.contacts} · Abos: ${counts.subscriptions} · Steuerbelege: ${counts.tax_documents}`;
+      ? pair("Die lokale Kopie ist nicht verfügbar.", "The local snapshot is unavailable.")
+      : pair("Lokale Kopie · Kontakte: {0} · Abos: {1} · Steuerbelege: {2}",
+        "Local snapshot · Contacts: {0} · Subscriptions: {1} · Tax documents: {2}", undefined, counts.contacts, counts.subscriptions, counts.tax_documents);
   }
   show();
   panel.hidden = false;

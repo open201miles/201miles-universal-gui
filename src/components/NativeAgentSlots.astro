@@ -23,7 +23,7 @@ import "../styles/native-agent-slots.css";
   import { hostRunsAgents } from "../lib/mile201-agents.mjs";
   import { parseNativeAgentSlots } from "../lib/native-agent-slots.mjs";
   import { createIconElement } from "../lib/icons.mjs";
-  import { workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
+  import { pair, workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
 
   const view = document.querySelector<HTMLDetailsElement>("[data-native-agent-slots]")!;
   const list = view.querySelector<HTMLElement>("[data-slots-list]")!;
@@ -69,7 +69,7 @@ import "../styles/native-agent-slots.css";
     writeCopy(enabledLabel, slot.enabled === true ? "Aktiviert" : slot.enabled === false ? "Deaktiviert" : "Unbekannt");
     enabled.append(enabledLabel);
     const mode = document.createElement("span");
-    writeCopy(mode, (en: boolean) => slot.mode ? (en ? "Mode " : "Modus ") + slot.mode : workspaceCopy("Modus nicht angegeben", en));
+    writeCopy(mode, (en: boolean) => slot.mode ? pair("Modus {0}", "Mode {0}", en, slot.mode) : workspaceCopy("Modus nicht angegeben", en));
     configuration.append(enabled, mode);
 
     row.append(identity, binding, configuration);

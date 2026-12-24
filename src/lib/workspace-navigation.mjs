@@ -1,4 +1,4 @@
-import {workspaceCopy, workspaceEnglish} from './workspace-copy.mjs';
+import {pair, workspaceCopy, workspaceEnglish} from './workspace-copy.mjs';
 import { matchesExact, pathOf, resolveSidebarActive } from './area-nav.mjs';
 
 export const shortcutLimit = 4;
@@ -347,8 +347,7 @@ export function initializeWorkspaceNavigation(config) {
         if (item.description) branch.link.title = workspaceCopy(item.description);
         else branch.link.removeAttribute('title');
         if (!branch.children) return;
-        branch.toggle.setAttribute('aria-label', workspaceEnglish()
-          ? 'Subpages of ' + workspaceCopy(item.label) : 'Unterseiten von ' + item.label);
+        branch.toggle.setAttribute('aria-label', pair('Unterseiten von {0}', 'Subpages of {0}', workspaceEnglish(), workspaceCopy(item.label)));
         const children = (item.children ?? []).filter((child) => !chosen.includes(child.id));
         const hasChildren = children.length > 0 || item.group === 'domains';
         const wasOpen = branch.toggle.getAttribute('aria-expanded') === 'true';
@@ -425,10 +424,10 @@ export function initializeWorkspaceNavigation(config) {
     resultList.replaceChildren(list);
     resultList.hidden = results.length === 0;
     input.setAttribute('aria-expanded', String(results.length > 0));
-    searchStatus.textContent = workspaceEnglish()
-      ? (results.length === 0 ? 'No matching pages.' : results.length === 1 ? '1 page found.' : results.length + ' pages found.')
-      : results.length === 0 ? 'Keine passenden Seiten.' :
-      results.length === 1 ? '1 Seite gefunden.' : `${results.length} Seiten gefunden.`;
+    const en = workspaceEnglish();
+    searchStatus.textContent = results.length === 0 ? pair('Keine passenden Seiten.', 'No matching pages.', en)
+      : results.length === 1 ? pair('1 Seite gefunden.', '1 page found.', en)
+      : pair('{0} Seiten gefunden.', '{0} pages found.', en, results.length);
     searchStatus.classList.toggle('workspace-visually-hidden', results.length > 0);
     activeIndex = -1;
     const retained = selectedHref ? results.findIndex((link) => link.getAttribute('href') === selectedHref) : -1;

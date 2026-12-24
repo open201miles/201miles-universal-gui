@@ -13,8 +13,9 @@ interface Props {
 }
 
 const { currentPath = "/", currentSearch = "" } = Astro.props;
-// Only these two cover whole pages. The other packs translate the navigation.
-const complete = ["de", "en"];
+// These cover whole pages: a language joins them with its file in src/i18n/pages. The others translate the menu.
+const packs = Object.keys(import.meta.glob("../i18n/pages/*.json")).map(path => path.slice(path.lastIndexOf("/") + 1, -5));
+const complete = ["de", "en", ...packs];
 const languages = world.supported_locales.map(({ code }) => code);
 const partial = (code: string) => !complete.includes(code);
 ---
@@ -679,8 +680,8 @@ const partial = (code: string) => !complete.includes(code);
     ].filter(Boolean);
     const page = document.documentElement;
     const english = page?.lang && page.lang !== 'de' && ['mile201', 'signed-out'].includes(page.dataset.workspaceHost);
-    const openLabel = english ? 'Open navigation' : 'Navigation öffnen';
-    const closeLabel = english ? 'Close navigation' : 'Navigation schließen';
+    const openLabel = globalThis.workspaceCopy?.('Navigation öffnen') ?? (english ? 'Open navigation' : 'Navigation öffnen');
+    const closeLabel = globalThis.workspaceCopy?.('Navigation schließen') ?? (english ? 'Close navigation' : 'Navigation schließen');
     if (!usesDrawer()) {
       mobileNavigationOpen = false;
       sidebar.classList.remove('is-open');
@@ -1532,11 +1533,12 @@ const partial = (code: string) => !complete.includes(code);
 <script>
   import {enhancePageIconGlyphs, initializeDomainMenu} from "../lib/domain-pins.mjs";
   import { getWorkspace, anonymizerNotice } from "../lib/workspace-host.mjs";
-  import {refreshWorkspaceCopy, workspaceEnglish} from "../lib/workspace-copy.mjs";
+  import {pair, refreshWorkspaceCopy, usePageCopy, workspaceCopy, workspaceEnglish} from "../lib/workspace-copy.mjs";
   import {initializeWorldI18n} from "../lib/i18n.mjs";
   import * as HeaderStatus from "../lib/header-status.mjs";
   import { initializeHeaderBoat } from "../lib/header-boat.mjs";
   (window as any).BachHeaderStatus = HeaderStatus;
+  (window as any).workspaceCopy = (text: string) => workspaceCopy(text);
   document.dispatchEvent(new Event('bach:header-status-ready'));
   getWorkspace().catch(() => ({host: 'unknown', capabilities: null})).then(({host, capabilities}) => {
     const notice = anonymizerNotice(host, capabilities);
@@ -1557,15 +1559,27 @@ const partial = (code: string) => !complete.includes(code);
   const refreshMicrophones = () => {
     const en = workspaceEnglish();
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-voice-mic-btn]')) {
-      button.setAttribute('aria-label', en ? 'Voice input / dictation (/api/voice/stt)' : 'Spracheingabe / Direkt-Diktat (/api/voice/stt)');
-      button.title = en ? 'Dictate with the microphone (/api/voice/stt · voice-io)' : 'Direkt-Diktat per Mikrofon (/api/voice/stt · voice-io)';
+      button.setAttribute('aria-label', pair('Spracheingabe / Direkt-Diktat (/api/voice/stt)', 'Voice input / dictation (/api/voice/stt)', en));
+      button.title = pair('Direkt-Diktat per Mikrofon (/api/voice/stt · voice-io)', 'Dictate with the microphone (/api/voice/stt · voice-io)', en);
     }
   };
   const refreshCopy = () => {
     refreshWorkspaceCopy(document);
     refreshMicrophones();
   };
+  // A language with its own page texts loads them once it is chosen. Until then, and if that fails, the page is in English.
+  const packs = import.meta.glob<Parameters<typeof usePageCopy>[1]>('../i18n/pages/*.json', {import: 'default'});
+  let loaded = '';
+  const loadPack = async () => {
+    const locale = document.documentElement.lang, load = packs[`../i18n/pages/${locale}.json`];
+    if (!load || loaded === locale) return;
+    const data = await load().catch(() => null);
+    if (!data || loaded === locale || document.documentElement.lang !== locale) return;
+    usePageCopy(loaded = locale, data);
+    window.dispatchEvent(new CustomEvent('bach-locale-change', {detail: {locale}}));
+  };
   window.addEventListener('bach-locale-change', refreshCopy);
+  window.addEventListener('bach-locale-change', loadPack);
   document.addEventListener('bach:workspace-host-ready', refreshCopy);
   document.addEventListener('bach:voice-inputs-ready', refreshMicrophones);
   initializeWorldI18n();

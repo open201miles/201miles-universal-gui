@@ -24,7 +24,7 @@ import Icon from './Icon.astro';
   import {describeMile201Run, hostListsRuns, loadMile201Runs, loadMile201TaskRuns, mergeMile201Runs} from '../lib/mile201-runs.mjs';
   import {badge, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {readMile201TaskLink} from '../lib/mile201-tasks.mjs';
-  import {workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
+  import {pageLanguage, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
   import {getWorkspace} from '../lib/workspace-host.mjs';
 
   const states = {running: ['running', 'Arbeitet gerade', 'activity'], ready: ['ready', 'Bereit', 'circle-check'],
@@ -81,7 +81,7 @@ import Icon from './Icon.astro';
     function show() {
       if (!data && !error) return;
       const {agents = [], runs = [], hasMore = false} = data ?? {};
-      const signature = JSON.stringify([data, document.documentElement.lang]);
+      const signature = JSON.stringify([data, pageLanguage()]);
       if (signature !== drawn) {
         const others = task ? [] : agents.filter(agent => !agent.own);
         replaceRows(el('agents'), others.map(agentRow));
