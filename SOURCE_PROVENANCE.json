@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "11b7dc4fd833fc1e6a284a1b48bd04592683bd69762ebf22bc662fe60b4cd297",
-    "RELEASE_GATE.md": "2263c0b836a43766f76adc2112e48446da1c296ec21ae713156c63e08227106c",
+    "README.md": "d2243199bcdfa47c07e7367b3f82dcf0eeda1ceb4265dc540470c694fa3add46",
+    "RELEASE_GATE.md": "4c61355c602ea88bbad95dd3b9e77718d5ed7d315780997f1f588324740f4194",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,9 +20,9 @@
     "docs/blueprint-revisions.md": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2",
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
-    "ellmos-module.v2.json": "d69ca289bdec5a42c4ebeead19159f8095a6d53ee614df72595fc299b9ab04e9",
-    "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
-    "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
+    "ellmos-module.v2.json": "ce8b31417631d679a9940fd9739d90fece5924cf726b242547dda1e5124332b7",
+    "package-lock.json": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb",
+    "package.json": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6",
     "public/device-fetch.js": "7cf2b47dcb2a1ab5db38186bf1720b806a62e9e8efcf77a7ae64e8f5aed3873a",
     "public/page-reads.v1.json": "fccab33b66d19fe0b1a1257613685a3b29ab5561ef597575474cc530ae168826",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -11278,6 +11278,53 @@
           "path": "tests/workspace-navigation.browser.test.mjs",
           "previous_sha256": "5f23cf9e46e3c7e5ab75217a344d28d6a8354366c0ae21d846c3db0c9a94fe06",
           "sha256": "c0c8337e3f46facd09650021410a5b0f80fea6da6f7e0f5bb2d035edf7c20ced"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "Prepare version 0.2.46",
+      "source_base_commit": "66b5f5c3ce3ede22ffe296ca320266183fbfc13b",
+      "files": [
+        {
+          "path": "ellmos-module.v2.json",
+          "previous_sha256": "d69ca289bdec5a42c4ebeead19159f8095a6d53ee614df72595fc299b9ab04e9",
+          "sha256": "ce8b31417631d679a9940fd9739d90fece5924cf726b242547dda1e5124332b7"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
+          "sha256": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
+          "sha256": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "previous_sha256": "4902b99874ace7ff4ddd3b07c4cfd761cbee9933283cfbe2142dc6a5ec0ece8e",
+          "sha256": "c788f35229801446e6ef19f8375eb02981647e6de63e9f0433fcb37741d906a1"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "previous_sha256": "cb7bf335b17ab00c09b96fde371863e2a7cba28ace2086863d9b57591ad80015",
+          "sha256": "a0074ef554615bbfae08b0b2db90872af09e9258251eb8908933e0e51e596760"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "previous_sha256": "7d08dab4a62ff6864fd494e1be966e2ae35e11b4b62c221c2d6db45724ab52cd",
+          "sha256": "dbc12d63fbb126098c581e03526a35b45d5f2f780f6f948cc0a7bddf8e453066"
+        },
+        {
+          "path": "README.md",
+          "previous_sha256": "11b7dc4fd833fc1e6a284a1b48bd04592683bd69762ebf22bc662fe60b4cd297",
+          "sha256": "d2243199bcdfa47c07e7367b3f82dcf0eeda1ceb4265dc540470c694fa3add46"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "previous_sha256": "2263c0b836a43766f76adc2112e48446da1c296ec21ae713156c63e08227106c",
+          "sha256": "4c61355c602ea88bbad95dd3b9e77718d5ed7d315780997f1f588324740f4194"
         }
       ]
     }
