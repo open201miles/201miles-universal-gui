@@ -13,7 +13,7 @@ A public look at the interface: real pages, recorded answers, invented data. Not
 npm run build
 python3 demo/host.py <workspace>/ocean.runtime-spec.json   # prints READY {"base": …, "token": …}; macOS and Linux
 node demo/record.mjs <base> <token>                        # only when pages or answers changed
-node demo/build.mjs --base /demo
+node demo/build.mjs --base /demo                           # add --serve 4173 for a local preview
 ```
 
 The list of pages is `PAGES` in `build.mjs`. Health, finances, taxes, contacts and support reports stay out.

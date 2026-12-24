@@ -45,13 +45,17 @@
     const method = (options.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     if (method !== 'GET') {
       say(text('Das ist eine Vorführung. Hier wird nichts gespeichert oder ausgeführt.', 'This is a demo. Nothing is saved or run here.'));
-      return reply(503, {detail: 'demo_read_only'});
+      return url.pathname === '/api/chat-control/chat' ? reply(502, {detail: 'gui_chat_model_failed'}) : reply(503, {detail: 'demo_read_only'});
     }
     const chat = url.searchParams.get('chat_id');
-    if (url.pathname === '/api/chat-control/readiness') return reply(200, {ok: false, chat_id: chat, load_required: false,
-      readiness_state: 'unavailable', reason_code: 'gui_chat_provider_not_configured'});
+    if (url.pathname === '/api/chat-control/readiness') return reply(200, {ok: true, chat_id: chat, load_required: false,
+      readiness_state: 'ready'});
     const answers = await recorded;
-    const found = answers[url.pathname + url.search] ?? (chat ? null : answers[url.pathname]);
+    // Pages may order or add parameters differently: only the chat must match.
+    const found = answers[url.pathname + url.search] ?? (chat ? Object.entries(answers).find(([path]) => {
+      const known = new URL(path, location.href);
+      return known.pathname === url.pathname && known.searchParams.get('chat_id') === chat;
+    })?.[1] : answers[url.pathname]);
     return found ? reply(found.status, found.body) : reply(404, {detail: 'demo_not_recorded'});
   };
 

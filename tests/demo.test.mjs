@@ -11,6 +11,9 @@ test('absolute paths and location.pathname move below the folder of the demo', (
   assert.equal(rebase('import("/_astro/a.js");fetch("/api/tasks")', '/demo', '.js'), 'import("/demo/_astro/a.js");fetch("/api/tasks")');
   assert.equal(rebase('a=window.location.pathname;b=location.pathname;c=url.pathname', '/demo', '.js'),
     'a=window.mile201DemoPath();b=window.mile201DemoPath();c=url.pathname');
+  assert.equal(rebase(String.raw`x=/^\/_astro\/[a-z]+$/`, '/demo', '.js'), String.raw`x=/^\/demo\/_astro\/[a-z]+$/`);
+  assert.equal(rebase('(`modulepreload`:`preload`})(),t=function(e){return`/`+e}', '/demo', '.js'),
+    '(`modulepreload`:`preload`})(),t=function(e){return`/demo/`+e}');
   assert.equal(rebase('url(/assets/x.png)', '/demo', '.css'), 'url(/demo/assets/x.png)');
 });
 
