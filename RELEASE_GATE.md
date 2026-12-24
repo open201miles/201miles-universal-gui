@@ -1,5 +1,14 @@
 # Release gate: ellmos-system-gui
 
+## Release preparation 0.2.46 — 2026-12-24
+
+| Gate | Required evidence |
+|---|---|
+| Source | Version metadata, README and provenance align with the source through #278. Source tests and independent review bind to the exact candidate. |
+| Static package | Build from a clean checkout with `npm ci`, `npm run build:release` and `scripts/package_release.py`. Verify every archive file against its manifest, the source commit, the MIT license and third-party notices, and the archive SHA-256. |
+| **Consumer smoke and serving** | Run `scripts/consumer_smoke.py` against the extracted archive. Walk the pages of a running mile201 host in German, English and Arabic. |
+| Delivery | The archive may first be installed on the maintainer's own host. Publishing the release stays a separate decision; the published archive must have the same SHA-256. |
+
 ## Release preparation 0.2.45 — 2026-12-11
 
 | Gate | Required evidence |

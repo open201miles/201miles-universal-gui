@@ -1,7 +1,7 @@
 {
   "schema": "ellmos.module.v2",
   "id": "ellmos-system-gui",
-  "version": "0.2.45",
+  "version": "0.2.46",
   "display_name": "ELLMOS System GUI",
   "category": "runtime",
   "kind": "ui",
