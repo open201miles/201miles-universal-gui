@@ -8,6 +8,7 @@ data/
 *.db
 .astro/
 dist/
+demo-dist/
 !tests/dist/
 release/
 *.tgz
