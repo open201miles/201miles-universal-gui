@@ -1,6 +1,7 @@
 ---
 import AiReportDialog from './AiReportDialog.astro';
 import Icon from './Icon.astro';
+import Mile201TaskAgents from './Mile201TaskAgents.astro';
 import {mile201TaskPriorities, mile201TaskStatuses} from '../lib/mile201-tasks.mjs';
 import '../styles/mile201-tasks.css';
 const statuses = Object.entries(mile201TaskStatuses);
@@ -12,6 +13,8 @@ const statuses = Object.entries(mile201TaskStatuses);
       <button data-workspace-copy class="btn btn-primary" type="button" data-new><Icon name="plus" /> Neue Aufgabe</button>
     </div>
   </header>
+
+  <Mile201TaskAgents />
 
   <div class="mile-tasks-filters">
     <label>Status

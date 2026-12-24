@@ -589,6 +589,11 @@
     "required": false,
     "dynamic": true,
     "found_in": "src/lib/agent-permissions.mjs#fetchResult"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/runs",
+    "required": false
    }
   ],
   "/life": [
