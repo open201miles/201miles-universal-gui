@@ -22,7 +22,7 @@ test('Mikrofonknopf teilt die Zeile mit dem Feld (1440 und 390 px)', {skip: !exe
   try {
     browser = await chromium.launch({executablePath, headless: true});
     for (const width of [1440, 390]) {
-      const page = await browser.newPage({viewport: {width, height: 900}});
+      const page = await browser.newPage({locale: 'de-DE', viewport: {width, height: 900}});
       await silenceBrowser(page.context());
       for (const [path, selector] of cases) {
         await page.goto(base + path, {waitUntil: 'load'});

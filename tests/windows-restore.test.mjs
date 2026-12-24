@@ -10,7 +10,7 @@ import * as checks from '../scripts/check-native-gui-pages.mjs';
 test('WebView2 requires the visible, reloaded connection form before the second close', async t => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE || undefined});
   t.after(() => browser.close());
-  const page = await browser.newPage();
+  const page = await browser.newPage({locale: 'de-DE'});
   await silenceBrowser(page.context());
   const html = await readFile(new URL('../desktop/index.html', import.meta.url), 'utf8');
   await page.route('**/*', route => route.request().isNavigationRequest()

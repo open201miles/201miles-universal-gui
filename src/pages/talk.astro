@@ -299,7 +299,7 @@ import BackButton from "../components/BackButton.astro";
           try {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
-            u.lang = lang === "en" ? "en-US" : "de-DE";
+            u.lang = lang;
             window.speechSynthesis.speak(u);
           } catch (_) {}
         }
@@ -451,7 +451,7 @@ import BackButton from "../components/BackButton.astro";
         const lang = document.documentElement.lang || "de";
         if (SR) {
           const rec = new SR();
-          rec.lang = lang === "en" ? "en-US" : "de-DE";
+          rec.lang = lang;
           setMicState("Sprich jetzt …", true);
           rec.onresult = (ev) => {
             const t = ev.results?.[0]?.[0]?.transcript || "";

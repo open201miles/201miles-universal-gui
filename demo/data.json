@@ -929,7 +929,7 @@
      "adapter_registered": true,
      "available": true,
      "runtime_verified": true,
-     "version": "0.2.45",
+     "version": "0.2.46",
      "package_name": "ellmos-system-gui",
      "capabilities": [
       "gui.static.distribution",
@@ -1640,7 +1640,7 @@
      "id": "ellmos-system-gui",
      "kind": "web_bundle",
      "package_name": "ellmos-system-gui",
-     "version": "0.2.45",
+     "version": "0.2.46",
      "enabled": true,
      "status": "available",
      "capabilities": [

@@ -132,6 +132,26 @@ test('every language but German gets the English notice', async () => {
   }
 });
 
+test('without a saved language the first notice follows the browser', async () => {
+  const pack = JSON.parse(readFileSync(new URL('../src/i18n/world.json', import.meta.url), 'utf8'));
+  // Each language comes before German, so one that the script does not know would show the German notice.
+  const cases = pack.supported_locales.map(({code}) => [[code + '-XX', 'de'], code === 'de']);
+  for (const [languages, german] of [...cases, [['nl-NL', 'de-AT'], true], [['nl-NL'], false]]) {
+    for (const blocked of [false, true]) {
+      const h = harness({status: 401, authMode: 'device'});
+      h.context.document.documentElement = {lang: 'de', dataset: {}};
+      h.context.navigator = {languages};
+      h.context.localStorage.getItem = key => {
+        if (key !== 'bach-lang') return 'synthetic-device-fixture';
+        if (blocked) throw Error('Storage unavailable');
+        return null;
+      };
+      await h.window.fetch('/api/modules');
+      assert.equal(h.notices[0].children[1].textContent, german ? 'Gerät anmelden' : 'Sign in on this device', languages.join());
+    }
+  }
+});
+
 test('English challenges preserve login routes and the existing shared-host wording', async () => {
   for (const [mode, host, text, href] of [
     ['session', 'unknown', 'Sign in', '/login'],
