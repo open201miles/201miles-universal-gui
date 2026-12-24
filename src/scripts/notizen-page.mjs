@@ -1,5 +1,6 @@
 // /notizen: Anzeige und Bedienung der llm-note-Notizen (PB-11, #3994). Logik und Backend-Vertrag: src/lib/notes-client.mjs.
 import {prependIcon} from '../lib/icons.mjs';
+import {pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
 import {archiveNote, createNote, findBrowserNotes, importBrowserNotes, loadNotes, pendingNotice, unarchiveNote} from '../lib/notes-client.mjs';
 
 const state = {kind: new URLSearchParams(location.search).get('kind') || 'all', search: '', includeArchived: false};
@@ -11,7 +12,7 @@ let requestId = 0;
 function setStatus(text, isError = false) {
   const el = $('notes-status');
   if (!el) return;
-  el.textContent = text;
+  writeCopy(el, text);
   el.hidden = !text;
   el.style.color = isError ? 'var(--danger, #c0392b)' : 'var(--text-muted)';
 }
@@ -19,7 +20,7 @@ function setStatus(text, isError = false) {
 function setNotice(text) {
   const node = $('notes-notice');
   if (!node) return;
-  node.textContent = text;
+  writeCopy(node, text);
   node.hidden = !text;
 }
 
@@ -30,8 +31,14 @@ function el(tag, text, style) {
   return node;
 }
 
-function badge(text) {
-  const node = el('span', text);
+// Fixed interface text, in contrast to what a person wrote into a note.
+function label(tag, text, style) {
+  const node = el(tag, undefined, style);
+  writeCopy(node, text);
+  return node;
+}
+
+function badge(node) {
   node.className = 'badge';
   return node;
 }
@@ -40,15 +47,15 @@ function renderEntry(entry) {
   const article = el('article', undefined, 'padding:0.85rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-panel);' + (entry.is_archived ? 'opacity:0.65;' : ''));
   const head = el('div', undefined, 'display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;');
   const [kindLabel, kindIcon] = KIND[entry.entry_type] || ['Notiz', 'notes'];
-  head.append(prependIcon(el('strong', `${kindLabel} · ${entry.title || '(ohne Titel)'}`), kindIcon));
+  head.append(prependIcon(label('strong', en => `${workspaceCopy(kindLabel, en)} · ${entry.title || workspaceCopy('(ohne Titel)', en)}`), kindIcon));
   const badges = el('span');
-  badges.append(badge(entry.category || 'Notiz'));
-  if (entry.is_archived) badges.append(badge('archiviert'));
+  badges.append(badge(entry.category ? el('span', entry.category) : label('span', 'Notiz')));
+  if (entry.is_archived) badges.append(badge(label('span', 'archiviert')));
   head.append(badges);
   article.append(head, el('p', entry.content, 'margin:0 0 0.35rem 0;font-size:0.85rem;color:var(--text);white-space:pre-wrap;'));
   const foot = el('div', undefined, 'display:flex;justify-content:space-between;align-items:center;gap:0.5rem;');
   foot.append(el('small', entry.created_at || '', 'color:var(--text-muted);font-size:0.75rem;'));
-  const button = el('button', entry.is_archived ? 'Wiederherstellen' : 'Archivieren');
+  const button = label('button', entry.is_archived ? 'Wiederherstellen' : 'Archivieren');
   button.type = 'button';
   button.className = 'btn btn-secondary btn-sm';
   prependIcon(button, entry.is_archived ? 'arrow-back-up' : 'archive');
@@ -77,12 +84,12 @@ async function refresh() {
     if (mine !== requestId) return;
     setStatus('');
     setNotice(pendingNotice(data));
-    count.textContent = `${data.entries.length} Einträge${data.stats.archived ? ` · ${data.stats.archived} archiviert` : ''}`;
+    writeCopy(count, `${data.entries.length} Einträge${data.stats.archived ? ` · ${data.stats.archived} archiviert` : ''}`);
     list.replaceChildren(...(data.entries.length ? data.entries.map(renderEntry)
-      : [el('p', 'Keine Notizen für diesen Filter.', 'margin:0;color:var(--text-muted);font-size:0.85rem;')]));
+      : [label('p', 'Keine Notizen für diesen Filter.', 'margin:0;color:var(--text-muted);font-size:0.85rem;')]));
   } catch (error) {
     if (mine !== requestId) return;
-    count.textContent = 'nicht verfügbar';
+    writeCopy(count, 'nicht verfügbar');
     list.replaceChildren();
     setStatus(error.message, true);
   }
@@ -118,10 +125,10 @@ $('note-create-form')?.addEventListener('submit', async event => {
     });
     $('note-title-input').value = '';
     $('note-body-input').value = '';
-    status.textContent = 'Gespeichert.';
+    writeCopy(status, 'Gespeichert.');
     await refresh();
   } catch (error) {
-    status.textContent = error.message;
+    writeCopy(status, error.message);
   }
 });
 
@@ -130,16 +137,19 @@ function offerBrowserNotes() {
   const found = findBrowserNotes();
   const box = $('notes-import');
   if (!found.length || !box) return;
-  $('notes-import-text').textContent = `${found.length} Notizen aus früheren Browser-Sitzungen gefunden (ohne die zwei Beispielnotizen). `
-    + 'Übernehmen legt sie in den Notizen an; das ursprüngliche Datum wird nicht übernommen. Danach werden sie aus dem Browser entfernt.';
+  writeCopy($('notes-import-text'), en => pair('{0} Notizen aus früheren Browser-Sitzungen gefunden (ohne die zwei Beispielnotizen). '
+      + 'Übernehmen legt sie in den Notizen an; das ursprüngliche Datum wird nicht übernommen. Danach werden sie aus dem Browser entfernt.',
+  'Found {0} notes from earlier browser sessions (without the two sample notes). '
+      + 'Import adds them to your notes without their original date and then removes them from the browser.', en, found.length));
   box.hidden = false;
   $('notes-import-later')?.addEventListener('click', () => { box.hidden = true; });
   $('notes-import-button')?.addEventListener('click', async event => {
     event.target.disabled = true;
     const {imported, failed} = await importBrowserNotes();
-    $('notes-import-text').textContent = failed
-      ? `${imported} übernommen, ${failed} nicht übernommen (sie bleiben im Browser). Bitte später erneut versuchen.`
-      : `${imported} Notizen übernommen.`;
+    writeCopy($('notes-import-text'), en => failed
+      ? pair('{0} übernommen, {1} nicht übernommen (sie bleiben im Browser). Bitte später erneut versuchen.',
+        '{0} imported, {1} not imported (they stay in the browser). Try again later.', en, imported, failed)
+      : pair('{0} Notizen übernommen.', '{0} notes imported.', en, imported));
     event.target.hidden = !failed;
     event.target.disabled = false;
     await refresh();

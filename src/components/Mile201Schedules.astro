@@ -82,8 +82,9 @@ import '../styles/mile201-tasks.css';
   import {loadMile201Agents, mile201AgentMessage} from '../lib/mile201-agents.mjs';
   import {badge, button, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {
-    createSchedules, describeTrigger, formFromSchedule, loadScheduleStatus, MORNING_BRIEFING, scheduleFromForm,
+    createSchedules, describeTrigger, formFromSchedule, loadScheduleStatus, morningBriefing, scheduleFromForm,
   } from '../lib/mile201-schedules.mjs';
+  import {pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
   import {placeWorkspaceHeading} from '../lib/workspace-host.mjs';
 
   const view = document.querySelector<HTMLElement>('[data-mile201-schedules]')!;
@@ -107,12 +108,13 @@ import '../styles/mile201-tasks.css';
     head.append(node('h3', '', title), badge(state.id, state.label, state.icon));
     body.append(head);
     if (trigger.executor === 'agent' && !agent) {
-      body.append(node('p', 'mile-agent-reason', 'Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.'));
+      body.append(node('p', 'mile-agent-reason',
+        workspaceCopy('Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.')));
     } else if (agent?.runtime_reason_code && trigger.enabled) {
       body.append(node('p', 'mile-agent-reason', mile201AgentMessage({code: agent.runtime_reason_code})));
     }
     const facts = node('dl');
-    if (agent) facts.append(...fact({label: 'Agent', text: agent.name}, trigger.id));
+    if (agent) facts.append(...fact({label: 'Agent', name: agent.name}, trigger.id));
     for (const line of rows) facts.append(...fact(line, trigger.id));
     const actions = node('div', 'mile-agent-actions');
     if (agent || trigger.executor !== 'agent') {
@@ -120,16 +122,23 @@ import '../styles/mile201-tasks.css';
     }
     if (agent && state.id !== 'ended') {
       actions.append(button('pause' + trigger.id, trigger.enabled ? 'Pausieren' : 'Fortsetzen', trigger.enabled ? 'player-pause' : 'player-play',
-        () => change(() => schedules.update(trigger, {enabled: !trigger.enabled}), trigger.enabled ? `${title} ist pausiert.` : `${title} läuft wieder.`)));
+        () => change(() => schedules.update(trigger, {enabled: !trigger.enabled}), en => trigger.enabled
+          ? pair('{0} ist pausiert.', '{0} is paused.', en, title) : pair('{0} läuft wieder.', '{0} is running again.', en, title))));
     }
     actions.append(button('remove' + trigger.id, 'Löschen', 'trash', () => {
-      if (confirm(`Zeitplan „${title}“ löschen? Bisherige Aufgaben bleiben erhalten.`)) {
-        void change(() => schedules.remove(trigger), `${title} ist gelöscht.`);
+      if (confirm(pair('Zeitplan „{0}“ löschen? Bisherige Aufgaben bleiben erhalten.',
+        'Delete the schedule “{0}”? Existing tasks are kept.', undefined, title))) {
+        void change(() => schedules.remove(trigger), en => pair('{0} ist gelöscht.', '{0} has been deleted.', en, title));
       }
     }));
     body.append(facts, actions);
     item.append(body);
     return item;
+  }
+
+  let drawn: {triggers: any[], now: any} | null = null;
+  function show() {
+    if (drawn) replaceRows(list, drawn.triggers.map(trigger => row(trigger, drawn!.now.appointments[trigger.id])));
   }
 
   async function load() {
@@ -138,32 +147,34 @@ import '../styles/mile201-tasks.css';
       const [triggers, now, mine] = await Promise.all([schedules.list(), loadScheduleStatus(), loadMile201Agents()]);
       if (!now) throw new Error('no schedule status');
       agents = mine.agents;
-      replaceRows(list, triggers.map(trigger => row(trigger, now.appointments[trigger.id])));
+      drawn = {triggers, now};
+      show();
       el('new').hidden = agents.length === 0;
       el('agentless').hidden = agents.length > 0;
       const text = triggers.length === 0 ? 'Du hast noch keinen Zeitplan.' : triggers.length === 1 ? '1 Zeitplan' : `${triggers.length} Zeitpläne`;
-      if (status.textContent !== text) status.textContent = text;  // Only a change is announced.
-      error.textContent = now.execution_reason_code ? 'Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.' : '';
+      if (status.textContent !== workspaceCopy(text)) writeCopy(status, text);  // Only a change is announced.
+      writeCopy(error, now.execution_reason_code ? 'Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.' : '');
       const waiting = Object.values<any>(now.appointments).some(item => ['open', 'in_progress'].includes(item.last?.task_status));
       timer = window.setTimeout(() => { if (!busy && !dialog.open) void load(); }, waiting ? 5000 : 60000);
       return true;
     } catch {
+      drawn = null;
       list.replaceChildren();
       status.textContent = '';
-      error.textContent = 'Die Zeitpläne konnten nicht geladen werden. Versuche es mit „Aktualisieren“ noch einmal.';
+      writeCopy(error, 'Die Zeitpläne konnten nicht geladen werden. Versuche es mit „Aktualisieren“ noch einmal.');
       return false;
     }
   }
 
-  async function change(action: () => Promise<unknown>, done: string) {
+  async function change(action: () => Promise<unknown>, done: (en: boolean) => string) {
     if (busy) return;
     busy = true;
     list.setAttribute('aria-busy', 'true');
     try {
       await action();
-      if (await load()) status.textContent = done;
+      if (await load()) writeCopy(status, done);
     } catch (caught) {
-      if (await load()) error.textContent = (caught as Error).message;
+      if (await load()) writeCopy(error, (caught as Error).message);
     } finally {
       busy = false;
       list.removeAttribute('aria-busy');
@@ -192,11 +203,11 @@ import '../styles/mile201-tasks.css';
       if (name !== 'days') field(name).value = String(value);
     }
     for (const day of days) day.checked = (when.days ?? ['1', '2', '3', '4', '5']).includes(day.value);
-    el('zone').textContent = zone() === timezone ? '' : `Zeitzone: ${zone()}`;
+    writeCopy(el('zone'), zone() === timezone ? '' : `Zeitzone: ${zone()}`);
     showWhen();
     formError.hidden = true;
     dialog.returnValue = '';
-    view.querySelector('#mile201-schedule-title')!.textContent = trigger ? 'Zeitplan bearbeiten' : 'Neuer Zeitplan';
+    writeCopy(view.querySelector('#mile201-schedule-title')!, trigger ? 'Zeitplan bearbeiten' : 'Neuer Zeitplan');
     dialog.showModal();
   }
 
@@ -223,9 +234,9 @@ import '../styles/mile201-tasks.css';
       fields.disabled = true;
       await saving;
       dialog.close('saved');
-      if (await load()) status.textContent = 'Der Zeitplan ist gespeichert.';
+      if (await load()) writeCopy(status, 'Der Zeitplan ist gespeichert.');
     } catch (caught) {
-      formError.textContent = (caught as Error).message;
+      writeCopy(formError, (caught as Error).message);
       formError.hidden = false;
     } finally {
       fields.disabled = false;
@@ -237,8 +248,10 @@ import '../styles/mile201-tasks.css';
   // Saving loads the list itself. This event comes a frame later, so only the dialog can tell why it closed.
   dialog.addEventListener('close', () => { if (dialog.returnValue !== 'saved') void load(); });
   el('add').addEventListener('click', () => open(null));
-  el('briefing').addEventListener('click', () => open(null, MORNING_BRIEFING));
+  el('briefing').addEventListener('click', () => open(null, morningBriefing()));
   el('refresh').addEventListener('click', load);
+  // Messages keep their own language, so nothing is fetched. Behind the open form the list follows when it closes.
+  window.addEventListener('bach-locale-change', () => { if (!dialog.open) show(); });
   view.addEventListener('schedules:open', () => {
     placeWorkspaceHeading('routine-board-title', view.querySelector('.native-agent-slots-intro > div'), 'Zeitpläne');
     view.hidden = false;

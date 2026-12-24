@@ -413,6 +413,11 @@
   "/": [
    {
     "method": "GET",
+    "path": "/api/personal/counts",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/system/workers",
     "required": false
    },
@@ -1527,6 +1532,11 @@
    }
   ],
   "/agenten/running": [
+   {
+    "method": "GET",
+    "path": "/api/agent-studio/runs",
+    "required": false
+   },
    {
     "method": "GET",
     "path": "/api/slots",

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 import {createTriggerClient} from './agent-triggers.mjs';
 import {formatWhen} from './routines.mjs';
+import {pair, plain, workspaceCopy} from './workspace-copy.mjs';
 
 export const WEEKDAYS = Object.freeze([['1', 'Mo'], ['2', 'Di'], ['3', 'Mi'], ['4', 'Do'], ['5', 'Fr'], ['6', 'Sa'], ['0', 'So']]);
-export const MORNING_BRIEFING = Object.freeze({
-  title: 'Morgenbriefing', include_tasks: true,
-  text: 'Schreibe mir einen kurzen Überblick für den Tag, höchstens zehn Zeilen. Nenne zuerst, was dringend ist, '
+export const morningBriefing = () => ({
+  title: plain(pair('Morgenbriefing', 'Morning briefing')), include_tasks: true,
+  text: plain(pair('Schreibe mir einen kurzen Überblick für den Tag, höchstens zehn Zeilen. Nenne zuerst, was dringend ist, '
     + 'danach die nächsten sinnvollen Schritte. Erfinde nichts, was nicht in der Liste steht.',
+  'Write me a short overview of the day, at most ten lines. Start with what is urgent, '
+    + 'then name the next sensible steps. Do not invent anything that is not in the list.')),
 });
 const WEEKLY = /^(\d{1,2}) (\d{1,2}) \* \* ([0-6](?:,[0-6])*)$/;
 const outcomes = Object.freeze({
@@ -23,8 +26,9 @@ const pad = number => String(number).padStart(2, '0');
 
 /** What the host says about its schedules, or null if it cannot start agents on a schedule. */
 export async function loadScheduleStatus(fetchImpl = fetch) {
-  const response = await fetchImpl('/api/scheduler/status', {cache: 'no-store', redirect: 'error'}).catch(() => null);
-  const status = response?.ok ? await response.json().catch(() => null) : null;
+  const response = await fetchImpl('/api/scheduler/status', {cache: 'no-store', redirect: 'error'});
+  if (response.status >= 500) throw new Error('scheduler status failed');  // Not the same as an older host without it.
+  const status = response.ok ? await response.json().catch(() => null) : null;
   return Array.isArray(status?.supported_executors) && status.supported_executors.includes('agent')
     && status.appointments && typeof status.appointments === 'object' ? status : null;
 }
@@ -91,7 +95,7 @@ export function describeTrigger(trigger, appointment, timezone) {
   const rows = [{label: 'Wann', text: describeSchedule(trigger.schedule, timezone)}];
   if (runs && trigger.enabled && appointment?.next_due_at) rows.push({label: 'Als Nächstes', text: formatWhen(appointment.next_due_at) + ' Uhr'});
   if (last) {
-    const task = last.task_id ? {id: last.task_id, title: 'Aufgabe ' + last.task_id} : null;
+    const task = last.task_id ? {id: last.task_id, title: workspaceCopy('Aufgabe ' + last.task_id)} : null;
     rows.push({label: 'Zuletzt', task, note: formatWhen(last.due_at) + ' Uhr', text: task ? outcomes[last.task_status] ?? ''
       : Object.hasOwn(reasons, last.reason_code ?? '') ? reasons[last.reason_code] : 'Der Termin konnte nicht ausgeführt werden.'});
   }

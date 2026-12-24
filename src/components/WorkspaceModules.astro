@@ -77,6 +77,7 @@ import "../styles/workspace-modules.css";
 <script>
   import { createIconElement } from "../lib/icons.mjs";
   import { getWorkspace } from "../lib/workspace-host.mjs";
+  import { workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
   import {
     decideModuleAction, filterContracts, filterModules, moduleActionError, moduleRouteAvailable,
     MODULE_ACTION_ROUTES, MODULE_ACTIONS_UNAVAILABLE, parseModuleCatalog, parseNativeModules, parseStackBindings,
@@ -141,15 +142,17 @@ import "../styles/workspace-modules.css";
     return response.json();
   }
 
+  // The host reports modules, never user data, so every text here may be interface copy.
   function element(tag: string, value: string, className = "") {
     const node = document.createElement(tag);
-    node.textContent = value;
+    writeCopy(node, value);
     if (className) node.className = className;
     return node;
   }
 
   function statusNode(icon: string, text: string, tone = "muted") {
-    const node = element("span", text, "workspace-modules-indicator");
+    const node = element("span", "", "workspace-modules-indicator");
+    node.append(element("span", text));
     node.dataset.tone = tone;
     const graphic = createIconElement(document, icon, { size: 15 });
     if (graphic) node.prepend(graphic);
@@ -170,7 +173,7 @@ import "../styles/workspace-modules.css";
       items.append(...value.map(item => element("li", item)));
       detail.append(items);
     } else {
-      detail.textContent = value;
+      writeCopy(detail, value);
     }
     field.append(element("dt", name), detail);
     list.append(field);
@@ -245,7 +248,7 @@ import "../styles/workspace-modules.css";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "workspace-modules-action";
-        button.textContent = actionCopy[action].button;
+        writeCopy(button, actionCopy[action].button);
         button.addEventListener("click", () => void runModuleAction(module, action, "preview"));
         item.append(button);
       } else {
@@ -274,18 +277,18 @@ import "../styles/workspace-modules.css";
     catalogNotice.textContent = "";
     if (host !== "mile201") return;
     if (!moduleRouteAvailable(endpoints, "GET", "/api/modules/catalog")) {
-      catalogNotice.textContent = MODULE_ACTIONS_UNAVAILABLE;
+      writeCopy(catalogNotice, MODULE_ACTIONS_UNAVAILABLE);
       return;
     }
     try {
       moduleCatalog = parseModuleCatalog(await responseData(await fetch("/api/modules/catalog", { cache: "no-store" })));
-      catalogNotice.textContent = moduleCatalog.blocked;
+      writeCopy(catalogNotice, moduleCatalog.blocked);
       for (const module of moduleCatalog.modules) {
         const previous = awaitingChange.get(module.id);
         if (previous && module.state !== previous.state) awaitingChange.delete(module.id);
       }
     } catch (error) {
-      catalogNotice.textContent = moduleActionError(error instanceof ModuleRequestError ? error.status : 0, "catalog");
+      writeCopy(catalogNotice, moduleActionError(error instanceof ModuleRequestError ? error.status : 0, "catalog"));
     }
   }
 
@@ -309,7 +312,7 @@ import "../styles/workspace-modules.css";
       if (!preview || !actionDialog.open) return;
       if (Date.now() >= preview.expires) {
         closePreview();
-        actionError.textContent = moduleActionError(409, phase);
+        writeCopy(actionError, moduleActionError(409, phase));
         syncModuleControls();
         focusCatalogModule(module.id);
         return;
@@ -321,7 +324,7 @@ import "../styles/workspace-modules.css";
     actionPending = true;
     actionError.textContent = "";
     const copy = actionCopy[action];
-    actionStatus.textContent = phase === "preview" ? "Vorschau wird geladen …" : copy.busy;
+    writeCopy(actionStatus, phase === "preview" ? "Vorschau wird geladen …" : copy.busy);
     syncModuleControls();
     const expires = Date.now() + 300_000;
     try {
@@ -340,9 +343,9 @@ import "../styles/workspace-modules.css";
         throw new Error("Ungültige Modulantwort");
       }
       if (phase === "apply" || result.result === "noop") {
-        actionStatus.textContent = result.result === "noop" ? copy.noop
+        writeCopy(actionStatus, result.result === "noop" ? copy.noop
           : result.env_required === true
-            ? copy.done + " Die Laufzeitumgebung muss noch eingerichtet werden." : copy.done;
+            ? copy.done + " Die Laufzeitumgebung muss noch eingerichtet werden." : copy.done);
         await loadModules();
       } else {
         const id = result.module?.id;
@@ -352,8 +355,8 @@ import "../styles/workspace-modules.css";
         if (![id, pin, target, token].every(value => typeof value === "string" && value.trim())
           || id !== module.id) throw new Error("Ungültige Modulvorschau");
         preview = { module, action, commit: pin, token, expires };
-        document.getElementById("module-action-title")!.textContent = copy.title;
-        confirmAction.textContent = copy.confirm;
+        writeCopy(document.getElementById("module-action-title")!, copy.title);
+        writeCopy(confirmAction, copy.confirm);
         appendDetail(previewFacts, "Modul-ID", id);
         appendDetail(previewFacts, "Commit", pin);
         appendDetail(previewFacts, "Ziel", target);
@@ -365,12 +368,12 @@ import "../styles/workspace-modules.css";
       const status = error instanceof ModuleRequestError ? error.status : 0;
       const message = moduleActionError(status, phase);
       actionStatus.textContent = "";
-      actionError.textContent = message;
+      writeCopy(actionError, message);
       if ([401, 403, 404, 405, 501, 503].includes(status)) {
         moduleCatalog = null;
       } else if (status === 423 && moduleCatalog) {
         moduleCatalog.blocked = message;
-        catalogNotice.textContent = message;
+        writeCopy(catalogNotice, message);
         actionError.textContent = "";
       } else if (phase === "apply" && (status === 504 || status === 0 || status >= 500)) {
         awaitingChange.set(module.id, { state: module.state, reason: message });
@@ -495,15 +498,15 @@ import "../styles/workspace-modules.css";
         contractsSection.hidden = true;
         sharedLinks.hidden = true;
         setStatus(moduleStatus, "lock", "Melde dieses Gerät an, um die Module zu sehen.");
-        moduleReloadLabel.textContent = "Erneut laden";
+        writeCopy(moduleReloadLabel, "Erneut laden");
         return;
       }
 
       const isNative = host === "mile201";
       contractsSection.hidden = isNative;
       sharedLinks.hidden = isNative;
-      heading.textContent = isNative ? "Module dieses Hosts" : "Stack-Bindungen";
-      moduleSearch.placeholder = isNative ? "Name, Modul-ID oder Funktion" : "Name, Modul-ID oder Paket";
+      writeCopy(heading, isNative ? "Module dieses Hosts" : "Stack-Bindungen");
+      if (!isNative) moduleSearch.placeholder = "Name, Modul-ID oder Paket";
       if (isNative) {
         const response = refresh
           ? await fetch("/api/modules/refresh", { method: "POST" })
@@ -513,7 +516,7 @@ import "../styles/workspace-modules.css";
         if (!catalog) void loadContracts();
         modules = parseStackBindings(await responseData(await fetch("/api/ocean/stack-bindings")));
       }
-      moduleReloadLabel.textContent = isNative ? "Module erneut prüfen" : "Aktualisieren";
+      writeCopy(moduleReloadLabel, isNative ? "Module erneut prüfen" : "Aktualisieren");
       await loadModuleCatalog();
       renderModules();
     } catch (error) {
@@ -521,7 +524,7 @@ import "../styles/workspace-modules.css";
       const accessDenied = error instanceof ModuleRequestError && [401, 403].includes(error.status);
       if (accessDenied) {
         moduleCatalog = null;
-        catalogNotice.textContent = moduleActionError(error.status, "catalog");
+        writeCopy(catalogNotice, moduleActionError(error.status, "catalog"));
       } else {
         await loadModuleCatalog();
       }
@@ -540,7 +543,7 @@ import "../styles/workspace-modules.css";
           contractsSection.hidden = true;
           sharedLinks.hidden = true;
         }
-        moduleReloadLabel.textContent = "Erneut laden";
+        writeCopy(moduleReloadLabel, "Erneut laden");
         setStatus(moduleStatus, "alert-circle", moduleMessage.text, moduleMessage.tone);
       }
     } finally {

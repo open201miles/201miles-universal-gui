@@ -23,8 +23,8 @@
     "ellmos-module.v2.json": "d69ca289bdec5a42c4ebeead19159f8095a6d53ee614df72595fc299b9ab04e9",
     "package-lock.json": "3292c59e9a3e251ccbb95af57b03aae5c41fff95d8a3c54cf597ddd5d8283809",
     "package.json": "9008c483d69651053de1afd764981ae620a88b57b0307c8b232a3f098a1ad600",
-    "public/device-fetch.js": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
-    "public/page-reads.v1.json": "a566f2ae38ae4f7d426a1fb7165ad222b2cc9fc7982d046554abe5084896dd00",
+    "public/device-fetch.js": "7cf2b47dcb2a1ab5db38186bf1720b806a62e9e8efcf77a7ae64e8f5aed3873a",
+    "public/page-reads.v1.json": "fccab33b66d19fe0b1a1257613685a3b29ab5561ef597575474cc530ae168826",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "5d7f186b0aa861cc6a3e1fde98380b44b87faf32964cd18ed1a7ff0eda058368",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "90472bb33b72174d1eda1b3757f02e9421306e5a5488673c45f623efea6f7d78",
+    "src/components/Header.astro": "00fad0cdce02abc723e35e80311e32ec2dfadbb3329397bc72032b9798333a0e",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "4b50ff0174362cd8326c4fe9cf4d550390077c707fc4fcb57012ea3c0de2b10b",
@@ -244,22 +244,22 @@
     "src/components/TaskWorkerPolicySettings.astro": "05e7dd0922a685ae13c370fd92768d9e0d3f9ccdddaed86e3e120cada8e7429a",
     "src/components/WorkerLeaseCountdown.astro": "c60b7c2e33e83d833ffdd85066c1aed3d18144108af9ffb0ef09c8960f33c52d",
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
-    "src/config/nav_config.json": "878bacf7a47ef3e59ff2b27f40b8b281cacb4530b4fa394fcf733f8ee2f649ea",
-    "src/i18n/world.json": "d8ee90ca50e7a3851c37ea5ffbe9ff8577fa1728a5c767060c6ae0619aeb856a",
-    "src/layouts/BachLayout.astro": "5414bf9ef59cbdd5d0839b9ee1a022d40d9b16e230d3160ffec8269f4085c4e7",
+    "src/config/nav_config.json": "03b038abd5180c228e438742a8f34fea6b98d1537bc7f931fc2a36d5363034c9",
+    "src/i18n/world.json": "fb8fb21fb31d321c478fe926f0270fc7031379f89f9cb708f19170800a253fac",
+    "src/layouts/BachLayout.astro": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
     "src/lib/agent-avatar-catalog.mjs": "6da91323ab28c22ddbe8555a3f59497c61c1d406bcd692fcd5bfb26643a82fc0",
-    "src/lib/agent-avatar.mjs": "240bde3227ee9dc99e1331d4c7d0961a1fde13da48968ebace8673a3e1e4049f",
+    "src/lib/agent-avatar.mjs": "487536e4bf6935f37b0ec65e41e97f6d8f1376f04a8db95ef0f640dbe1805a17",
     "src/lib/agent-history.mjs": "959884f2e66b5d4a230aef12805cb4e62f94c311d323cf6197959047f7710389",
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
-    "src/lib/blueprint-revisions.mjs": "7d8972bfda113c60210dd0611997329c4a0855a00119638868e7bb5d064dc236",
+    "src/lib/blueprint-revisions.mjs": "ea60d3c623a607fa53308a46e068622b35d85bd5a1c09f10b9d2672814fb5413",
     "src/lib/capability-board-client.mjs": "30b9bde81b2d57c6cf111c8ff6c9caa52f9639a7174865e3a5180f9d2deaca16",
     "src/lib/capability-board-ui.mjs": "44464202334f6a395d36829467e5caa5b1cdb1779c558a5cb091340250916e76",
-    "src/lib/consumer-api-auth.mjs": "0a69d305319de462675fe0b5d02a7a45a7740eb0385064116783cdea229f555a",
+    "src/lib/consumer-api-auth.mjs": "4f5db10953296d0bf94e2e9e2c01a6ab71c8c1790f0e17c648da591a8044809a",
     "src/lib/domain-pins.mjs": "0e2eea8defe1f3056b771668ff6a6c91e06376636fb3341c4a36c3d265c42a8c",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
     "src/lib/gemini-avatar-assets.mjs": "72f30b9af1c0374ab30aef6cdb5f5a662af8d4f9448ff86596e0b6fd607e115a",
-    "src/lib/i18n.mjs": "726aded8be4e35e10363ad7fccb85f5e4b041db2639884d67a65c4f9ef76e5ab",
+    "src/lib/i18n.mjs": "44a879628451276f34cc293321c49b1997e36efd4711dd8de6a7cfec64d988ce",
     "src/lib/installation-updates-model.mjs": "6ec5199d6cb28a208a250d89758c0e2a293831de944810f34a5b1eb22bf3ce72",
     "src/lib/model-sockets-ui.mjs": "1325abb9e163348b3542e906ab5fa16e7b905a2ad10332369db5245f6c0a7379",
     "src/lib/model-sockets.mjs": "ad170a078e00f8347c31daa2915cb3b6db2bf729bfae8101ecf1cfc2fabd1e74",
@@ -283,12 +283,12 @@
     "src/pages/agenten/blueprints.astro": "7c2d8aac65b3dbf42a232e3f0dc26aad6038977af43e3c1dc5f797945392fa7b",
     "src/pages/agenten/fabrika.astro": "ed48ff59afba3d9aff6db67689f4fb74e15b8a944e2e1cfd3c50961944bbf284",
     "src/pages/agenten/marblerun.astro": "b614171301bc60a6e2ce797fee0661ee68f9aec6247d348df6908100c89db583",
-    "src/pages/agenten/running.astro": "0a81171e91b504af00dec65122f372a48ae5cc48f54f317db2f2341843739e36",
+    "src/pages/agenten/running.astro": "de3824333171dd12ea4049b9d69bbe02a02b266bbad9ef0a4d3a7acffe3064ad",
     "src/pages/agenten/sessions.astro": "d3e0d3f45342afdd6012c01d657837702acdf0b9b2c355abdac927562dfdda94",
     "src/pages/agenten/subscription-agents.astro": "9a47a998bc04cbc0882d4fc936fc713a70fd286a034bffdc7dc0b75c6fada06a",
     "src/pages/artefakte.astro": "d8f6ab7bc5b3edf1c76629f9250bb73b361f30114abcc38c132b9e37a90cee3f",
     "src/pages/ati.astro": "13d996a58db3398554e4cbf2b5951867f98471c8d71295886f6248e426df4c86",
-    "src/pages/chat.astro": "d8ec107775ba17cace2a63740a43f938f3b2edf4283a37dbcaaba0b6467ef72b",
+    "src/pages/chat.astro": "f90431d04f73f43b8adad69dc6d244a0000f8fc56317c302cbb890e02be16dda",
     "src/pages/connectors.astro": "2b7c3ba5984aed9d95ffa6a4f2f8907c6b6c77d69ab68baed498aa50d667b052",
     "src/pages/daemon.astro": "d027b8b2f72f417b4438fc7229becfe307ef47c3d68cf839fa083a19c594a390",
     "src/pages/denkarium.astro": "1094dbea038bc026ebda80e5a9a0259b3244600d3e9d6509fb6dc397f4751f81",
@@ -301,18 +301,18 @@
     "src/pages/governance/usecases.astro": "263f8f759c73b797eeb8792730721687bc7dcfec882fab33c4b22cecdfbeb9b6",
     "src/pages/help.astro": "bf9abc5167e9080995978a30cb78e34a0d3a1c0f57decb3c2132ef9cd5931ffd",
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
-    "src/pages/index.astro": "46834cd7f0548b069a24d5964bbb5368699750dcf81ad92ed7720e7c1607ffad",
+    "src/pages/index.astro": "79c17cb186dbfd8ab691f10d3ebc5b01e4b3d62e7715a720c1310406147fe730",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
     "src/pages/life.astro": "fc46b8cfc17da401c45e4c34d3b6c50e086c74b2069d2ef66226f9e116fe6fdf",
     "src/pages/maintenance.astro": "15e8074968f0c87115642b47762775c5b3e05a4f82398608a444b5e2653e93e5",
     "src/pages/memory.astro": "e1a179806afb92056aeb6c45018f7b4a261d6fe35534649548fa3537748c8ec1",
     "src/pages/modules.astro": "0c4d05749a00751dcf93db9c6e52271a10c67dd848adfc9693f84eec13bd10f9",
-    "src/pages/notizen.astro": "bf85ecb7b31bac75f69b8382b5bf820b98399acc259213ae030fc26050906d69",
+    "src/pages/notizen.astro": "2dde8a4bcf5c5ddfd6315f2a1bea52273e35dbb4347a96e0d4999518b08d7cf7",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
-    "src/pages/routinen.astro": "7042654d719461111cb7ea25ca5827c2eb7eb12a94f7a180445488d27b7be2a9",
+    "src/pages/routinen.astro": "b07c17e0879ea593178ef066717fa8368bbae1c72b4c0902ca73ed5e9a20bf6e",
     "src/pages/sensation.astro": "170ec96af05044f38f2931201fbf7d9e3bdaec54e1177982f38886769646f395",
     "src/pages/sessions.astro": "bb515024c04451ca8b7e3b586350707a7da29db6dc5467c2172aca3ff87a8774",
-    "src/pages/settings.astro": "5f99a426351d4d4fa4aa044f46d601dc07b3b464c652ace2022536f5acd8d729",
+    "src/pages/settings.astro": "56ef2eb51f7c1d0dc206443edc180e57af160e2abd8c27dfc2be9114879d9eeb",
     "src/pages/skills.astro": "e44d7e24e15b1e54421259f11ff91e17566f7e85ef74b516815e0ff7c00403d2",
     "src/pages/skills/mcp.astro": "bb594e1c75e69a64261da42153a9ab5990f76813879f5d16df4611b940d92092",
     "src/pages/skills/plugins.astro": "c79c9b9d5fe8a826296c6a165235dc0a391af1f577938a57a9b545e89eb3f5dd",
@@ -320,18 +320,18 @@
     "src/pages/steuer.astro": "cbe9e45477d8ae3f857e69f33ad4f1ed5106a34e4875faae146b87f9c965a148",
     "src/pages/system/installation-updates.astro": "2f867cd3d9d5c9f8324c6d8813bc91cdd578fcfc8e5e57b4235758335451822f",
     "src/pages/talk.astro": "549ea60bf455ba1096eb8638a2f926578bff1b78a7d961729501b83b2f77439e",
-    "src/pages/tasks.astro": "bcece9986d0dce1e0b6d64c292e157a3ed182a25ed47010b9979265a8be94eda",
+    "src/pages/tasks.astro": "9610091119ceecea669a2befaa193b3e74ab1f8ce68ed8f1eab40cff18fccd45",
     "src/pages/tools.astro": "372d080e7f5ef146a3173f1516170e37bfdc93e5da3cc6132b4e4b6220d047fd",
-    "src/pages/user-inbox.astro": "8b84e152610a46add47c73ea7bf3c6e17053b26287ac8d9a0947977599e4931a",
+    "src/pages/user-inbox.astro": "99c784240b99d1793b5d3c956128e8742290cbfe07ae71f90425e57f8f67cada",
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "3b5080126d5653be9931211c3c6f9cc05ad085a97fc3026117868262e08de26f",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "32d4ddfe3575aea8f7708164d5039a099e0f5ea11cc7682186ba879f2abc4876",
+    "src/scripts/blueprint-studio.mjs": "945736ce8694bfeadc9025584fd6216996e1400b35a2383614c4bf530684d5ce",
     "src/scripts/domain-studio.mjs": "f7792421e3759f9230d8f9e684cdbe7cf12dea92cea44f082e02676c11d90cbc",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "cbbe5f4c7f1d856b19d05c8a15433b5b7ac58558c7d62de7300207da84328c79",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
-    "src/styles/main.css": "52e27f5e9a0322f7a3c4cefc6a3a96ed8e5f20934a31bb35c1e5ca9ab7f97083",
+    "src/styles/main.css": "0ba1b9e7d4cae6ea196a2d68544dcf4661800c8dde79fbe547df53d2212b3464",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
     "tests/agent-avatar.test.mjs": "5001f4e17a5c4df5ee56a1cb04053ab5377abc49dad7a1198ec3b4a9e0b6d4c5",
     "tests/agent-color.test.mjs": "687555a79f53e6aed10743845895016b2706c13c67dba2ff44a690b99585ac65",
@@ -339,7 +339,7 @@
     "tests/agent-overview.test.mjs": "b019c7e128e0c4c88113d6e1b0b61c549e3f1b439e4576b609c4d27c4ee297b6",
     "tests/blueprint-studio.test.mjs": "ec5e880f7127d03f0a490f2006ee02f05b2f039728f29be3c68959a5aecdf483",
     "tests/capability-board.test.mjs": "872f1edddd179a590aae093d2ec424767ae4edd91c61f5f0eda7f9b999c6c180",
-    "tests/device-fetch.test.mjs": "341e76917a0d0dac2192e58521b8474f1dd7c04f5481f5d38dde81d613b40b4f",
+    "tests/device-fetch.test.mjs": "29411734981f6ae11a797a78446dcb2a5c7819d51ac489b84e518082fb499168",
     "tests/domain-pins.test.mjs": "0258e308d0f51e2d36a9f6dcf3dd425aac3a3758968997149ed0269455faa0f0",
     "tests/domain-routes.test.mjs": "1608708300425eb6ddb1fb13f4c5cf21f3d9cfdcbe671b0ac37df313c8a24ab3",
     "tests/dompurify-compatibility.test.mjs": "0d37d3d97db02758fc286c632c583f79ed9a56dd677d9de64ba39b455a651ded",
@@ -383,7 +383,7 @@
     "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
     "scripts/page-reads-helpers.mjs": "ab304cb24a2d8e89ead3129fa726c80019ad14b6c46f5189ca77bb9ba91b9802",
     "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
-    "src/lib/role-socket-preview.mjs": "e7ad07e42b7317137b7448c443b9f1aa391b35f37b33e800b16918ed901551b4",
+    "src/lib/role-socket-preview.mjs": "9512267e87aafdaefab389934ea5b5ba05bfeebac70b63a2ce96a193016a21a3",
     "tests/role-socket-preview.test.mjs": "20007f1cfab11a485cb887e1c1979b0a6666cbd916174a6d36c893dc4d990454",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
     "tests/voice-mic-layout.test.mjs": "b4d0612ae7bf4d3a9647455451fbc524fe32323a891810abe254d3a775b63f8e",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "3a425570b72d31f90a828814924a5ffe9b309e8bcb948b8cde3f073ff40220d3",
+    "tests/route-contract.test.mjs": "8612556db4b1441fd41f2acc0f41841428b4802a45cdb3f5be4a44399ab8701a",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -412,11 +412,11 @@
     "tests/report-session.test.mjs": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
     "src/pages/system/ocean.astro": "7f705822aa92ed0f682e950c0ff69f290d73dc0ae9ab523e461006adab48ff98",
     "THIRD_PARTY_LICENSES.md": "db35fe873011615db906f1e756849e8468c8679d1828616c1c2be2d6e057897f",
-    "src/components/MemoryModelDiagram.astro": "83422aaf7dfc1e4c1d3e06602c6bd7d4545eb3d56ae7904e7175b01e4eeed5d2",
+    "src/components/MemoryModelDiagram.astro": "8bc01a64afe928e5970f3b8f288a6f4e890ae2b44b17bf9abf873043efa2136d",
     "src/components/OceanSystem.astro": "e607bb6852e816aaf28833795ca45bc60f0714fa11d6b354bba4fdaac1ba0a4e",
     "src/components/SkillKeeper.astro": "cb6f19ac0fb1a7d39484535ae0a47453f1d8e1b5e5d66c2baa644050d12f481d",
     "src/components/UiIcon.astro": "0e815529f741eef157184d755aad70f867fa46268dc0c7a1e2054190a4642ab9",
-    "src/lib/ocean-system-ui.mjs": "58897da32ca548bcd12ee4b1903bf64bec4559e510aee2c081fa220a5ca539e6",
+    "src/lib/ocean-system-ui.mjs": "c94a3791c21b7b66b3f1188e0d850d8dbdfe582e767055969b578162799e04b9",
     "src/lib/ocean-system.mjs": "4f9cef774c6d8515659518bb86a0a61bcf2fa75f53fdf3e92337e4b6a889df41",
     "src/lib/ui-icons.mjs": "b9017b2797772417bcf1bfe90874d0b32c2d24c07dd41eb81976e1fb59186d4b",
     "tests/capability-board-mcp-list.browser.test.mjs": "5aced25c0496bbc3a497763f78c507aa7b156d774cf760ed287c7fc1e1949786",
@@ -439,25 +439,61 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "5e628e73f5556e39ef24bad7b4d027a057052da5bdbbf348b6cbd8bd57eea92a",
-    "src/lib/mile201-agents.mjs": "a7949a6cb58187d95e96476cf806114601c49931175ae1f030d48e85646488c9",
+    "src/components/Mile201Agents.astro": "e6bc04116ebb8afccb6785b0696c0093b4107ddc724c9b1069618d4878ac5c8b",
+    "src/lib/mile201-agents.mjs": "762d0129d2b8ef0af71c6eb445f658443c1f8532717b577790e0f5ef6ab759d1",
     "tests/mile201-agents.test.mjs": "ef358579001cc066feaaf2a78b5603a728b0877a629e529d19aada15665dc7d3",
-    "src/lib/agent-memory.mjs": "9d5aea865a7523a8696b6aec27383a7031df3732518af42814adfba2c9e93872",
-    "src/lib/workspace-host.mjs": "fe5b7f331c34f542c5a689ae571e7f65713fc4789e794d86908d2bd466fa87d2",
+    "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
+    "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
     "tests/workspace-host.test.mjs": "64844d1f67af6bdb575148aea44caeced70dc61d3d3ac7c88d82982849529406",
-    "src/lib/mile201-dom.mjs": "f1d16ee220eb13e222acc9579a326780f98e18d595bc3a2f34de4499016adbb0",
-    "src/scripts/mile201-chat-page.mjs": "f3b4df0bb1d39f353ac8bb36af068d044d33c79fb5ec91291f7f0ed12e2a52d8",
-    "src/styles/native-agent-slots.css": "b6a8c070687d4514000376490f836688b85044192a4bd92bb88ed69ea2c0ce81",
+    "src/lib/mile201-dom.mjs": "18e662f47d437114961a2f105aa3c228eccf6fd9658c97a9c100377cdd39543b",
+    "src/scripts/mile201-chat-page.mjs": "fc2cb89bfc7fa10750fbeb467e70a1155e8e509b9faa6465b5cff27686fd60ec",
+    "src/styles/native-agent-slots.css": "eda0d10e34644c430d0fac477593eb25f52774ccb57d3e54e53992945cd01345",
     "tests/workspace-pages.browser.test.mjs": "5351688be0a7a8c106e22922fb55e53691e4108df4cdc57c12853b3ef4c659aa",
-    "src/components/Mile201Tasks.astro": "4ae1db68d806008182fc9156588643d89419864e6d9a25dcf925aa1cd3b13b06",
-    "src/lib/agent-permission-dialogs.mjs": "c115fc2f4edbcf6ac13022f343cd24953e8662604a3e5a8be95a605f0d11d343",
+    "src/components/Mile201Tasks.astro": "242122f6390c054e863dbe1d4a91c6c028d663e055ea1ce1951ce2f390be5dd9",
+    "src/lib/agent-permission-dialogs.mjs": "9abf8d934a3551599a18f5ede79af3b1518d2f4cd1f725fcd6ba43d477c2c62b",
     "src/lib/agent-permissions.mjs": "65acba3227e318a3d6f95ee3c7fe131cff661d426ed988cfefa015828bc2fa13",
-    "src/styles/mile201-tasks.css": "f3cd0e70434a4f2efc1122bef8584d7d768537f7daf919f465a72de3ae09948f",
-    "tests/agent-permissions.browser.test.mjs": "57fbe59ee8a8b17b485fdee463e3f03bbf97a4cf35a1a42c9c0bb76a4503ec92",
+    "src/styles/mile201-tasks.css": "56564eeaee036b74fd0e30c0fd813cdb9fd6f34a60d6606a32a751390722a223",
+    "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
     "tests/agent-permissions.test.mjs": "8121c1564cdcc611b817f6e4d57a51e3ae26e432a532be0f8a3de86d57859dd8",
-    "tests/fixtures/mile201-routes.v1.json": "f0e7af466a27ad7411f3381d37c7a3c9520b2ebc9a88284339d19188301bd5da",
-    "tests/module-role-drafts.browser.test.mjs": "b3b9f35c8873c2bcbae04725aebc6a3062d173619a39bec3ad8888c28362c9b5"
+    "tests/fixtures/mile201-routes.v1.json": "fc52028e40bce15cfafac6a2feff099b53a187182f791dc68c8c9f696b15b6a0",
+    "tests/module-role-drafts.browser.test.mjs": "64d54f217c76c7917ae47a42441d80d49035df418dd46d1d092d77e441fd0dd3",
+    "src/components/AiReportDialog.astro": "af72308ef5f75ba110188c8518d27c145350ddcf07f4fa5b83199eeb24f8459b",
+    "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
+    "src/components/Mile201Chat.astro": "de2f7e56307b45465e391c03b5f0e343b9792ab96f088db3d665712762d0e704",
+    "src/components/WorkspaceNavigation.astro": "8dd3b3afe50567122ba80d95692c0b80bfacf48a17f5f6a70acbe5be3f1d8e6c",
+    "src/lib/ai-report.mjs": "cfb5c8033ae776f0258850fa4e4a3d688aa9f013159efed0844a9d9c03f8d6d1",
+    "src/lib/chat-provider.mjs": "b57b161d3194ecc62935b8ca0d6d48dd6df6cc2a646332b21aa2037e558af805",
+    "src/lib/header-status.mjs": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950",
+    "src/lib/workspace-copy.mjs": "47418cb6d2320c276c5326eeda656de7c78ca2959b84a9d15f4f0e2da5ebed59",
+    "src/lib/workspace-navigation.mjs": "f91440ca229dc421dec864bbe19305551b1370f8d34bc7cbce467b036beef289",
+    "tests/workspace-copy.test.mjs": "58e731598709d9c2cc67a3a45590b34d677df8683835ecb62bd2f46dfc35cd52",
+    "src/components/Mile201Schedules.astro": "cbc20c937c3a2972f11349892a276c3f7c1b04366a51f590d7c1d54a8104c7d8",
+    "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
+    "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
+    "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
+    "src/lib/workspace-copy-pages.mjs": "be2af681593706cc4a97acd0022cc63925de9fa9d169763185ee438cfcd88a68",
+    "src/lib/workspace-modules.mjs": "f937262e1345889f0df15427f38bc3327dc1ca721b4d32091639db2316342a5a",
+    "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
+    "tests/english-coverage.test.mjs": "6392de47d115db7acf29ea64378de871603708ef75cec354f5ced25fe8ca4249",
+    "tests/fixtures/page-text.mjs": "d559d7eabf657d718839798d47c56de59b3c22464f5cedc9f2616fe3f9b53c48",
+    "src/components/Mile201Runs.astro": "9a1cca546aecbd4a7ca0be13bb90f260a7ccd7b22bc766174f6d912c148d07fd",
+    "src/lib/mile201-runs.mjs": "4c55cec3590be6dad50f68406295dc53bed9d0297fd4e7f80dc61d7ebb9ccd4b",
+    "src/lib/mile201-tasks.mjs": "bc1714335bd9ed43e5fe1537446e8961746887a8717da62746fbaf5bfb157eec",
+    "tests/mile201-runs.test.mjs": "69395c261b97cbf39d6de9368b9e055715d2d3b1d11c58a86d486e384eea8181",
+    "src/components/UnconnectedNotice.astro": "af1ee612f2f865b6943bb14e6dc0d5907376028815cec72e565dcd55e0cdd592",
+    "src/lib/unconnected-pages.mjs": "dac9514a418b54d0c88ec84039b6197c056fcb1e8c55d58dea8d69fa8fcc57ec",
+    "tests/unconnected-pages.test.mjs": "6eabc8da29e2e13472587ec20e5671cf966dc252950363ff18b96d5c71c1438f",
+    "tests/workspace-navigation.browser.test.mjs": "5f23cf9e46e3c7e5ab75217a344d28d6a8354366c0ae21d846c3db0c9a94fe06",
+    "tests/workspace-navigation.test.mjs": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761",
+    "src/styles/workspace-header.css": "53c17a2feb47d1daf9620e39f0e910c84940bff86966ce6b122dcda26474f515",
+    "src/lib/personal-counts.mjs": "eaa80a3e775bd7dff97d37e4709082643117ff735ca84e869008c46af6273722",
+    "tests/personal-counts.browser.test.mjs": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109",
+    "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
+    "scripts/page-copy.mjs": "33ec3fee1ec4c1ff58ceb31debb48f71d6756b6262cae033f3c35524360e941b",
+    "tests/mile201-schedules.test.mjs": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c",
+    "tests/page-copy.test.mjs": "0a4d5935f1c1d43538ae175c97fa167898ba57086cd9c4021ea3abfa5124e254",
+    "tests/page-states.browser.test.mjs": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -10476,6 +10512,663 @@
           "path": "tests/module-role-drafts.browser.test.mjs",
           "previous_sha256": "24de50fcc1263bfbdf2cd2916243d6d59ed8e9e8eb2040043fa3e6be27852233",
           "sha256": "b3b9f35c8873c2bcbae04725aebc6a3062d173619a39bec3ad8888c28362c9b5"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "English mile201 workspace",
+      "summary": "Translate navigation, home, tasks, chat, model settings and device notices of the native workspace immediately on language change; user data stays literal.",
+      "files": [
+        {
+          "path": "public/device-fetch.js",
+          "previous_sha256": "014613fb23d3323288102666947f05225f579518505febd258a505d01b6e511c",
+          "sha256": "c4c6efdbedcfb81befa48e8bcced4f7719e20a3165a3c4e6b988256bfe8b8ab1"
+        },
+        {
+          "path": "src/components/AiReportDialog.astro",
+          "previous_sha256": "20bbc95c7fdcd199909e047cca5f6b8c947895c1d5bf25a041ef5cf9dc5f61b0",
+          "sha256": "af72308ef5f75ba110188c8518d27c145350ddcf07f4fa5b83199eeb24f8459b"
+        },
+        {
+          "path": "src/components/ChatModelSettings.astro",
+          "previous_sha256": "c9d128481b748c25d083581ec93b2d06767f1eb38d6b04ff48f50199df459583",
+          "sha256": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429"
+        },
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "90472bb33b72174d1eda1b3757f02e9421306e5a5488673c45f623efea6f7d78",
+          "sha256": "2738c820a84bd76f46f45f2fab61273c4c9466d64d7d6fce28b053f35705f434"
+        },
+        {
+          "path": "src/components/Mile201Chat.astro",
+          "previous_sha256": "fb08257abd357af500b8076b7f528c0e12bdeed1f206e0e927d67f9805dfc021",
+          "sha256": "de2f7e56307b45465e391c03b5f0e343b9792ab96f088db3d665712762d0e704"
+        },
+        {
+          "path": "src/components/Mile201Tasks.astro",
+          "previous_sha256": "4ae1db68d806008182fc9156588643d89419864e6d9a25dcf925aa1cd3b13b06",
+          "sha256": "3de0c376e101476f6f193ef8deac2e307577965f9e184d28962af5261d4451fb"
+        },
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "30f075cb8bcc860cbea292f86405e5bfdb9422402a7ce8b61fe6a0478e211507",
+          "sha256": "dc3ff04d91253ce667051efee95f715c4a4a4a3abdf4df22a64fbaf2941d34f5"
+        },
+        {
+          "path": "src/layouts/BachLayout.astro",
+          "previous_sha256": "5414bf9ef59cbdd5d0839b9ee1a022d40d9b16e230d3160ffec8269f4085c4e7",
+          "sha256": "f14f9c7afc2170c6ab7d2b75c683f7e275034e860b73e09dcdc72257a03212c6"
+        },
+        {
+          "path": "src/lib/ai-report.mjs",
+          "previous_sha256": "fc76863bb32565431c7dab194b1ab5d02b412bb9276884d1f6ff8f964b91d1b5",
+          "sha256": "fe02d7f98c58438645652dc92f349499085a0e71298c02f321a334ecfd2a8bb8"
+        },
+        {
+          "path": "src/lib/chat-provider.mjs",
+          "previous_sha256": "0f9e4d434c84f9c133220ea30422494e2beb7811759faaa5bb26e5307703c26b",
+          "sha256": "b57b161d3194ecc62935b8ca0d6d48dd6df6cc2a646332b21aa2037e558af805"
+        },
+        {
+          "path": "src/lib/header-status.mjs",
+          "previous_sha256": "42a863d511832b4510e4b978fe036b66f18655307fa9ceabd688576b79c12d0b",
+          "sha256": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950"
+        },
+        {
+          "path": "src/lib/workspace-copy.mjs",
+          "sha256": "eeab3d88bef673edb459ec5d37cb945303df9da7c0190617fc7a2876ae629a03"
+        },
+        {
+          "path": "src/lib/workspace-navigation.mjs",
+          "previous_sha256": "e86c8f8d5e1618ab58344d1468cd569ac4075a3b770e57faef1bd641b9f2c6c7",
+          "sha256": "a5afc74b61c41b7deb7e00cf6fc7744c86231b31586b1f1db51ca745f54cc2da"
+        },
+        {
+          "path": "src/pages/chat.astro",
+          "previous_sha256": "d8ec107775ba17cace2a63740a43f938f3b2edf4283a37dbcaaba0b6467ef72b",
+          "sha256": "f90431d04f73f43b8adad69dc6d244a0000f8fc56317c302cbb890e02be16dda"
+        },
+        {
+          "path": "src/pages/index.astro",
+          "previous_sha256": "46834cd7f0548b069a24d5964bbb5368699750dcf81ad92ed7720e7c1607ffad",
+          "sha256": "76fcc4aefbe4a745612b1d357947e42a95aca5ebe189008d106c8838e8c7dca0"
+        },
+        {
+          "path": "src/pages/settings.astro",
+          "previous_sha256": "5f99a426351d4d4fa4aa044f46d601dc07b3b464c652ace2022536f5acd8d729",
+          "sha256": "948ff8ccd00d751c0d323a1fae4765b7657fabaf1d55a2d02c371fd401324047"
+        },
+        {
+          "path": "src/pages/tasks.astro",
+          "previous_sha256": "bcece9986d0dce1e0b6d64c292e157a3ed182a25ed47010b9979265a8be94eda",
+          "sha256": "9610091119ceecea669a2befaa193b3e74ab1f8ce68ed8f1eab40cff18fccd45"
+        },
+        {
+          "path": "src/scripts/mile201-chat-page.mjs",
+          "previous_sha256": "f3b4df0bb1d39f353ac8bb36af068d044d33c79fb5ec91291f7f0ed12e2a52d8",
+          "sha256": "fc2cb89bfc7fa10750fbeb467e70a1155e8e509b9faa6465b5cff27686fd60ec"
+        },
+        {
+          "path": "tests/device-fetch.test.mjs",
+          "previous_sha256": "341e76917a0d0dac2192e58521b8474f1dd7c04f5481f5d38dde81d613b40b4f",
+          "sha256": "8deab30fc563f8f7a4d6478d221743b19c19405c0fa70410b526740d8bff4470"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "sha256": "a4e19a6009d9c700b6e77d60468697170efabb47b9206e6c941395f189244d59"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "english-pages",
+      "summary": "Translate the remaining pages of 201miles and check their coverage",
+      "files": [
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "2738c820a84bd76f46f45f2fab61273c4c9466d64d7d6fce28b053f35705f434",
+          "sha256": "281335046d1a67b4334618ebeeff2adc39e8dc4367a118dfe38bd840485240e8"
+        },
+        {
+          "path": "src/components/MemoryModelDiagram.astro",
+          "previous_sha256": "83422aaf7dfc1e4c1d3e06602c6bd7d4545eb3d56ae7904e7175b01e4eeed5d2",
+          "sha256": "8bc01a64afe928e5970f3b8f288a6f4e890ae2b44b17bf9abf873043efa2136d"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "5e628e73f5556e39ef24bad7b4d027a057052da5bdbbf348b6cbd8bd57eea92a",
+          "sha256": "c8b9607e56f2b553a6e96303813be57351aa57b7d14b4556cdb8f5eed6484d18"
+        },
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "fe215e22bfefbe8f8b6b5ae6ae9019b56569de30e8fb09ecfacafb3b19f5eb84",
+          "sha256": "2d0fd8aa04b3451e79003a8adeb86a53f81f3d90e863933822183510ff63c46c"
+        },
+        {
+          "path": "src/components/NativeAgentSlots.astro",
+          "previous_sha256": "ce2b370dfa4b2582f7d28df0afeb5c7f3877996015502708783e047f02fdc050",
+          "sha256": "c11f60d2be6f924417ccb2ddcaa408bd164a1265f77c9d33187e7f7b48bcf3cd"
+        },
+        {
+          "path": "src/components/WorkspaceModules.astro",
+          "previous_sha256": "97cd4029de843b8b96e41e80020b450e3d7eec74f9ce0d361260bd955774982d",
+          "sha256": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69"
+        },
+        {
+          "path": "src/layouts/BachLayout.astro",
+          "previous_sha256": "f14f9c7afc2170c6ab7d2b75c683f7e275034e860b73e09dcdc72257a03212c6",
+          "sha256": "1698c243ec0083432d91e56e83fd55e11a9cfaeee94cc13d8ca29a924008cf8d"
+        },
+        {
+          "path": "src/lib/agent-avatar.mjs",
+          "previous_sha256": "240bde3227ee9dc99e1331d4c7d0961a1fde13da48968ebace8673a3e1e4049f",
+          "sha256": "487536e4bf6935f37b0ec65e41e97f6d8f1376f04a8db95ef0f640dbe1805a17"
+        },
+        {
+          "path": "src/lib/blueprint-revisions.mjs",
+          "previous_sha256": "7d8972bfda113c60210dd0611997329c4a0855a00119638868e7bb5d064dc236",
+          "sha256": "f2e2f449e58175da2ad8b6f29cb4b9e103e619624da7babf3e4c75225ed8b047"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "a7949a6cb58187d95e96476cf806114601c49931175ae1f030d48e85646488c9",
+          "sha256": "465321043d579d59bed6e43767b4b28b9441f93d83db828210b59ddb68310b5f"
+        },
+        {
+          "path": "src/lib/mile201-dom.mjs",
+          "previous_sha256": "f1d16ee220eb13e222acc9579a326780f98e18d595bc3a2f34de4499016adbb0",
+          "sha256": "18e662f47d437114961a2f105aa3c228eccf6fd9658c97a9c100377cdd39543b"
+        },
+        {
+          "path": "src/lib/mile201-schedules.mjs",
+          "previous_sha256": "9e27b0be1131e94cc51ca7fad8354663491287fe396368011890e783278a295b",
+          "sha256": "1f2f7dd11216f7f0847e2b068b081b5c68b1f29b11bab817805b132997b3bd87"
+        },
+        {
+          "path": "src/lib/role-socket-preview.mjs",
+          "previous_sha256": "e7ad07e42b7317137b7448c443b9f1aa391b35f37b33e800b16918ed901551b4",
+          "sha256": "9bb71fdb11a100fec3ec32ea58966f808b26f2659678dc36e4f6e911ca075397"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "sha256": "17cdb910d1c10619fd0d9ae650ba6534234b7608361a98bb0b76ea8ea71edaef"
+        },
+        {
+          "path": "src/lib/workspace-copy.mjs",
+          "previous_sha256": "eeab3d88bef673edb459ec5d37cb945303df9da7c0190617fc7a2876ae629a03",
+          "sha256": "811a249a9e0711bac2039b926cd981e4193e92bf17c956f1cee8bbb068da9e89"
+        },
+        {
+          "path": "src/lib/workspace-host.mjs",
+          "previous_sha256": "fe5b7f331c34f542c5a689ae571e7f65713fc4789e794d86908d2bd466fa87d2",
+          "sha256": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e"
+        },
+        {
+          "path": "src/lib/workspace-modules.mjs",
+          "previous_sha256": "76afcee736a61fa22e2f829710cb4cdf10a3252d66a585c994cb4f057c58feef",
+          "sha256": "f937262e1345889f0df15427f38bc3327dc1ca721b4d32091639db2316342a5a"
+        },
+        {
+          "path": "src/pages/agenten/running.astro",
+          "previous_sha256": "0a81171e91b504af00dec65122f372a48ae5cc48f54f317db2f2341843739e36",
+          "sha256": "de3824333171dd12ea4049b9d69bbe02a02b266bbad9ef0a4d3a7acffe3064ad"
+        },
+        {
+          "path": "src/pages/notizen.astro",
+          "previous_sha256": "bf85ecb7b31bac75f69b8382b5bf820b98399acc259213ae030fc26050906d69",
+          "sha256": "2dde8a4bcf5c5ddfd6315f2a1bea52273e35dbb4347a96e0d4999518b08d7cf7"
+        },
+        {
+          "path": "src/pages/user-inbox.astro",
+          "previous_sha256": "8b84e152610a46add47c73ea7bf3c6e17053b26287ac8d9a0947977599e4931a",
+          "sha256": "99c784240b99d1793b5d3c956128e8742290cbfe07ae71f90425e57f8f67cada"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "32d4ddfe3575aea8f7708164d5039a099e0f5ea11cc7682186ba879f2abc4876",
+          "sha256": "2296e21c4955decd72e0699d718a0662c3f97657985b81029422eeacaeef96fc"
+        },
+        {
+          "path": "src/scripts/notizen-page.mjs",
+          "previous_sha256": "8417843cd003025790902d93cbb02a01a0f5f6a368adbb199d64a76a461648a1",
+          "sha256": "b1aff997e450a9138a878206a96647504e081888f976baa3cc25042cd758f4be"
+        },
+        {
+          "path": "tests/english-coverage.test.mjs",
+          "sha256": "9aa0c487dc47c3290d980d29c4d35464c204b144840d99b74d4ce253a43d9be5"
+        },
+        {
+          "path": "tests/fixtures/page-text.mjs",
+          "sha256": "d559d7eabf657d718839798d47c56de59b3c22464f5cedc9f2616fe3f9b53c48"
+        },
+        {
+          "path": "tests/module-role-drafts.browser.test.mjs",
+          "previous_sha256": "b3b9f35c8873c2bcbae04725aebc6a3062d173619a39bec3ad8888c28362c9b5",
+          "sha256": "64d54f217c76c7917ae47a42441d80d49035df418dd46d1d092d77e441fd0dd3"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "previous_sha256": "a4e19a6009d9c700b6e77d60468697170efabb47b9206e6c941395f189244d59",
+          "sha256": "5ca5eb943826463926868a867daf8ce689aa47953e5e1f20c133c72eff7136aa"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "living-runs",
+      "summary": "Living lists every agent and run of the host read-only. Returned tasks link to their run and imported ones say so.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "a566f2ae38ae4f7d426a1fb7165ad222b2cc9fc7982d046554abe5084896dd00",
+          "sha256": "8e8fc1e5da9c1cb86aa52a73b852c160ba8fff02427ddddb0fae7ac38e288787"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "c8b9607e56f2b553a6e96303813be57351aa57b7d14b4556cdb8f5eed6484d18",
+          "sha256": "408a1b14044f0f7e9e9861889cd684d230f2cdd44ed628a50dc578ca6b603d37"
+        },
+        {
+          "path": "src/components/Mile201Runs.astro",
+          "sha256": "cd0dfc95e25d8020213ff8d263b041ef11e76207d1a3301661de2ccce07692a1"
+        },
+        {
+          "path": "src/components/Mile201Tasks.astro",
+          "previous_sha256": "3de0c376e101476f6f193ef8deac2e307577965f9e184d28962af5261d4451fb",
+          "sha256": "242122f6390c054e863dbe1d4a91c6c028d663e055ea1ce1951ce2f390be5dd9"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "465321043d579d59bed6e43767b4b28b9441f93d83db828210b59ddb68310b5f",
+          "sha256": "b77ab8c0bf659f11d430af4196d289fb81d0774771c62a0dfe4f176ffbde7150"
+        },
+        {
+          "path": "src/lib/mile201-runs.mjs",
+          "sha256": "4c55cec3590be6dad50f68406295dc53bed9d0297fd4e7f80dc61d7ebb9ccd4b"
+        },
+        {
+          "path": "src/lib/mile201-tasks.mjs",
+          "previous_sha256": "c2690d9729333c3d4ccbe65be9b1308cba75ead03e09e690d1bd68627848f60b",
+          "sha256": "bc1714335bd9ed43e5fe1537446e8961746887a8717da62746fbaf5bfb157eec"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "17cdb910d1c10619fd0d9ae650ba6534234b7608361a98bb0b76ea8ea71edaef",
+          "sha256": "18757739d98374d39f7202c2ff0449847dce6179539f5ff73a04f2ee870e389b"
+        },
+        {
+          "path": "src/styles/mile201-tasks.css",
+          "previous_sha256": "f3cd0e70434a4f2efc1122bef8584d7d768537f7daf919f465a72de3ae09948f",
+          "sha256": "56564eeaee036b74fd0e30c0fd813cdb9fd6f34a60d6606a32a751390722a223"
+        },
+        {
+          "path": "src/styles/native-agent-slots.css",
+          "previous_sha256": "b6a8c070687d4514000376490f836688b85044192a4bd92bb88ed69ea2c0ce81",
+          "sha256": "eda0d10e34644c430d0fac477593eb25f52774ccb57d3e54e53992945cd01345"
+        },
+        {
+          "path": "tests/english-coverage.test.mjs",
+          "previous_sha256": "9aa0c487dc47c3290d980d29c4d35464c204b144840d99b74d4ce253a43d9be5",
+          "sha256": "9ed50406f09d573a0dc362457c41b3fecd1bdb833860d7d1cae8b1deeca5b13f"
+        },
+        {
+          "path": "tests/fixtures/mile201-routes.v1.json",
+          "previous_sha256": "f0e7af466a27ad7411f3381d37c7a3c9520b2ebc9a88284339d19188301bd5da",
+          "sha256": "8c1b0b5bdf93ff55b608be2923945ceeadb3e31743b7bc7e238728a791a56b2a"
+        },
+        {
+          "path": "tests/mile201-runs.test.mjs",
+          "sha256": "69395c261b97cbf39d6de9368b9e055715d2d3b1d11c58a86d486e384eea8181"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "3a425570b72d31f90a828814924a5ffe9b309e8bcb948b8cde3f073ff40220d3",
+          "sha256": "bdd831ae1f13261f81d49f674bc51a72cac18ae25c33958d2811bf223f677b84"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "unconnected-pages",
+      "summary": "Pages without a data source on mile201 show one notice that names another way. Notes is in the menu.",
+      "files": [
+        {
+          "path": "src/components/UnconnectedNotice.astro",
+          "sha256": "af1ee612f2f865b6943bb14e6dc0d5907376028815cec72e565dcd55e0cdd592"
+        },
+        {
+          "path": "src/components/WorkspaceNavigation.astro",
+          "previous_sha256": "dc3ff04d91253ce667051efee95f715c4a4a4a3abdf4df22a64fbaf2941d34f5",
+          "sha256": "8dd3b3afe50567122ba80d95692c0b80bfacf48a17f5f6a70acbe5be3f1d8e6c"
+        },
+        {
+          "path": "src/config/nav_config.json",
+          "previous_sha256": "878bacf7a47ef3e59ff2b27f40b8b281cacb4530b4fa394fcf733f8ee2f649ea",
+          "sha256": "03b038abd5180c228e438742a8f34fea6b98d1537bc7f931fc2a36d5363034c9"
+        },
+        {
+          "path": "src/layouts/BachLayout.astro",
+          "previous_sha256": "1698c243ec0083432d91e56e83fd55e11a9cfaeee94cc13d8ca29a924008cf8d",
+          "sha256": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc"
+        },
+        {
+          "path": "src/lib/unconnected-pages.mjs",
+          "sha256": "dac9514a418b54d0c88ec84039b6197c056fcb1e8c55d58dea8d69fa8fcc57ec"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "18757739d98374d39f7202c2ff0449847dce6179539f5ff73a04f2ee870e389b",
+          "sha256": "55d68dbafd6c6e892cc39dc3f26d522886c41021ad73e76cbb0be299231e86f5"
+        },
+        {
+          "path": "src/styles/main.css",
+          "previous_sha256": "52e27f5e9a0322f7a3c4cefc6a3a96ed8e5f20934a31bb35c1e5ca9ab7f97083",
+          "sha256": "0ba1b9e7d4cae6ea196a2d68544dcf4661800c8dde79fbe547df53d2212b3464"
+        },
+        {
+          "path": "tests/english-coverage.test.mjs",
+          "previous_sha256": "9ed50406f09d573a0dc362457c41b3fecd1bdb833860d7d1cae8b1deeca5b13f",
+          "sha256": "c47f9535377143b0d174a5340684b3080cf7d879d0d5157824f946f7b6d39991"
+        },
+        {
+          "path": "tests/unconnected-pages.test.mjs",
+          "sha256": "6eabc8da29e2e13472587ec20e5671cf966dc252950363ff18b96d5c71c1438f"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "previous_sha256": "5ca5eb943826463926868a867daf8ce689aa47953e5e1f20c133c72eff7136aa",
+          "sha256": "b348db777c921edc72be62cbeebe2f92c3d00549daca6b10cda270711e7a499b"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "3f5ff36c7cbf7c1c3e17e7c199fdb201e5f47e25e15afee7968e212ae1a28009",
+          "sha256": "bbab88c45b7151beb40daf22972b5d58239c4b147bf3af4a264a428699e43ca4"
+        },
+        {
+          "path": "tests/workspace-navigation.test.mjs",
+          "previous_sha256": "850d4a096ded6586ee5976faa3bc38bbf8285f65c65156be8f3ae799014c502c",
+          "sha256": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "world-language-texts",
+      "summary": "Fill the missing texts of eight languages with drafts, show English page texts in every language but German, and keep the buoy visible in right-to-left languages.",
+      "files": [
+        {
+          "path": "public/device-fetch.js",
+          "previous_sha256": "c4c6efdbedcfb81befa48e8bcced4f7719e20a3165a3c4e6b988256bfe8b8ab1",
+          "sha256": "9ddaca99a2a22941733f9f6e5ea620989b611de885cb1cc2334fbdee071223ac"
+        },
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "281335046d1a67b4334618ebeeff2adc39e8dc4367a118dfe38bd840485240e8",
+          "sha256": "ebdc71eb6354d65b80f09e54d78cf7e4e4d50f94b85d5a52dd507ebcc9f2853c"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "408a1b14044f0f7e9e9861889cd684d230f2cdd44ed628a50dc578ca6b603d37",
+          "sha256": "6f055f4187fe81b25770684d405413cb2a6768d2f0baf17050105398d83f6afc"
+        },
+        {
+          "path": "src/i18n/world.json",
+          "previous_sha256": "d8ee90ca50e7a3851c37ea5ffbe9ff8577fa1728a5c767060c6ae0619aeb856a",
+          "sha256": "e94ffcf1f0adaf423850fbc77675bcd10d5bb771f49c3f06ed712e9f6fe1c25e"
+        },
+        {
+          "path": "src/lib/agent-permission-dialogs.mjs",
+          "previous_sha256": "c115fc2f4edbcf6ac13022f343cd24953e8662604a3e5a8be95a605f0d11d343",
+          "sha256": "bb88f32472f25cf7b9a803ac8208638cf699dbf6fd80575cfa71613a01003a33"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "b77ab8c0bf659f11d430af4196d289fb81d0774771c62a0dfe4f176ffbde7150",
+          "sha256": "2be037386485d6ed39680615f81fb5d662973565ce46ed1ef997de9240608923"
+        },
+        {
+          "path": "src/lib/ocean-system-ui.mjs",
+          "previous_sha256": "58897da32ca548bcd12ee4b1903bf64bec4559e510aee2c081fa220a5ca539e6",
+          "sha256": "c94a3791c21b7b66b3f1188e0d850d8dbdfe582e767055969b578162799e04b9"
+        },
+        {
+          "path": "src/lib/workspace-copy.mjs",
+          "previous_sha256": "811a249a9e0711bac2039b926cd981e4193e92bf17c956f1cee8bbb068da9e89",
+          "sha256": "e8b8f70f9b1a6a6da58dbb56886fd15dce8b4def60e9f2c91f6d727e7ae35e42"
+        },
+        {
+          "path": "src/lib/workspace-navigation.mjs",
+          "previous_sha256": "a5afc74b61c41b7deb7e00cf6fc7744c86231b31586b1f1db51ca745f54cc2da",
+          "sha256": "a6be07eba441a72dbe6e02debe1e136cdb2c569d5ab3461988035dbc5fbb37d5"
+        },
+        {
+          "path": "src/styles/workspace-header.css",
+          "previous_sha256": "a9177b2413e005aaacb8ad58dbf7b8344a29ee7e7e22b4b8b45b74d667e7e590",
+          "sha256": "53c17a2feb47d1daf9620e39f0e910c84940bff86966ce6b122dcda26474f515"
+        },
+        {
+          "path": "tests/device-fetch.test.mjs",
+          "previous_sha256": "8deab30fc563f8f7a4d6478d221743b19c19405c0fa70410b526740d8bff4470",
+          "sha256": "e37a8bbcac957b34b45e4f8b1e7983350582103dec1ee9628a3e9cda517f2723"
+        },
+        {
+          "path": "tests/english-coverage.test.mjs",
+          "previous_sha256": "c47f9535377143b0d174a5340684b3080cf7d879d0d5157824f946f7b6d39991",
+          "sha256": "bb0e1e0f683c63965090d6305408de43682010cdc2c39ba56a3b899ec6e83c11"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "previous_sha256": "b348db777c921edc72be62cbeebe2f92c3d00549daca6b10cda270711e7a499b",
+          "sha256": "7aa78b11f66f1c76c78ffcce0cdde2d8e2f6b5e21976ef81218f534c4b9df750"
+        },
+        {
+          "path": "tests/workspace-navigation.browser.test.mjs",
+          "previous_sha256": "bbab88c45b7151beb40daf22972b5d58239c4b147bf3af4a264a428699e43ca4",
+          "sha256": "5f23cf9e46e3c7e5ab75217a344d28d6a8354366c0ae21d846c3db0c9a94fe06"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "personal-counts",
+      "summary": "Show one chosen device how many taken-over records its host holds",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "8e8fc1e5da9c1cb86aa52a73b852c160ba8fff02427ddddb0fae7ac38e288787",
+          "sha256": "fccab33b66d19fe0b1a1257613685a3b29ab5561ef597575474cc530ae168826"
+        },
+        {
+          "path": "src/lib/consumer-api-auth.mjs",
+          "previous_sha256": "0a69d305319de462675fe0b5d02a7a45a7740eb0385064116783cdea229f555a",
+          "sha256": "4f5db10953296d0bf94e2e9e2c01a6ab71c8c1790f0e17c648da591a8044809a"
+        },
+        {
+          "path": "src/lib/personal-counts.mjs",
+          "sha256": "051ac34a16933c20ab3500ac24bf3891061413769880cd24b76dbc9745aecf75"
+        },
+        {
+          "path": "src/pages/index.astro",
+          "previous_sha256": "76fcc4aefbe4a745612b1d357947e42a95aca5ebe189008d106c8838e8c7dca0",
+          "sha256": "79c17cb186dbfd8ab691f10d3ebc5b01e4b3d62e7715a720c1310406147fe730"
+        },
+        {
+          "path": "tests/fixtures/mile201-routes.v1.json",
+          "previous_sha256": "8c1b0b5bdf93ff55b608be2923945ceeadb3e31743b7bc7e238728a791a56b2a",
+          "sha256": "fc52028e40bce15cfafac6a2feff099b53a187182f791dc68c8c9f696b15b6a0"
+        },
+        {
+          "path": "tests/personal-counts.browser.test.mjs",
+          "sha256": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109"
+        },
+        {
+          "path": "tests/personal-counts.test.mjs",
+          "sha256": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "bdd831ae1f13261f81d49f674bc51a72cac18ae25c33958d2811bf223f677b84",
+          "sha256": "8612556db4b1441fd41f2acc0f41841428b4802a45cdb3f5be4a44399ab8701a"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "scope": "page-languages-and-load-states",
+      "summary": "Page texts of further languages come from one data file each (src/i18n/pages/<code>.json) with English for single gaps; the role page and the schedule page tell loading, failed and empty apart; messages about failed actions follow the language; agent notes have their own English name; every sentence pattern has an example in the tests.",
+      "files": [
+        {
+          "path": "public/device-fetch.js",
+          "previous_sha256": "9ddaca99a2a22941733f9f6e5ea620989b611de885cb1cc2334fbdee071223ac",
+          "sha256": "7cf2b47dcb2a1ab5db38186bf1720b806a62e9e8efcf77a7ae64e8f5aed3873a"
+        },
+        {
+          "path": "scripts/page-copy.mjs",
+          "sha256": "33ec3fee1ec4c1ff58ceb31debb48f71d6756b6262cae033f3c35524360e941b"
+        },
+        {
+          "path": "src/components/Header.astro",
+          "previous_sha256": "ebdc71eb6354d65b80f09e54d78cf7e4e4d50f94b85d5a52dd507ebcc9f2853c",
+          "sha256": "00fad0cdce02abc723e35e80311e32ec2dfadbb3329397bc72032b9798333a0e"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "previous_sha256": "6f055f4187fe81b25770684d405413cb2a6768d2f0baf17050105398d83f6afc",
+          "sha256": "e6bc04116ebb8afccb6785b0696c0093b4107ddc724c9b1069618d4878ac5c8b"
+        },
+        {
+          "path": "src/components/Mile201Runs.astro",
+          "previous_sha256": "cd0dfc95e25d8020213ff8d263b041ef11e76207d1a3301661de2ccce07692a1",
+          "sha256": "9a1cca546aecbd4a7ca0be13bb90f260a7ccd7b22bc766174f6d912c148d07fd"
+        },
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "2d0fd8aa04b3451e79003a8adeb86a53f81f3d90e863933822183510ff63c46c",
+          "sha256": "cbc20c937c3a2972f11349892a276c3f7c1b04366a51f590d7c1d54a8104c7d8"
+        },
+        {
+          "path": "src/components/NativeAgentSlots.astro",
+          "previous_sha256": "c11f60d2be6f924417ccb2ddcaa408bd164a1265f77c9d33187e7f7b48bcf3cd",
+          "sha256": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627"
+        },
+        {
+          "path": "src/i18n/world.json",
+          "previous_sha256": "e94ffcf1f0adaf423850fbc77675bcd10d5bb771f49c3f06ed712e9f6fe1c25e",
+          "sha256": "fb8fb21fb31d321c478fe926f0270fc7031379f89f9cb708f19170800a253fac"
+        },
+        {
+          "path": "src/lib/agent-memory.mjs",
+          "previous_sha256": "9d5aea865a7523a8696b6aec27383a7031df3732518af42814adfba2c9e93872",
+          "sha256": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0"
+        },
+        {
+          "path": "src/lib/agent-permission-dialogs.mjs",
+          "previous_sha256": "bb88f32472f25cf7b9a803ac8208638cf699dbf6fd80575cfa71613a01003a33",
+          "sha256": "9abf8d934a3551599a18f5ede79af3b1518d2f4cd1f725fcd6ba43d477c2c62b"
+        },
+        {
+          "path": "src/lib/ai-report.mjs",
+          "previous_sha256": "fe02d7f98c58438645652dc92f349499085a0e71298c02f321a334ecfd2a8bb8",
+          "sha256": "cfb5c8033ae776f0258850fa4e4a3d688aa9f013159efed0844a9d9c03f8d6d1"
+        },
+        {
+          "path": "src/lib/blueprint-revisions.mjs",
+          "previous_sha256": "f2e2f449e58175da2ad8b6f29cb4b9e103e619624da7babf3e4c75225ed8b047",
+          "sha256": "ea60d3c623a607fa53308a46e068622b35d85bd5a1c09f10b9d2672814fb5413"
+        },
+        {
+          "path": "src/lib/i18n.mjs",
+          "previous_sha256": "726aded8be4e35e10363ad7fccb85f5e4b041db2639884d67a65c4f9ef76e5ab",
+          "sha256": "44a879628451276f34cc293321c49b1997e36efd4711dd8de6a7cfec64d988ce"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "2be037386485d6ed39680615f81fb5d662973565ce46ed1ef997de9240608923",
+          "sha256": "762d0129d2b8ef0af71c6eb445f658443c1f8532717b577790e0f5ef6ab759d1"
+        },
+        {
+          "path": "src/lib/mile201-schedules.mjs",
+          "previous_sha256": "1f2f7dd11216f7f0847e2b068b081b5c68b1f29b11bab817805b132997b3bd87",
+          "sha256": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c"
+        },
+        {
+          "path": "src/lib/personal-counts.mjs",
+          "previous_sha256": "051ac34a16933c20ab3500ac24bf3891061413769880cd24b76dbc9745aecf75",
+          "sha256": "eaa80a3e775bd7dff97d37e4709082643117ff735ca84e869008c46af6273722"
+        },
+        {
+          "path": "src/lib/role-socket-preview.mjs",
+          "previous_sha256": "9bb71fdb11a100fec3ec32ea58966f808b26f2659678dc36e4f6e911ca075397",
+          "sha256": "9512267e87aafdaefab389934ea5b5ba05bfeebac70b63a2ce96a193016a21a3"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "55d68dbafd6c6e892cc39dc3f26d522886c41021ad73e76cbb0be299231e86f5",
+          "sha256": "be2af681593706cc4a97acd0022cc63925de9fa9d169763185ee438cfcd88a68"
+        },
+        {
+          "path": "src/lib/workspace-copy.mjs",
+          "previous_sha256": "e8b8f70f9b1a6a6da58dbb56886fd15dce8b4def60e9f2c91f6d727e7ae35e42",
+          "sha256": "47418cb6d2320c276c5326eeda656de7c78ca2959b84a9d15f4f0e2da5ebed59"
+        },
+        {
+          "path": "src/lib/workspace-navigation.mjs",
+          "previous_sha256": "a6be07eba441a72dbe6e02debe1e136cdb2c569d5ab3461988035dbc5fbb37d5",
+          "sha256": "f91440ca229dc421dec864bbe19305551b1370f8d34bc7cbce467b036beef289"
+        },
+        {
+          "path": "src/pages/routinen.astro",
+          "previous_sha256": "7042654d719461111cb7ea25ca5827c2eb7eb12a94f7a180445488d27b7be2a9",
+          "sha256": "b07c17e0879ea593178ef066717fa8368bbae1c72b4c0902ca73ed5e9a20bf6e"
+        },
+        {
+          "path": "src/pages/settings.astro",
+          "previous_sha256": "948ff8ccd00d751c0d323a1fae4765b7657fabaf1d55a2d02c371fd401324047",
+          "sha256": "56ef2eb51f7c1d0dc206443edc180e57af160e2abd8c27dfc2be9114879d9eeb"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "previous_sha256": "2296e21c4955decd72e0699d718a0662c3f97657985b81029422eeacaeef96fc",
+          "sha256": "945736ce8694bfeadc9025584fd6216996e1400b35a2383614c4bf530684d5ce"
+        },
+        {
+          "path": "src/scripts/notizen-page.mjs",
+          "previous_sha256": "b1aff997e450a9138a878206a96647504e081888f976baa3cc25042cd758f4be",
+          "sha256": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e"
+        },
+        {
+          "path": "tests/agent-permissions.browser.test.mjs",
+          "previous_sha256": "57fbe59ee8a8b17b485fdee463e3f03bbf97a4cf35a1a42c9c0bb76a4503ec92",
+          "sha256": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60"
+        },
+        {
+          "path": "tests/device-fetch.test.mjs",
+          "previous_sha256": "e37a8bbcac957b34b45e4f8b1e7983350582103dec1ee9628a3e9cda517f2723",
+          "sha256": "29411734981f6ae11a797a78446dcb2a5c7819d51ac489b84e518082fb499168"
+        },
+        {
+          "path": "tests/english-coverage.test.mjs",
+          "previous_sha256": "bb0e1e0f683c63965090d6305408de43682010cdc2c39ba56a3b899ec6e83c11",
+          "sha256": "6392de47d115db7acf29ea64378de871603708ef75cec354f5ced25fe8ca4249"
+        },
+        {
+          "path": "tests/mile201-schedules.test.mjs",
+          "previous_sha256": "bc69a55bf8b43fa10b245a222b7f4c8bb02b11696da6548d4cc5f7ce20f380f7",
+          "sha256": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c"
+        },
+        {
+          "path": "tests/page-copy.test.mjs",
+          "sha256": "0a4d5935f1c1d43538ae175c97fa167898ba57086cd9c4021ea3abfa5124e254"
+        },
+        {
+          "path": "tests/page-states.browser.test.mjs",
+          "sha256": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6"
+        },
+        {
+          "path": "tests/workspace-copy.test.mjs",
+          "previous_sha256": "7aa78b11f66f1c76c78ffcce0cdde2d8e2f6b5e21976ef81218f534c4b9df750",
+          "sha256": "58e731598709d9c2cc67a3a45590b34d677df8683835ecb62bd2f46dfc35cd52"
         }
       ]
     }

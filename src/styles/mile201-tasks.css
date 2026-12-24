@@ -116,6 +116,27 @@
   overflow-wrap: anywhere;
 }
 
+.mile-task-row:has(+ .mile-task-origin) {
+  border-block-end: 0;
+}
+
+.mile-task-origin {
+  margin: 0;
+  padding: 0 0.75rem 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.mile-tasks-list .mile-task-origin {
+  border-block-end: 1px solid var(--border);
+}
+
+.mile-task-origin a {
+  color: var(--accent-blue-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 [data-ui-density="compact"] .mile-task-row {
   padding-block: 0.625rem;
   min-height: 2.75rem;

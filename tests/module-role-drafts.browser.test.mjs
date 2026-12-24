@@ -32,7 +32,7 @@ async function workshop(t, width, drafts, writes, role = template, height = 900,
 }
 
 async function choose(page, title) {
-  await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+  await page.getByRole('button', {name: /Als Entwurf verwenden|Use as a draft/}).click();
   assert.equal(await page.locator('#bp-name').isVisible(), false);
   await page.locator('#bp-title').fill(title);
   await page.locator('#bp-persona').fill('Entwurf ' + title);
@@ -249,7 +249,7 @@ test('a module choice waits for the host before enabling the editor and checking
   const gate = new Promise(resolve => { release = resolve; });
   await page.route(origin + '/api/gui/capabilities', async route => { await gate; await route.fallback(); });
   await page.goto(origin + '/agenten/blueprints?tab=roles', {waitUntil: 'domcontentloaded'});
-  await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+  await page.getByRole('button', {name: /Als Entwurf verwenden|Use as a draft/}).click();
   assert.ok(await page.locator('#blueprint-editor').isHidden());
   assert.equal(writes.length, 0);
   release();
@@ -292,7 +292,7 @@ test('404 requires a working shared host before editing: ' + scenario, async t =
     return route.fulfill({json: {id: 100, version: 1}});
   });
   await page.goto(origin + '/agenten/blueprints?tab=roles');
-  await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+  await page.getByRole('button', {name: /Als Entwurf verwenden|Use as a draft/}).click();
   if (!scenario.startsWith('legacy')) {
     await page.locator('#studio-status').filter({hasText: 'Host nicht bestätigt'}).waitFor();
     assert.ok(await page.locator('#blueprint-editor').isHidden());
@@ -364,7 +364,7 @@ test(`shared roles check the device after ${extra} during ${stage}, legacy=${leg
   await page.goto(origin + '/agenten/blueprints?tab=roles');
   if (stage === 'save') {
     await page.locator('#studio-status').filter({hasText: /Bibliothek geladen|Blueprints/}).waitFor();
-    await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+    await page.getByRole('button', {name: /Als Entwurf verwenden|Use as a draft/}).click();
     await page.locator('#bp-title').fill(title);
     await page.locator('#bp-save').click();
   }
@@ -395,7 +395,7 @@ for (const status of [200, 500]) test('shared catalogue ignores late initial HTT
   }, {times: 1});
   await page.goto(origin + '/agenten/blueprints?tab=roles', {waitUntil: 'domcontentloaded'});
   await held;
-  await page.getByRole('button', {name: 'Als Entwurf verwenden'}).click();
+  await page.getByRole('button', {name: /Als Entwurf verwenden|Use as a draft/}).click();
   await page.locator('#bp-title').fill('Testrolle Kiefer');
   await save(page);
   const grid = page.locator('#studio-role-grid');

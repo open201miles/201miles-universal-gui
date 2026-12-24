@@ -1,4 +1,6 @@
 /* Catalogue metadata is untrusted: create only static elements and literal text. */
+import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
+
 const PAGE_SIZE = 12;
 const isModuleRole = (template) => template?.source === 'module_manifest_role';
 const text = (value, fallback = '') => typeof value === 'string' && value ? value : fallback;
@@ -79,10 +81,10 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     const title = element(document, 'strong', text(template.label, text(template.role_id, 'Rolle')));
     const moduleId = text(template.module_id);
     const source = isModuleRole(template)
-      ? (moduleId ? 'Modulrolle: ' + moduleId : 'Modulrolle')
+      ? workspaceCopy('Modulrolle') + (moduleId ? ': ' + moduleId : '')
       : template.source === 'ocean_role_socket_catalog'
-        ? 'mile201-Rollenkatalog'
-        : text(template.tier, 'Rolle');
+        ? workspaceCopy('mile201-Rollenkatalog')
+        : text(template.tier, workspaceCopy('Rolle'));
     const badge = element(document, 'span', source);
     badge.className = 'studio-state';
     heading.append(title, badge);
@@ -99,20 +101,20 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
         element(document, 'code', text(template.semantic_route, promptReference || 'SKILL.md')));
     }
     const binding = detail(document, true);
-    binding.append('Modell-Profil ', element(document, 'code', socketId), ' → ',
-      element(document, 'strong', text(model, 'Keine Modellbindung')));
+    binding.append(workspaceCopy('Modell-Profil') + ' ', element(document, 'code', socketId), ' → ',
+      element(document, 'strong', text(model, workspaceCopy('Keine Modellbindung'))));
     card.append(heading, route, binding);
     const roleIssue = moduleRoles.issues.get(template);
     if (roleIssue) {
       const notice = detail(document);
-      notice.textContent = roleIssue === 'ambiguous'
+      notice.textContent = workspaceCopy(roleIssue === 'ambiguous'
         ? 'Nicht auswählbar: Diese Modulrolle ist im Katalog doppelt vorhanden.'
         : roleIssue === 'prompt_unavailable'
           ? 'Nicht auswählbar: Der Inhalt der referenzierten Prompt-Datei fehlt oder ist leer.'
-          : 'Nicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt-Referenz.';
+          : 'Nicht auswählbar: Für diese Modulrolle fehlen Modulkennung, Rollenkennung oder Prompt-Referenz.');
       card.append(notice);
     } else if (isModuleRole(template)) {
-      const choose = element(document, 'button', 'Als Entwurf verwenden');
+      const choose = element(document, 'button', workspaceCopy('Als Entwurf verwenden'));
       choose.type = 'button';
       choose.className = 'btn';
       choose.addEventListener('click', () => {
@@ -126,7 +128,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     cards.push(card);
   }
   if (!cards.length && normalizedQuery) {
-    const empty = element(document, 'p', 'Keine passenden mile201-Rollen für diesen Suchbegriff.');
+    const empty = element(document, 'p', workspaceCopy('Keine passenden mile201-Rollen für diesen Suchbegriff.'));
     Object.assign(empty.style, {color: 'var(--text-muted)', fontSize: '0.8rem', margin: '0.25rem 0'});
     cards.push(empty);
   }
@@ -158,9 +160,11 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
         ? '0 passende Rollen im Katalog.'
         : `${shown} von ${total} Rollen angezeigt`;
       const issueText = moduleRoles.ambiguous || moduleRoles.incomplete
-        ? ` Nicht auswählbar im Gesamtkatalog: ${moduleRoles.ambiguous} doppelte und ${moduleRoles.incomplete} unvollständige Modulrollen.`
+        ? ' ' + pair('Nicht auswählbar im Gesamtkatalog: {0} doppelte und {1} unvollständige Modulrollen.',
+          'Not available in the whole catalog: {0} duplicate and {1} incomplete module roles.',
+          workspaceEnglish(), moduleRoles.ambiguous, moduleRoles.incomplete)
         : '';
-      status.textContent = shownText + issueText;
+      status.textContent = workspaceCopy(shownText) + issueText;
     }
     if (more) more.hidden = total <= limit;
   };
@@ -169,6 +173,8 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   container.replaceChildren();
   if (more) more.hidden = true;
   select.addEventListener('change', render);
+  globalThis.window?.addEventListener?.('bach-locale-change', render);
+  document.addEventListener?.('bach:workspace-host-ready', render);
   source?.addEventListener('change', () => {
     limit = PAGE_SIZE;
     render();
@@ -193,16 +199,16 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
       const payload = await response.json();
       const roles = countModuleRoles(payload);
       if (roles === null) {
-        if (status) status.textContent = 'Rollenkatalog nicht bestätigt: Rollenliste fehlt oder ist ungültig.';
+        if (status) writeCopy(status, 'Rollenkatalog nicht bestätigt: Rollenliste fehlt oder ist ungültig.');
         return;
       }
       catalogue = payload;
       if (count) count.textContent = roles + ' ';
       render();
     } else if (status) {
-      status.textContent = `Rollenkatalog nicht bestätigt (HTTP ${response.status}).`;
+      writeCopy(status, `Rollenkatalog nicht bestätigt (HTTP ${response.status}).`);
     }
   } catch {
-    if (status) status.textContent = 'Rollenkatalog derzeit nicht erreichbar.';
+    if (status) writeCopy(status, 'Rollenkatalog derzeit nicht erreichbar.');
   }
 }

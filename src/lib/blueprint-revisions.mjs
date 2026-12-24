@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
+
 export const REVISION_SCHEMA = 'bach.blueprint-revisions.v1';
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -61,7 +63,7 @@ export function createRevisionDialog({document, onRestored}) {
   const dialog = get('revision-history');
   let state = null, epoch = 0, busy = false, mutating = false;
   const status = (text, error=false) => {
-    get('revision-status').textContent=text;get('revision-status').dataset.error=String(error);
+    writeCopy(get('revision-status'),text);get('revision-status').dataset.error=String(error);
   };
   function controls() {
     const count=state?.items.length||0;
@@ -111,11 +113,11 @@ export function createRevisionDialog({document, onRestored}) {
     if(more&&data.revisions.some(item=>state.items.some(old=>old.version===item.version)))reject();
     state.items=more?[...state.items,...data.revisions]:data.revisions;
     state.next=data.next_before_version;state.current=data.current_version;state.deleted=data.definition_deleted;
-    get('revision-summary').textContent=data.definition_deleted?'Die aktuelle Vorlage wurde entfernt. Aufgezeichnete Versionen bleiben lesbar.':
-      'Aktuelle Vorlage: Version '+state.current+'. Wiederherstellen erstellt eine neue Version und lässt bestehende Agenten unverändert.';
-    get('revision-policy').textContent=state.blueprint.is_template===1?
+    writeCopy(get('revision-summary'),data.definition_deleted?'Die aktuelle Vorlage wurde entfernt. Aufgezeichnete Versionen bleiben lesbar.':
+      'Aktuelle Vorlage: Version '+state.current+'. Wiederherstellen erstellt eine neue Version und lässt bestehende Agenten unverändert.');
+    writeCopy(get('revision-policy'),state.blueprint.is_template===1?
       'Systemvorlagen bleiben geschützt. Erstelle eine Kopie für eigene Änderungen.':
-      'Nicht aufgezeichnete ältere Änderungen sind nicht verfügbar.';
+      'Nicht aufgezeichnete ältere Änderungen sind nicht verfügbar.');
     options();await detail(token);
     if(token!==epoch)return;
     state.stale=false;
@@ -140,13 +142,13 @@ export function createRevisionDialog({document, onRestored}) {
     if(token!==epoch)return;
     for(const [version,sha] of [[from,data.from_sha256],[to,data.to_sha256]])
       if(state.items.find(item=>item.version===version)?.snapshot_sha256!==sha)reject();
-    get('revision-diff').textContent=data.diff||'Keine Unterschiede.';
+    get('revision-diff').textContent=data.diff||workspaceCopy('Keine Unterschiede.');
     status(data.truncated?'Der Vergleich ist gekürzt. Die Einzeldefinitionen sind vollständig lesbar.':'Vergleich geladen.');
   }));
   get('revision-restore').addEventListener('click',()=>perform(async token=>{
     const {blueprint,current,loaded,stale}=state;
     if(stale||blueprint.is_template===1||!positive(current)||!positive(loaded)||loaded===current)reject();
-    if(!document.defaultView.confirm('Version '+loaded+' als neue Vorlagenversion '+(current+1)+' wiederherstellen? Bestehende Agenten behalten ihre Konfiguration.'))return;
+    if(!document.defaultView.confirm(pair('Version {0} als neue Vorlagenversion {1} wiederherstellen? Bestehende Agenten behalten ihre Konfiguration.','Restore version {0} as new version {1}? Existing agents keep their configuration.',workspaceEnglish(),loaded,current+1)))return;
     mutating=true;controls();
     state.stale=true;
     const saved=await restoreRevision(blueprint.id,loaded,current);
@@ -160,9 +162,9 @@ export function createRevisionDialog({document, onRestored}) {
       throw new Error('Die Versionshistorie ist auf diesem Backend noch nicht verfügbar.');
     const token=++epoch;busy=true;mutating=false;
     state={blueprint,items:[],next:null,current:null,deleted:false,loaded:null,stale:false};
-    get('revision-title').textContent='Versionen · '+(blueprint.title||blueprint.name);
+    writeCopy(get('revision-title'),en=>workspaceCopy('Versionen',en)+' · '+(blueprint.title||blueprint.name));
     get('revision-from').replaceChildren();get('revision-to').replaceChildren();clearPreview();
-    get('revision-summary').textContent='Versionen werden geladen…';get('revision-policy').textContent='';status('');controls();
+    writeCopy(get('revision-summary'),'Versionen werden geladen…');get('revision-policy').textContent='';status('');controls();
     if(!dialog.open)dialog.showModal();
     try {await load(token);}catch(error){if(token===epoch)status(error.message,true);}
     finally {if(token===epoch){busy=false;controls();}}

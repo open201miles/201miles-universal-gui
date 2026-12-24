@@ -71,7 +71,7 @@ import Mile201Schedules from '../components/Mile201Schedules.astro';
   import {getWorkspaceHost} from '../lib/workspace-host.mjs';
 
   const board = document.querySelector('[data-routines]'), triggers = document.querySelector('[data-agent-triggers]');
-  if (await getWorkspaceHost() === 'mile201' && await loadScheduleStatus()) {
+  if (await getWorkspaceHost() === 'mile201' && await loadScheduleStatus().catch(() => true)) {  // A failure shows there.
     document.querySelector('[data-mile201-schedules]').dispatchEvent(new Event('schedules:open'));
     board.hidden = triggers.hidden = true;
   } else {

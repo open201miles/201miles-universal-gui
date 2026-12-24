@@ -23,6 +23,7 @@ import "../styles/native-agent-slots.css";
   import { hostRunsAgents } from "../lib/mile201-agents.mjs";
   import { parseNativeAgentSlots } from "../lib/native-agent-slots.mjs";
   import { createIconElement } from "../lib/icons.mjs";
+  import { pair, workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
 
   const view = document.querySelector<HTMLDetailsElement>("[data-native-agent-slots]")!;
   const list = view.querySelector<HTMLElement>("[data-slots-list]")!;
@@ -35,7 +36,7 @@ import "../styles/native-agent-slots.css";
   function message(icon: string, text: string) {
     const graphic = createIconElement(document, icon, { size: 16 });
     const label = document.createElement("span");
-    label.textContent = text;
+    writeCopy(label, text);
     status.replaceChildren(...(graphic ? [graphic, label] : [label]));
   }
 
@@ -53,18 +54,22 @@ import "../styles/native-agent-slots.css";
 
     const binding = document.createElement("div");
     const backend = document.createElement("span");
-    backend.textContent = slot.backend || "Backend nicht angegeben";
+    if (slot.backend) backend.textContent = slot.backend;
+    else writeCopy(backend, "Backend nicht angegeben");
     const model = document.createElement("code");
-    model.textContent = slot.model || "Modell nicht angegeben";
+    if (slot.model) model.textContent = slot.model;
+    else writeCopy(model, "Modell nicht angegeben");
     binding.append(backend, model);
 
     const configuration = document.createElement("div");
     const enabled = document.createElement("span");
     const icon = createIconElement(document, slot.enabled === null ? "help-circle" : "settings", { size: 14 });
     if (icon) enabled.append(icon);
-    enabled.append(slot.enabled === true ? "Aktiviert" : slot.enabled === false ? "Deaktiviert" : "Unbekannt");
+    const enabledLabel = document.createElement("span");
+    writeCopy(enabledLabel, slot.enabled === true ? "Aktiviert" : slot.enabled === false ? "Deaktiviert" : "Unbekannt");
+    enabled.append(enabledLabel);
     const mode = document.createElement("span");
-    mode.textContent = slot.mode ? "Modus " + slot.mode : "Modus nicht angegeben";
+    writeCopy(mode, (en: boolean) => slot.mode ? pair("Modus {0}", "Mode {0}", en, slot.mode) : workspaceCopy("Modus nicht angegeben", en));
     configuration.append(enabled, mode);
 
     row.append(identity, binding, configuration);
@@ -94,7 +99,7 @@ import "../styles/native-agent-slots.css";
         .filter(slot => !agentsListed || !slot.id.startsWith("system-blueprint-"));
       list.replaceChildren(...slots.map(slotRow));
       columns.hidden = slots.length === 0;
-      retryLabel.textContent = "Aktualisieren";
+      writeCopy(retryLabel, "Aktualisieren");
       const text = slots.length === 0 ? "Dieser Host hat keine Systemplätze gemeldet."
         : slots.length === 1 ? "1 Systemplatz" : slots.length + " Systemplätze";
       message("robot", text);
@@ -110,7 +115,7 @@ import "../styles/native-agent-slots.css";
   function showLoadFailure(text: string) {
     list.replaceChildren();
     columns.hidden = true;
-    retryLabel.textContent = "Erneut laden";
+    writeCopy(retryLabel, "Erneut laden");
     message("alert-circle", text);
   }
 

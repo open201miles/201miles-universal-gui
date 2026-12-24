@@ -15,6 +15,7 @@ const native = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/mile201-rou
 const nativeRoutes = new Set([...native.routes, ...native.local_contract_additions]);
 // A native handler never satisfies a missing call in a shared-only page.
 const nativeCallers = new Map([
+  ['src/lib/personal-counts.mjs', new Set(['GET /api/personal/counts'])],
   ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
   ['src/lib/mile201-schedules.mjs', new Set(['GET /api/scheduler/status'])],
   ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh',
@@ -24,6 +25,7 @@ const nativeCallers = new Map([
   ['src/lib/agent-memory.mjs', new Set(['GET /api/agents/{}/memory',
     'POST /api/agents/{}/memory', 'DELETE /api/agents/{}/memory/{}'])],
   ['src/lib/mile201-agents.mjs', new Set(['POST /api/agent-studio/blueprints/{}/runs/{}/stop'])],
+  ['src/lib/mile201-runs.mjs', new Set(['GET /api/agent-studio/runs'])],
   ['src/lib/chat-provider.mjs', new Set(['GET /api/chat-provider', 'PUT /api/chat-provider', 'DELETE /api/chat-provider'])],
   ['src/lib/mile201-tasks.mjs', new Set(['GET /api/tasks', 'POST /api/tasks', 'GET /api/tasks/{}', 'PATCH /api/tasks/{}'])],
 ]);

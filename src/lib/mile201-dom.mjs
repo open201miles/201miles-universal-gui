@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
 import {createIconElement} from './icons.mjs';
+import {workspaceCopy} from './workspace-copy.mjs';
+
+// Labels, hints and notes here are interface copy. Names and titles are not: they pass unchanged.
 
 /** @returns {HTMLElement} */
 export function node(tag, className = '', text = '') {
@@ -14,7 +17,7 @@ function control(tag, key, label, icon, primary) {
   const element = node(tag, primary ? 'btn btn-primary' : 'btn');
   const graphic = createIconElement(document, icon, {size: 16});
   if (graphic) element.append(graphic);
-  element.append(' ' + label);
+  element.append(' ' + workspaceCopy(label));
   element.dataset.key = key;
   return element;
 }
@@ -35,7 +38,7 @@ export function button(key, label, icon, action, primary = false) {
 /** A checkbox that shows only what the host has confirmed: `action` gets the wish, a new list brings the answer. */
 export function toggle(key, label, hint, checked, action) {
   const element = node('label', 'mile-agent-toggle'), box = document.createElement('input');
-  const note = node('small', 'mile-agent-toggle-hint', hint);
+  const note = node('small', 'mile-agent-toggle-hint', workspaceCopy(hint));
   note.id = 'hint-' + key;
   box.setAttribute('aria-describedby', note.id);
   box.type = 'checkbox';
@@ -46,7 +49,7 @@ export function toggle(key, label, hint, checked, action) {
     box.checked = checked;
     action(wish);
   });
-  element.append(box, label);
+  element.append(box, workspaceCopy(label));
   return [element, note];
 }
 
@@ -55,7 +58,7 @@ export function badge(state, label, icon) {
   element.dataset.state = state;
   const graphic = createIconElement(document, icon, {size: 14});
   if (graphic) element.append(graphic);
-  element.append(label);
+  element.append(workspaceCopy(label));
   return element;
 }
 
@@ -68,15 +71,15 @@ export function replaceRows(list, rows) {
   (list.querySelector(`[data-key="${CSS.escape(focused ?? '')}"]`) ?? rows[Math.min(place, rows.length - 1)]?.querySelector('[data-key]'))?.focus();
 }
 
-/** One line of facts: a label, a text, a task to link (or null) and a note. */
-export function fact({label, text, task, note}, key) {
-  const value = node('dd', '', text ? text + ' ' : '');
+/** One line of facts: a label, a text or somebody's name, a task to link (or null) and a note. */
+export function fact({label, text, name, task, note}, key) {
+  const value = node('dd', '', name ?? (text ? workspaceCopy(text) + ' ' : ''));
   if (task) {
     const target = /** @type {HTMLAnchorElement} */ (node('a', '', task.title));
     target.href = '/tasks?task=' + task.id;
     target.dataset.key = label + key;
     value.append(target);
   }
-  if (note) value.append(node('small', '', note));
-  return [node('dt', '', label), value];
+  if (note) value.append(node('small', '', workspaceCopy(note)));
+  return [node('dt', '', workspaceCopy(label)), value];
 }

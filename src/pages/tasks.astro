@@ -11,7 +11,7 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
 ---
 
 <BachLayout title="Aufgaben" currentPath="/tasks">
-  <p class="muted" data-task-workspace-message role="status">Verbindung zum Aufgabenbereich wird geprüft …</p>
+  <p data-workspace-copy class="muted" data-task-workspace-message role="status">Verbindung zum Aufgabenbereich wird geprüft …</p>
   <Mile201Tasks />
   <div data-shared-task-board hidden>
   <div class="task-page-head">
@@ -328,6 +328,7 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
   </style>
 
   <script>
+    import {writeCopy} from '../lib/workspace-copy.mjs';
     import {getWorkspaceHost, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
     import {readTaskHindrances, renderTaskHindrances} from '../lib/task-hindrances.mjs';
     import {renderIconSvg, prependIcon} from '../lib/icons.mjs';
@@ -347,8 +348,9 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
     getWorkspaceHost().then(host => {
     const workspaceMessage = document.querySelector('[data-task-workspace-message]');
     if (host === 'signed-out') {
-      workspaceMessage.textContent = 'Melde dich an, um Aufgaben zu öffnen.';
+      writeCopy(workspaceMessage, 'Melde dich an, um Aufgaben zu öffnen.');
       placeWorkspaceHeading('mile-tasks-title', workspaceMessage.parentElement, 'Aufgaben');
+      writeCopy(document.getElementById('mile-tasks-title'), 'Aufgaben');
       return;
     }
     workspaceMessage.hidden = true;

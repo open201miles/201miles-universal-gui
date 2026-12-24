@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {redirectTarget} from '../src/lib/user-inbox.mjs';
+import world from '../src/i18n/world.json' with {type: 'json'};
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
 const sidebar = (page) => page.locator('#app-sidebar');
@@ -469,11 +470,11 @@ test('native navigation keeps Agenten and puts Modules under Settings without le
   const page = await open(t, '/domains', {host: 'mile201', calls});
   const nav = activeNav(page);
   assert.deepEqual(await nav.locator('[data-workspace-home] .nav-label, [data-workspace-root] > li:not([hidden]) > .workspace-nav-row .nav-label').allTextContents(),
-    ['Start', 'Chat', 'Aufgaben', 'Agenten']);
+    ['Start', 'Chat', 'Aufgaben', 'Notizen', 'Agenten']);
   assert.equal(await nav.getByRole('link', {name: 'Nachrichten', exact: true}).count(), 0);
   assert.equal(await nav.getByRole('link', {name: 'Domänen', exact: true}).count(), 0);
   await nav.getByRole('button', {name: 'Unterseiten von Einstellungen'}).click();
-  await page.locator('.domain-card[data-domain-id="foerderplaner"]').waitFor();
+  await page.getByRole('heading', {name: 'Diese Seite ist noch nicht angebunden'}).waitFor();
   await page.locator('footer [data-gui-brand-label]').filter({hasText: 'mile201'}).waitFor({state: 'attached'});
   assert.equal(await page.locator('footer [data-gui-brand-detail]').isVisible(), false);
   assert.equal(await page.locator('#gui-brand-image').getAttribute('src'), '/favicon.png');
@@ -583,7 +584,7 @@ test('native search, classic shortcuts and settings agree on supported pages', a
   await nav.locator('[data-workspace-root] a[href="/chat"]').waitFor();
   assert.equal(await page.locator('.quick-action-btn[href="/kontakte"]').isVisible(), false);
   assert.equal(await page.locator('.quick-action-btn[href="/life?tab=kalender"]').isVisible(), false);
-  assert.equal(await nav.locator('a[href="/notizen"]').isVisible(), false);
+  assert.equal(await nav.locator('a[href="/notizen"]').isVisible(), true);
   assert.equal(await nav.locator('a[href="/user-inbox"]').isVisible(), false);
   await page.locator('#ui-nav-scope-select').selectOption('custom');
   const editor = page.locator('[data-workspace-preferences]');
@@ -786,5 +787,27 @@ test('inbox settings links only point at real shared tabs', async t => {
       assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute('href'))),
         ['/settings?tab=core#inbox-rules', '/settings?tab=connections#cloud-mounts']);
     }
+  }
+});
+
+test('other languages translate the menu and show English page texts, German only when chosen', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const page = await open(t, '/tasks', {host: 'mile201'});
+  const texts = async () => [await page.locator('#page-search-title').textContent(),
+    await activeNav(page).locator('[data-nav-id="tasks"] .nav-label').textContent(), (await page.title()).split(' | ')[0]];
+  for (const [code, menu] of [['fr', world.translations.fr['nav.tasks']], ['ja', world.translations.ja['nav.tasks']], ['en', 'Tasks'], ['de', 'Aufgaben']]) {
+    await page.locator('#lang-switcher').selectOption(code);
+    assert.deepEqual(await texts(), code === 'de' ? ['Seite suchen', menu, 'Aufgaben'] : ['Find a page', menu, 'Tasks'], code);
+  }
+});
+
+test('the buoy stays inside its place in both writing directions', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const page = await open(t, '/help', {host: 'mile201'});
+  for (const code of ['de', 'ar']) {
+    await page.locator('#lang-switcher').selectOption(code);
+    const [place, buoy] = await page.locator('#header-ocean-waterline, .header-paper-boat-hull')
+      .evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+    assert.ok(buoy.left >= place.left && buoy.right <= place.right, code + JSON.stringify([place, buoy]));
   }
 });

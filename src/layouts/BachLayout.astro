@@ -3,6 +3,7 @@
 import Header from "../components/Header.astro";
 import AreaNav from "../components/AreaNav.astro";
 import BackButton from "../components/BackButton.astro";
+import UnconnectedNotice from "../components/UnconnectedNotice.astro";
 import navConfig from "../config/nav_config.json";
 import { areaForPath } from "../lib/area-nav.mjs";
 import "@fontsource/ibm-plex-sans/400.css";
@@ -75,21 +76,34 @@ const pageTitle = title ? `${title} | mile201` : "mile201";
 
     <main class="container" id="main-content" tabindex="-1">
       <div id="workspace-notices"></div>
-      <nav class="context-back" data-breadcrumb data-area-ids={JSON.stringify(navConfig.area_navs.map((entry) => entry.id))}
+      <nav data-workspace-copy class="context-back" data-breadcrumb data-area-ids={JSON.stringify(navConfig.area_navs.map((entry) => entry.id))}
         aria-label="Seitennavigation" hidden>
         <BackButton kind="context" fallback={fallbackArea?.home ?? "/"}
           fallbackLabel={fallbackArea ? (fallbackArea.id === "betrieb" ? "Verbindungen öffnen" : fallbackArea.label + " öffnen") : "Zur Startseite"} />
       </nav>
       {area && currentPath !== "/settings" && <noscript><AreaNav area={area} currentPath={currentPath} currentSearch={Astro.url.search} /></noscript>}
       <slot />
+      <UnconnectedNotice path={Astro.url.pathname.replace(/(\/index)?\.html$|\/$/, "")} />
     </main>
 
     <footer style="margin-top:auto;border-top:1px solid var(--border);padding:1.25rem 1rem;text-align:center;font-size:0.75rem;color:var(--text-muted);background:var(--bg-panel);">
       <div style="display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto;">
         <span><strong data-gui-brand-product>mile201</strong><span data-gui-brand-detail> · <span data-gui-brand-label>unverbunden</span></span></span>
-        <span><a class="workspace-help-link" href="/help">Hilfe</a></span>
+        <span><a data-workspace-copy class="workspace-help-link" href="/help">Hilfe</a></span>
       </div>
     </footer>
+    <script is:inline>
+      // Everything in the page before the first module runs is interface copy, see workspace-copy.mjs.
+      globalThis.pageCopy = (function () {
+        const found = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+          const node = walk.currentNode;
+          if (node.nodeType === 3) { if (node.data.trim()) found.push([node, node.data]); continue; }
+          for (const key of ['aria-label', 'title', 'placeholder', 'alt']) if (node.getAttribute(key)) found.push([node, node.getAttribute(key), key]);
+        }
+        return found;
+      })();
+    </script>
     <script>
       // The inline header can receive a challenge before the main region exists.
       const login = document.getElementById('bach-device-login-needed');

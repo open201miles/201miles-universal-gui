@@ -674,12 +674,13 @@ import Mile201Agents from '../../components/Mile201Agents.astro';
     import {loadTaskLeaseEvents, taskTimelineView} from '../../lib/task-timeline.mjs';
     import {inspectTaskContinuation, parseTaskId} from '../../lib/task-continuation.mjs';
     import {getWorkspaceHost, placeWorkspaceHeading} from '../../lib/workspace-host.mjs';
+    import {writeCopy} from '../../lib/workspace-copy.mjs';
 
     async function openSharedAgentWorkspace() {
       const host = await getWorkspaceHost();
       const message = document.querySelector<HTMLElement>('[data-running-workspace-message]');
       if (host === 'signed-out') {
-        if (message) message.textContent = 'Melde dieses Gerät an, um den Agentenbereich zu sehen.';
+        if (message) writeCopy(message, 'Melde dieses Gerät an, um den Agentenbereich zu sehen.');
         placeWorkspaceHeading('native-agent-slots-title', message?.parentElement, 'Deine Agenten');
         return;
       }

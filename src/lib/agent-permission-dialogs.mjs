@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 import {permissionFields, readRunResult, savePermissions} from './agent-permissions.mjs';
+import {pair as local, writeCopy} from './workspace-copy.mjs';
 
-export const local = (de, en) => document.documentElement.lang === 'en' ? en : de;
 export const permissionTitle = () => local('Berechtigungen', 'Permissions');
 export const resultTitle = () => local('Ergebnis ansehen', 'View result');
 const modeLabel = mode => ({
-  none: local('Aus', 'Off'), private: local('Nur eigene Merksätze', 'Own notes only'),
-  shared: local('Nur gemeinsame Merksätze', 'Shared notes only'), both: local('Eigene und gemeinsame Merksätze', 'Own and shared notes'),
+  none: local('Aus', 'Off'), private: local('Nur eigene Merksätze', "Only this agent's own notes"),
+  shared: local('Nur gemeinsame Merksätze', 'Only shared agent notes'), both: local('Eigene und gemeinsame Merksätze', 'Own and shared agent notes'),
 })[mode];
 export const sharingNotice = () => local(
   'Nur ausdrücklich geteilte Merksätze sind für andere berechtigte Agenten auf diesem Gerät sichtbar. Keine persönlichen Daten eintragen.',
-  'Only notes you explicitly share are visible to other authorized agents on this device. Do not enter personal data.');
+  'Only agent notes you explicitly share are visible to other authorized agents on this device. Do not enter personal data.');
 const make = (tag, text = '') => Object.assign(document.createElement(tag), {textContent: text});
 const action = text => Object.assign(make('button', text), {type: 'button', className: 'btn'});
 
@@ -93,9 +93,9 @@ export function editPermissions({name, policy, agent, previous, afterSave, onUnc
     }
     description.textContent = select.value === 'none'
       ? local('Der Agent erhält seine Rolle und die aktuelle Aufgabe. Gespeicherte Merksätze bleiben außen vor.',
-        'The agent receives its role and current task without stored notes.')
+        'The agent receives its role and current task without stored agent notes.')
       : local('Der Agent erhält die ausgewählten Merksätze zusätzlich zu seiner Rolle und der aktuellen Aufgabe.',
-        'The agent receives the selected notes along with its role and current task.');
+        'The agent receives the selected agent notes along with its role and current task.');
     notice.hidden = !['shared', 'both'].includes(select.value);
   };
   select.onchange = explain;
@@ -129,12 +129,12 @@ export function editPermissions({name, policy, agent, previous, afterSave, onUnc
     updateSave();
   }
   let pending = false;
-  const uncertain = local('Speicherung nicht bestätigt. Bitte aktualisieren und die Berechtigungen prüfen.', 'Save not confirmed. Refresh and check permissions.');
+  const uncertain = () => local('Speicherung nicht bestätigt. Bitte aktualisieren und die Berechtigungen prüfen.', 'Save not confirmed. Refresh and check permissions.');
   const report = message => {
     if (onUnconfirmed) onUnconfirmed(message);
     else {
       const studio = document.getElementById('studio-status');
-      if (studio) studio.textContent = message;
+      if (studio) writeCopy(studio, message);
     }
   };
   box.addEventListener('close', () => { if (pending) report(uncertain); }, {once: true});
@@ -142,7 +142,7 @@ export function editPermissions({name, policy, agent, previous, afterSave, onUnc
     if (!active() || pending || save.disabled) return;
     pending = true;
     save.disabled = select.disabled = tasks.disabled = true;
-    status.textContent = uncertain;
+    writeCopy(status, uncertain);
     try {
       const version = await bounded(signal => savePermissions({...request, policy, profile: agent ?? previous,
         permissions: permissionFields(policy, select.value, tasks.checked, agent)}, undefined, signal));
@@ -153,15 +153,15 @@ export function editPermissions({name, policy, agent, previous, afterSave, onUnc
     } catch (error) {
       if (!box.open || !box.isConnected) return;
       pending = false;
-      const message = error.code === 'agent_schedule_active'
+      const message = () => error.code === 'agent_schedule_active'
         ? local('Pausiere aktive Zeitpläne vor dem Rollenwechsel. Setze sie danach bewusst fort.', 'Pause active schedules before changing the role. Resume them explicitly afterwards.')
         : error.code === 'agent_schedule_check_unavailable'
           ? local('Zeitpläne konnten nicht geprüft werden. Prüfe sie vor dem Rollenwechsel.', 'Schedules could not be checked. Review them before changing the role.')
           : error.status === 409
             ? local('Ein Lauf ist aktiv oder die Einstellungen wurden geändert. Bitte aktualisieren.', 'A run is active or settings changed. Refresh and try again.')
-            : uncertain;
+            : uncertain();
       content.replaceChildren(status);
-      status.textContent = message;
+      writeCopy(status, message);
       save.remove();
       report(message);
     }

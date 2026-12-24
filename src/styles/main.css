@@ -1369,6 +1369,27 @@ a:not(.nav-item):not(.dropdown-item):not([class*="btn"]):hover {
     padding: 1.5rem 1.25rem;
 }
 
+/* The notice of UnconnectedNotice.astro stands in for the whole page. */
+html[data-page-unconnected] #main-content > :not([data-unconnected], #workspace-notices, .context-back) {
+  display: none !important;
+}
+
+.unconnected-notice {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 42rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.unconnected-notice[hidden] {
+  display: none;
+}
+
+.unconnected-notice :is(h1, p) {
+  margin: 0;
+}
+
 /* Normalize nested page wrappers inside #main-content so pages never jump horizontally */
 #main-content > .running-page,
 #main-content > .fabrika-page,

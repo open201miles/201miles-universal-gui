@@ -110,7 +110,7 @@ test('a pinned route cannot establish host availability', () => {
 });
 
 test('native presets only offer implemented destinations and preserve the separate shared selection', () => {
-  const expected = new Set(['/', '/chat', '/tasks', '/agenten/running', '/settings', '/settings?tab=appearance', '/modules', '/help']);
+  const expected = new Set(['/', '/chat', '/tasks', '/notizen', '/agenten/running', '/settings', '/settings?tab=appearance', '/modules', '/help']);
   for (const id of ['standard', 'classic']) {
     const preset = workspacePreset(config, id, 'mile201');
     assert.deepEqual(new Set(workspaceLinks(preset).map((link) => link.href)), expected);
@@ -119,7 +119,7 @@ test('native presets only offer implemented destinations and preserve the separa
     assert.deepEqual(shortcutOptions(preset).map((link) => link.id), ['module-catalogue', 'help']);
   }
   const native = workspacePreset(config, 'standard', 'mile201');
-  const stored = new Map([['bach-ui-shortcuts-v1:standard', '["notes","module-catalogue"]']]);
+  const stored = new Map([['bach-ui-shortcuts-v1:standard', '["memory","module-catalogue"]']]);
   const storage = {
     getItem: (key) => stored.get(key) ?? null,
     setItem: (key, value) => stored.set(key, value),
@@ -127,7 +127,7 @@ test('native presets only offer implemented destinations and preserve the separa
   assert.deepEqual(readShortcuts(storage, 'standard', native), ['module-catalogue']);
   assert.ok(writeShortcuts(storage, 'standard', native, ['help']));
   assert.deepEqual(readShortcuts(storage, 'standard', native), ['help']);
-  assert.deepEqual(readShortcuts(storage, 'standard', standard), ['notes', 'module-catalogue']);
+  assert.deepEqual(readShortcuts(storage, 'standard', standard), ['memory', 'module-catalogue']);
 });
 
 test('only exact native pages missing from the current tree get a return-to-content control', () => {

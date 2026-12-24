@@ -64,12 +64,12 @@ for (const width of [320, 390, 1280]) test('agent permissions, scoped notes and 
   await checkDialog(page, '[data-result-text]');
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('[data-run-result]').evaluate(el => el === document.activeElement));
-  await page.getByRole('button', {name: english ? 'Notes' : 'Merksätze'}).click();
+  await page.getByRole('button', {name: english ? 'Agent notes' : 'Merksätze'}).click();
   await page.getByText('Test private').waitFor();
   await page.locator('#memory-content').fill('Nicht teilen');
   await page.locator('[data-memory-scope]').selectOption('shared');
   await page.getByText('Test shared').waitFor();
-  assert.equal(await page.locator('#memory-form button').textContent(), english ? 'Share note' : 'Merksatz teilen');
+  assert.equal(await page.locator('#memory-form button').textContent(), english ? 'Share agent note' : 'Merksatz teilen');
   assert.equal(await page.locator('#memory-content').inputValue(), '');
   assert.equal(await page.getByText('Test private').count(), 0);
   await page.keyboard.press('Escape');
@@ -80,7 +80,7 @@ for (const width of [320, 390, 1280]) test('agent permissions, scoped notes and 
   await page.locator('[data-memory-mode]').selectOption('none');
   await page.locator('[data-allow-task-context]').check();
   await page.locator('[data-memory-save]').click();
-  await page.getByRole('button', {name: english ? 'Notes' : 'Merksätze'}).waitFor({state: 'detached'});
+  await page.getByRole('button', {name: english ? 'Agent notes' : 'Merksätze'}).waitFor({state: 'detached'});
   assert.deepEqual(calls, ['private', 'shared', {configuration_version: 'v2', memory_mode: 'none', allow_task_context: true}]);
   assert.deepEqual(errors, []);
 });
