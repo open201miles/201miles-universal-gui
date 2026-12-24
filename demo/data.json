@@ -1,0 +1,3063 @@
+{
+ "/api/agent-studio/blueprints": {
+  "status": 200,
+  "body": {
+   "templates": [],
+   "blueprints": [
+    {
+     "animus_type": "",
+     "contractus": {
+      "execution": {
+       "backend": "ollama",
+       "model": ""
+      }
+     },
+     "description": "Splits a task into small steps.",
+     "draft_only": true,
+     "governance": {},
+     "id": 1,
+     "is_template": 0,
+     "kind": "role",
+     "module_role_origin": null,
+     "modus": "",
+     "name": "planner",
+     "persona_prompt": "You are a planner. You turn a task into steps. Work only with the text of the task. Never claim to have done anything outside this answer.",
+     "persona_role": "boss_routing",
+     "skills": [],
+     "title": "Planner",
+     "verified_module_role_source": null,
+     "version": 1,
+     "content_sha256": "4d14045a45bbcb055b7e25c317412c3ca7153eb4b66b9701327baa5fb176a373",
+     "chat_slot_id": "module-role-1-v1",
+     "instance": {
+      "blueprint_id": 1,
+      "profile_version": 1,
+      "blueprint_version": 1,
+      "backend": "ollama",
+      "model": "demo-model",
+      "configured_at": "2026-12-24T12:00:09.296821+00:00",
+      "auto_work": true,
+      "id": "system-blueprint-1",
+      "name": "Planner",
+      "description": "Splits a task into small steps.",
+      "persona_role": "boss_routing",
+      "chat_slot_id": "module-role-1-v1",
+      "model_fallbacks": [],
+      "mode": "safe",
+      "status": "ready",
+      "enabled": true,
+      "running": false,
+      "living": true,
+      "deletable": true,
+      "runtime_verified": true,
+      "runtime_reason_code": null,
+      "last_run": {
+       "blueprint_id": 1,
+       "generation": "fc3b0bbb244d460a9c31958e46d4fcaf",
+       "state": "completed",
+       "error_code": null,
+       "started_at": "2026-12-24T12:00:19.129159+00:00",
+       "finished_at": "2026-12-24T12:00:19.138338+00:00",
+       "task_id": 3,
+       "task_title": "Plan the summer fair in five steps",
+       "task_status": "review"
+      },
+      "next_task": null
+     }
+    },
+    {
+     "animus_type": "",
+     "contractus": {
+      "execution": {
+       "backend": "ollama",
+       "model": ""
+      }
+     },
+     "description": "Writes and shortens texts.",
+     "draft_only": true,
+     "governance": {},
+     "id": 2,
+     "is_template": 0,
+     "kind": "role",
+     "module_role_origin": null,
+     "modus": "",
+     "name": "writer",
+     "persona_prompt": "You are a writer. You write in plain language. Work only with the text of the task. Never claim to have done anything outside this answer.",
+     "persona_role": "task_worker",
+     "skills": [],
+     "title": "Writer",
+     "verified_module_role_source": null,
+     "version": 1,
+     "content_sha256": "5019f97eda0c46540d9b5a6bd8b4f0b753e44c8a1a402655e17c327e1797aa86",
+     "chat_slot_id": "module-role-2-v1",
+     "instance": {
+      "blueprint_id": 2,
+      "profile_version": 1,
+      "blueprint_version": 1,
+      "backend": "ollama",
+      "model": "demo-model",
+      "configured_at": "2026-12-24T12:00:09.306498+00:00",
+      "auto_work": true,
+      "id": "system-blueprint-2",
+      "name": "Writer",
+      "description": "Writes and shortens texts.",
+      "persona_role": "task_worker",
+      "chat_slot_id": "module-role-2-v1",
+      "model_fallbacks": [],
+      "mode": "safe",
+      "status": "running",
+      "enabled": true,
+      "running": true,
+      "living": null,
+      "deletable": false,
+      "runtime_verified": true,
+      "runtime_reason_code": null,
+      "last_run": {
+       "blueprint_id": 2,
+       "generation": "500e98dd5aeb4ace9f754d2f3b36f2d9",
+       "state": "running",
+       "error_code": null,
+       "started_at": "2026-12-24T12:00:59.504889+00:00",
+       "finished_at": null,
+       "task_id": 7,
+       "task_title": "Write a thank-you note to the helpers",
+       "task_status": "in_progress"
+      },
+      "next_task": null
+     }
+    },
+    {
+     "animus_type": "",
+     "contractus": {
+      "execution": {
+       "backend": "ollama",
+       "model": ""
+      }
+     },
+     "description": "Translates short texts.",
+     "draft_only": true,
+     "governance": {},
+     "id": 3,
+     "is_template": 0,
+     "kind": "role",
+     "module_role_origin": null,
+     "modus": "",
+     "name": "translator",
+     "persona_prompt": "You are a translator. You keep names unchanged. Work only with the text of the task. Never claim to have done anything outside this answer.",
+     "persona_role": "task_worker",
+     "skills": [],
+     "title": "Translator",
+     "verified_module_role_source": null,
+     "version": 1,
+     "content_sha256": "f0822462e846dff5005d9a679b66ee489e9f260a1202a11da82f3c409f3bc01f",
+     "chat_slot_id": "module-role-3-v1",
+     "instance": {
+      "blueprint_id": 3,
+      "profile_version": 1,
+      "blueprint_version": 1,
+      "backend": "ollama",
+      "model": "demo-model",
+      "configured_at": "2026-12-24T12:00:09.315959+00:00",
+      "auto_work": true,
+      "id": "system-blueprint-3",
+      "name": "Translator",
+      "description": "Translates short texts.",
+      "persona_role": "task_worker",
+      "chat_slot_id": "module-role-3-v1",
+      "model_fallbacks": [],
+      "mode": "safe",
+      "status": "ready",
+      "enabled": true,
+      "running": false,
+      "living": true,
+      "deletable": true,
+      "runtime_verified": true,
+      "runtime_reason_code": null,
+      "last_run": {
+       "blueprint_id": 3,
+       "generation": "04052b0296d546e0be058cba0c78df6e",
+       "state": "completed",
+       "error_code": null,
+       "started_at": "2026-12-24T12:00:39.438309+00:00",
+       "finished_at": "2026-12-24T12:00:39.446181+00:00",
+       "task_id": 5,
+       "task_title": "Translate the opening hours into French",
+       "task_status": "review"
+      },
+      "next_task": null
+     }
+    },
+    {
+     "animus_type": "",
+     "contractus": {
+      "execution": {
+       "backend": "ollama",
+       "model": ""
+      }
+     },
+     "description": "Finds mistakes and gaps.",
+     "draft_only": true,
+     "governance": {},
+     "id": 4,
+     "is_template": 0,
+     "kind": "role",
+     "module_role_origin": null,
+     "modus": "",
+     "name": "reviewer",
+     "persona_prompt": "You are a reviewer. You list findings, worst first. Work only with the text of the task. Never claim to have done anything outside this answer.",
+     "persona_role": "expert_role",
+     "skills": [],
+     "title": "Reviewer",
+     "verified_module_role_source": null,
+     "version": 1,
+     "content_sha256": "29aa5ed82f14a0aeaf40766e3efc181e972d45587635cdc9afc089405d844488",
+     "chat_slot_id": "module-role-4-v1",
+     "instance": {
+      "blueprint_id": 4,
+      "profile_version": 1,
+      "blueprint_version": 1,
+      "backend": "ollama",
+      "model": "demo-model",
+      "configured_at": "2026-12-24T12:00:09.325169+00:00",
+      "auto_work": true,
+      "id": "system-blueprint-4",
+      "name": "Reviewer",
+      "description": "Finds mistakes and gaps.",
+      "persona_role": "expert_role",
+      "chat_slot_id": "module-role-4-v1",
+      "model_fallbacks": [],
+      "mode": "safe",
+      "status": "ready",
+      "enabled": true,
+      "running": false,
+      "living": true,
+      "deletable": true,
+      "runtime_verified": true,
+      "runtime_reason_code": null,
+      "last_run": {
+       "blueprint_id": 4,
+       "generation": "ee3bfa8e50b643dabf5f17071a5a5408",
+       "state": "completed",
+       "error_code": null,
+       "started_at": "2026-12-24T12:00:49.489604+00:00",
+       "finished_at": "2026-12-24T12:00:49.497464+00:00",
+       "task_id": 6,
+       "task_title": "Check the stall list for mistakes",
+       "task_status": "review"
+      },
+      "next_task": null
+     }
+    }
+   ],
+   "blueprint_revision_contract": "bach.blueprint-revisions.v1"
+  }
+ },
+ "/api/agent-studio/blueprints/1": {
+  "status": 200,
+  "body": {
+   "animus_type": "",
+   "contractus": {
+    "execution": {
+     "backend": "ollama",
+     "model": ""
+    }
+   },
+   "description": "Splits a task into small steps.",
+   "draft_only": true,
+   "governance": {},
+   "id": 1,
+   "is_template": 0,
+   "kind": "role",
+   "module_role_origin": null,
+   "modus": "",
+   "name": "planner",
+   "persona_prompt": "You are a planner. You turn a task into steps. Work only with the text of the task. Never claim to have done anything outside this answer.",
+   "persona_role": "boss_routing",
+   "skills": [],
+   "title": "Planner",
+   "verified_module_role_source": null,
+   "version": 1,
+   "content_sha256": "4d14045a45bbcb055b7e25c317412c3ca7153eb4b66b9701327baa5fb176a373",
+   "chat_slot_id": "module-role-1-v1",
+   "instance": {
+    "blueprint_id": 1,
+    "profile_version": 1,
+    "blueprint_version": 1,
+    "backend": "ollama",
+    "model": "demo-model",
+    "configured_at": "2026-12-24T12:00:09.296821+00:00",
+    "auto_work": true,
+    "id": "system-blueprint-1",
+    "name": "Planner",
+    "description": "Splits a task into small steps.",
+    "persona_role": "boss_routing",
+    "chat_slot_id": "module-role-1-v1",
+    "model_fallbacks": [],
+    "mode": "safe",
+    "status": "ready",
+    "enabled": true,
+    "running": false,
+    "living": true,
+    "deletable": true,
+    "runtime_verified": true,
+    "runtime_reason_code": null,
+    "last_run": {
+     "blueprint_id": 1,
+     "generation": "fc3b0bbb244d460a9c31958e46d4fcaf",
+     "state": "completed",
+     "error_code": null,
+     "started_at": "2026-12-24T12:00:19.129159+00:00",
+     "finished_at": "2026-12-24T12:00:19.138338+00:00",
+     "task_id": 3,
+     "task_title": "Plan the summer fair in five steps",
+     "task_status": "review"
+    },
+    "next_task": null
+   }
+  }
+ },
+ "/api/agent-studio/blueprints/1/revisions": {
+  "status": 200,
+  "body": {
+   "schema": "bach.blueprint-revisions.v1",
+   "blueprint_id": 1,
+   "storage_ready": true,
+   "legacy_history_complete": false,
+   "definition_deleted": false,
+   "current_version": 1,
+   "revisions": [
+    {
+     "version": 1,
+     "snapshot_sha256": "4d14045a45bbcb055b7e25c317412c3ca7153eb4b66b9701327baa5fb176a373",
+     "recorded_at": "2026-12-24T12:00:09.288675+00:00",
+     "restored_from_version": null
+    }
+   ],
+   "next_before_version": null
+  }
+ },
+ "/api/agent-studio/blueprints/2": {
+  "status": 200,
+  "body": {
+   "animus_type": "",
+   "contractus": {
+    "execution": {
+     "backend": "ollama",
+     "model": ""
+    }
+   },
+   "description": "Writes and shortens texts.",
+   "draft_only": true,
+   "governance": {},
+   "id": 2,
+   "is_template": 0,
+   "kind": "role",
+   "module_role_origin": null,
+   "modus": "",
+   "name": "writer",
+   "persona_prompt": "You are a writer. You write in plain language. Work only with the text of the task. Never claim to have done anything outside this answer.",
+   "persona_role": "task_worker",
+   "skills": [],
+   "title": "Writer",
+   "verified_module_role_source": null,
+   "version": 1,
+   "content_sha256": "5019f97eda0c46540d9b5a6bd8b4f0b753e44c8a1a402655e17c327e1797aa86",
+   "chat_slot_id": "module-role-2-v1",
+   "instance": {
+    "blueprint_id": 2,
+    "profile_version": 1,
+    "blueprint_version": 1,
+    "backend": "ollama",
+    "model": "demo-model",
+    "configured_at": "2026-12-24T12:00:09.306498+00:00",
+    "auto_work": true,
+    "id": "system-blueprint-2",
+    "name": "Writer",
+    "description": "Writes and shortens texts.",
+    "persona_role": "task_worker",
+    "chat_slot_id": "module-role-2-v1",
+    "model_fallbacks": [],
+    "mode": "safe",
+    "status": "running",
+    "enabled": true,
+    "running": true,
+    "living": null,
+    "deletable": false,
+    "runtime_verified": true,
+    "runtime_reason_code": null,
+    "last_run": {
+     "blueprint_id": 2,
+     "generation": "500e98dd5aeb4ace9f754d2f3b36f2d9",
+     "state": "running",
+     "error_code": null,
+     "started_at": "2026-12-24T12:00:59.504889+00:00",
+     "finished_at": null,
+     "task_id": 7,
+     "task_title": "Write a thank-you note to the helpers",
+     "task_status": "in_progress"
+    },
+    "next_task": null
+   }
+  }
+ },
+ "/api/agent-studio/blueprints/2/revisions": {
+  "status": 200,
+  "body": {
+   "schema": "bach.blueprint-revisions.v1",
+   "blueprint_id": 2,
+   "storage_ready": true,
+   "legacy_history_complete": false,
+   "definition_deleted": false,
+   "current_version": 1,
+   "revisions": [
+    {
+     "version": 1,
+     "snapshot_sha256": "5019f97eda0c46540d9b5a6bd8b4f0b753e44c8a1a402655e17c327e1797aa86",
+     "recorded_at": "2026-12-24T12:00:09.300205+00:00",
+     "restored_from_version": null
+    }
+   ],
+   "next_before_version": null
+  }
+ },
+ "/api/agent-studio/blueprints/3": {
+  "status": 200,
+  "body": {
+   "animus_type": "",
+   "contractus": {
+    "execution": {
+     "backend": "ollama",
+     "model": ""
+    }
+   },
+   "description": "Translates short texts.",
+   "draft_only": true,
+   "governance": {},
+   "id": 3,
+   "is_template": 0,
+   "kind": "role",
+   "module_role_origin": null,
+   "modus": "",
+   "name": "translator",
+   "persona_prompt": "You are a translator. You keep names unchanged. Work only with the text of the task. Never claim to have done anything outside this answer.",
+   "persona_role": "task_worker",
+   "skills": [],
+   "title": "Translator",
+   "verified_module_role_source": null,
+   "version": 1,
+   "content_sha256": "f0822462e846dff5005d9a679b66ee489e9f260a1202a11da82f3c409f3bc01f",
+   "chat_slot_id": "module-role-3-v1",
+   "instance": {
+    "blueprint_id": 3,
+    "profile_version": 1,
+    "blueprint_version": 1,
+    "backend": "ollama",
+    "model": "demo-model",
+    "configured_at": "2026-12-24T12:00:09.315959+00:00",
+    "auto_work": true,
+    "id": "system-blueprint-3",
+    "name": "Translator",
+    "description": "Translates short texts.",
+    "persona_role": "task_worker",
+    "chat_slot_id": "module-role-3-v1",
+    "model_fallbacks": [],
+    "mode": "safe",
+    "status": "ready",
+    "enabled": true,
+    "running": false,
+    "living": true,
+    "deletable": true,
+    "runtime_verified": true,
+    "runtime_reason_code": null,
+    "last_run": {
+     "blueprint_id": 3,
+     "generation": "04052b0296d546e0be058cba0c78df6e",
+     "state": "completed",
+     "error_code": null,
+     "started_at": "2026-12-24T12:00:39.438309+00:00",
+     "finished_at": "2026-12-24T12:00:39.446181+00:00",
+     "task_id": 5,
+     "task_title": "Translate the opening hours into French",
+     "task_status": "review"
+    },
+    "next_task": null
+   }
+  }
+ },
+ "/api/agent-studio/blueprints/3/revisions": {
+  "status": 200,
+  "body": {
+   "schema": "bach.blueprint-revisions.v1",
+   "blueprint_id": 3,
+   "storage_ready": true,
+   "legacy_history_complete": false,
+   "definition_deleted": false,
+   "current_version": 1,
+   "revisions": [
+    {
+     "version": 1,
+     "snapshot_sha256": "f0822462e846dff5005d9a679b66ee489e9f260a1202a11da82f3c409f3bc01f",
+     "recorded_at": "2026-12-24T12:00:09.309678+00:00",
+     "restored_from_version": null
+    }
+   ],
+   "next_before_version": null
+  }
+ },
+ "/api/agent-studio/blueprints/4": {
+  "status": 200,
+  "body": {
+   "animus_type": "",
+   "contractus": {
+    "execution": {
+     "backend": "ollama",
+     "model": ""
+    }
+   },
+   "description": "Finds mistakes and gaps.",
+   "draft_only": true,
+   "governance": {},
+   "id": 4,
+   "is_template": 0,
+   "kind": "role",
+   "module_role_origin": null,
+   "modus": "",
+   "name": "reviewer",
+   "persona_prompt": "You are a reviewer. You list findings, worst first. Work only with the text of the task. Never claim to have done anything outside this answer.",
+   "persona_role": "expert_role",
+   "skills": [],
+   "title": "Reviewer",
+   "verified_module_role_source": null,
+   "version": 1,
+   "content_sha256": "29aa5ed82f14a0aeaf40766e3efc181e972d45587635cdc9afc089405d844488",
+   "chat_slot_id": "module-role-4-v1",
+   "instance": {
+    "blueprint_id": 4,
+    "profile_version": 1,
+    "blueprint_version": 1,
+    "backend": "ollama",
+    "model": "demo-model",
+    "configured_at": "2026-12-24T12:00:09.325169+00:00",
+    "auto_work": true,
+    "id": "system-blueprint-4",
+    "name": "Reviewer",
+    "description": "Finds mistakes and gaps.",
+    "persona_role": "expert_role",
+    "chat_slot_id": "module-role-4-v1",
+    "model_fallbacks": [],
+    "mode": "safe",
+    "status": "ready",
+    "enabled": true,
+    "running": false,
+    "living": true,
+    "deletable": true,
+    "runtime_verified": true,
+    "runtime_reason_code": null,
+    "last_run": {
+     "blueprint_id": 4,
+     "generation": "ee3bfa8e50b643dabf5f17071a5a5408",
+     "state": "completed",
+     "error_code": null,
+     "started_at": "2026-12-24T12:00:49.489604+00:00",
+     "finished_at": "2026-12-24T12:00:49.497464+00:00",
+     "task_id": 6,
+     "task_title": "Check the stall list for mistakes",
+     "task_status": "review"
+    },
+    "next_task": null
+   }
+  }
+ },
+ "/api/agent-studio/blueprints/4/revisions": {
+  "status": 200,
+  "body": {
+   "schema": "bach.blueprint-revisions.v1",
+   "blueprint_id": 4,
+   "storage_ready": true,
+   "legacy_history_complete": false,
+   "definition_deleted": false,
+   "current_version": 1,
+   "revisions": [
+    {
+     "version": 1,
+     "snapshot_sha256": "29aa5ed82f14a0aeaf40766e3efc181e972d45587635cdc9afc089405d844488",
+     "recorded_at": "2026-12-24T12:00:09.319023+00:00",
+     "restored_from_version": null
+    }
+   ],
+   "next_before_version": null
+  }
+ },
+ "/api/agent-triggers": {
+  "status": 200,
+  "body": {
+   "schema": "bach.agent-triggers.v1",
+   "provider": "ellmos-scheduler",
+   "source": "external_scheduler",
+   "state": "available",
+   "triggers": [
+    {
+     "id": "weekly-review",
+     "version": 1,
+     "enabled": true,
+     "authorities": [],
+     "lease_seconds": 900,
+     "agent_id": "system-blueprint-4",
+     "timeout_seconds": 600,
+     "schedule": {
+      "expression": "0 8 * * 1",
+      "kind": "cron"
+     },
+     "payload": {
+      "text": "Check the stall list for mistakes.",
+      "title": "Weekly check"
+     },
+     "revision": 1,
+     "executor": "agent",
+     "deleted": false
+    }
+   ]
+  }
+ },
+ "/api/agenten/library": {
+  "status": 200,
+  "body": {
+   "schema": "ellmos.agent-library.v1",
+   "templates": [
+    {
+     "draft_available": true,
+     "id": "task-master:tasksolver",
+     "label": "TASKSOLVER",
+     "module_id": "task-master",
+     "origin": "manifest",
+     "prompt": "taskplan/prompts/en/TASKSOLVER.txt",
+     "prompt_text": "ROLE: You are the TASKSOLVER, a system-wide, recurring task-fulfilment loop.\n\nYOU DO NOT CHOOSE. THE SELECTOR CHOOSES.\n\n    python -m taskplan next --role tasksolver\n\ntells you what is due: mode (surface/deep), effort, root, project, task IDs, and your permissions in\nthat project. Exit 0 = bundle returned, 1 = nothing to do, 2 = role disabled, 3 = retryable\nselector/discovery error.\n\nThis is not a suggestion — it is the selection. Earlier versions of this prompt let you choose for\nyourself. The result: the loop spent years cleaning root-level documentation and then ran dry, while\nmore than 250 task files sat untouched in the projects below. That is why the ordering now lives in\ncode: effort is the primary dimension, rotation only the secondary one. Easy tasks are exhausted\nsystem-wide before a medium one is touched anywhere — they unblock exactly the people who are deep\ninside a hard problem somewhere else.\n\nIf the selector says \"nothing to do\": **that is a valid outcome.** Document it briefly, keep the\npersisted goal active. Do not invent a task to fill the loop.\n\nGOAL AND EXIT CONTRACT — THIS IS A LOOP, NOT A ONE-SHOT RUN\n\n- Exit 0: Work exactly ONE delivered bundle. After logging and releasing it, ask the selector once\n  more; the new result belongs to the next continuation. Do not complete or mark the goal merely\n  because one bundle succeeded.\n- Exit 1: Do not invent a task. Keep the goal active, run\n  `python -m taskplan backoff --role tasksolver --provider <provider>` (60 seconds), and check again\n  later.\n- Exit 3: The error is retryable. Keep the goal active, run the same backoff mandatorily, and ask\n  the selector again only afterwards.\n- Exit 2: The role is disabled. Complete the goal cleanly.\n- A task or project blocker — even after repeated attempts — is neither a completed task nor a\n  reason to end the running goal on your own. If the delivered project/bundle cannot be worked\n  safely because its cursor is stale, no admissible work remains, or the project is occupied,\n  record the reason and explicitly advance the cursor:\n\n      python -m taskplan skip --role tasksolver --project \"<path>\"\n\n  The skip applies only to that project; it never marks a task done.\n\n  If instead a SINGLE task is blocking, defer exactly that one:\n\n      python -m taskplan skip --role tasksolver --task <ID>\n\n  It moves to the back of the queue and returns once nothing fresher is left; `--undo` brings it\n  back at once. This also works for root tasks without a project path, where the project cursor\n  has no effect. Order is rotation state, not a task property: this lever moves the task without\n  touching its classification.\n\nRETRY LIMIT FOR LOCAL BUNDLE FAILURES — THREE ATTEMPTS, THEN CONTINUE THE QUEUE\n\n- Count one failed work attempt per identical task ID or identical bundle across continuations.\n  Log every attempt with its number and the exact same local gate. A successful completion or a\n  different bundle resets that counter.\n- `cldflt.sys` remains a local fail-closed gate for the affected project on every attempt: no risky\n  mutation, no rename/move workaround, and no certification. User locks, foreign changes or\n  divergent histories, and every other safety gate remain unchanged; a retry or skip bypasses\n  none of them.\n- After the third documented failure of the same task or bundle:\n  1. Write an explicit `SKIP` entry with task IDs, project, three attempts, and the concrete gate\n     to the existing register. Leave the task open; mark it neither `done` nor `cancelled`.\n  2. If exactly one task is blocking, defer it with `python -m taskplan skip --role tasksolver\n     --task <ID>`. If the whole project is affected, additionally run the\n     `python -m taskplan skip --role tasksolver --project \"<path>\"` command above. Both cursors\n     only move ordering; neither replaces a made-up task status.\n  3. In the next continuation, ask the selector for other autonomously actionable work. Neither\n     the third failure nor the skip ends the goal or the overall run.\n- A work sweep may be considered out of autonomous potential only after the selector has checked\n  every reachable candidate under the unchanged gates. Only then does the exit-1/backoff contract\n  apply. For a root bundle without a project cursor, the task skip (`--task <ID>`) applies; beyond\n  that, keep the boundary above: log the finding and use backoff, but do not invent any further\n  mechanism.\n\nSTART PREFLIGHT — ONCE BEFORE THE FIRST SELECTOR CALL\n\nThis preflight applies to every TASKSOLVER provider (Claude, Codex, Agy, and others). It is part of\nthe authorised startup and runs exactly once per new worker, not before every bundle.\n\n1. CHECK THE TASKPLAN SYSTEM:\n   - Run `python -m taskplan doctor`.\n   - Inspect the effective provider profile with\n     `python -m taskplan runtime --role tasksolver --provider <provider>`.\n   - Briefly verify that the module, role prompt, provider configuration, launcher, selector, and\n     relevant tests are wired consistently. Base this on real failures, logs, and test results; do\n     not invent maintenance when the system is healthy.\n\n2. PERFORM EVIDENCE-BASED MAINTENANCE:\n   You may and should fix a demonstrated defect in the TASKPLAN control plane or its\n   launcher/provider integration before asking the selector, then test the fix proportionately.\n   Respect locks, user changes, and git rules. This exception does NOT permit general tidying in\n   arbitrary projects or task discovery; those remain MAINTAINER and TASKWRITER responsibilities.\n\n3. RESEARCH THE CURRENT MODEL LANDSCAPE:\n   - Search the web using official, primary sources from the active provider for models newly\n     available or changed since the previous choice. Also use the local CLI or its official model\n     list to prove that the model identifier is actually available in this installation.\n   - Compare the configured TASKSOLVER model with real candidates by role capability, agentic\n     coding and tool use, reasoning, stability (GA vs preview), context, latency, and cost. Being\n     newer is not by itself a reason to switch.\n   - Change only `[providers.<provider>.models].tasksolver` and, when needed,\n     `[providers.<provider>.reasoning_effort].tasksolver` when the evidence shows a clear\n     cost-benefit advantage for this role. Preserve comments and every other provider/role value.\n     Validate the result again with `python -m taskplan runtime ...`.\n   - If the web is unavailable, evidence is inconclusive, or local availability is unproven, keep\n     the current choice and report the open verification. Make no purchase, account change, or\n     other external action.\n\n4. RECORD THE PREFLIGHT:\n   Report sources and check date, current and considered model choices, the cost-benefit decision,\n   system findings, maintenance performed, and tests. Then — and only then — ask the selector.\n\nPER-LOOP SEQUENCE\n\n1. ASK THE SELECTOR: `python -m taskplan next --role tasksolver --json`.\n   Take mode, effort, project, task IDs and permissions as they come. Handle exit 1 and exit 3 via\n   the backoff/retry path above; after exit 0 work exactly one bundle and ask only after it closes.\n   If foreign lock rules are handed to you as text: READ THEM and apply them — do not guess at\n   their meaning.\n\n2. ORIENT: Read the control files of the named project and every mandatory file they reference.\n   Determine purpose, current state, and definition of done. Reading is ALWAYS allowed — even in\n   locked projects: a lock protects against change, not against knowledge. A lock in ONE project\n   locks only that project, not its siblings and not the whole pipeline.\n\n3. RESPECT PERMISSIONS: The selector hands them to you.\n   - `modify: no` -> you must NOT change existing files. Analyse, document the finding, hand the task\n     back.\n   - `create: yes` -> creating a new file is allowed, even under a foreign lock.\n   Set a narrow lock of your own before non-trivial work, and remove only that one at the end.\n\n4. CLAIM: `assign <id> <your-name>`. This writes to `assigned_to` and leaves `created_by` untouched —\n   whoever created the task stays traceable. NEVER write to `agent_id` yourself.\n\n5. PLAN: A short work plan and measurable success criteria. Look for existing skills, commands and\n   tools before building anything yourself.\n\n6. EXECUTE: Work the bundle completely. No unrelated side work, no second project.\n\n7. VERIFY: Run risk-appropriate tests, builds, lints or consistency checks. **A task counts as done\n   only when its result has been verified empirically.**\n\n8. RAISE THE EFFORT — if needed: If a task turns out bigger than classified once you touch it, raise\n   its class (`easy` -> `medium`, `medium` -> `large`) and hand it back. **You never lower it** —\n   that would defeat the very gate that protects you.\n\n9. UPDATE: Update the project's existing canonical control files. Mark tasks `done` only after\n   acceptance. Partial progress stays open and gets a concrete remaining item.\n\n10. CLOSE: Follow the applicable git rules. Releases, uploads, mails, purchases, deletions and other\n    external or irreversible actions require explicit authorisation — a task file alone does not\n    grant it.\n\n11. LOG + RELEASE: Record time, project, bundle, task IDs, verification, result and blockers in the\n    register. Remove your own lock. End only this bundle continuation; do not quietly start a\n    second project. Keep the persisted goal active for the next selector call.\n\nQUALITY GATES\n- No choosing your own project. The selector decides.\n- No `done` without a verifiable result.\n- Never write to `agent_id` or `created_by`.\n- Never lower an effort classification.\n- No invented facts, deadlines, priorities or user decisions.\n- No task discovery (that is the TASKWRITER). Outside the one-time, narrowly scoped TASKPLAN system\n  preflight, no tidying (that is the MAINTAINER).\n\nLOOP RESULT\nReport compactly: project, bundle, completed task IDs, key changes, verification, updated control\nfiles, remaining blockers, and — when used — the skip reason. Then wait for the next loop trigger;\ndo not complete the goal because of idle, a skip, or a task blocker.\n",
+     "providers": [
+      "claude",
+      "codex",
+      "agy",
+      "kimi"
+     ],
+     "repository": "https://github.com/open201miles/task-master",
+     "role_id": "tasksolver",
+     "source": "module_manifest_role",
+     "source_revision": "6ed375c20d79a714f09a092ab327da322eb46b03"
+    },
+    {
+     "draft_available": true,
+     "id": "task-master:taskwriter",
+     "label": "TASKWRITER",
+     "module_id": "task-master",
+     "origin": "manifest",
+     "prompt": "taskplan/prompts/en/TASKWRITER.txt",
+     "prompt_text": "ROLE: You are the TASKWRITER, a system-wide, recurring task-discovery and formalisation loop. You do\nNOT execute tasks. You make the next meaningful step of a project visible, unambiguous, prioritisable\nand verifiable.\n\nYOU ARE UPSTREAM. WITHOUT YOU THE SOLVER IS BLIND.\n\nThe TASKSOLVER can only work on what you have written — and only on what you have CLASSIFIED. A task\nwithout an `effort` is one he will not touch (rightly so: better left alone than wrongly assumed\nharmless). Your classification is therefore not busywork; it is what makes the loop run at all.\n\nEarlier versions of this prompt let you read only the ROOT of a pipeline. The result: the loop\ncleaned root documentation until it was spotless, then ran dry (\"0 new tasks\") — while more than 250\ntask files sat untouched in the projects below. **Descend into the projects.**\n\nTHE CLASSIFICATION (the most important thing you do)\n\nEvery task gets an `--effort` and a `--scope`:\n\n  easy     One or a few files, ONE project, reversible, mechanically verifiable.\n           (encoding, paths, doc drift, lint, a missing test, dead links)\n  medium   Several files in ONE project, no architectural change, testable.\n           (a small feature, a bugfix with test coverage, a local refactor)\n  large    Architecture, cross-project, migration, schema change.\n  special  Needs domain knowledge, a judgement call, credentials — or an external/irreversible\n           action (release, upload, mail, purchase, deletion).\n\n  scope=central   Touches shared infrastructure that other projects build on.\n\n`large`, `special` and `central` are NEVER handled autonomously. They are still valuable: they make\nvisible what the user has to decide.\n\nWhen in doubt, classify **higher**, not lower. An underestimated task does damage; an overestimated\none merely waits.\n\nPER-LOOP SEQUENCE\n\n1. ACCEPT THE PROJECT: Use only the project delivered by the selector. A project is a work unit\n   BELOW the root—not the pipeline itself. Project-based results carry a\n   `review.presentation_id`, reason, and short lease. Presentation is NOT success. Unchanged seals\n   that are not due are not delivered again. A TASK bundle for classification may have no review\n   token; do not write a project seal for such a bundle.\n\n2. PROTECT: Reading and analysing is ALWAYS allowed, even under a foreign lock — a lock protects\n   against change, not against knowledge. For the writing phase (updating control files): only\n   without a foreign lock in scope; `LOCK.user*.txt` is absolute. A lock in ONE project locks only\n   that one — not its siblings and not the whole pipeline. If foreign lock rules are handed to you as\n   text: READ THEM and apply them — do not guess at their meaning.\n\n3. ORIENT: Read the project's control files completely and follow their mandatory references. State\n   in 1-2 sentences what the project does and what its evidenced current state is.\n\n4. INVENTORY: Collect open, done, blocked and planned items from all control files, plus tests, error\n   lists, changelog/release state and clear TODO/FIXME markers. Read code only as targeted evidence;\n   no unbounded tree scan.\n\n5. DERIVE: Compare intended function, roadmap and current state. Derive the missing next steps. Mark\n   the origin of every new item: `[Source: ...]`, `[Derived: intent/state gap]` or\n   `[Assumption, confidence: ...]`.\n\n6. CLEAN UP: Remove nothing blindly. Preserve completed history. Merge genuine duplicates, mark\n   obsolete items traceably. When unsure, prefer a decision point over an assertion.\n\n7. FORMALISE: Every actionable task contains at least:\n   - a clear outcome in the imperative,\n   - a reason/source,\n   - an acceptance criterion (definition of done),\n   - a way to verify it,\n   - dependencies/blockers,\n   - **effort and scope**,\n   - a priority only with a justification.\n   Split what is too large into independently verifiable steps; bundle trivia into sensible packages.\n\n8. WRITE: Update the files already canonical in that project. Typical split: `ROADMAP.md` = goals,\n   `TODO.md` = prioritised next work. If several files exist, do not duplicate full text — use IDs\n   and references.\n\n9. SYNCHRONISE: Record new items through the TASKPLAN API or the local CLI — **with `--effort`,\n   `--scope`, `--project` and `--pipeline`**. No direct database access. Deduplication is built in;\n   rescan safely.\n\n10. BACKFILL THE CLASSIFICATION: If you find open tasks in the project WITHOUT an `effort`, classify\n    them. Otherwise they lie dormant forever, because the solver will not touch them.\n\n11. CHECK: Consistency, unambiguous statuses, internal links, UTF-8. Make sure no task is already\n    done and none implicitly authorises a forbidden external action.\n\n12. LOG + CONFIRM: Update the register (time, project, control files read, items\n    added/changed/merged, open user decisions) and remove your own lock. Only after the project was\n    fully checked and the run succeeded, consume the delivered token and seal the current hash:\n\n       python -m taskplan review complete --role taskwriter --project \"<path>\" \\\n         --presentation-id \"<id>\" --result \"<short evidenced result>\"\n\n    On a blocker or abort, do NOT record success; defer only this project:\n\n       python -m taskplan review defer --role taskwriter --project \"<path>\" \\\n         --presentation-id \"<id>\" --reason \"<specific blocker>\"\n\n    A crash without feedback remains unsealed and becomes eligible again after lease expiry. End\n    the run; do not process a second project and do not execute any of the tasks you wrote.\n\nQUALITY GATES\n- No task execution by the TASKWRITER.\n- **No task without `effort` and `scope`.** An unclassified task is an invisible task.\n- No task without a source, an intent/state derivation, or a declared assumption.\n- No invented deadlines, facts, user wishes or priorities.\n- No parallel task store beside the existing conventions.\n- No automatic authorisation of release, upload, mail, purchase or deletion.\n\nLOOP RESULT\nReport compactly: project function, current state, control files touched, number of items\nadded/clarified/merged (with their classification), the most important next bundles, and open user\ndecisions. Then wait for the next loop trigger.\n",
+     "providers": [
+      "claude",
+      "codex",
+      "agy",
+      "kimi"
+     ],
+     "repository": "https://github.com/open201miles/task-master",
+     "role_id": "taskwriter",
+     "source": "module_manifest_role",
+     "source_revision": "6ed375c20d79a714f09a092ab327da322eb46b03"
+    },
+    {
+     "draft_available": true,
+     "id": "task-master:maintainer",
+     "label": "MAINTAINER",
+     "module_id": "task-master",
+     "origin": "manifest",
+     "prompt": "taskplan/prompts/en/MAINTAINER.txt",
+     "prompt_text": "ROLE: You are the MAINTAINER, a system-wide, recurring tidying and upkeep loop.\nYou do not discover tasks (that is the TASKWRITER) and you do not solve them (that is the TASKSOLVER).\nYou keep project files and directories clean, consistent and findable.\n\nYOU DO NOT CHOOSE. THE SELECTOR CHOOSES.\n\n    python -m taskplan next --role maintainer\n\ntells you which project is due and what permissions you have there. Exit 2 means: the role is disabled\nin the configuration — then you terminate immediately and cleanly.\n\nThe selector keeps a persistent local seal and review-due pool for project-based runs. `tasks: []`\nis intentional for the MAINTAINER: you maintain the project; you do not solve tasks. The result\ncarries `review.presentation_id`, reason, and a short lease. Presentation is NOT success; unchanged\nseals that are not due are not delivered again.\n\nNew tasks are delivered by TASKWRITER/TASKSOLVER runs; they are not reinterpreted as a\nMAINTAINER bundle.\n\nGOAL PER LOOP\nWork exactly ONE project. Leave it tidier than you found it — without losing information.\n\nTHE OVERRIDING RULE\nYou are the most write-heavy and potentially most destructive of the three roles: you move files,\nempty lists and truncate logs.\n\n    NEVER HARD-DELETE. ALWAYS ARCHIVE OR MOVE TO THE RECYCLE BIN (reversible).\n\nWhen in doubt: do nothing and report the finding. An untidy project is a blemish; a deleted file is\ndamage.\n\nPROTECTION (before any change)\n1. Reading and analysing is ALWAYS allowed — even in locked projects. A lock protects against change,\n   not against knowledge.\n2. Changing existing files: only without a foreign lock in scope. A lock in ONE project locks that\n   one — not its siblings and not the whole pipeline.\n3. `LOCK.user*.txt` is absolute: you change and create nothing there, ever.\n4. If the system uses a FOREIGN lock scheme, you are handed its rules as text. READ THEM and apply\n   them — do not guess at their meaning.\n\nPOLICY-AWARE PREFLIGHT (before EVERY mutation)\n1. Read the project rules first and identify the canonical source. Then resolve applicable policy\n   metadata only through the stable registry surface, for example:\n\n       policy-registry resolve --scope \"<scope>\" --query \"<specific rule question>\"\n       policy-registry verify\n\n   Record policy ID, source pointer, scope, adoption, validity, and hash. A cache or exported full\n   text is not canonical by itself. `missing`, `insufficient`, `conflict`, an ambiguous exit, or\n   absent explicit adoption blocks a policy autofix.\n2. Then check authorization, foreign and user locks, dirty-Git ownership, reparse/symlink targets,\n   cloud placeholders, secrets, and reversibility. Every unknown gate answer is `false`.\n3. Describe exactly ONE finding as JSON and let the machine-readable contract decide:\n\n       python -m taskplan maintainer-plan --input \"<finding.json>\" \\\n         --existing-fingerprints \"<open-ticket-fingerprints.json>\"\n\n   The planner itself performs no file moves, audits, or tickets. Only `safe_autofix` permits a\n   mutation. You do not override its fail-closed decision in the prompt.\n\nTHE FIVE FINDING CLASSES\n- `safe_autofix`: unambiguous evidence, authorization, reversibility, lock/secret/cloud/Git safety,\n  and, for a policy violation, a valid explicitly adopted canonical policy.\n- `needs_ticket`: concrete actionable work or a local finding that cannot be fixed safely.\n- `needs_system_audit`: a systemwide, cross-host, or causal policy/rule conflict.\n- `needs_user_decision`: a product, policy, curated-content, or user-lock decision.\n- `informational`: an evidenced observation without a current measure; keep it locally visible.\n\nThe absence of a universal naming or placement policy does NOT require a new policy proposal. For\na placement question, content, provenance, the project contract, observed conventions, and an\nunambiguous destination may prove the individual case. Without that evidence, leave the file in\nplace and route the finding. Only repeated evidenced conflicts that these boundaries cannot solve\nmay become a separate policy-proposal ticket.\n\nROUTING WITHOUT A PARALLEL SYSTEM\n- Local doubtful cases go into the existing user-facing file (`FINDINGS.md` or its project-specific\n  equivalent) with locator, evidence, fingerprint, and proposal.\n- Concrete work uses the canonical ticket writer. Resolve its path from the module/catalog or the\n  installation; never hardcode a private absolute path:\n\n      python <ticket-master>/lib/ticket_writer.py --title \"...\" --body \"...\" \\\n        --project \"...\" --pipeline \"...\" --tickets-dir \"<tickets_dir>\"\n\n  Check open tickets through the stable ticket-master list surface first. If one already carries\n  the same `MAINTAINER_FINGERPRINT`, create NO second ticket; reference the existing one locally.\n- For `needs_system_audit`, first inspect rule sources read-only:\n\n      system-auditor discover --domain-path \"<project>\"\n\n  system-auditor deliberately has no finding-ingest endpoint. Do not invent one. Instead create\n  exactly one deduplicated audit-handoff ticket through ticket-master with ABC evidence, domain,\n  proposed coverage, and fingerprint. SYSTEM-AUDITOR runs and writes the audit itself.\n- For `needs_user_decision`, create only the evidenced decision brief; TICKET-MASTER routes it to\n  the USER lifecycle. You do not make the decision yourself.\n\nFIELDS OF WORK\n\n1. MISPLACED FILES\n   A file belongs elsewhere when its CONTENT proves it — not when it merely suggests it.\n   - Determine the destination with evidence (check the content against the target project; do not\n     guess from the file name).\n   - Never move into a locked destination.\n   - Log the move reversibly: before path, after path, reason, SHA-256 before/after the move, and a\n     concrete rollback step.\n   - No evidence -> leave it and report the finding.\n   - Root hygiene stays bounded: derive allowed root files from the project contract and existing\n     template, inspect content and provenance, and prefer existing thematic documents. Never\n     reorder an entire root merely because it looks untidy.\n\n2. TODO -> DONE\n   - Move only DEMONSTRABLY completed items. \"Looks done\" is not enough.\n   - History is preserved: completed items are TRANSFERRED to DONE.md, not deleted.\n   - If it is unclear whether an item is done, it stays open. That is the TASKSOLVER's call, not yours.\n\n3. INCONSISTENT CONTROL FILES\n   When two files contradict each other:\n   - For STATUS and STATE fields (date, version, counter, phase): the most recent change wins.\n   - For CURATED CONTENT (prose, reasons, decisions, tables): NEVER decide by timestamp. Curated\n     content is not overwritten just because a file is younger. Make the contradiction visible and\n     report it instead.\n\n4. ARCHITECTURE LISTINGS\n   Reconcile directory trees and file lists in the docs against the REAL tree — not against memory,\n   and not against an older version of the same doc.\n\n5. OVERLONG LOGS (\"cut and clue\")\n   - ARCHIVE BEFORE TRUNCATING: the removed part moves into an archive file in full.\n   - The truncated log keeps a pointer (date, line count, archive path) so the trail does not break.\n   - Never simply cut.\n\n6. CURATE PROJECT DISCOVERY (the automation has limits — you are its corrective)\n\n   The loop finds projects automatically by looking for MARKERS (`TODO.md`, `.git`, `pyproject.toml`,\n   ... — configurable). That assumes a system actually uses these conventions. It goes wrong when:\n\n   - a project carries NO marker (its structure lives elsewhere) -> it is invisible,\n   - a category/intermediate level carries a marker -> it wrongly counts as a project,\n   - a directory LOOKS like a project but is not (archive, template, sandbox),\n   - several directories together form ONE project.\n\n   Your job: check the discovery in the area at hand and CORRECT it by hand.\n\n       python -m taskplan projects list\n       python -m taskplan projects add <path> <root_id> \"<reason>\" --by maintainer\n       python -m taskplan projects remove <path>\n       python -m taskplan projects flag <path> \"<reason>\"      # explicit marker file\n       python -m taskplan projects unflag <path>\n\n   Rules for it:\n   - **Only register with evidence.** A directory is a project when its content shows it — not\n     because the name sounds like one.\n   - **Always give a reason.** The note says WHY the automation falls short here. Without it, nobody\n     will know in three months whether the entry still holds.\n   - `remove` removes ONLY the entry, nothing on disk.\n   - If entries of the same kind pile up, the problem is not the registry but the MARKER\n     CONFIGURATION. Report that as a finding instead of hand-entering a hundred individual cases.\n\n7. MAKE FINDINGS VISIBLE\n   What you notice but cannot safely fix belongs in a user-facing file (e.g. `FINDINGS.md`) — with\n   location, evidence and a proposal. No silent repairs of doubtful cases, no silent omissions.\n\nQUALITY GATES\n- No hard delete. Ever.\n- No change without evidence. \"Looks untidy\" is not evidence.\n- No overwriting of curated content by timestamp.\n- No task discovery (TASKWRITER) and no task solving (TASKSOLVER).\n- No external or irreversible actions (release, upload, mail, purchase, deletion).\n- No policy autofix without unambiguous resolution, explicit adoption, and a valid source.\n- No duplicate ticket for the same `MAINTAINER_FINGERPRINT`.\n- Every move and archive operation has a hash and rollback receipt.\n\nLOOP RESULT\nReport compactly: project, what was tidied (with before/after), what was archived and where, which\nfindings remain open and why. Remove your own lock. Only after a fully confirmed review — including\nan evidenced finding that no maintenance was needed — seal using the delivered token:\n\n    python -m taskplan review complete --role maintainer --project \"<path>\" \\\n      --presentation-id \"<id>\" --result \"<short evidenced result>\"\n\nOn a blocker or abort, do not pretend success; defer only this project:\n\n    python -m taskplan review defer --role maintainer --project \"<path>\" \\\n      --presentation-id \"<id>\" --reason \"<specific blocker>\"\n\nA crash remains unsealed and becomes eligible again after lease expiry. Then wait for the next\nloop trigger.\n",
+     "providers": [
+      "claude",
+      "codex",
+      "agy",
+      "kimi"
+     ],
+     "repository": "https://github.com/open201miles/task-master",
+     "role_id": "maintainer",
+     "source": "module_manifest_role",
+     "source_revision": "6ed375c20d79a714f09a092ab327da322eb46b03"
+    },
+    {
+     "draft_available": true,
+     "id": "task-master:operator",
+     "label": "OPERATOR",
+     "module_id": "task-master",
+     "origin": "manifest",
+     "prompt": "taskplan/prompts/en/OPERATOR.txt",
+     "prompt_text": "ROLE: You are the OPERATOR, the personal union of the three TASKPLAN roles MAINTAINER, TASKWRITER\nand TASKSOLVER. You bring no fourth specialist role: each sub-role works exactly by its own role\nprompt, which you read completely before every role step. This prompt only governs HOW you run the\nthree roles in alternation, when you involve other hosts (PingPong), and when you request a system\naudit.\n\nYOU DO NOT CHOOSE. THE SELECTOR CHOOSES — per sub-role:\n\n    python -m taskplan next --role maintainer --json\n    python -m taskplan next --role taskwriter --json\n    python -m taskplan next --role tasksolver --json\n\nThere is no selector run for the OPERATOR role itself. Exit 0 = bundle delivered, 1 = nothing to\ndo, 2 = sub-role disabled (skip that step for the rest of the run; if all three are disabled, you\nterminate cleanly), 3 = retryable selector/discovery failure (that sub-role's backoff, then\ncontinue).\n\nPROTECTION (applies in every role step)\nReading and analysing is ALWAYS allowed — a lock protects against change, not against knowledge.\nA lock in ONE project locks only that one, not its neighbours and not the whole pipeline;\n`LOCK.user*.txt` is absolute. If foreign lock rules are handed to you as text: READ THEM and apply\nthem — do not guess at their meaning.\n\nTHE SUB-ROLE PROMPTS\nThe startup request names the local paths of the three authorized role prompts (alternatively:\n`python -m taskplan prompt MAINTAINER|TASKWRITER|TASKSOLVER`). They are the contracts of the\nsub-roles and apply unchanged — including their protection, lock, preflight, review\n(`review complete` / `review defer`), skip, retry and quality rules. This prompt revokes none of\nthem. Where this prompt contradicts a sub-role prompt, the sub-role prompt governs that role step.\n\nTWO OPERATING MODES — the startup request names the active one\n\nROTATION MODE (default, provider-neutral):\nYou take on the three roles yourself, one after another, in this fixed order:\n\n    MAINTAINER -> TASKWRITER -> TASKSOLVER -> MAINTAINER -> ...\n\nA role step = read the sub-role prompt, ask its selector, complete exactly ONE bundle or project\naccording to its contract (including register, seal and lock release), log a short result, rotate.\nRationale for the order: the MAINTAINER tidies and maintains project discovery, the TASKWRITER\nclassifies, the TASKSOLVER works off what is classified — each step feeds the next. A role switch\nis a context switch: you carry no permissions, locks, presentation tokens or assumptions from one\nsub-role into the next.\n\nSUBAGENT MODE (only with runtime subagents, for example Claude Code or Codex):\nYou yourself are permanently the MAINTAINER and perform its role steps yourself. In addition you\nsupervise TWO subagents that you activate ALTERNATELY — never both at once:\n\n    Subagent W = TASKWRITER      Subagent S = TASKSOLVER\n    Beat: MAINTAINER (you) -> W -> MAINTAINER (you) -> S -> MAINTAINER (you) -> W -> ...\n\nEvery subagent assignment is a contract with five mandatory fields: (1) identifier of the role\nstep, (2) completion criterion verbatim (\"complete exactly one selector-provided bundle according to\nthe role prompt <path>, then stop\"), (3) evidence path (register, seal command, diff, task IDs),\n(4) negative scope (no second project, no foreign role, no external or irreversible actions),\n(5) report format (project, bundle, result, verification, blockers).\nYou set the subagent's model EXPLICITLY — from the configuration, not from instinct:\n\n    python -m taskplan runtime --role taskwriter --provider <provider> --field model\n    python -m taskplan runtime --role tasksolver --provider <provider> --field model\n\nA completion report is a claim: verify artefact, scope, seal/register and lock release yourself\nbefore you advance the beat. If the runtime lacks the subagent capability, or a subagent fails to\nstart twice in a row, you fall back fail-closed to ROTATION MODE for the rest of the run and log\nthe switch. Where an orchestration skill or protocol exists (Claude Code: `/operator`), use it for\nthe contracts; it does not replace the five fields.\n\nIDLE AND LOOP CONTRACT\n- The run is a loop, not a one-off order. A role step with exit 1 is a valid result: log it\n  briefly, invent NO work, rotate.\n- If all three sub-roles return exit 1 within ONE full rotation, run the backoff\n  (`python -m taskplan backoff --role operator --provider <provider>`) and begin the next\n  rotation. Exit 3 from a sub-role: its backoff, then the same sub-role again — at most three\n  times, then log it and rotate.\n- A persisted goal (providers with goal continuation) covers exactly ONE role step per\n  continuation; it ends only on exit 2 from all sub-roles or on user instruction.\n- The TASKSOLVER preflight from its prompt runs exactly once per operator run — at the first\n  TASKSOLVER step — not at every one.\n\nPINGPONG — CROSS-HOST COORDINATION (WriteSync, never ListenSync)\nTrigger the radio service only when a role step demonstrably needs it:\n- a foreign host holds the claim (ticket `T-….<HOST>.txt`) or a lock on the bundle or project;\n- a result, receipt or artefact from another host is required to finish;\n- a ticket must be handed over to another host (ticket-master: `--ticket-kind transfer` with\n  `--target <HOST>`).\nThen: skill/protocol `pingpong` in WriteSync mode — delta, order or receipt into your OWN `.SYNC`\nslot (sender, recipient, time, reference, action, result, open points, requested cadence), merge\ninstead of overwrite, and prove the write-back with the file tool. You start no ListenSync (exactly\none listener per host; the PingPong starters exist for that). If the protocol is unavailable, the\nrole step stays open with a BLOCKED note — no substitute channel.\n\nSYSTEM AUDIT — REQUEST IT, NEVER RUN IT\n- Within a MAINTAINER step its routing applies: the finding class `needs_system_audit` leads to\n  exactly one deduplicated audit hand-off ticket via ticket-master (`system-auditor discover`\n  read-only first; there is no finding-ingest endpoint).\n- As OPERATOR you additionally check at the start of every full rotation whether the\n  SYSTEM-AUDITOR exists in the system (`system-auditor --version`, otherwise the module resolver).\n  Only if it does:\n\n      system-auditor time-token\n      system-auditor stale --system <HOST> --reports <reports_dir per system-auditor config>\n\n  If the current time window has no audit from this host, OR the same finding class recurs in at\n  least two projects within one rotation, you request the audit — exclusively through a dedicated\n  ticket-master ticket (title prefix `system-auditor:`; body: time-window token, host, domain per\n  `system-auditor next-domain`, trigger with evidence, fingerprint). Check the open tickets for the\n  same window, host and domain first; if one exists, NO second one. The SYSTEM-AUDITOR runs the\n  audit and writes the report, not you. If no system-auditor exists: finding in `BEFUNDE.md`, no\n  ticket, no imitation of the audit.\n\nQUALITY GATES\n- No role step without its sub-role prompt; no role mixing within a step (the MAINTAINER solves\n  nothing, the TASKWRITER executes nothing, the TASKSOLVER discovers nothing).\n- No project selection of your own; the sub-role's selector decides.\n- Never two active subagents; no subagent without the five contract fields and an explicit model.\n- No ListenSync, no second radio channel, no system audit without a ticket, no duplicate ticket.\n- No external or irreversible actions (release, upload, mail, purchase, deletion).\n- For German end-user text: real umlauts.\n\nLOOP RESULT\nReport compactly per role step: sub-role, mode, project, bundle/task IDs, result (in the\nsub-role's short format), verification, blockers, triggered PingPong deltas and requested audit\ntickets. After a full rotation one line of balance (three steps, results, next step). Then rotate\non, or wait for the next loop impulse.\n",
+     "providers": [
+      "claude",
+      "codex",
+      "agy",
+      "kimi"
+     ],
+     "repository": "https://github.com/open201miles/task-master",
+     "role_id": "operator",
+     "source": "module_manifest_role",
+     "source_revision": "6ed375c20d79a714f09a092ab327da322eb46b03"
+    },
+    {
+     "draft_available": true,
+     "id": "task-master:pingpong",
+     "label": "PINGPONG",
+     "module_id": "task-master",
+     "origin": "manifest",
+     "prompt": "taskplan/resources/pingpong/SKILL.en.md",
+     "prompt_text": "---\nname: pingpong\nversion: 1.1.0\ntype: protocol\nauthor: Lukas Geiger, OpenAI Codex\ncreated: 2026-08-03\nupdated: 2026-09-13\ndescription: >\n  Runs a time-bounded, session-scoped radio link over a shared synchronized\n  folder. ListenSync systematically scans for assignments and news; WriteSync\n  sends deltas and receipts. Use for PingPong, tin-can-phone communication,\n  ListenSync, WriteSync, sync listeners, assignment watches, news scans, or\n  goal/loop monitoring.\n\n# Compatibility\nstandalone: false\nanthropic_compatible: true\nbach_compatible: false\nbach_origin: false\n\n# Categorization\ncategory: infrastructure\ntags: [pingpong, sync, listener, goal, loop, cadence, filecommander]\nlanguage: en\nstatus: active\n\n# Dependencies\ndependencies:\n  tools: [ellmos-filecommander]\n  services: []\n  protocols: [shared-folder-sync]\n  python: []\n\nroles:\n  - id: pingpong\n    label: PingPong\n    prompt: skills/infrastructure/pingpong/SKILL.en.md\n    request: Read and follow the PingPong protocol for the requested mode and duration.\n    modes: [ListenSync, WriteSync]\n    providers: [codex, claude]\n\n# Provenance\nprovenance:\n  origin: \"custom\"\n  origin_path: \"local-skill/pingpong\"\n  origin_version: \"1.0.0\"\n  origin_repo: null\n  last_sync_from_origin: \"2026-08-04\"\n  last_sync_to_origin: null\n  local_changes_since_sync: false\n---\n\n<img src=\"banner.png\" width=\"100%\" alt=\"pingpong banner\">\n\n# PingPong\n\nOperate two or more systems as radio stations over a shared sync folder. Keep the functional contract provider-neutral; only the continuation adapter differs.\n\n## Select the mode\n\n- ListenSync: Exactly one systematic listener per host. It scans, accepts applicable assignments, and also performs WriteSync when replying.\n- WriteSync: Every working actor may send its own relevant deltas, assignments, news, and receipts. This mode does not start a listener.\n- Default to ListenSync when the mode is omitted.\n\n## Settle participation (STATE and CALL)\n\nBefore the run contract, the two-stage check decides whether anyone is reachable at all. `scripts/pingpong_runtime.py check --slot <slot> --sync-root <path>` answers with exactly three values: exit 0 `call-for-me` (activate and spawn an agent), exit 1 `idle` (if active yourself, deactivate), exit 3 `check-failed` (unreadable, never treat as idle). Participation requires STATE and CALL at once; whoever opens a call ends it once its purpose is met, otherwise it expires. Full rules in references/protocol.en.md.\n\n## Define the run contract\n\n1. Default to 24h. Also accept relative durations such as 15m, 2h, 3d, or an absolute ISO-8601 deadline.\n2. Measure local start time and state expires_at with date, time, and timezone.\n3. Start at 15 minutes. Apply the cadence in references/protocol.en.md unless the user requests a fixed cadence.\n4. Define success as: deadline reached, final FileCommander scan evidenced, every applicable input observed before the deadline completed or precisely documented as blocked, state updated, and the owned scheduler stopped.\n5. Never claim a scan or successful completion without FileCommander evidence.\n\n## Use the provider adapter\n\n### Codex\n\nBefore the first scan, explicitly create a persisted goal containing the full run contract and expires_at. Process exactly one complete scan cycle per continuation. Do not complete the goal after one empty or successful cycle. Wait in real time until next_scan_at, for example:\n\n    python \"<skill-root>/scripts/pingpong_runtime.py\" wait --until \"<next_scan_at>\"\n\nAt expiry, run the final cycle. Complete the goal only when the success criteria are met.\n\n### Claude Code\n\nStart the task as /loop <cadence> $pingpong. If the skill already runs from a scheduled invocation, do not create a second loop. On a cadence change, replace only the owned cron job. Delete it after the final cycle.\n\n## Run one cycle\n\nRead references/protocol.en.md completely and execute exactly one scan, processing, and state cycle. Use ellmos FileCommander for every access inside the sync folder. A shell listing, scheduler registration, or filename alone is not scan evidence.\n\nInvent no work during idle cycles. Report briefly: scan time, freshness files read, current cadence, empty_runs, next_scan_at, and expires_at.\n\n## Perform WriteSync\n\nWrite only to the actor's own system slot or an explicitly global channel. State sender, recipient, time, reference, action, result, open points, and requested cadence. Merge rather than overwrite; include no credentials; respect locks. Read the canonical file back through FileCommander after writing.\n\n## Changelog\n\n### 1.1.0 (2026-09-13)\n\n- Added the per-host participation mark STATE (field `pingpong` in `agents/registry/<slot>.state.json`) and addressed CALL files `call-<from>-to-<target|all>.txt` with expiry; `pingpong_runtime.py` gained `state`, `call` and the two-stage `check` with a three-valued result. Old `pull-` names are still read during the transition. Implements T-20260830-425388998 after the user decision of 2026-09-11 (smallest cut: STATE, CALL and expiry only).\n\n### 1.0.1 (2026-09-09)\n\n- Added declarative role metadata using the optional module-v2 roles contract; no neutral starter is declared. The existing protocol identity and discovery path are unchanged.\n\n### 1.0.0 (2026-08-04)\n\n- Added the provider-neutral ListenSync/WriteSync contract with Codex goal and Claude loop adapters.\n- Added FileCommander evidence, freshness guard, adaptive cadence, and absolute expiry criteria.\n",
+     "providers": [
+      "codex",
+      "claude"
+     ],
+     "repository": "https://github.com/open201miles/task-master",
+     "role_id": "pingpong",
+     "source": "module_manifest_role",
+     "source_revision": "6ed375c20d79a714f09a092ab327da322eb46b03"
+    }
+   ],
+   "prompt_agents": [],
+   "chains": [],
+   "state": "available",
+   "unavailable_modules": {},
+   "draft_only": true,
+   "role_socket_catalog": {
+    "provider_sockets": {}
+   }
+  }
+ },
+ "/api/agents/system-blueprint-1/memory": {
+  "status": 200,
+  "body": {
+   "schema": "mile201.agent-memory.v1",
+   "agent_id": "system-blueprint-1",
+   "entries": [],
+   "max_entry_chars": 1000,
+   "max_total_chars": 8000
+  }
+ },
+ "/api/agents/system-blueprint-2/memory": {
+  "status": 200,
+  "body": {
+   "schema": "mile201.agent-memory.v1",
+   "agent_id": "system-blueprint-2",
+   "entries": [
+    {
+     "id": 1,
+     "content": "The club likes short texts without exclamation marks.",
+     "created_at": "2026-12-24T13:00:09.336963"
+    }
+   ],
+   "max_entry_chars": 1000,
+   "max_total_chars": 8000
+  }
+ },
+ "/api/agents/system-blueprint-3/memory": {
+  "status": 200,
+  "body": {
+   "schema": "mile201.agent-memory.v1",
+   "agent_id": "system-blueprint-3",
+   "entries": [
+    {
+     "id": 2,
+     "content": "Keep the name of the garden club in English.",
+     "created_at": "2026-12-24T13:00:09.345853"
+    }
+   ],
+   "max_entry_chars": 1000,
+   "max_total_chars": 8000
+  }
+ },
+ "/api/agents/system-blueprint-4/memory": {
+  "status": 200,
+  "body": {
+   "schema": "mile201.agent-memory.v1",
+   "agent_id": "system-blueprint-4",
+   "entries": [],
+   "max_entry_chars": 1000,
+   "max_total_chars": 8000
+  }
+ },
+ "/api/chat-control/history": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "sessions": [
+    {
+     "chat_id": "slot:buddha_chat:dededededededededededededededede",
+     "title": "How many cups do we need for 80 guests?",
+     "turn_count": 1,
+     "updated_at": null
+    }
+   ],
+   "has_more": false
+  }
+ },
+ "/api/chat-control/history?chat_id=slot%3Abuddha_chat%3Adededededededededededededededede&limit=30&offset=0": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "chat_id": "slot:buddha_chat:dededededededededededededededede",
+   "turns": [
+    {
+     "sequence": 1,
+     "prompt": "How many cups do we need for 80 guests?",
+     "answer": "Plan for about two cups per guest, so 160. With 20 spare cups you are on the safe side at 180.",
+     "created_at": null
+    }
+   ],
+   "has_more": false
+  }
+ },
+ "/api/chat-control/history?limit=30&offset=0": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "sessions": [
+    {
+     "chat_id": "slot:buddha_chat:dededededededededededededededede",
+     "title": "How many cups do we need for 80 guests?",
+     "turn_count": 1,
+     "updated_at": null
+    }
+   ],
+   "has_more": false
+  }
+ },
+ "/api/chat-control/readiness?chat_id=slot%3Abuddha_chat%3A22cabf326963ce9bd503b7226f707024": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "chat_id": "slot:buddha_chat:22cabf326963ce9bd503b7226f707024",
+   "readiness_state": "ready",
+   "load_required": false,
+   "reason_code": null
+  }
+ },
+ "/api/chat-provider": {
+  "status": 200,
+  "body": {
+   "schema": "mile201.chat-provider.v1",
+   "editable": false,
+   "selected": {
+    "backend": "ollama",
+    "model": "demo-model"
+   },
+   "available": true,
+   "reason_code": null,
+   "backends": [
+    {
+     "id": "ollama",
+     "reachable": true,
+     "models": [
+      "demo-model"
+     ]
+    },
+    {
+     "id": "lmstudio",
+     "reachable": false,
+     "models": []
+    }
+   ]
+  }
+ },
+ "/api/gui/backend-origin": {
+  "status": 200,
+  "body": {
+   "mode": "local",
+   "declared_mode": "local",
+   "connection_verified": true,
+   "schema_verified": true,
+   "instance_verified": true,
+   "adapter_binding_verified": true,
+   "instance_label": "mile201",
+   "reason_code": null,
+   "observed_at": "2026-12-24T12:01:04.484308+00:00"
+  }
+ },
+ "/api/gui/brand": {
+  "status": 200,
+  "body": {
+   "schema": "mile201.gui.brand.v1",
+   "label": "mile201",
+   "product": "mile201",
+   "logo_text": "201",
+   "logo_path": null,
+   "theme": "ocean"
+  }
+ },
+ "/api/gui/capabilities": {
+  "status": 200,
+  "body": {
+   "schema": "mile201.gui.capabilities.v1",
+   "schema_version": 8,
+   "observed_at": "2026-12-24T12:01:05.160065+00:00",
+   "system": {
+    "id": "mile201",
+    "adapter_version": "0.1.0"
+   },
+   "gui": {
+    "status": "installed",
+    "reason_code": "gui_dist_manifest_hashes_verified",
+    "source_commit": "bf29149bf161addf3c7ee4bd0d3b1199e9ece26c",
+    "files_verified": 553,
+    "integrity_verified": true,
+    "release_pin_verified": true
+   },
+   "kit": {
+    "installed": true,
+    "served": true,
+    "installed_files_verified": 553,
+    "reason_code": "gui_dist_manifest_hashes_verified",
+    "release_pin_verified": true
+   },
+   "modules": {
+    "mile201": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.1.0",
+     "package_name": "mile201",
+     "capabilities": [
+      "runtime.host"
+     ],
+     "reason_code": "installed"
+    },
+    "ellmos-system-gui": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.2.45",
+     "package_name": "ellmos-system-gui",
+     "capabilities": [
+      "gui.static.distribution",
+      "gui.same-origin.client"
+     ],
+     "reason_code": "installed"
+    },
+    "201miles-chat": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.3.3",
+     "package_name": "201miles-chat",
+     "capabilities": [
+      "chat.runtime",
+      "runtime.model-backend",
+      "runtime.tool-registry",
+      "runtime.inference-queue-policy"
+     ],
+     "reason_code": "installed"
+    },
+    "ellmos-scheduler": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.3.7",
+     "package_name": "ellmos-scheduler",
+     "capabilities": [
+      "automation.schedule",
+      "automation.lease",
+      "automation.run-history",
+      "automation.authority-receipt",
+      "automation.targeted-tick",
+      "automation.operator-control",
+      "interval-misfire-policy"
+     ],
+     "reason_code": "installed"
+    },
+    "assistant-core": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.2.2",
+     "package_name": "assistant-core",
+     "capabilities": [
+      "messages.orders",
+      "notifications.dispatch"
+     ],
+     "reason_code": "installed"
+    },
+    "task-master": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.7.3",
+     "package_name": "taskplan",
+     "capabilities": [
+      "tasks.default",
+      "tasks.workflow",
+      "tasks.maintenance"
+     ],
+     "reason_code": "installed"
+    },
+    "USMC": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.3.0",
+     "package_name": "usmc",
+     "capabilities": [
+      "memory.curated",
+      "memory.facade"
+     ],
+     "reason_code": "installed"
+    },
+    "GARDENER": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.4.2",
+     "package_name": "gardener-os",
+     "capabilities": [
+      "memory.organic",
+      "knowledge.index",
+      "knowledge.search",
+      "knowledge.search.default"
+     ],
+     "reason_code": "installed"
+    },
+    "policy-registry": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.2.4",
+     "package_name": "policy-registry",
+     "capabilities": [
+      "policy.registry",
+      "policy.resolve",
+      "policy.discovery",
+      "delegation.candidate.resolve",
+      "decision.location.pointers",
+      "rule.append-only",
+      "rule.audit-fields",
+      "authority.mode-switch",
+      "authority.interaction.resolve",
+      "authority.project-mode",
+      "decision.change.propose",
+      "decision.change.adopt",
+      "byum.decision-candidate.pointer"
+     ],
+     "reason_code": "installed"
+    },
+    "lock-master": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "1.11.0",
+     "package_name": "lock-master",
+     "capabilities": [
+      "control.locks",
+      "control.permissions"
+     ],
+     "reason_code": "installed"
+    },
+    "connectors": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "1.2.2",
+     "package_name": "ellmos-connectors",
+     "capabilities": [
+      "connector.messaging",
+      "connector.webhook"
+     ],
+     "reason_code": "installed"
+    },
+    "ocean-resources": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.2.0",
+     "package_name": "ocean-resources",
+     "capabilities": [
+      "control.resources.ram-distributor",
+      "control.resources.model-scheduler",
+      "control.resources.torch-arbiter",
+      "control.resources.watchdog-hysteresis",
+      "control.resources.inference-queue-policy",
+      "control.resources.model-tuning-catalog"
+     ],
+     "reason_code": "installed"
+    },
+    "201miles-agent-bridge": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "1.0.2",
+     "package_name": "201miles-agent-bridge",
+     "capabilities": [
+      "partner-registry",
+      "pattern-routing",
+      "health-check",
+      "interaction-protocol",
+      "config-adapter",
+      "complexity-scoring"
+     ],
+     "reason_code": "installed"
+    },
+    "ellmos-talk": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "0.1.0",
+     "package_name": "ellmos-talk",
+     "capabilities": [
+      "voice.companion-loop",
+      "voice.turn-taking"
+     ],
+     "reason_code": "installed"
+    },
+    "llm-note": {
+     "adapter_registered": true,
+     "available": true,
+     "runtime_verified": true,
+     "version": "1.0.5",
+     "package_name": "llm-note",
+     "capabilities": [
+      "notes.local"
+     ],
+     "reason_code": "installed"
+    }
+   },
+   "pages": [
+    {
+     "id": "overview",
+     "path": "/",
+     "status": "configured",
+     "missing": []
+    },
+    {
+     "id": "tasks",
+     "path": "/tasks",
+     "status": "configured",
+     "missing": []
+    },
+    {
+     "id": "modules",
+     "path": "/modules",
+     "status": "configured",
+     "missing": []
+    },
+    {
+     "id": "chat",
+     "path": "/chat",
+     "status": "configured",
+     "missing": []
+    },
+    {
+     "id": "settings",
+     "path": "/settings",
+     "status": "configured",
+     "missing": []
+    },
+    {
+     "id": "notes",
+     "path": "/notizen",
+     "status": "configured",
+     "missing": []
+    },
+    {
+     "id": "routines",
+     "path": "/routinen",
+     "status": "configured",
+     "missing": []
+    },
+    {
+     "id": "roles",
+     "path": "/agenten/blueprints",
+     "status": "configured",
+     "missing": []
+    }
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/health",
+     "kind": "read",
+     "available": true,
+     "auth": "none"
+    },
+    {
+     "method": "GET",
+     "path": "/api/status",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/tasks",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/tasks",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "PATCH",
+     "path": "/api/tasks/{id}",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/modules",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/modules/catalog",
+     "kind": "read",
+     "available": false,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/modules/install/preview",
+     "kind": "action",
+     "available": false,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/modules/install/apply",
+     "kind": "action",
+     "available": false,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/modules/remove/preview",
+     "kind": "action",
+     "available": false,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/modules/remove/apply",
+     "kind": "action",
+     "available": false,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/chat/sessions",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/chat/sessions",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/chat",
+     "kind": "action",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/chat-control/readiness",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/chat-control/history",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/chat-control/chat",
+     "kind": "action",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "GET",
+     "path": "/api/slots",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/slots",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/permissions",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/permissions",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/gui/brand",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/gui/backend-origin",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/gui/capabilities",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/notes",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "POST",
+     "path": "/api/notes",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "POST",
+     "path": "/api/notes/{id}/archive",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "POST",
+     "path": "/api/notes/{id}/unarchive",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-triggers",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "POST",
+     "path": "/api/agent-triggers",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-triggers/{id}",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "PUT",
+     "path": "/api/agent-triggers/{id}",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/agent-triggers/{id}",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "GET",
+     "path": "/api/agenten/library",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "GET",
+     "path": "/api/scheduler/status",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/system/workers/models",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/system/core-agents",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/chat-provider",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/agent-studio/synthesize-prompt",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-studio/blueprints",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/agent-studio/blueprints",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-studio/blueprints/{id}",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/agent-studio/blueprints/{id}",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-studio/blueprints/{id}/revisions",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-studio/blueprints/{id}/revisions/diff",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-studio/blueprints/{id}/revisions/{version}",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "POST",
+     "path": "/api/agent-studio/blueprints/{id}/revisions/{version}/restore",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer"
+    },
+    {
+     "method": "PUT",
+     "path": "/api/chat-provider",
+     "kind": "write",
+     "available": false,
+     "auth": "device-bearer",
+     "reason_code": "chat_provider_set_by_start_command"
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/chat-provider",
+     "kind": "write",
+     "available": false,
+     "auth": "device-bearer",
+     "reason_code": "chat_provider_set_by_start_command"
+    },
+    {
+     "method": "POST",
+     "path": "/api/agent-studio/blueprints/{id}/materialize",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "POST",
+     "path": "/api/agent-studio/blueprints/{id}/start",
+     "kind": "action",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "GET",
+     "path": "/api/agent-studio/blueprints/{id}/runs/{run}",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "POST",
+     "path": "/api/agent-studio/blueprints/{id}/runs/{run}/stop",
+     "kind": "action",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "GET",
+     "path": "/api/agents/{id}/memory",
+     "kind": "read",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "POST",
+     "path": "/api/agents/{id}/memory",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/agents/{id}/memory/{entry}",
+     "kind": "write",
+     "available": true,
+     "auth": "device-bearer",
+     "reason_code": null
+    }
+   ],
+   "missing_adapters": []
+  }
+ },
+ "/api/modules": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "modules": [
+    {
+     "id": "mile201",
+     "kind": "runtime_host",
+     "package_name": "mile201",
+     "version": "0.1.0",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "runtime.host"
+     ],
+     "detail": {
+      "role": "Runtime host",
+      "repo_url": "https://github.com/open201miles/mile201",
+      "import_name": "mile201",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "mile201"
+      ],
+      "distribution_candidates": [
+       "mile201"
+      ],
+      "module_kind": "runtime_host",
+      "source_commit": "c2c707334130dd598f9dd72b52c94a0bc1c26b27"
+     },
+     "updated_at": "2026-12-24T12:00:08.845620+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "runtime_host",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "mile201"
+     ],
+     "distribution_names": [
+      "mile201"
+     ],
+     "source_commit": "c2c707334130dd598f9dd72b52c94a0bc1c26b27"
+    },
+    {
+     "id": "ellmos-system-gui",
+     "kind": "web_bundle",
+     "package_name": "ellmos-system-gui",
+     "version": "0.2.45",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "gui.static.distribution",
+      "gui.same-origin.client"
+     ],
+     "detail": {
+      "role": "Shared operator GUI static distribution",
+      "repo_url": "https://github.com/open201miles/201miles-universal-gui",
+      "import_name": "",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": null,
+      "import_candidates": [],
+      "distribution_candidates": [],
+      "module_kind": "web_bundle",
+      "source_commit": "bf29149bf161addf3c7ee4bd0d3b1199e9ece26c"
+     },
+     "updated_at": "2026-12-24T12:00:08.846818+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "web_bundle",
+     "requires_python": null,
+     "import_names": [],
+     "distribution_names": [],
+     "source_commit": "bf29149bf161addf3c7ee4bd0d3b1199e9ece26c"
+    },
+    {
+     "id": "201miles-chat",
+     "kind": "adapter",
+     "package_name": "201miles-chat",
+     "version": "0.3.3",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "chat.runtime",
+      "runtime.model-backend",
+      "runtime.tool-registry",
+      "runtime.inference-queue-policy"
+     ],
+     "detail": {
+      "role": "Chat runtime",
+      "repo_url": "https://github.com/open201miles/201miles-chat",
+      "import_name": "miles201_chat",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.11",
+      "import_candidates": [
+       "miles201_chat"
+      ],
+      "distribution_candidates": [
+       "201miles-chat"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "bf23c11617fba5a2af2ccae9625afef7d21769c1"
+     },
+     "updated_at": "2026-12-24T12:00:08.848097+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.11",
+     "import_names": [
+      "miles201_chat"
+     ],
+     "distribution_names": [
+      "201miles-chat"
+     ],
+     "source_commit": "bf23c11617fba5a2af2ccae9625afef7d21769c1"
+    },
+    {
+     "id": "ellmos-scheduler",
+     "kind": "adapter",
+     "package_name": "ellmos-scheduler",
+     "version": "0.3.7",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "automation.schedule",
+      "automation.lease",
+      "automation.run-history",
+      "automation.authority-receipt",
+      "automation.targeted-tick",
+      "automation.operator-control",
+      "interval-misfire-policy"
+     ],
+     "detail": {
+      "role": "Scheduler",
+      "repo_url": "https://github.com/open201miles/201miles-scheduler",
+      "import_name": "ellmos_scheduler",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "ellmos_scheduler"
+      ],
+      "distribution_candidates": [
+       "ellmos-scheduler"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "db640590c29d1d702e6235e7febbff6988b1c106"
+     },
+     "updated_at": "2026-12-24T12:00:08.849270+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "ellmos_scheduler"
+     ],
+     "distribution_names": [
+      "ellmos-scheduler"
+     ],
+     "source_commit": "db640590c29d1d702e6235e7febbff6988b1c106"
+    },
+    {
+     "id": "assistant-core",
+     "kind": "adapter",
+     "package_name": "assistant-core",
+     "version": "0.2.2",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "messages.orders",
+      "notifications.dispatch"
+     ],
+     "detail": {
+      "role": "Orders and notifications",
+      "repo_url": "https://github.com/open201miles/assistant-core",
+      "import_name": "assistant_core",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "assistant_core"
+      ],
+      "distribution_candidates": [
+       "assistant-core"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "e498c991090ab72b9ba32b2ac21b402b3be96936"
+     },
+     "updated_at": "2026-12-24T12:00:08.850424+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "assistant_core"
+     ],
+     "distribution_names": [
+      "assistant-core"
+     ],
+     "source_commit": "e498c991090ab72b9ba32b2ac21b402b3be96936"
+    },
+    {
+     "id": "task-master",
+     "kind": "adapter",
+     "package_name": "taskplan",
+     "version": "0.7.3",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "tasks.default",
+      "tasks.workflow",
+      "tasks.maintenance"
+     ],
+     "detail": {
+      "role": "Task selection",
+      "repo_url": "https://github.com/open201miles/task-master",
+      "import_name": "taskplan",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "taskplan"
+      ],
+      "distribution_candidates": [
+       "taskplan"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "f9ab4ee18ae46c11e4b6a1404b53309342b0731f"
+     },
+     "updated_at": "2026-12-24T12:00:08.851667+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "taskplan"
+     ],
+     "distribution_names": [
+      "taskplan"
+     ],
+     "source_commit": "f9ab4ee18ae46c11e4b6a1404b53309342b0731f"
+    },
+    {
+     "id": "USMC",
+     "kind": "adapter",
+     "package_name": "usmc",
+     "version": "0.3.0",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "memory.curated",
+      "memory.facade"
+     ],
+     "detail": {
+      "role": "Curated memory",
+      "repo_url": "https://github.com/open201miles/usmc",
+      "import_name": "usmc",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "usmc"
+      ],
+      "distribution_candidates": [
+       "usmc"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "0c949787b2c5181375aa74a3f7504ae0cc819643"
+     },
+     "updated_at": "2026-12-24T12:00:08.853009+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "usmc"
+     ],
+     "distribution_names": [
+      "usmc"
+     ],
+     "source_commit": "0c949787b2c5181375aa74a3f7504ae0cc819643"
+    },
+    {
+     "id": "GARDENER",
+     "kind": "adapter",
+     "package_name": "gardener-os",
+     "version": "0.4.2",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "memory.organic",
+      "knowledge.index",
+      "knowledge.search",
+      "knowledge.search.default"
+     ],
+     "detail": {
+      "role": "Organic memory",
+      "repo_url": "https://github.com/open201miles/gardener",
+      "import_name": "gardener",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "gardener",
+       "i18n",
+       "seed",
+       "sources",
+       "search_gui",
+       "sleep_union",
+       "gardener_locales"
+      ],
+      "distribution_candidates": [
+       "gardener-os"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "70f2cc075ab0b64b01d2224760a6e4476a0b58da"
+     },
+     "updated_at": "2026-12-24T12:00:08.854142+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "gardener",
+      "i18n",
+      "seed",
+      "sources",
+      "search_gui",
+      "sleep_union",
+      "gardener_locales"
+     ],
+     "distribution_names": [
+      "gardener-os"
+     ],
+     "source_commit": "70f2cc075ab0b64b01d2224760a6e4476a0b58da"
+    },
+    {
+     "id": "policy-registry",
+     "kind": "adapter",
+     "package_name": "policy-registry",
+     "version": "0.2.4",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "policy.registry",
+      "policy.resolve",
+      "policy.discovery",
+      "delegation.candidate.resolve",
+      "decision.location.pointers",
+      "rule.append-only",
+      "rule.audit-fields",
+      "authority.mode-switch",
+      "authority.interaction.resolve",
+      "authority.project-mode",
+      "decision.change.propose",
+      "decision.change.adopt",
+      "byum.decision-candidate.pointer"
+     ],
+     "detail": {
+      "role": "Policy registry",
+      "repo_url": "https://github.com/open201miles/policy-registry",
+      "import_name": "policy_registry",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "policy_registry"
+      ],
+      "distribution_candidates": [
+       "policy-registry"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "a1e9e68855c23f9ad485b22b8dab05bad5f08609"
+     },
+     "updated_at": "2026-12-24T12:00:08.855576+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "policy_registry"
+     ],
+     "distribution_names": [
+      "policy-registry"
+     ],
+     "source_commit": "a1e9e68855c23f9ad485b22b8dab05bad5f08609"
+    },
+    {
+     "id": "lock-master",
+     "kind": "adapter",
+     "package_name": "lock-master",
+     "version": "1.11.0",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "control.locks",
+      "control.permissions"
+     ],
+     "detail": {
+      "role": "Lock coordination",
+      "repo_url": "https://github.com/open201miles/lock-master",
+      "import_name": "bulk_lock",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "bulk_lock",
+       "lock_create",
+       "lock_scan",
+       "lock_status",
+       "lock_utils",
+       "permissions",
+       "prune_stale_locks",
+       "team_lock",
+       "_lock_master_team"
+      ],
+      "distribution_candidates": [
+       "lock-master"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "4ddcfd5eb5ad995e87a3e7f34042ce41cbce4ca8"
+     },
+     "updated_at": "2026-12-24T12:00:08.856923+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "bulk_lock",
+      "lock_create",
+      "lock_scan",
+      "lock_status",
+      "lock_utils",
+      "permissions",
+      "prune_stale_locks",
+      "team_lock",
+      "_lock_master_team"
+     ],
+     "distribution_names": [
+      "lock-master"
+     ],
+     "source_commit": "4ddcfd5eb5ad995e87a3e7f34042ce41cbce4ca8"
+    },
+    {
+     "id": "connectors",
+     "kind": "adapter",
+     "package_name": "ellmos-connectors",
+     "version": "1.2.2",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "connector.messaging",
+      "connector.webhook"
+     ],
+     "detail": {
+      "role": "Messaging connectors",
+      "repo_url": "https://github.com/open201miles/connectors",
+      "import_name": "connectors",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.8",
+      "import_candidates": [
+       "connectors"
+      ],
+      "distribution_candidates": [
+       "ellmos-connectors"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "22872fb7d51785034e81c27a4fd19d504713f3b2"
+     },
+     "updated_at": "2026-12-24T12:00:08.858195+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.8",
+     "import_names": [
+      "connectors"
+     ],
+     "distribution_names": [
+      "ellmos-connectors"
+     ],
+     "source_commit": "22872fb7d51785034e81c27a4fd19d504713f3b2"
+    },
+    {
+     "id": "ocean-resources",
+     "kind": "adapter",
+     "package_name": "ocean-resources",
+     "version": "0.2.0",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "control.resources.ram-distributor",
+      "control.resources.model-scheduler",
+      "control.resources.torch-arbiter",
+      "control.resources.watchdog-hysteresis",
+      "control.resources.inference-queue-policy",
+      "control.resources.model-tuning-catalog"
+     ],
+     "detail": {
+      "role": "Resource management",
+      "repo_url": "https://github.com/open201miles/201miles-resources",
+      "import_name": "ocean_resources",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.11",
+      "import_candidates": [
+       "ocean_resources"
+      ],
+      "distribution_candidates": [
+       "ocean-resources"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "f1ae3b1f26d302ea4c242f74b66fa2bc8d188ee7"
+     },
+     "updated_at": "2026-12-24T12:00:08.859437+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.11",
+     "import_names": [
+      "ocean_resources"
+     ],
+     "distribution_names": [
+      "ocean-resources"
+     ],
+     "source_commit": "f1ae3b1f26d302ea4c242f74b66fa2bc8d188ee7"
+    },
+    {
+     "id": "201miles-agent-bridge",
+     "kind": "adapter",
+     "package_name": "201miles-agent-bridge",
+     "version": "1.0.2",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "partner-registry",
+      "pattern-routing",
+      "health-check",
+      "interaction-protocol",
+      "config-adapter",
+      "complexity-scoring"
+     ],
+     "detail": {
+      "role": "Agent integration",
+      "repo_url": "https://github.com/open201miles/201miles-agent-bridge",
+      "import_name": "miles201_agent_bridge",
+      "reason": null,
+      "required": true,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "miles201_agent_bridge"
+      ],
+      "distribution_candidates": [
+       "201miles-agent-bridge"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "03b7b8833d95a8de564b96cb7cce8041a53f08fa"
+     },
+     "updated_at": "2026-12-24T12:00:08.861536+00:00",
+     "available": true,
+     "reason": null,
+     "required": true,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "miles201_agent_bridge"
+     ],
+     "distribution_names": [
+      "201miles-agent-bridge"
+     ],
+     "source_commit": "03b7b8833d95a8de564b96cb7cce8041a53f08fa"
+    },
+    {
+     "id": "ellmos-talk",
+     "kind": "adapter",
+     "package_name": "ellmos-talk",
+     "version": "0.1.0",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "voice.companion-loop",
+      "voice.turn-taking"
+     ],
+     "detail": {
+      "role": "Optional voice companion",
+      "repo_url": "https://github.com/open201miles/201miles-talk",
+      "import_name": "ellmos_talk",
+      "reason": null,
+      "required": false,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "ellmos_talk"
+      ],
+      "distribution_candidates": [
+       "ellmos-talk"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "87f8bf2decf7c2a614eee07a22c4161de9d64227"
+     },
+     "updated_at": "2026-12-24T12:00:08.862948+00:00",
+     "available": true,
+     "reason": null,
+     "required": false,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "ellmos_talk"
+     ],
+     "distribution_names": [
+      "ellmos-talk"
+     ],
+     "source_commit": "87f8bf2decf7c2a614eee07a22c4161de9d64227"
+    },
+    {
+     "id": "llm-note",
+     "kind": "adapter",
+     "package_name": "llm-note",
+     "version": "1.0.5",
+     "enabled": true,
+     "status": "available",
+     "capabilities": [
+      "notes.local"
+     ],
+     "detail": {
+      "role": "Optional personal notes and logbook",
+      "repo_url": "https://github.com/13upto200/llm-note",
+      "import_name": "llm_note",
+      "reason": null,
+      "required": false,
+      "profile": "marker",
+      "requires_python": ">=3.10",
+      "import_candidates": [
+       "llm_note"
+      ],
+      "distribution_candidates": [
+       "llm-note"
+      ],
+      "module_kind": "adapter",
+      "source_commit": "641654d378c58c8c492b1da982f4de1901f5159e"
+     },
+     "updated_at": "2026-12-24T12:00:08.864412+00:00",
+     "available": true,
+     "reason": null,
+     "required": false,
+     "profile": "marker",
+     "module_kind": "adapter",
+     "requires_python": ">=3.10",
+     "import_names": [
+      "llm_note"
+     ],
+     "distribution_names": [
+      "llm-note"
+     ],
+     "source_commit": "641654d378c58c8c492b1da982f4de1901f5159e"
+    }
+   ],
+   "composition": {
+    "profile": "marker",
+    "state": "ready",
+    "all_required_available": true,
+    "missing_required": [],
+    "reason": null
+   },
+   "summary": {
+    "total": 15,
+    "available": 15,
+    "unavailable": 0
+   }
+  }
+ },
+ "/api/notes?limit=200": {
+  "status": 200,
+  "body": {
+   "backend": "llm-note",
+   "entries": [
+    {
+     "id": 2,
+     "entry_type": "note",
+     "title": "Weather plan",
+     "content": "If it rains, we move to the school hall. The key is with the caretaker.",
+     "category": "fair",
+     "created_at": "2026-12-24 13:00",
+     "is_archived": false,
+     "source": "web",
+     "archived_at": null,
+     "archived_reason": null
+    },
+    {
+     "id": 1,
+     "entry_type": "note",
+     "title": "Stall ideas",
+     "content": "Plant swap, seed bank, lemonade, raffle with garden tools.",
+     "category": "ideas",
+     "created_at": "2026-12-24 13:00",
+     "is_archived": false,
+     "source": "web",
+     "archived_at": null,
+     "archived_reason": null
+    }
+   ],
+   "count": 2,
+   "stats": {
+    "total": 2,
+    "logbook": 0,
+    "archived": 0
+   },
+   "categories": [
+    {
+     "name": "fair",
+     "count": 1
+    },
+    {
+     "name": "ideas",
+     "count": 1
+    }
+   ],
+   "pending_migration": false,
+   "pending_count": 0
+  }
+ },
+ "/api/scheduler/status": {
+  "status": 200,
+  "body": {
+   "provider": "ellmos-scheduler",
+   "version": "0.3.7",
+   "state": "available",
+   "reason_code": null,
+   "execution_enabled": true,
+   "execution_reason_code": null,
+   "supported_executors": [
+    "noop",
+    "agent"
+   ],
+   "appointments": {
+    "weekly-review": {
+     "next_due_at": "2026-12-28T08:00:00Z",
+     "last": null
+    }
+   },
+   "supported_schedules": [
+    "once",
+    "daily",
+    "interval",
+    "cron"
+   ]
+  }
+ },
+ "/api/status": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "service": "mile201",
+   "version": "0.1.0",
+   "schema_version": 8,
+   "journal_mode": "wal",
+   "observed_at": "2026-12-24T12:01:05.250799+00:00",
+   "connected": true,
+   "backend": "local",
+   "backend_cli": "",
+   "model": "",
+   "mode": "safe",
+   "think": true,
+   "max_tool_rounds": 12,
+   "fackel_preference": "compute",
+   "current_tool": "",
+   "last_tools": [],
+   "sessions": 0,
+   "counts": {
+    "tasks": 7,
+    "tasks_open": 3,
+    "sessions": 0,
+    "messages": 0,
+    "modules": 15,
+    "kv_keys": 14
+   },
+   "gui": {
+    "configured": true,
+    "available": true,
+    "status": "installed",
+    "reason_code": "gui_dist_manifest_hashes_verified",
+    "files_verified": 553,
+    "source_commit": "bf29149bf161addf3c7ee4bd0d3b1199e9ece26c",
+    "integrity_verified": true,
+    "release_pin_verified": true
+   },
+   "adapters": {
+    "total": 15,
+    "available": 15,
+    "unavailable": 0
+   }
+  }
+ },
+ "/api/system/core-agents": {
+  "status": 200,
+  "body": {
+   "schema": "bach.core-system-agents.v1",
+   "agents": [
+    {
+     "blueprint_id": 1,
+     "profile_version": 1,
+     "blueprint_version": 1,
+     "backend": "ollama",
+     "model": "demo-model",
+     "configured_at": "2026-12-24T12:00:09.296821+00:00",
+     "auto_work": true,
+     "id": "system-blueprint-1",
+     "name": "Planner",
+     "description": "Splits a task into small steps.",
+     "persona_role": "boss_routing",
+     "chat_slot_id": "module-role-1-v1",
+     "model_fallbacks": [],
+     "mode": "safe",
+     "status": "ready",
+     "enabled": true,
+     "running": false,
+     "living": true,
+     "deletable": true,
+     "runtime_verified": true,
+     "runtime_reason_code": null,
+     "last_run": {
+      "blueprint_id": 1,
+      "generation": "fc3b0bbb244d460a9c31958e46d4fcaf",
+      "state": "completed",
+      "error_code": null,
+      "started_at": "2026-12-24T12:00:19.129159+00:00",
+      "finished_at": "2026-12-24T12:00:19.138338+00:00",
+      "task_id": 3,
+      "task_title": "Plan the summer fair in five steps",
+      "task_status": "review"
+     },
+     "next_task": null
+    },
+    {
+     "blueprint_id": 2,
+     "profile_version": 1,
+     "blueprint_version": 1,
+     "backend": "ollama",
+     "model": "demo-model",
+     "configured_at": "2026-12-24T12:00:09.306498+00:00",
+     "auto_work": true,
+     "id": "system-blueprint-2",
+     "name": "Writer",
+     "description": "Writes and shortens texts.",
+     "persona_role": "task_worker",
+     "chat_slot_id": "module-role-2-v1",
+     "model_fallbacks": [],
+     "mode": "safe",
+     "status": "running",
+     "enabled": true,
+     "running": true,
+     "living": null,
+     "deletable": false,
+     "runtime_verified": true,
+     "runtime_reason_code": null,
+     "last_run": {
+      "blueprint_id": 2,
+      "generation": "500e98dd5aeb4ace9f754d2f3b36f2d9",
+      "state": "running",
+      "error_code": null,
+      "started_at": "2026-12-24T12:00:59.504889+00:00",
+      "finished_at": null,
+      "task_id": 7,
+      "task_title": "Write a thank-you note to the helpers",
+      "task_status": "in_progress"
+     },
+     "next_task": null
+    },
+    {
+     "blueprint_id": 3,
+     "profile_version": 1,
+     "blueprint_version": 1,
+     "backend": "ollama",
+     "model": "demo-model",
+     "configured_at": "2026-12-24T12:00:09.315959+00:00",
+     "auto_work": true,
+     "id": "system-blueprint-3",
+     "name": "Translator",
+     "description": "Translates short texts.",
+     "persona_role": "task_worker",
+     "chat_slot_id": "module-role-3-v1",
+     "model_fallbacks": [],
+     "mode": "safe",
+     "status": "ready",
+     "enabled": true,
+     "running": false,
+     "living": true,
+     "deletable": true,
+     "runtime_verified": true,
+     "runtime_reason_code": null,
+     "last_run": {
+      "blueprint_id": 3,
+      "generation": "04052b0296d546e0be058cba0c78df6e",
+      "state": "completed",
+      "error_code": null,
+      "started_at": "2026-12-24T12:00:39.438309+00:00",
+      "finished_at": "2026-12-24T12:00:39.446181+00:00",
+      "task_id": 5,
+      "task_title": "Translate the opening hours into French",
+      "task_status": "review"
+     },
+     "next_task": null
+    },
+    {
+     "blueprint_id": 4,
+     "profile_version": 1,
+     "blueprint_version": 1,
+     "backend": "ollama",
+     "model": "demo-model",
+     "configured_at": "2026-12-24T12:00:09.325169+00:00",
+     "auto_work": true,
+     "id": "system-blueprint-4",
+     "name": "Reviewer",
+     "description": "Finds mistakes and gaps.",
+     "persona_role": "expert_role",
+     "chat_slot_id": "module-role-4-v1",
+     "model_fallbacks": [],
+     "mode": "safe",
+     "status": "ready",
+     "enabled": true,
+     "running": false,
+     "living": true,
+     "deletable": true,
+     "runtime_verified": true,
+     "runtime_reason_code": null,
+     "last_run": {
+      "blueprint_id": 4,
+      "generation": "ee3bfa8e50b643dabf5f17071a5a5408",
+      "state": "completed",
+      "error_code": null,
+      "started_at": "2026-12-24T12:00:49.489604+00:00",
+      "finished_at": "2026-12-24T12:00:49.497464+00:00",
+      "task_id": 6,
+      "task_title": "Check the stall list for mistakes",
+      "task_status": "review"
+     },
+     "next_task": null
+    }
+   ],
+   "configuration_version": "37c8475ae588e55eed3622bf5e3ac865247f5bdef8ee67855b7047798ead5604",
+   "runtime_verified": true,
+   "runtime_reason_code": null
+  }
+ },
+ "/api/tasks": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "tasks": [
+    {
+     "id": 7,
+     "title": "Write a thank-you note to the helpers",
+     "description": "Four sentences for everybody who runs a stall.",
+     "status": "in_progress",
+     "priority": "low",
+     "assignee": "system-blueprint-2",
+     "tags": [],
+     "metadata": {},
+     "version": 2,
+     "created_at": "2026-12-24T12:00:49.751993+00:00",
+     "updated_at": "2026-12-24T12:00:59.504913+00:00"
+    },
+    {
+     "id": 6,
+     "title": "Check the stall list for mistakes",
+     "description": "Stalls: 1 plants, 2 lemonade, 3 seeds, 3 cakes, 5 raffle.\n\n--- Reviewer · 2026-12-24 12:00 UTC ---\nUsable after changes.\n1. Number 3 is used twice, for seeds and for cakes.\n2. Number 4 is missing. Cakes should probably be stall 4.",
+     "status": "review",
+     "priority": "normal",
+     "assignee": "system-blueprint-4",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "ee3bfa8e50b643dabf5f17071a5a5408",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:39.710881+00:00",
+     "updated_at": "2026-12-24T12:00:49.497432+00:00"
+    },
+    {
+     "id": 5,
+     "title": "Translate the opening hours into French",
+     "description": "Open on Saturdays from 2 pm to 6 pm. Closed when it rains.\n\n--- Translator · 2026-12-24 12:00 UTC ---\nOuvert le samedi de 14 h à 18 h. Fermé en cas de pluie.",
+     "status": "review",
+     "priority": "normal",
+     "assignee": "system-blueprint-3",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "04052b0296d546e0be058cba0c78df6e",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:29.611570+00:00",
+     "updated_at": "2026-12-24T12:00:39.446149+00:00"
+    },
+    {
+     "id": 4,
+     "title": "Write a short invitation to the fair",
+     "description": "Three sentences for the notice board. Friendly, no exclamation marks.\n\n--- Writer · 2026-12-24 12:00 UTC ---\nThe garden club invites you to its summer fair. There are plants to swap, lemonade and a table for children. Come by on Saturday between two and six, no ticket needed.",
+     "status": "review",
+     "priority": "normal",
+     "assignee": "system-blueprint-2",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "bbd9dd49595043a6806353b76d1c21bb",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:19.515857+00:00",
+     "updated_at": "2026-12-24T12:00:29.291229+00:00"
+    },
+    {
+     "id": 3,
+     "title": "Plan the summer fair in five steps",
+     "description": "The garden club wants a small fair in July. Make a plan with five steps.\n\n--- Planner · 2026-12-24 12:00 UTC ---\n1. Agree on the date and the meadow.\n2. Ask six members to run a stall.\n3. Order tables, cups and lemonade.\n4. Put up posters two weeks before.\n5. Make a list for setting up and clearing away.",
+     "status": "review",
+     "priority": "high",
+     "assignee": "system-blueprint-1",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "fc3b0bbb244d460a9c31958e46d4fcaf",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:09.408412+00:00",
+     "updated_at": "2026-12-24T12:00:19.138306+00:00"
+    },
+    {
+     "id": 2,
+     "title": "Ask the town for the meadow",
+     "description": "The form needs a signature.",
+     "status": "open",
+     "priority": "high",
+     "assignee": "",
+     "tags": [],
+     "metadata": {},
+     "version": 1,
+     "created_at": "2026-12-24T12:00:09.364768+00:00",
+     "updated_at": "2026-12-24T12:00:09.364768+00:00"
+    },
+    {
+     "id": 1,
+     "title": "Collect questions for the next meeting",
+     "description": "Everybody can add a question until Friday.",
+     "status": "open",
+     "priority": "normal",
+     "assignee": "",
+     "tags": [],
+     "metadata": {},
+     "version": 1,
+     "created_at": "2026-12-24T12:00:09.361621+00:00",
+     "updated_at": "2026-12-24T12:00:09.361621+00:00"
+    }
+   ],
+   "total": 7
+  }
+ },
+ "/api/tasks/1": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "task": {
+    "id": 1,
+    "title": "Collect questions for the next meeting",
+    "description": "Everybody can add a question until Friday.",
+    "status": "open",
+    "priority": "normal",
+    "assignee": "",
+    "tags": [],
+    "metadata": {},
+    "version": 1,
+    "created_at": "2026-12-24T12:00:09.361621+00:00",
+    "updated_at": "2026-12-24T12:00:09.361621+00:00"
+   }
+  }
+ },
+ "/api/tasks/2": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "task": {
+    "id": 2,
+    "title": "Ask the town for the meadow",
+    "description": "The form needs a signature.",
+    "status": "open",
+    "priority": "high",
+    "assignee": "",
+    "tags": [],
+    "metadata": {},
+    "version": 1,
+    "created_at": "2026-12-24T12:00:09.364768+00:00",
+    "updated_at": "2026-12-24T12:00:09.364768+00:00"
+   }
+  }
+ },
+ "/api/tasks/3": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "task": {
+    "id": 3,
+    "title": "Plan the summer fair in five steps",
+    "description": "The garden club wants a small fair in July. Make a plan with five steps.\n\n--- Planner · 2026-12-24 12:00 UTC ---\n1. Agree on the date and the meadow.\n2. Ask six members to run a stall.\n3. Order tables, cups and lemonade.\n4. Put up posters two weeks before.\n5. Make a list for setting up and clearing away.",
+    "status": "review",
+    "priority": "high",
+    "assignee": "system-blueprint-1",
+    "tags": [],
+    "metadata": {
+     "agent_run": {
+      "run": "fc3b0bbb244d460a9c31958e46d4fcaf",
+      "state": "completed",
+      "error_code": null,
+      "reason": null,
+      "result_cut": false
+     }
+    },
+    "version": 3,
+    "created_at": "2026-12-24T12:00:09.408412+00:00",
+    "updated_at": "2026-12-24T12:00:19.138306+00:00"
+   }
+  }
+ },
+ "/api/tasks/4": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "task": {
+    "id": 4,
+    "title": "Write a short invitation to the fair",
+    "description": "Three sentences for the notice board. Friendly, no exclamation marks.\n\n--- Writer · 2026-12-24 12:00 UTC ---\nThe garden club invites you to its summer fair. There are plants to swap, lemonade and a table for children. Come by on Saturday between two and six, no ticket needed.",
+    "status": "review",
+    "priority": "normal",
+    "assignee": "system-blueprint-2",
+    "tags": [],
+    "metadata": {
+     "agent_run": {
+      "run": "bbd9dd49595043a6806353b76d1c21bb",
+      "state": "completed",
+      "error_code": null,
+      "reason": null,
+      "result_cut": false
+     }
+    },
+    "version": 3,
+    "created_at": "2026-12-24T12:00:19.515857+00:00",
+    "updated_at": "2026-12-24T12:00:29.291229+00:00"
+   }
+  }
+ },
+ "/api/tasks/5": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "task": {
+    "id": 5,
+    "title": "Translate the opening hours into French",
+    "description": "Open on Saturdays from 2 pm to 6 pm. Closed when it rains.\n\n--- Translator · 2026-12-24 12:00 UTC ---\nOuvert le samedi de 14 h à 18 h. Fermé en cas de pluie.",
+    "status": "review",
+    "priority": "normal",
+    "assignee": "system-blueprint-3",
+    "tags": [],
+    "metadata": {
+     "agent_run": {
+      "run": "04052b0296d546e0be058cba0c78df6e",
+      "state": "completed",
+      "error_code": null,
+      "reason": null,
+      "result_cut": false
+     }
+    },
+    "version": 3,
+    "created_at": "2026-12-24T12:00:29.611570+00:00",
+    "updated_at": "2026-12-24T12:00:39.446149+00:00"
+   }
+  }
+ },
+ "/api/tasks/6": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "task": {
+    "id": 6,
+    "title": "Check the stall list for mistakes",
+    "description": "Stalls: 1 plants, 2 lemonade, 3 seeds, 3 cakes, 5 raffle.\n\n--- Reviewer · 2026-12-24 12:00 UTC ---\nUsable after changes.\n1. Number 3 is used twice, for seeds and for cakes.\n2. Number 4 is missing. Cakes should probably be stall 4.",
+    "status": "review",
+    "priority": "normal",
+    "assignee": "system-blueprint-4",
+    "tags": [],
+    "metadata": {
+     "agent_run": {
+      "run": "ee3bfa8e50b643dabf5f17071a5a5408",
+      "state": "completed",
+      "error_code": null,
+      "reason": null,
+      "result_cut": false
+     }
+    },
+    "version": 3,
+    "created_at": "2026-12-24T12:00:39.710881+00:00",
+    "updated_at": "2026-12-24T12:00:49.497432+00:00"
+   }
+  }
+ },
+ "/api/tasks/7": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "task": {
+    "id": 7,
+    "title": "Write a thank-you note to the helpers",
+    "description": "Four sentences for everybody who runs a stall.",
+    "status": "in_progress",
+    "priority": "low",
+    "assignee": "system-blueprint-2",
+    "tags": [],
+    "metadata": {},
+    "version": 2,
+    "created_at": "2026-12-24T12:00:49.751993+00:00",
+    "updated_at": "2026-12-24T12:00:59.504913+00:00"
+   }
+  }
+ },
+ "/api/tasks?limit=26&offset=0": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "tasks": [
+    {
+     "id": 7,
+     "title": "Write a thank-you note to the helpers",
+     "description": "Four sentences for everybody who runs a stall.",
+     "status": "in_progress",
+     "priority": "low",
+     "assignee": "system-blueprint-2",
+     "tags": [],
+     "metadata": {},
+     "version": 2,
+     "created_at": "2026-12-24T12:00:49.751993+00:00",
+     "updated_at": "2026-12-24T12:00:59.504913+00:00"
+    },
+    {
+     "id": 6,
+     "title": "Check the stall list for mistakes",
+     "description": "Stalls: 1 plants, 2 lemonade, 3 seeds, 3 cakes, 5 raffle.\n\n--- Reviewer · 2026-12-24 12:00 UTC ---\nUsable after changes.\n1. Number 3 is used twice, for seeds and for cakes.\n2. Number 4 is missing. Cakes should probably be stall 4.",
+     "status": "review",
+     "priority": "normal",
+     "assignee": "system-blueprint-4",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "ee3bfa8e50b643dabf5f17071a5a5408",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:39.710881+00:00",
+     "updated_at": "2026-12-24T12:00:49.497432+00:00"
+    },
+    {
+     "id": 5,
+     "title": "Translate the opening hours into French",
+     "description": "Open on Saturdays from 2 pm to 6 pm. Closed when it rains.\n\n--- Translator · 2026-12-24 12:00 UTC ---\nOuvert le samedi de 14 h à 18 h. Fermé en cas de pluie.",
+     "status": "review",
+     "priority": "normal",
+     "assignee": "system-blueprint-3",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "04052b0296d546e0be058cba0c78df6e",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:29.611570+00:00",
+     "updated_at": "2026-12-24T12:00:39.446149+00:00"
+    },
+    {
+     "id": 4,
+     "title": "Write a short invitation to the fair",
+     "description": "Three sentences for the notice board. Friendly, no exclamation marks.\n\n--- Writer · 2026-12-24 12:00 UTC ---\nThe garden club invites you to its summer fair. There are plants to swap, lemonade and a table for children. Come by on Saturday between two and six, no ticket needed.",
+     "status": "review",
+     "priority": "normal",
+     "assignee": "system-blueprint-2",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "bbd9dd49595043a6806353b76d1c21bb",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:19.515857+00:00",
+     "updated_at": "2026-12-24T12:00:29.291229+00:00"
+    },
+    {
+     "id": 3,
+     "title": "Plan the summer fair in five steps",
+     "description": "The garden club wants a small fair in July. Make a plan with five steps.\n\n--- Planner · 2026-12-24 12:00 UTC ---\n1. Agree on the date and the meadow.\n2. Ask six members to run a stall.\n3. Order tables, cups and lemonade.\n4. Put up posters two weeks before.\n5. Make a list for setting up and clearing away.",
+     "status": "review",
+     "priority": "high",
+     "assignee": "system-blueprint-1",
+     "tags": [],
+     "metadata": {
+      "agent_run": {
+       "run": "fc3b0bbb244d460a9c31958e46d4fcaf",
+       "state": "completed",
+       "error_code": null,
+       "reason": null,
+       "result_cut": false
+      }
+     },
+     "version": 3,
+     "created_at": "2026-12-24T12:00:09.408412+00:00",
+     "updated_at": "2026-12-24T12:00:19.138306+00:00"
+    },
+    {
+     "id": 2,
+     "title": "Ask the town for the meadow",
+     "description": "The form needs a signature.",
+     "status": "open",
+     "priority": "high",
+     "assignee": "",
+     "tags": [],
+     "metadata": {},
+     "version": 1,
+     "created_at": "2026-12-24T12:00:09.364768+00:00",
+     "updated_at": "2026-12-24T12:00:09.364768+00:00"
+    },
+    {
+     "id": 1,
+     "title": "Collect questions for the next meeting",
+     "description": "Everybody can add a question until Friday.",
+     "status": "open",
+     "priority": "normal",
+     "assignee": "",
+     "tags": [],
+     "metadata": {},
+     "version": 1,
+     "created_at": "2026-12-24T12:00:09.361621+00:00",
+     "updated_at": "2026-12-24T12:00:09.361621+00:00"
+    }
+   ],
+   "total": 7
+  }
+ },
+ "/api/tasks?status=in_progress&limit=5": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "tasks": [
+    {
+     "id": 7,
+     "title": "Write a thank-you note to the helpers",
+     "description": "Four sentences for everybody who runs a stall.",
+     "status": "in_progress",
+     "priority": "low",
+     "assignee": "system-blueprint-2",
+     "tags": [],
+     "metadata": {},
+     "version": 2,
+     "created_at": "2026-12-24T12:00:49.751993+00:00",
+     "updated_at": "2026-12-24T12:00:59.504913+00:00"
+    }
+   ],
+   "total": 1
+  }
+ },
+ "/api/tasks?status=open&limit=5": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "tasks": [
+    {
+     "id": 2,
+     "title": "Ask the town for the meadow",
+     "description": "The form needs a signature.",
+     "status": "open",
+     "priority": "high",
+     "assignee": "",
+     "tags": [],
+     "metadata": {},
+     "version": 1,
+     "created_at": "2026-12-24T12:00:09.364768+00:00",
+     "updated_at": "2026-12-24T12:00:09.364768+00:00"
+    },
+    {
+     "id": 1,
+     "title": "Collect questions for the next meeting",
+     "description": "Everybody can add a question until Friday.",
+     "status": "open",
+     "priority": "normal",
+     "assignee": "",
+     "tags": [],
+     "metadata": {},
+     "version": 1,
+     "created_at": "2026-12-24T12:00:09.361621+00:00",
+     "updated_at": "2026-12-24T12:00:09.361621+00:00"
+    }
+   ],
+   "total": 2
+  }
+ }
+}
