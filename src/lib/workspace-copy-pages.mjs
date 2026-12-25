@@ -767,7 +767,6 @@ const DATE = '(?<date>\\d{2}\\.\\d{2}\\.\\d{4}, \\d{2}:\\d{2})';
 export const patterns = [
   [/^(\d+) Termine$/, '$1 events'],
   [/^(\d+) Nachrichten$/, '$1 messages'],
-  [/^Aufgabe #(\d+)$/, 'Task #$1'],
   [/^Nächste Fälligkeit: ([\d-]+)$/, 'Next due: $1'],
   [/^Kalender-Export \((\w+)\) erstellt\.$/, 'Calendar export ($1) created.'],
   [/^Kalender-Export fehlgeschlagen \(HTTP (\d+)\)\.$/, 'The calendar export failed (HTTP $1).'],

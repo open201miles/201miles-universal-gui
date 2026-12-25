@@ -188,7 +188,7 @@ const homeActive = preset && activeId === preset.home.id;
         return url.pathname === path && [...url.searchParams].every(([k, v]) => params.get(k) === v);
       });
       const prior = panel.querySelector('a[data-nav-id][aria-current]');
-      const inboxLink = !narrow && path === inboxTab.path && params.get('tab') === inboxTab.tab
+      const inboxLink = path === inboxTab.path && (narrow || params.get('tab') === inboxTab.tab)
         ? panel.querySelector(`a[data-nav-id][href="${inboxTab.href}"]`)
         : null;
       const current = inboxLink || queryLink || prior;

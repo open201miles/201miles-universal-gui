@@ -48,8 +48,8 @@
     "tasks",
     "notes",
     "life",
-    { "link": "living-running", "group": "agents", "label": "Agenten" },
     "messages",
+    { "link": "living-running", "group": "agents", "label": "Agenten" },
     { "link": "settings", "children": ["appearance", "module-catalogue", "help"] }
   ],
   "workspace_extra_entries": {

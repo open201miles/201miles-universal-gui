@@ -15,7 +15,7 @@ function speak(t, lang, host = 'mile201') {
 
 // One example for each pattern, in the same order.
 const EXAMPLES = [
-  ['3 Termine', '3 events'], ['Nächste Fälligkeit: 2026-12-24', 'Next due: 2026-12-24'], ['Kalender-Export (PDF) erstellt.', 'Calendar export (PDF) created.'],
+  ['3 Termine', '3 events'], ['4 Nachrichten', '4 messages'], ['Nächste Fälligkeit: 2026-12-24', 'Next due: 2026-12-24'], ['Kalender-Export (PDF) erstellt.', 'Calendar export (PDF) created.'],
   ['Kalender-Export fehlgeschlagen (HTTP 503).', 'The calendar export failed (HTTP 503).'], ['Termine konnten nicht geladen werden (HTTP 503).', 'Could not load events (HTTP 503).'],
   ['Termin konnte nicht gespeichert werden (HTTP 422).', 'Could not save the event (HTTP 422).'], ['Termin konnte nicht gelöscht werden (HTTP 404).', 'Could not delete the event (HTTP 404).'],
   ['Das hat nicht geklappt (HTTP 422).', 'That did not work (HTTP 422).'],

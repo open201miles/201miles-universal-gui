@@ -471,7 +471,7 @@ test('native navigation keeps Agenten and puts Modules under Settings without le
   const page = await open(t, '/domains', {host: 'mile201', calls});
   const nav = activeNav(page);
   assert.deepEqual(await nav.locator('[data-workspace-home] .nav-label, [data-workspace-root] > li:not([hidden]) > .workspace-nav-row .nav-label').allTextContents(),
-    ['Start', 'Chat', 'Aufgaben', 'Notizen', 'Kalender & Routinen', 'Agenten', 'Verlauf']);
+    ['Start', 'Chat', 'Aufgaben', 'Notizen', 'Kalender & Routinen', 'Verlauf', 'Agenten']);
   assert.equal(await nav.getByRole('link', {name: 'Nachrichten', exact: true}).count(), 0);
   assert.equal(await nav.getByRole('link', {name: 'Domänen', exact: true}).count(), 0);
   await nav.getByRole('button', {name: 'Unterseiten von Einstellungen'}).click();
