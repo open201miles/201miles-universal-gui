@@ -501,7 +501,7 @@
     "src/i18n/pages/ja.json": "9c243d0d87ae0787ea0e9a8a15e9d2c9cae8f6af8f3999bce12f6de694fb40cd",
     "src/i18n/pages/pt.json": "7f7e780c310c6d278e5396f2c538d0ab8f005e12d6824b10cf77603293f37a87",
     "src/i18n/pages/ru.json": "3f82449b8c74b01b9d8dbdc2c7448f08a552e4e32d74e5a359d1ecc32497ad05",
-    "src/i18n/pages/zh.json": "eaac0de6fd7f139033a1b4685ce5169770f94f4881f1ca3ed972c42ffa7c21d4",
+    "src/i18n/pages/zh.json": "3fa6ad1e1a647cf2ee2174b5143db6a4e727994e949945b5f26c98eafb11a06c",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
@@ -11733,6 +11733,18 @@
           "path": "src/i18n/pages/zh.json",
           "previous_sha256": "15077c8390dba0e491f2ba61927a7036150383dc11b4b6b7be85c9872b2c7e3e",
           "sha256": "eaac0de6fd7f139033a1b4685ce5169770f94f4881f1ca3ed972c42ffa7c21d4"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "scope": "calendar-page-languages",
+      "summary": "The calendar and routines page has its texts in the eight other languages.",
+      "files": [
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "eaac0de6fd7f139033a1b4685ce5169770f94f4881f1ca3ed972c42ffa7c21d4",
+          "sha256": "3fa6ad1e1a647cf2ee2174b5143db6a4e727994e949945b5f26c98eafb11a06c"
         }
       ]
     }
