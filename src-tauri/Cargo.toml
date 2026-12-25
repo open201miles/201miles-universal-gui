@@ -1,6 +1,6 @@
 [package]
 name = "ellmos-system-gui-desktop"
-version = "0.2.46"
+version = "0.2.47"
 description = "Desktop app for mile201"
 edition = "2021"
 license = "MIT"
