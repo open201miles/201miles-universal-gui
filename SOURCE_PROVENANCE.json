@@ -458,14 +458,14 @@
     "tests/agent-permissions.test.mjs": "8121c1564cdcc611b817f6e4d57a51e3ae26e432a532be0f8a3de86d57859dd8",
     "tests/fixtures/mile201-routes.v1.json": "fc52028e40bce15cfafac6a2feff099b53a187182f791dc68c8c9f696b15b6a0",
     "tests/module-role-drafts.browser.test.mjs": "ea662d89ad53310b4736e16d43941519099cc434eed73620a1751cbc9a7e9f3b",
-    "src/components/AiReportDialog.astro": "af72308ef5f75ba110188c8518d27c145350ddcf07f4fa5b83199eeb24f8459b",
+    "src/components/AiReportDialog.astro": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f",
     "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
     "src/components/Mile201Chat.astro": "de2f7e56307b45465e391c03b5f0e343b9792ab96f088db3d665712762d0e704",
     "src/components/WorkspaceNavigation.astro": "b2ed3edb426e456a27005cc7aff96d1f3794a59fd1c499f5134e98667dfb8aa7",
-    "src/lib/ai-report.mjs": "cfb5c8033ae776f0258850fa4e4a3d688aa9f013159efed0844a9d9c03f8d6d1",
+    "src/lib/ai-report.mjs": "df6b49a27a0bc506f85092d5414b9d73b65271b69004a3cc9d87032a6d46c09a",
     "src/lib/chat-provider.mjs": "b57b161d3194ecc62935b8ca0d6d48dd6df6cc2a646332b21aa2037e558af805",
     "src/lib/header-status.mjs": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950",
-    "src/lib/workspace-copy.mjs": "47418cb6d2320c276c5326eeda656de7c78ca2959b84a9d15f4f0e2da5ebed59",
+    "src/lib/workspace-copy.mjs": "e523f9c922408e52ed3a5ab5366a651b60ad975766e02e626086ecaee5e5776f",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
     "src/components/Mile201Schedules.astro": "cbc20c937c3a2972f11349892a276c3f7c1b04366a51f590d7c1d54a8104c7d8",
@@ -494,14 +494,14 @@
     "tests/mile201-schedules.test.mjs": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c",
     "tests/page-copy.test.mjs": "7eb428b642980e788c607b0efb8c33337c8e39ca0882598c13717676c63e243f",
     "tests/page-states.browser.test.mjs": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6",
-    "src/i18n/pages/ar.json": "36bcf41cf7b00273449b7fcc42688502b78061c38440f243c0581db08e9ef7f0",
-    "src/i18n/pages/es.json": "50fc52f9735e4923ecc8d0152ba5a598d9e4b2bc57aad4e4a717c4dce1c17eae",
-    "src/i18n/pages/fr.json": "0ed6860051e9c5bd863180b8da9e0adb1a29ba78cc90ab3895d3034db97d74b3",
-    "src/i18n/pages/hi.json": "1dd7acdf8982e7364e610b963a759557af8eee65b31a0c4c773bbc10f551618f",
-    "src/i18n/pages/ja.json": "69c18e737a95a6ad5edfc140ab69a570f89127e09f6529e17e6be428c065f2b5",
-    "src/i18n/pages/pt.json": "26194bf160ff338ce8b959c24c6e52fe82aa78002ec9e4a5a98677a800599bfd",
-    "src/i18n/pages/ru.json": "b4d37fc52bf38dd463a33f48b1884f9fe61c496a6c21df48c916c5e73fa2775f",
-    "src/i18n/pages/zh.json": "cb3621138f43f776849ceec3b319ac38eaa9fd2250f8da504b8f486cb26b78f3",
+    "src/i18n/pages/ar.json": "927e3738692f93cf21f504a9a5c70336936e4dd70a56ac27669f599224cb713d",
+    "src/i18n/pages/es.json": "9e8b0cee3f25be11d9f2b2eab61f823eab35814bafc74d66f51d1c3dab8a0a5b",
+    "src/i18n/pages/fr.json": "aecd45f72d7486738b2cb008d6e09039d490836f641f01c585c89080269cd7b9",
+    "src/i18n/pages/hi.json": "c40b444fda512de7d2248c2ef72bbc69b5b4e01ce07e7d0765cf59e5521e6af4",
+    "src/i18n/pages/ja.json": "efab71eb8db6936586ff40a1ca276a9b42d5a1f011610d415c2ff205f68baafb",
+    "src/i18n/pages/pt.json": "2c63c60a47310b0a5fda7534bbdd2b7f34fb66541ddd673e3c41becea9594c1e",
+    "src/i18n/pages/ru.json": "94ec241f351658c418bbda4b3f84abd4f1a6c04ed2e945ad425f69eabecb7b02",
+    "src/i18n/pages/zh.json": "3c0be7a988223bb951cb562e4a5bc26eb09ede84e425392e71eb29aa7e9cfb77",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
@@ -12019,6 +12019,68 @@
         {
           "path": "src-tauri/tauri.conf.json",
           "sha256": "2390cd6f3769284f62e3a81d4a5908ef1a4f7f0c6c20febe2d701e7a387cb6c3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "scope": "Support address in AI report dialog",
+      "summary": "Name mile201@um-bruch.org in the AI report dialog across all ten languages and allow reporting answers that start with 'Blockiert: '.",
+      "files": [
+        {
+          "path": "src/components/AiReportDialog.astro",
+          "previous_sha256": "af72308ef5f75ba110188c8518d27c145350ddcf07f4fa5b83199eeb24f8459b",
+          "sha256": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f"
+        },
+        {
+          "path": "src/lib/ai-report.mjs",
+          "previous_sha256": "cfb5c8033ae776f0258850fa4e4a3d688aa9f013159efed0844a9d9c03f8d6d1",
+          "sha256": "df6b49a27a0bc506f85092d5414b9d73b65271b69004a3cc9d87032a6d46c09a"
+        },
+        {
+          "path": "src/lib/workspace-copy.mjs",
+          "previous_sha256": "47418cb6d2320c276c5326eeda656de7c78ca2959b84a9d15f4f0e2da5ebed59",
+          "sha256": "e523f9c922408e52ed3a5ab5366a651b60ad975766e02e626086ecaee5e5776f"
+        },
+        {
+          "path": "src/i18n/pages/ar.json",
+          "previous_sha256": "36bcf41cf7b00273449b7fcc42688502b78061c38440f243c0581db08e9ef7f0",
+          "sha256": "927e3738692f93cf21f504a9a5c70336936e4dd70a56ac27669f599224cb713d"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "previous_sha256": "50fc52f9735e4923ecc8d0152ba5a598d9e4b2bc57aad4e4a717c4dce1c17eae",
+          "sha256": "9e8b0cee3f25be11d9f2b2eab61f823eab35814bafc74d66f51d1c3dab8a0a5b"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "previous_sha256": "0ed6860051e9c5bd863180b8da9e0adb1a29ba78cc90ab3895d3034db97d74b3",
+          "sha256": "aecd45f72d7486738b2cb008d6e09039d490836f641f01c585c89080269cd7b9"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "previous_sha256": "1dd7acdf8982e7364e610b963a759557af8eee65b31a0c4c773bbc10f551618f",
+          "sha256": "c40b444fda512de7d2248c2ef72bbc69b5b4e01ce07e7d0765cf59e5521e6af4"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "previous_sha256": "69c18e737a95a6ad5edfc140ab69a570f89127e09f6529e17e6be428c065f2b5",
+          "sha256": "efab71eb8db6936586ff40a1ca276a9b42d5a1f011610d415c2ff205f68baafb"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "previous_sha256": "26194bf160ff338ce8b959c24c6e52fe82aa78002ec9e4a5a98677a800599bfd",
+          "sha256": "2c63c60a47310b0a5fda7534bbdd2b7f34fb66541ddd673e3c41becea9594c1e"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "previous_sha256": "b4d37fc52bf38dd463a33f48b1884f9fe61c496a6c21df48c916c5e73fa2775f",
+          "sha256": "94ec241f351658c418bbda4b3f84abd4f1a6c04ed2e945ad425f69eabecb7b02"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "cb3621138f43f776849ceec3b319ac38eaa9fd2250f8da504b8f486cb26b78f3",
+          "sha256": "3c0be7a988223bb951cb562e4a5bc26eb09ede84e425392e71eb29aa7e9cfb77"
         }
       ]
     }
