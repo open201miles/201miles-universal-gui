@@ -62,6 +62,15 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         <div id="cal-silo-filters" role="group" aria-label="Kalender" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
           <span style="font-size:0.76rem;color:var(--text-muted);margin-right:0.2rem;">Kalender:</span>
         </div>
+        <div id="cal-status-filter-wrap" style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+          <label for="cal-status-filter" style="font-size:0.76rem;color:var(--text-muted);">Status</label>
+          <select id="cal-status-filter" style="padding:0.24rem 0.5rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);color:var(--text);font-size:0.76rem;max-width:100%;">
+            <option value="all">Alle Status</option>
+            <option value="open">Offen</option>
+            <option value="done">Erledigt</option>
+            <option value="cancelled">Abgebrochen</option>
+          </select>
+        </div>
         <div id="cal-export-toolbar" style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">
           <span style="font-size:0.76rem;color:var(--text-muted);">Export:</span>
           <button type="button" class="btn btn-secondary btn-sm" data-cal-export="pdf" title="Druckfertiges Kalenderblatt (PDF)"><Icon name="file-text" size={14} /> PDF-Kalenderblatt</button>
@@ -395,7 +404,14 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
   <div id="modal-event-silo-action" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:2001;">
     <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-md);width:100%;max-width:460px;padding:1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
       <h3 style="font-size:1.15rem;font-weight:700;margin:0 0 0.35rem;color:var(--text);"><Icon name="arrows-shuffle" size={18} /> Termin bearbeiten</h3>
-      <p id="silo-action-event-summary" style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.9rem;"></p>
+      <p id="silo-action-event-summary" style="font-size:0.84rem;color:var(--text-muted);margin:0 0 0.75rem;"></p>
+      <div id="silo-action-status-row" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin:0 0 0.9rem;padding:0.55rem 0.7rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-dark);">
+        <span style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem;color:var(--text-muted);">
+          <span>Status</span>
+          <span id="silo-action-status-badge" class="badge badge-secondary" role="status" aria-live="polite">Offen</span>
+        </span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-event-status" data-event-status-action="complete">Als erledigt markieren</button>
+      </div>
       <div id="silo-action-controls" style="display:flex;flex-direction:column;gap:0.75rem;">
         <div>
           <label for="silo-action-target" style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.25rem;">Ziel-Kalender</label>
@@ -414,11 +430,11 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
           <button type="button" class="btn btn-primary btn-sm" data-silo-op="mirror"><Icon name="arrows-left-right" size={14} /> Spiegeln</button>
           <button type="button" class="btn btn-secondary btn-sm" data-silo-op="transfer"><Icon name="arrow-right" size={14} /> Transferieren</button>
           <button type="button" class="btn btn-secondary btn-sm" data-silo-op="clone"><Icon name="checklist" size={14} /> Klonen</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-delete-event" data-mile201-only>Termin löschen</button>
         </div>
       </div>
       <p id="silo-action-feedback" class="load-status" role="status" aria-live="polite" style="margin:0.75rem 0 0;"></p>
-      <div style="display:flex;justify-content:flex-end;margin-top:0.85rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-delete-event" data-mile201-only>Termin löschen</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-silo-action">Schließen</button>
       </div>
     </div>
@@ -698,6 +714,14 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
     :global(.chip-termin) { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
     .chip-fokus { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
     .chip-routine { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    :global(.day-event-card) { max-width: 100%; box-sizing: border-box; }
+    :global(.day-event-card.event-status-done) { border-color: var(--success, #22c55e) !important; border-left-color: var(--success, #22c55e) !important; opacity: 0.85; }
+    :global(.day-event-card.event-status-done .day-event-title) { text-decoration: line-through; color: var(--text-muted) !important; }
+    :global(.day-event-card.event-status-cancelled) { border-color: var(--error, #ef4444) !important; border-left-color: var(--error, #ef4444) !important; opacity: 0.72; }
+    :global(.day-event-card.event-status-cancelled .day-event-title) { text-decoration: line-through; color: var(--text-muted) !important; }
+    :global(.day-event-actions) { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    :global(.cal-event-chip.chip-done) { opacity: 0.72; text-decoration: line-through; border-style: dashed; }
+    :global(.cal-event-chip.chip-cancelled) { opacity: 0.6; text-decoration: line-through; background: rgba(239, 83, 80, 0.14); color: var(--error-text, #fca5a5); border: 1px solid rgba(239, 83, 80, 0.35); }
 
     /* Year Grid */
     .year-quarters-grid {
@@ -967,12 +991,43 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
     }
 
+    const EVENT_STATUS_META = {
+      open: { key: 'open', label: 'Offen', badgeClass: 'badge-secondary', isDone: false },
+      planned: { key: 'planned', label: 'Geplant', badgeClass: 'badge-info', isDone: false },
+      tentative: { key: 'tentative', label: 'Vorläufig', badgeClass: 'badge-warning', isDone: false },
+      done: { key: 'done', label: 'Erledigt', badgeClass: 'badge-success', isDone: true },
+      completed: { key: 'done', label: 'Erledigt', badgeClass: 'badge-success', isDone: true },
+      cancelled: { key: 'cancelled', label: 'Abgebrochen', badgeClass: 'badge-error', isDone: false },
+      canceled: { key: 'cancelled', label: 'Abgebrochen', badgeClass: 'badge-error', isDone: false },
+    };
+
+    function getEventStatusMeta(event) {
+      const raw = String(event?.status ?? 'open').trim().toLowerCase() || 'open';
+      if (Object.prototype.hasOwnProperty.call(EVENT_STATUS_META, raw)) {
+        return EVENT_STATUS_META[raw];
+      }
+      return { key: raw, label: raw, badgeClass: 'badge-neutral', isDone: false };
+    }
+
+    function eventMatchesStatusFilter(event) {
+      const filter = document.getElementById('cal-status-filter')?.value || 'all';
+      if (filter === 'all' || event?.is_routine) return true;
+      const status = getEventStatusMeta(event);
+      if (filter === 'done') return status.key === 'done';
+      if (filter === 'cancelled') return status.key === 'cancelled';
+      if (filter === 'open') return status.key !== 'done' && status.key !== 'cancelled';
+      return true;
+    }
+
     function visibleCalendarEvents() {
       const allowed = new Set();
       for (const source of ['user', 'system', 'unknown']) {
         if (document.getElementById(`cal-source-${source}`)?.checked) allowed.add(source);
       }
-      return _loadedEvents.filter(event => allowed.has(['user','system'].includes(event.origin) ? event.origin : 'unknown'));
+      return _loadedEvents.filter(event =>
+        allowed.has(['user','system'].includes(event.origin) ? event.origin : 'unknown')
+        && eventMatchesStatusFilter(event)
+      );
     }
 
     // ── CALENDAR STATE & 4-VIEW RENDERER ──
@@ -1435,22 +1490,43 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
           <div class="day-slot ${datePrefix === localDateKey(new Date()) && hour === new Date().getHours() ? 'current-hour' : ''}">
             <div class="day-slot-time">${hourStr}</div>
             <div class="day-slot-content">
-              ${slotEvents.map(e => `
-                <div class="day-event-card" data-event-id="${escapeHtml(String(e.id ?? ''))}" style="background:var(--bg-card);border:1px solid var(--accent);border-left:4px solid var(--accent);padding:0.4rem 0.75rem;border-radius:4px;font-size:0.8rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-                  <div>
-                    <strong style="color:var(--text);">${escapeHtml(e.title)}</strong>
+              ${slotEvents.map(e => {
+                const st = getEventStatusMeta(e);
+                const statusLabel = lifeText(st.label);
+                const toggleAction = st.isDone ? 'reopen' : 'complete';
+                const toggleLabel = lifeText(st.isDone ? 'Wieder öffnen' : 'Als erledigt markieren');
+                const cardStatusClass = !e.is_routine && st.key === 'done'
+                  ? ' event-status-done'
+                  : (!e.is_routine && st.key === 'cancelled' ? ' event-status-cancelled' : '');
+                return `
+                <div class="day-event-card${cardStatusClass}" data-event-id="${escapeHtml(String(e.id ?? ''))}" data-event-status="${escapeHtml(st.key)}" style="background:var(--bg-card);border:1px solid var(--accent);border-left:4px solid var(--accent);padding:0.4rem 0.75rem;border-radius:4px;font-size:0.8rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <div style="min-width:0;">
+                    <strong class="day-event-title" style="color:var(--text);">${escapeHtml(e.title)}</strong>
                     ${e.location ? `<span style="color:var(--text-muted);font-size:0.75rem;"> @ ${escapeHtml(e.location)}</span>` : ''}
+                    ${!e.is_routine ? `<span class="badge ${st.badgeClass}" data-event-status-badge aria-label="${escapeHtml(lifeText('Status') + ': ' + statusLabel)}" style="margin-left:0.35rem;font-size:0.65rem;">${escapeHtml(statusLabel)}</span>` : ''}
                     <span class="badge badge-secondary" style="margin-left:0.4rem;font-size:0.65rem;">${escapeHtml(lifeText(DEFAULT_CAL_PROFILE_MAP[e.calendar_id || 'user']?.name || e.calendar_id))}</span>
                     <span class="badge badge-accent" data-shared-only style="margin-left:0.3rem;font-size:0.65rem;">${escapeHtml(e.origin === 'user' ? 'Nutzertermin' : e.origin === 'system' ? 'Systemtermin' : 'Herkunft unbekannt')}</span>
                   </div>
-                  ${!e.is_routine && !e.read_only ? `<button type="button" class="btn btn-secondary btn-sm" data-open-silo-action="${escapeHtml(String(e.id))}" style="padding:0.18rem 0.5rem;font-size:0.72rem;display:inline-flex;align-items:center;gap:0.3rem;"><svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 4l3 3l-3 3"/><path d="M18 20l3 -3l-3 -3"/><path d="M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5"/><path d="M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3"/></svg>${lifeText('Verschieben oder löschen')}</button>` : ''}
+                  ${!e.is_routine && !e.read_only ? `<div class="day-event-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" data-toggle-event-status="${escapeHtml(String(e.id))}" data-event-status-action="${toggleAction}" aria-pressed="${st.isDone ? 'true' : 'false'}" aria-label="${escapeHtml(toggleLabel + ': ' + String(e.title || ''))}" style="padding:0.18rem 0.5rem;font-size:0.72rem;">${escapeHtml(toggleLabel)}</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-open-silo-action="${escapeHtml(String(e.id))}" style="padding:0.18rem 0.5rem;font-size:0.72rem;display:inline-flex;align-items:center;gap:0.3rem;"><svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 4l3 3l-3 3"/><path d="M18 20l3 -3l-3 -3"/><path d="M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5"/><path d="M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3"/></svg>${lifeText('Verschieben oder löschen')}</button>
+                  </div>` : ''}
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
         `;
       }
       container.innerHTML = html;
+      container.querySelectorAll('[data-toggle-event-status]').forEach(btn => {
+        btn.addEventListener('click', () => toggleCalendarEventStatus(
+          btn.getAttribute('data-toggle-event-status'),
+          btn.getAttribute('data-event-status-action'),
+          null,
+          btn,
+        ));
+      });
       container.querySelectorAll('[data-open-silo-action]').forEach(btn => {
         btn.addEventListener('click', () => openEventSiloModal(btn.getAttribute('data-open-silo-action')));
       });
@@ -1476,7 +1552,14 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         for (const day of days) {
           const events = visibleCalendarEvents().filter(e => (e.start_datetime || '').startsWith(day.date) && eventHour(e) === hour);
           html += `<div class="week-hour-cell ${day.date === todayStr ? 'today' : ''} ${day.date === todayStr && hour === new Date().getHours() ? 'current-hour' : ''}">
-            ${events.map(e => `<div class="cal-event-chip ${e.is_routine ? 'chip-routine' : 'chip-termin'}" title="${escapeHtml(e.title)}"><strong>${escapeHtml((e.start_datetime || '').slice(11,16))}</strong> ${escapeHtml(e.title)}</div>`).join('')}
+            ${events.map(e => {
+              const st = getEventStatusMeta(e);
+              const chipStatusClass = !e.is_routine && st.key === 'done'
+                ? ' chip-done'
+                : (!e.is_routine && st.key === 'cancelled' ? ' chip-cancelled' : '');
+              const chipTitle = e.is_routine ? String(e.title || '') : `${String(e.title || '')} (${lifeText(st.label)})`;
+              return `<div class="cal-event-chip ${e.is_routine ? 'chip-routine' : 'chip-termin'}${chipStatusClass}" data-event-status="${escapeHtml(st.key)}" title="${escapeHtml(chipTitle)}"><strong>${escapeHtml((e.start_datetime || '').slice(11,16))}</strong> ${escapeHtml(e.title)}</div>`;
+            }).join('')}
           </div>`;
         }
       }
@@ -1518,8 +1601,13 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
             <div class="month-day-num" style="${isToday ? 'color:var(--accent-text);font-weight:800;' : ''}">${day}</div>
             <div style="flex:1;overflow-y:auto;">
               ${dayEvents.slice(0, 3).map(e => {
+                const st = getEventStatusMeta(e);
                 const chipClass = e.is_routine ? 'chip-routine' : (e.event_type === 'fokusblock' ? 'chip-fokus' : 'chip-termin');
-                return `<div class="cal-event-chip ${chipClass}">${escapeHtml(e.title)}</div>`;
+                const chipStatusClass = !e.is_routine && st.key === 'done'
+                  ? ' chip-done'
+                  : (!e.is_routine && st.key === 'cancelled' ? ' chip-cancelled' : '');
+                const chipTitle = e.is_routine ? String(e.title || '') : `${String(e.title || '')} (${lifeText(st.label)})`;
+                return `<div class="cal-event-chip ${chipClass}${chipStatusClass}" data-event-status="${escapeHtml(st.key)}" title="${escapeHtml(chipTitle)}">${escapeHtml(e.title)}</div>`;
               }).join('')}
               ${dayEvents.length > 3 ? `<div style="font-size:0.65rem;color:var(--text-muted);text-align:right;">+${dayEvents.length - 3}</div>` : ''}
             </div>
@@ -1617,6 +1705,26 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
     }
 
     let _siloActionEventId = null;
+    let _siloActionRawId = null;
+
+    function syncEventSiloStatusUI(ev) {
+      const badge = document.getElementById('silo-action-status-badge');
+      const toggleBtn = document.getElementById('btn-toggle-event-status');
+      const meta = getEventStatusMeta(ev);
+      if (badge) {
+        badge.className = `badge ${meta.badgeClass}`;
+        badge.textContent = lifeText(meta.label);
+        badge.setAttribute('aria-label', `${lifeText('Status')}: ${lifeText(meta.label)}`);
+      }
+      if (toggleBtn) {
+        const action = meta.isDone ? 'reopen' : 'complete';
+        const label = lifeText(meta.isDone ? 'Wieder öffnen' : 'Als erledigt markieren');
+        toggleBtn.dataset.eventStatusAction = action;
+        toggleBtn.textContent = label;
+        toggleBtn.setAttribute('aria-pressed', meta.isDone ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', ev?.title ? `${label}: ${String(ev.title)}` : label);
+      }
+    }
 
     function openEventSiloModal(eventId) {
       const ev = _loadedEvents.find(item => String(item.id) === String(eventId));
@@ -1625,10 +1733,12 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       const feedback = document.getElementById('silo-action-feedback');
       const targetSel = document.getElementById('silo-action-target');
       if (!ev || !modal) return;
-      _siloActionEventId = encodeURIComponent(String(ev.id));
+      _siloActionRawId = String(ev.id);
+      _siloActionEventId = encodeURIComponent(_siloActionRawId);
       if (summary) {
         summary.textContent = [ev.title, lifeText(DEFAULT_CAL_PROFILE_MAP[ev.calendar_id || 'user']?.name || ev.calendar_id), (ev.start_datetime || '').slice(0, 16)].filter(Boolean).join(' · ');
       }
+      syncEventSiloStatusUI(ev);
       if (feedback) feedback.textContent = '';
       if (targetSel && ev.calendar_id === 'tickets') targetSel.value = 'user';
       modal.classList.remove('hidden');
@@ -1636,7 +1746,52 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
 
     function closeEventSiloModal() {
       _siloActionEventId = null;
+      _siloActionRawId = null;
       document.getElementById('modal-event-silo-action')?.classList.add('hidden');
+    }
+
+    async function toggleCalendarEventStatus(eventId, action, feedbackEl = null, triggerBtn = null) {
+      const rawId = String(eventId ?? '').trim();
+      const ev = _loadedEvents.find(item => String(item.id) === rawId);
+      const statusEl = feedbackEl || document.getElementById('calendar-load-status');
+      if (!rawId || /^routine_/i.test(rawId) || (ev && (ev.is_routine || ev.read_only))) return false;
+      const op = action === 'reopen' ? 'reopen' : 'complete';
+      const expectedStatus = op === 'reopen' ? 'open' : 'done';
+      const encodedId = encodeURIComponent(rawId);
+      if (triggerBtn) triggerBtn.disabled = true;
+      if (statusEl) statusEl.textContent = lifeText('Wird ausgeführt …');
+      try {
+        const res = op === 'reopen'
+          ? await lifeApiFetch(`/api/calendar/events/${encodedId}/reopen`, { method: 'POST' })
+          : await lifeApiFetch(`/api/calendar/events/${encodedId}/complete`, { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          if (statusEl) {
+            statusEl.textContent = res.status === 401 || res.status === 403
+              ? lifeText('Bitte über die Geräteanmeldung anmelden.')
+              : res.status === 404
+                ? lifeText('Dieser Eintrag wurde nicht gefunden.')
+                : lifeText(`Status konnte nicht geändert werden (HTTP ${res.status}).`);
+          }
+          return false;
+        }
+        const nextStatus = typeof data.status === 'string' && data.status.trim() ? data.status.trim() : expectedStatus;
+        await loadCalendarEvents();
+        if (statusEl) {
+          statusEl.textContent = nextStatus === 'done'
+            ? lifeText('Als erledigt markiert.')
+            : lifeText('Wieder geöffnet.');
+        }
+        if (_siloActionRawId === rawId) {
+          syncEventSiloStatusUI(_loadedEvents.find(item => String(item.id) === rawId) || (ev ? { ...ev, status: nextStatus } : { id: rawId, status: nextStatus }));
+        }
+        return true;
+      } catch (_) {
+        if (statusEl) statusEl.textContent = lifeText('Status konnte wegen eines Netzwerkfehlers nicht geändert werden.');
+        return false;
+      } finally {
+        if (triggerBtn) triggerBtn.disabled = false;
+      }
     }
 
     async function runEventSiloAction(action) {
@@ -1696,6 +1851,15 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       }
     }
 
+    document.getElementById('btn-toggle-event-status')?.addEventListener('click', (event) => {
+      const btn = event.currentTarget;
+      toggleCalendarEventStatus(
+        _siloActionRawId,
+        btn?.dataset?.eventStatusAction,
+        document.getElementById('silo-action-feedback'),
+        btn,
+      );
+    });
     document.getElementById('btn-delete-event')?.addEventListener('click', deleteCalendarEvent);
     document.getElementById('btn-close-silo-action')?.addEventListener('click', closeEventSiloModal);
     document.querySelectorAll('[data-silo-op]').forEach(btn => {
@@ -2093,6 +2257,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       document.querySelectorAll('.calendar-source-filters input').forEach(input => {
         input.addEventListener('change', () => loadCalendarEvents());
       });
+      document.getElementById('cal-status-filter')?.addEventListener('change', () => renderActiveCalendarView());
       document.querySelectorAll('[data-cal-export]').forEach(btn => {
         btn.addEventListener('click', () => exportCalendarReport(btn.getAttribute('data-cal-export') || 'html'));
       });
@@ -2393,6 +2558,10 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       setCalendarLanguage();
       renderCalendarSiloButtons();
       renderActiveCalendarView();
+      if (_siloActionRawId) {
+        const currentEv = _loadedEvents.find(item => String(item.id) === _siloActionRawId);
+        if (currentEv) syncEventSiloStatusUI(currentEv);
+      }
       if (_allPersonalRoutines.length) renderPersonalRoutines();
     });
 

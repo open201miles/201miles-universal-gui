@@ -17,7 +17,7 @@ test('calendar and routines on mile201: ' + lang, async t => {
     localStorage.setItem('bach-lang', lang);
   }, lang);
   let events = [
-    {id: '0a1b2c3d', title: 'Dentist', start_datetime: today() + ' 09:30:00', calendar_id: 'gesundheit', origin: 'user', is_routine: false},
+    {id: '0a1b2c3d', title: 'Dentist', start_datetime: today() + ' 09:30:00', calendar_id: 'gesundheit', origin: 'user', status: 'open', is_routine: false},
     {id: 'routine_7', title: 'Water the plants', start_datetime: today(), calendar_id: 'routinen', origin: 'user', is_routine: true},
   ];
   const plants = {id: 7, name: 'Water the plants', category: 'Home', interval_type: 'quartal', interval_value: 1, priority: 2,
@@ -29,6 +29,14 @@ test('calendar and routines on mile201: ' + lang, async t => {
       schema: 'mile201.gui.capabilities.v1', system: {id: 'mile201'}, schema_version: 11, endpoints: [],
       gui: {integrity_verified: true, release_pin_verified: true, files_verified: 46}, pages: [{path: '/life', status: 'configured'}]}});
     if (pathname === '/api/calendar/profiles') return request.fulfill({json: {profiles: [{id: 'user', name: 'Nutzerkalender', color: '#38bdf8', count: 0}]}});
+    if (pathname.endsWith('/complete') && method === 'POST') {
+      events = events.map(e => pathname.endsWith('/' + e.id + '/complete') ? {...e, status: 'done'} : e);
+      return request.fulfill({json: {ok: true, id: '0a1b2c3d', status: 'done'}});
+    }
+    if (pathname.endsWith('/reopen') && method === 'POST') {
+      events = events.map(e => pathname.endsWith('/' + e.id + '/reopen') ? {...e, status: 'open'} : e);
+      return request.fulfill({json: {ok: true, id: '0a1b2c3d', status: 'open'}});
+    }
     if (pathname.endsWith('/clone')) return request.fulfill({status: 422, json: {detail: 'invalid_entry'}});
     if (method === 'DELETE') { events = events.filter(e => !pathname.endsWith(e.id)); return request.fulfill({json: {ok: true}}); }
     if (pathname === '/api/calendar/events') return request.fulfill({json: {events, count: events.length}});
@@ -42,6 +50,24 @@ test('calendar and routines on mile201: ' + lang, async t => {
   assert.equal(await slots.locator('.day-slot-time').first().innerText(), all);
   // A routine is ticked off in its own list, so only the appointment can be edited here.
   assert.equal(await slots.locator('[data-open-silo-action]').count(), 1);
+  assert.equal(await slots.locator('[data-toggle-event-status]').count(), 1);
+  assert.equal(await slots.locator('[data-event-status-badge]').textContent(), lang === 'en' ? 'Open' : 'Offen');
+  // Completing an event uses /complete and never deletes it.
+  await slots.locator('[data-toggle-event-status]').click();
+  await slots.locator('[data-event-status="done"]').waitFor();
+  assert.equal(await slots.locator('[data-event-status-badge]').textContent(), lang === 'en' ? 'Done' : 'Erledigt');
+  assert.ok(calls.includes('POST /api/calendar/events/0a1b2c3d/complete'));
+  assert.equal(calls.filter(c => c.startsWith('DELETE ')).length, 0);
+  // Reopening uses /reopen and keeps the appointment visible.
+  await slots.locator('[data-toggle-event-status]').click();
+  await slots.locator('[data-event-status="open"]').waitFor();
+  assert.ok(calls.includes('POST /api/calendar/events/0a1b2c3d/reopen'));
+  assert.equal(calls.filter(c => c.startsWith('DELETE ')).length, 0);
+  // Status filter hides open appointment when Done is selected, keeping routines visible.
+  await page.locator('#cal-status-filter').selectOption('done');
+  assert.equal(await slots.locator('[data-event-id="0a1b2c3d"]').count(), 0);
+  assert.equal(await slots.getByText('Water the plants').count(), 1);
+  await page.locator('#cal-status-filter').selectOption('all');
   await slots.locator('[data-open-silo-action]').click();
   await page.getByRole('button', {name: lang === 'en' ? 'Copy' : 'Klonen', exact: true}).click();
   const feedback = page.locator('#silo-action-feedback');
