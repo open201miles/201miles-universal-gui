@@ -344,6 +344,8 @@ export function initializeWorkspaceNavigation(config) {
         const branch = branches.get(item.id);
         if (target.children[index] !== branch.element) target.insertBefore(branch.element, target.children[index] ?? null);
         setMenuLabel(branch.link, item.label);
+        // The static tree holds the target of the shared host.
+        if (config.native_links[item.id]?.href) branch.link.setAttribute('href', item.href);
         if (item.description) branch.link.title = workspaceCopy(item.description);
         else branch.link.removeAttribute('title');
         if (!branch.children) return;

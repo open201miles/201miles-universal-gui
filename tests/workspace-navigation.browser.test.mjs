@@ -91,7 +91,7 @@ test('the inbox tab keeps the correct visible selection before scripts load', as
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   // Link directly to the filtered tab so the script gate applies to the destination.
   for (const host of ['shared', 'mile201', 'signed-out']) {
-    const target = host === 'shared' ? 'messages' : 'agent-history';
+    const target = 'messages';
     await checkFirstMenu(t, {host}, target, (page) =>
       activeNav(page).locator('[data-nav-id="' + target + '"]').evaluate(
         (link, href) => link.setAttribute('href', href), redirectTarget('?status=unread'),

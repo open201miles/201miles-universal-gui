@@ -49,12 +49,11 @@
     "notes",
     "life",
     { "link": "living-running", "group": "agents", "label": "Agenten" },
-    "agent-history",
+    "messages",
     { "link": "settings", "children": ["appearance", "module-catalogue", "help"] }
   ],
   "workspace_extra_entries": {
-    "appearance": { "id": "appearance", "label": "Menü anpassen", "search_label": "Darstellung", "icon": "adjustments-horizontal", "href": "/settings?tab=appearance", "keywords": "Darstellung Direktziele Seitenleiste Farbschema" },
-    "agent-history": { "id": "agent-history", "label": "Verlauf", "icon": "clock", "href": "/agenten/sessions", "keywords": "Verlauf Chats Läufe Aufgaben" }
+    "appearance": { "id": "appearance", "label": "Menü anpassen", "search_label": "Darstellung", "icon": "adjustments-horizontal", "href": "/settings?tab=appearance", "keywords": "Darstellung Direktziele Seitenleiste Farbschema" }
   },
   "workspace_route_aliases": {
     "/agenten/sessions": "living-running",
@@ -70,9 +69,8 @@
     "notes": { "description": "Gedanken und Logbuch" },
     "life": { "label": "Kalender & Routinen", "description": "Termine und persönliche Routinen" },
     "living-running": { "label": "Deine Agenten", "description": "Agentenplätze, Backend und Modell" },
-    "agent-history": { "label": "Verlauf", "description": "Frühere Chats, Läufe und Aufgabenänderungen" },
     "module-catalogue": { "description": "Verfügbarkeit und Versionen der Module" },
-    "messages": { "description": "Zugänge zu Chatverläufen und Aufgaben" },
+    "messages": { "label": "Verlauf", "href": "/agenten/sessions", "description": "Frühere Chats, Läufe und Aufgabenänderungen" },
     "connections": { "label": "Verbindung & Gerät", "description": "Verbindung prüfen und Geräteanmeldung verwalten" },
     "help": { "description": "Kurzanleitung" }
   },

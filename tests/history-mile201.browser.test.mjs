@@ -69,6 +69,11 @@ test('history on mile201 shows only backed tabs, omits missing timestamps and av
   assert.deepEqual(await page.locator('#history-source option').allTextContents(), ['Alles', 'Meine Chats', 'Agenten']);
   assert.equal(await page.locator('#history-problems').isVisible(), true);
 
+  const entry = page.locator('#app-sidebar [data-nav-id="messages"]').first();
+  assert.equal(await entry.getAttribute('href'), '/agenten/sessions');
+  assert.equal(await entry.locator('.nav-label').textContent(), 'Verlauf');
+  assert.equal(await entry.getAttribute('aria-current'), 'page');
+
   // Open the finished run without text in the dialog.
   await page.locator('[data-snapshot-id="2"]').click();
   const dialog = page.locator('#history-dialog');

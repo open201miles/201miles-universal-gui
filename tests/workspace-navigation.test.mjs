@@ -113,6 +113,9 @@ test('native presets only offer implemented destinations and preserve the separa
   const expected = new Set(['/', '/chat', '/tasks', '/notizen', '/life', '/agenten/running', '/agenten/sessions', '/settings', '/settings?tab=appearance', '/modules', '/help']);
   for (const id of ['standard', 'classic']) {
     const preset = workspacePreset(config, id, 'mile201');
+    for (const query of ['', '?tab=inbox', '?task=9']) {
+      assert.equal(activeWorkspaceLink(preset, config, [], '/agenten/sessions', query).id, 'messages');
+    }
     assert.deepEqual(new Set(workspaceLinks(preset).map((link) => link.href)), expected);
     const search = workspaceSearchEntries(config, id, [], 'mile201');
     assert.deepEqual(new Set(search.map((link) => link.href)), new Set([...expected, '/token-dashboard']));
@@ -140,7 +143,7 @@ test('only exact native pages missing from the current tree get a return-to-cont
       assert.equal(currentPageLabel('mile201', {id:'pin'}, path, path), null);
       assert.equal(currentPageLabel('mile201', null, path, '/other'), null);
     }
-    for (const path of ['/skills/foreign', '/skills-extra', '/unregistered']) {
+    for (const path of ['/skills/foreign', '/skills-extra', '/unregistered', '/agenten/sessions']) {
       assert.equal(currentPageLabel('mile201', null, path, path), null);
     }
   }
