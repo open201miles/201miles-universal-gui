@@ -494,14 +494,14 @@
     "tests/mile201-schedules.test.mjs": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c",
     "tests/page-copy.test.mjs": "3fa84e303a81061d40c9ce1dbebc7d770e7d6497cabe73740d9a2b0f425049ae",
     "tests/page-states.browser.test.mjs": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6",
-    "src/i18n/pages/ar.json": "94ebab577def51f7ca7019f0f32dbe7620494f4845ac262a34b06f49853490c5",
-    "src/i18n/pages/es.json": "e2737cf44a71834a625628268a24150d9d6a7dd45297e984bd76392fffcf3133",
-    "src/i18n/pages/fr.json": "841870382ba5df08bc79972366c62ca47571bf602838f276599122bb2806d2bb",
-    "src/i18n/pages/hi.json": "96055782f0c0250d5a62dc47aacf0f9fcb73dad7a0b9f000235fa271466c1ad3",
-    "src/i18n/pages/ja.json": "1c2a65876a2c23c78af64a9b831e4cc4772892a93d9a9215a057179ea6e32f5a",
-    "src/i18n/pages/pt.json": "988e361ab7b1f8af9e5e27221300b7ab9ee73d12324d4ca8c72a46c372b304b4",
-    "src/i18n/pages/ru.json": "21952d53c8859094aa7c248f4e6bcce58430e18d972823e163c783d03dc0850c",
-    "src/i18n/pages/zh.json": "15077c8390dba0e491f2ba61927a7036150383dc11b4b6b7be85c9872b2c7e3e",
+    "src/i18n/pages/ar.json": "d46d661672d91094ee89cb27f5e671868447b5b75eaf16d39620159464fe2a00",
+    "src/i18n/pages/es.json": "72655cc38bc301ea74166cbcd0e2262fd83cd8e728a483bc83d82d8914c6babb",
+    "src/i18n/pages/fr.json": "71f1f8f6402900f76c3d8395371e7bc3a65f18db4a7c9c63b0f608aba875087f",
+    "src/i18n/pages/hi.json": "8d149f0ae3f56fe2c4ea367a862646bc10643331d6261c8f360cc20adc90018d",
+    "src/i18n/pages/ja.json": "9c243d0d87ae0787ea0e9a8a15e9d2c9cae8f6af8f3999bce12f6de694fb40cd",
+    "src/i18n/pages/pt.json": "7f7e780c310c6d278e5396f2c538d0ab8f005e12d6824b10cf77603293f37a87",
+    "src/i18n/pages/ru.json": "3f82449b8c74b01b9d8dbdc2c7448f08a552e4e32d74e5a359d1ecc32497ad05",
+    "src/i18n/pages/zh.json": "eaac0de6fd7f139033a1b4685ce5169770f94f4881f1ca3ed972c42ffa7c21d4",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
@@ -11686,6 +11686,53 @@
           "path": "tests/workspace-navigation.test.mjs",
           "previous_sha256": "a96a449be7666349430c6abfc302a086de65cc6d5e4b7120be65fe46a0d8f761",
           "sha256": "5333eb1d7e63fb22176221a28b2c2ea274c73f89fc44fecfc84ca6cc0fb19361"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "scope": "calendar-page-languages",
+      "summary": "The calendar and routines page has its texts in the eight other languages.",
+      "files": [
+        {
+          "path": "src/i18n/pages/ar.json",
+          "previous_sha256": "94ebab577def51f7ca7019f0f32dbe7620494f4845ac262a34b06f49853490c5",
+          "sha256": "d46d661672d91094ee89cb27f5e671868447b5b75eaf16d39620159464fe2a00"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "previous_sha256": "e2737cf44a71834a625628268a24150d9d6a7dd45297e984bd76392fffcf3133",
+          "sha256": "72655cc38bc301ea74166cbcd0e2262fd83cd8e728a483bc83d82d8914c6babb"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "previous_sha256": "841870382ba5df08bc79972366c62ca47571bf602838f276599122bb2806d2bb",
+          "sha256": "71f1f8f6402900f76c3d8395371e7bc3a65f18db4a7c9c63b0f608aba875087f"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "previous_sha256": "96055782f0c0250d5a62dc47aacf0f9fcb73dad7a0b9f000235fa271466c1ad3",
+          "sha256": "8d149f0ae3f56fe2c4ea367a862646bc10643331d6261c8f360cc20adc90018d"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "previous_sha256": "1c2a65876a2c23c78af64a9b831e4cc4772892a93d9a9215a057179ea6e32f5a",
+          "sha256": "9c243d0d87ae0787ea0e9a8a15e9d2c9cae8f6af8f3999bce12f6de694fb40cd"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "previous_sha256": "988e361ab7b1f8af9e5e27221300b7ab9ee73d12324d4ca8c72a46c372b304b4",
+          "sha256": "7f7e780c310c6d278e5396f2c538d0ab8f005e12d6824b10cf77603293f37a87"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "previous_sha256": "21952d53c8859094aa7c248f4e6bcce58430e18d972823e163c783d03dc0850c",
+          "sha256": "3f82449b8c74b01b9d8dbdc2c7448f08a552e4e32d74e5a359d1ecc32497ad05"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "15077c8390dba0e491f2ba61927a7036150383dc11b4b6b7be85c9872b2c7e3e",
+          "sha256": "eaac0de6fd7f139033a1b4685ce5169770f94f4881f1ca3ed972c42ffa7c21d4"
         }
       ]
     }
