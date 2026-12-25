@@ -1043,7 +1043,8 @@
     "Keine Einträge auf dieser Seite": "Aucune entrée sur cette page",
     "Das konnte nicht geladen werden. Versuche es erneut.": "Impossible de charger. Réessayez.",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "Impossible de charger l'historique. Réessayez.",
-    "Fehlgeschlagen": "Échec"
+    "Fehlgeschlagen": "Échec",
+    "Verbindung & Gerät": "Connexion et appareil"
   },
   "patterns": {
     "^Seite (\\d+)$": "Page $1",

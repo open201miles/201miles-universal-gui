@@ -1043,7 +1043,8 @@
     "Keine Einträge auf dieser Seite": "Nenhuma entrada nesta página",
     "Das konnte nicht geladen werden. Versuche es erneut.": "Não foi possível carregar. Tente novamente.",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "O histórico não pôde ser carregado. Tente novamente.",
-    "Fehlgeschlagen": "Falhou"
+    "Fehlgeschlagen": "Falhou",
+    "Verbindung & Gerät": "Conexão e dispositivo"
   },
   "patterns": {
     "^Seite (\\d+)$": "Página $1",

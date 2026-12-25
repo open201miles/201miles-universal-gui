@@ -1043,7 +1043,8 @@
     "Keine Einträge auf dieser Seite": "इस पृष्ठ पर कोई प्रविष्टि नहीं",
     "Das konnte nicht geladen werden. Versuche es erneut.": "यह लोड नहीं हो सका। पुनः प्रयास करें।",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "इतिहास लोड नहीं हो सका। पुनः प्रयास करें।",
-    "Fehlgeschlagen": "विफल"
+    "Fehlgeschlagen": "विफल",
+    "Verbindung & Gerät": "कनेक्शन और डिवाइस"
   },
   "patterns": {
     "^Seite (\\d+)$": "पेज $1",
