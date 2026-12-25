@@ -1,5 +1,5 @@
 import {pair, workspaceCopy, workspaceEnglish} from './workspace-copy.mjs';
-import { matchesExact, pathOf, resolveSidebarActive } from './area-nav.mjs';
+import {inboxTab, matchesExact, pathOf, resolveSidebarActive} from './area-nav.mjs';
 
 export const shortcutLimit = 4;
 const shortcutKey = (presetId, preset) => 'bach-ui-shortcuts-v1:' + presetId + (preset?.native ? ':mile201' : '');
@@ -116,6 +116,8 @@ export function writeShortcuts(storage, presetId, preset, ids) {
 export function activeWorkspaceLink(preset, config, pins, pathname, search) {
   const pin = pins.find((item) => matchesExact(item.href, pathname, search));
   if (pin) return pin;
+  // mile201 has no inbox tab, the address opens the history.
+  if (preset.native && pathOf(pathname) === inboxTab.path) search = '';
   const links = workspaceLinks(preset);
   const activeId = resolveSidebarActive(links, config.area_navs, pathname, search)
     ?? config.workspace_route_aliases[pathOf(pathname)];

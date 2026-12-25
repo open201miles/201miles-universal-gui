@@ -466,7 +466,7 @@
     "src/lib/chat-provider.mjs": "b57b161d3194ecc62935b8ca0d6d48dd6df6cc2a646332b21aa2037e558af805",
     "src/lib/header-status.mjs": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950",
     "src/lib/workspace-copy.mjs": "47418cb6d2320c276c5326eeda656de7c78ca2959b84a9d15f4f0e2da5ebed59",
-    "src/lib/workspace-navigation.mjs": "25fcea1fbb4ac6db5bcf56ccdd2c052f478ad792d03deeeb4938197d5e1cb934",
+    "src/lib/workspace-navigation.mjs": "0cc774013b504f792ee330d9a50bac1706eb8e8336d23615247c4ee3ae0bb83d",
     "tests/workspace-copy.test.mjs": "9df115de7f410bbf77aea3ee19b136f8d184241dde56cbf1c692f1ae491c140e",
     "src/components/Mile201Schedules.astro": "cbc20c937c3a2972f11349892a276c3f7c1b04366a51f590d7c1d54a8104c7d8",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
@@ -11785,6 +11785,18 @@
           "path": "tests/workspace-navigation.test.mjs",
           "previous_sha256": "160befe8a15a4f93a6bd227569844bd2f0142dc4b2f2849bcb1a7284a4b6a102",
           "sha256": "c0872fd7bf171e8ca8fc403a42a90ec83934355dce9271f5b8f557b249ed2a64"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "scope": "history-old-address",
+      "summary": "The old inbox address marks the history in the mile201 menu.",
+      "files": [
+        {
+          "path": "src/lib/workspace-navigation.mjs",
+          "previous_sha256": "25fcea1fbb4ac6db5bcf56ccdd2c052f478ad792d03deeeb4938197d5e1cb934",
+          "sha256": "0cc774013b504f792ee330d9a50bac1706eb8e8336d23615247c4ee3ae0bb83d"
         }
       ]
     }
