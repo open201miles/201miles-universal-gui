@@ -472,7 +472,7 @@
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "259b632370a95d0f998be2234ee4d3a3affafb5c80c2b721dcd0fc9d8191ae69",
     "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
-    "src/lib/workspace-copy-pages.mjs": "5543ccafb1a2d1009ae79a4d342ff8c4eb8e55fe55ac78b13ae4d957f47ada30",
+    "src/lib/workspace-copy-pages.mjs": "0238a2faa80ddf22ffcf8d6d793d94035001fdc5e73e0085fbaba5c5ff00afaa",
     "src/lib/workspace-modules.mjs": "f937262e1345889f0df15427f38bc3327dc1ca721b4d32091639db2316342a5a",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "6392de47d115db7acf29ea64378de871603708ef75cec354f5ced25fe8ca4249",
@@ -508,7 +508,7 @@
     "tests/life-mile201.browser.test.mjs": "5d1e87e39e3d5fd64dcbf86d5c652568e9207ddb81b304735f0d67264bf0770e",
     "tests/fixtures/workspace-browser.mjs": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
-    "tests/history-mile201.browser.test.mjs": "9bfc6cc3af5be121f75265f2a105962af910df24bfec44f05b9d9164b10c84af"
+    "tests/history-mile201.browser.test.mjs": "bc3e5595dd67aa5926dd2b87a1d5f2873594930b80d928a3bec91d80a50e44f2"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -11834,6 +11834,23 @@
           "path": "tests/workspace-navigation.browser.test.mjs",
           "previous_sha256": "835a66d7474426a6b0001ac79a71379cae869e6cea7fea20a05bbc27766935ca",
           "sha256": "bd746f65477a86f56ba71580d5d038165cd9d8d80de09be9eaedc935e89164a1"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "scope": "history-failed-run",
+      "summary": "A failed run says so in the chosen language.",
+      "files": [
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "5543ccafb1a2d1009ae79a4d342ff8c4eb8e55fe55ac78b13ae4d957f47ada30",
+          "sha256": "0238a2faa80ddf22ffcf8d6d793d94035001fdc5e73e0085fbaba5c5ff00afaa"
+        },
+        {
+          "path": "tests/history-mile201.browser.test.mjs",
+          "previous_sha256": "9bfc6cc3af5be121f75265f2a105962af910df24bfec44f05b9d9164b10c84af",
+          "sha256": "bc3e5595dd67aa5926dd2b87a1d5f2873594930b80d928a3bec91d80a50e44f2"
         }
       ]
     }

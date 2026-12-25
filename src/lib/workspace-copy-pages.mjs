@@ -723,6 +723,7 @@ export const pages = [
   ['Aufgabe #', 'Task #'],
   ['Du', 'You'],
   ['Jetzt:', 'Now:'],
+  ['Fehlgeschlagen', 'Failed'],
   ['Noch kein Ergebnis.', 'No result yet.'],
   ['Keine Einträge auf dieser Seite', 'No entries on this page'],
   ['Das konnte nicht geladen werden. Versuche es erneut.', 'This could not be loaded. Try again.'],

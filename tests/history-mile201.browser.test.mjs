@@ -94,26 +94,30 @@ test('history on mile201 is in English when English is chosen, and says what hap
     localStorage.setItem('bach_device_token', 'fictional-a');
     localStorage.setItem('bach-lang', 'en');
   });
-  const named = {...sessionList, sessions: sessionList.sessions.map((row, at) => ({...row, name: at ? 'Run' : ''}))};
+  const named = {...sessionList, sessions: sessionList.sessions.map((row, at) => ({...row, name: at ? 'Run' : '', failed_count: at}))};
+  const failedAnswer = {...sessionDetail, messages: [...sessionDetail.messages, {index: 2, role: 'assistant', content: 'No connection', answer_status: 'failed'}]};
   const event = {id: 5, task_id: 9, title: 'Water the plants', action: 'lease_release', field: 'status',
     changed_at: '2026-12-20T10:16:00Z', old_status: 'in_progress', new_status: 'done', current_task_status: 'done'};
   await page.route(origin + '/api/**', async request => {
     const {pathname} = new URL(request.request().url());
     if (pathname === '/api/gui/capabilities') return request.fulfill({json: caps});
     if (pathname === '/api/agent-history/sessions') return request.fulfill({json: named});
-    if (pathname === '/api/agent-history/sessions/2') return request.fulfill({json: sessionDetail});
+    if (pathname === '/api/agent-history/sessions/2') return request.fulfill({json: failedAnswer});
     if (pathname === '/api/agent-history/tasks') return request.fulfill({json: {
       schema: 'bach.task-history.v1', source: 'task_history', total: 1, offset: 0, limit: 25, has_more: false,
       actors_included: false, content_changes_included: false, events: [event]}});
     return request.fulfill({status: 404, json: {detail: 'missing'}});
   });
-  const german = /[äöüß]|Nachricht|Aufgabe|Verlauf|Uhr|Alle|Quelle|Lauf|Jetzt|Agenten/;
+  const german = /[äöüß]|Nachricht|Aufgabe|Verlauf|Uhr|Alle|Quelle|Lauf|Jetzt|Agenten|Fehl/;
   await page.goto(origin + '/agenten/sessions');
   await page.locator('[data-snapshot-id="2"]').waitFor();
+  assert.equal(await page.locator('#native-history .history-error[data-session-problem="failed"]').innerText(), 'Failed');
   assert.doesNotMatch(await page.locator('#native-history').innerText(), german);
   await page.locator('[data-snapshot-id="2"]').click();
   const dialog = page.locator('#history-dialog');
+  await dialog.getByText('No connection').waitFor();
   await dialog.getByText('This run finished, but left no text.').waitFor();
+  assert.match(await dialog.innerText(), /· Failed/);
   assert.doesNotMatch(await dialog.innerText(), german);
   await dialog.getByRole('button', {name: 'Close'}).click();
   await page.locator('[data-history-tab="tasks"]').click();
