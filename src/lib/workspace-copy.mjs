@@ -9,7 +9,7 @@ export const english = new Map([
   ["Text kopieren", "Copy text"],
   ["Kopiert.", "Copied."],
   ["Der Text ist markiert. Kopiere ihn mit Strg+C.", "The text is selected. Press Ctrl+C to copy it."],
-  ["Hat das Modell etwas Unpassendes geschrieben? Ergänze, was dich stört, kopiere den Text und schicke ihn an den Support von mile201. Die Adresse steht im Microsoft Store auf der Seite von mile201.", "Did the model write something inappropriate? Describe the problem, copy the text and send it to mile201 support. The support address is on the mile201 page in the Microsoft Store."],
+  ["Hat das Modell etwas Unpassendes geschrieben? Ergänze, was dich stört, kopiere den Text und schicke ihn per E-Mail an mile201@um-bruch.org.", "Did the model write something inappropriate? Describe the problem, copy the text and send it by email to mile201@um-bruch.org."],
   ["mile201 verschickt nichts von selbst. Lösche vorher alles, was andere nicht sehen sollen.", "mile201 does not send anything automatically. Remove any private information before you send the report."],
   ["Verbindung zum Chat wird geprüft …", "Checking the chat connection…"],
   ["Verbindung zum Aufgabenbereich wird geprüft …", "Checking the task connection…"],
