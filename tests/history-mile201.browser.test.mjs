@@ -128,3 +128,13 @@ test('history on mile201 is in English when English is chosen, and says what hap
   assert.match(text, /Now: Done/);
   assert.doesNotMatch(text, german);
 });
+
+test('the menu of mile201 uses its own names in the other languages too', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201'});
+  await page.addInitScript(() => localStorage.setItem('bach-lang', 'fr'));
+  await page.goto(origin + '/help');
+  const name = id => page.locator(`#app-sidebar [data-nav-id="${id}"] .nav-label`).first();
+  await name('messages').filter({hasText: /^Historique$/}).waitFor();
+  assert.equal(await name('life').textContent(), 'Calendrier & Routines');
+});

@@ -684,6 +684,7 @@ export const pages = [
 
   // History (mile201)
   ['Verlauf', 'History'],
+  ['Verbindung & Gerät', 'Connection & device'],
   ['Frühere Chats, Läufe und Aufgabenänderungen', 'Earlier chats, runs and task changes'],
   ['Hier siehst du deine früheren Chats, die Läufe deiner Agenten und Änderungen an Aufgaben.', 'Here you see your earlier chats, your agents’ runs and changes to tasks.'],
   ['Chats & Läufe', 'Chats & runs'],

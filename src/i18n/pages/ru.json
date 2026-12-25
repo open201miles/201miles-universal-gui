@@ -1043,7 +1043,8 @@
     "Keine Einträge auf dieser Seite": "Нет записей на этой странице",
     "Das konnte nicht geladen werden. Versuche es erneut.": "Не удалось загрузить. Попробуйте снова.",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "Не удалось загрузить историю. Попробуйте снова.",
-    "Fehlgeschlagen": "Ошибка"
+    "Fehlgeschlagen": "Ошибка",
+    "Verbindung & Gerät": "Подключение и устройство"
   },
   "patterns": {
     "^Seite (\\d+)$": "Страница $1",

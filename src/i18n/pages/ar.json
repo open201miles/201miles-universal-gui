@@ -922,7 +922,7 @@
     "Schließe alle Tabs, die nicht zum aktuellen Schritt gehören. Nutze": "أغلق كل التبويبات التي لا تنتمي للخطوة الحالية. استخدم",
     "als Zwischenablage für spontane Impulse.": "للتدوين المفاجئ للأفكار.",
     "3. Begleitung bei Bedarf": "3. مرافقة عند الحاجة",
-    "Einen begleiteten Arbeitsmodus mit einem Agenten gibt es noch nicht. Der Timer läuft auch ohne.": "لا يوجد بعد وضع عمل موّجه بوسيط. المؤقت يعمل دون وسيط.",
+    "Einen begleiteten Arbeitsmodus mit einem Agenten gibt es noch nicht. Der Timer läuft auch ohne.": "لا يوجد بعد وضع عمل موجّه مع وكيل. المؤقت يعمل دون وكيل.",
     "Fokus-Timer & Arbeits-Intervall": "مؤقت التركيز",
     "Reset": "إعادة تعيين",
     "Eigenes Fokusfenster öffnen": "فتح نافذة تركيز منفصلة",
@@ -982,7 +982,7 @@
     "Termin wirklich löschen?": "حذف هذا الموعد؟",
     "Bitte über die Geräteanmeldung anmelden.": "سجّل الدخول في هذا الجهاز أولاً.",
     "Routinen konnten nicht geladen werden.": "تعذر تحميل الروتين.",
-    "Keine Routinen für diese Auswahl vorhanden.": "لا توجد روتين لهذه الاختيار.",
+    "Keine Routinen für diese Auswahl vorhanden.": "لا يوجد روتين لهذا الاختيار.",
     "Unbenannte Routine": "روتين بدون اسم",
     "Keine Fälligkeit": "لا يوجد تاريخ استحقاق",
     "Inaktiv": "غير نشط",
@@ -1043,7 +1043,8 @@
     "Keine Einträge auf dieser Seite": "لا توجد إدخالات في هذه الصفحة",
     "Das konnte nicht geladen werden. Versuche es erneut.": "تعذّر التحميل. حاول مرة أخرى.",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "تعذّر تحميل السجل. حاول مرة أخرى.",
-    "Fehlgeschlagen": "فشل"
+    "Fehlgeschlagen": "فشل",
+    "Verbindung & Gerät": "الاتصال والجهاز"
   },
   "patterns": {
     "^Seite (\\d+)$": "الصفحة $1",

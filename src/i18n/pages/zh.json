@@ -1043,7 +1043,8 @@
     "Keine Einträge auf dieser Seite": "此页面无条目",
     "Das konnte nicht geladen werden. Versuche es erneut.": "无法加载，请重试。",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "无法加载历史，请重试。",
-    "Fehlgeschlagen": "失败"
+    "Fehlgeschlagen": "失败",
+    "Verbindung & Gerät": "连接与设备"
   },
   "patterns": {
     "^Seite (\\d+)$": "第 $1 页",

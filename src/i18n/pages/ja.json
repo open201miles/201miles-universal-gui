@@ -1043,7 +1043,8 @@
     "Keine Einträge auf dieser Seite": "このページにエントリはありません。",
     "Das konnte nicht geladen werden. Versuche es erneut.": "読み込めませんでした。再試行してください。",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "履歴を読み込めませんでした。再試行してください。",
-    "Fehlgeschlagen": "失敗"
+    "Fehlgeschlagen": "失敗",
+    "Verbindung & Gerät": "接続とデバイス"
   },
   "patterns": {
     "^Seite (\\d+)$": "$1 ページ",

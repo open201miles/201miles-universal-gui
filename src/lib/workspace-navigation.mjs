@@ -300,11 +300,12 @@ export function initializeWorkspaceNavigation(config) {
     }
   }
 
-  function setMenuLabel(link, text) {
+  // named: this host gives the entry its own name, so the general nav.* text does not fit.
+  function setMenuLabel(link, text, named = false) {
     const label = link.querySelector('.nav-label');
     label.dataset.originalLabel = text;
     const locale = document.documentElement.lang;
-    const value = locale === 'de' || locale === 'en' && workspaceEnglish() ? workspaceCopy(text)
+    const value = named || locale === 'de' || locale === 'en' && workspaceEnglish() ? workspaceCopy(text)
       : window.bachI18n?.t('nav.' + link.dataset.navId, locale, workspaceCopy(text));
     if (value && label.textContent !== value) label.textContent = value;
   }
@@ -345,7 +346,7 @@ export function initializeWorkspaceNavigation(config) {
       source.forEach((item, index) => {
         const branch = branches.get(item.id);
         if (target.children[index] !== branch.element) target.insertBefore(branch.element, target.children[index] ?? null);
-        setMenuLabel(branch.link, item.label);
+        setMenuLabel(branch.link, item.label, Boolean(preset.native && config.native_links[item.id]?.label));
         // The static tree holds the target of the shared host.
         if (config.native_links[item.id]?.href) branch.link.setAttribute('href', item.href);
         if (item.description) branch.link.title = workspaceCopy(item.description);
