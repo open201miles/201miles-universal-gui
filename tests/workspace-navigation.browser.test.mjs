@@ -91,7 +91,7 @@ test('the inbox tab keeps the correct visible selection before scripts load', as
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   // Link directly to the filtered tab so the script gate applies to the destination.
   for (const host of ['shared', 'mile201', 'signed-out']) {
-    const target = host === 'shared' ? 'messages' : 'living-running';
+    const target = host === 'shared' ? 'messages' : 'agent-history';
     await checkFirstMenu(t, {host}, target, (page) =>
       activeNav(page).locator('[data-nav-id="' + target + '"]').evaluate(
         (link, href) => link.setAttribute('href', href), redirectTarget('?status=unread'),
@@ -471,7 +471,7 @@ test('native navigation keeps Agenten and puts Modules under Settings without le
   const page = await open(t, '/domains', {host: 'mile201', calls});
   const nav = activeNav(page);
   assert.deepEqual(await nav.locator('[data-workspace-home] .nav-label, [data-workspace-root] > li:not([hidden]) > .workspace-nav-row .nav-label').allTextContents(),
-    ['Start', 'Chat', 'Aufgaben', 'Notizen', 'Kalender & Routinen', 'Agenten']);
+    ['Start', 'Chat', 'Aufgaben', 'Notizen', 'Kalender & Routinen', 'Agenten', 'Verlauf']);
   assert.equal(await nav.getByRole('link', {name: 'Nachrichten', exact: true}).count(), 0);
   assert.equal(await nav.getByRole('link', {name: 'Domänen', exact: true}).count(), 0);
   await nav.getByRole('button', {name: 'Unterseiten von Einstellungen'}).click();

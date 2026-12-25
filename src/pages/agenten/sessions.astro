@@ -7,13 +7,13 @@ import ReturnTimeline from "../../components/ReturnTimeline.astro";
 <BachLayout title="Nachrichten · Benachrichtigungen, Verlauf & Agentenfunk" currentPath="/agenten/sessions">
   <section id="native-history" aria-label="Nachrichten, Verlauf und Agentenfunk" class="history-container">
     <header class="history-heading">
-      <div><h1><Icon name="mail" size={24} /> Nachrichten</h1><p class="text-muted">Benachrichtigungen, Verlauf · Chats &amp; Läufe (inkl. Taskereignisse &amp; Diagnose) sowie Agentenfunk unter einem Dach.</p></div>
+      <div><h1><Icon name="mail" size={24} /> <span data-shared-only>Nachrichten</span><span data-mile201-only>Verlauf</span></h1><p class="text-muted" data-shared-only>Benachrichtigungen, Verlauf · Chats &amp; Läufe (inkl. Taskereignisse &amp; Diagnose) sowie Agentenfunk unter einem Dach.</p><p class="text-muted" data-mile201-only>Hier siehst du deine früheren Chats, die Läufe deiner Agenten und Änderungen an Aufgaben.</p></div>
       <button id="history-refresh" class="btn btn-secondary" type="button"><Icon name="refresh" size={16} /> Aktualisieren</button>
     </header>
     <nav class="history-tabs" aria-label="Nachrichtenbereiche">
       <button class="btn btn-secondary" type="button" data-history-tab="inbox" aria-pressed="false"><Icon name="mail" size={15} /> Benachrichtigungen</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="sessions" aria-pressed="true"><Icon name="message" size={15} /> Verlauf · Chats &amp; Läufe</button>
-      <button class="btn btn-secondary" type="button" data-history-tab="tasks" aria-pressed="false"><Icon name="checklist" size={15} /> Taskereignisse</button>
+      <button class="btn btn-secondary" type="button" data-history-tab="sessions" aria-pressed="true"><Icon name="message" size={15} /> <span data-shared-only>Verlauf · Chats &amp; Läufe</span><span data-mile201-only>Chats &amp; Läufe</span></button>
+      <button class="btn btn-secondary" type="button" data-history-tab="tasks" aria-pressed="false"><Icon name="checklist" size={15} /> <span data-shared-only>Taskereignisse</span><span data-mile201-only>Aufgaben: was wann passiert ist</span></button>
       <button class="btn btn-secondary" type="button" data-history-tab="returns" aria-pressed="false"><Icon name="arrow-back-up" size={15} /> Rückgaben</button>
       <button class="btn btn-secondary" type="button" data-history-tab="notes" aria-pressed="false"><Icon name="notes" size={15} /> Gedächtnisnotizen</button>
       <button class="btn btn-secondary" type="button" data-history-tab="lessons" aria-pressed="false"><Icon name="bulb" size={15} /> Lessons &amp; Best-Practices</button>
@@ -21,8 +21,8 @@ import ReturnTimeline from "../../components/ReturnTimeline.astro";
     </nav>
     <div id="history-panel" class="history-panel">
     <section id="history-session-filters" class="history-filters" aria-label="Dialogfilter">
-      <label>Dialogkontext<select id="history-profile"><option value="">Systemslots & globale Dialoge</option></select></label>
-      <label>Speicherstand<select id="history-archive"><option value="all">Alle gespeicherten Ausschnitte</option><option value="current">Aktuell gespeichert</option><option value="archived">Archiviert</option></select></label>
+      <label data-shared-only>Dialogkontext<select id="history-profile"><option value="">Systemslots & globale Dialoge</option></select></label>
+      <label data-shared-only>Speicherstand<select id="history-archive"><option value="all">Alle gespeicherten Ausschnitte</option><option value="current">Aktuell gespeichert</option><option value="archived">Archiviert</option></select></label>
       <label>Quelle<select id="history-source"><option value="user">Ich</option><option value="buddha">Buddha</option><option value="worker">Worker</option><option value="system">System</option><option value="all">Alle Quellen</option></select></label>
       <label><input id="history-problems" type="checkbox"> Nur Probleme</label>
       <span id="history-profile-state" role="status"></span>
@@ -86,8 +86,8 @@ import ReturnTimeline from "../../components/ReturnTimeline.astro";
       <header class="history-heading">
         <div>
           <h2 id="history-dialog-title">Gespeicherter Dialog</h2>
-          <p class="text-muted" style="margin:0;font-size:.82rem;">Verlaufsdiagnose &amp; Übergabe · <a id="history-resume-link" href="/chat">Im Chat mit wählbarem Modell fortsetzen →</a></p>
-          <label style="font-size:.82rem;display:inline-flex;align-items:center;gap:.35rem;margin-top:.35rem;"><input id="history-include-tools" type="checkbox" /> Tool-Details einblenden</label>
+          <p class="text-muted" style="margin:0;font-size:.82rem;" data-shared-only>Verlaufsdiagnose &amp; Übergabe · <a id="history-resume-link" href="/chat">Im Chat mit wählbarem Modell fortsetzen →</a></p>
+          <label style="font-size:.82rem;display:inline-flex;align-items:center;gap:.35rem;margin-top:.35rem;" data-shared-only><input id="history-include-tools" type="checkbox" /> Tool-Details einblenden</label>
         </div>
         <button class="btn btn-secondary" type="button" data-close>Schließen</button>
       </header>

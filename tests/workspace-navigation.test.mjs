@@ -110,7 +110,7 @@ test('a pinned route cannot establish host availability', () => {
 });
 
 test('native presets only offer implemented destinations and preserve the separate shared selection', () => {
-  const expected = new Set(['/', '/chat', '/tasks', '/notizen', '/life', '/agenten/running', '/settings', '/settings?tab=appearance', '/modules', '/help']);
+  const expected = new Set(['/', '/chat', '/tasks', '/notizen', '/life', '/agenten/running', '/agenten/sessions', '/settings', '/settings?tab=appearance', '/modules', '/help']);
   for (const id of ['standard', 'classic']) {
     const preset = workspacePreset(config, id, 'mile201');
     assert.deepEqual(new Set(workspaceLinks(preset).map((link) => link.href)), expected);
@@ -140,7 +140,7 @@ test('only exact native pages missing from the current tree get a return-to-cont
       assert.equal(currentPageLabel('mile201', {id:'pin'}, path, path), null);
       assert.equal(currentPageLabel('mile201', null, path, '/other'), null);
     }
-    for (const path of ['/skills/foreign', '/skills-extra', '/unregistered', '/agenten/sessions']) {
+    for (const path of ['/skills/foreign', '/skills-extra', '/unregistered']) {
       assert.equal(currentPageLabel('mile201', null, path, path), null);
     }
   }
