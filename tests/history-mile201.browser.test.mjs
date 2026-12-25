@@ -95,7 +95,7 @@ test('history on mile201 is in English when English is chosen, and says what hap
     localStorage.setItem('bach-lang', 'en');
   });
   const named = {...sessionList, sessions: sessionList.sessions.map((row, at) => ({...row, name: at ? 'Run' : '', failed_count: at}))};
-  const failedAnswer = {...sessionDetail, messages: [...sessionDetail.messages, {index: 2, role: 'assistant', content: 'No connection', answer_status: 'failed'}]};
+  const failedAnswer = {...sessionDetail, stored_message_count: 3, messages: [...sessionDetail.messages, {index: 2, role: 'assistant', content: 'No connection', answer_status: 'failed'}]};
   const event = {id: 5, task_id: 9, title: 'Water the plants', action: 'lease_release', field: 'status',
     changed_at: '2026-12-20T10:16:00Z', old_status: 'in_progress', new_status: 'done', current_task_status: 'done'};
   await page.route(origin + '/api/**', async request => {
