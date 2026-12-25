@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "b13e93bbdb6dca8a0e98cb263d77897bf7ac8bb67a47c5198982df1ac428e533",
-    "RELEASE_GATE.md": "4c61355c602ea88bbad95dd3b9e77718d5ed7d315780997f1f588324740f4194",
+    "README.md": "42f1b80d8cd2048c7d9ce7cab973894ef31c87f278d71170e10836c68ecb5e75",
+    "RELEASE_GATE.md": "a297be4b97110fc9ad1a182579b6a682eba305de056b98f686f43c0b7bf12e04",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,9 +20,9 @@
     "docs/blueprint-revisions.md": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2",
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
-    "ellmos-module.v2.json": "ce8b31417631d679a9940fd9739d90fece5924cf726b242547dda1e5124332b7",
-    "package-lock.json": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb",
-    "package.json": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6",
+    "ellmos-module.v2.json": "3a1980f9b027fd2d369941d09bb4f2d2c3d985c6aae89117af27c9056bbe39e0",
+    "package-lock.json": "2b5e368072c141825bd6c9d97596d2e31716337f35c7f1215963ab7fc9841055",
+    "package.json": "1f36b30a310a318bd577b08dfbaae8ec9df29a812c4b92886d8c67b1e778ecd7",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "5730763d7516f156de9546949766c64f2f22925904e89a5ed08e298cd6bad52e",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -508,7 +508,10 @@
     "tests/life-mile201.browser.test.mjs": "5d1e87e39e3d5fd64dcbf86d5c652568e9207ddb81b304735f0d67264bf0770e",
     "tests/fixtures/workspace-browser.mjs": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
-    "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698"
+    "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698",
+    "src-tauri/Cargo.lock": "d4955f421aa0262b739ed2860d8c2f9824292c09f8db6354708a202e6c13abcb",
+    "src-tauri/Cargo.toml": "1d8e8666a0b113172006a8dced45798e55b44b74b6cb3740788239eb20d1a990",
+    "src-tauri/tauri.conf.json": "2390cd6f3769284f62e3a81d4a5908ef1a4f7f0c6c20febe2d701e7a387cb6c3"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -11972,6 +11975,50 @@
           "path": "tests/history-mile201.browser.test.mjs",
           "previous_sha256": "5088713e853ff6ae6c32abaae054b4bb75b1f409d5350db483cbf0d3ea4c1201",
           "sha256": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "scope": "Prepare version 0.2.47",
+      "summary": "Version metadata, README and release gate for 0.2.47.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "b13e93bbdb6dca8a0e98cb263d77897bf7ac8bb67a47c5198982df1ac428e533",
+          "sha256": "42f1b80d8cd2048c7d9ce7cab973894ef31c87f278d71170e10836c68ecb5e75"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "previous_sha256": "4c61355c602ea88bbad95dd3b9e77718d5ed7d315780997f1f588324740f4194",
+          "sha256": "a297be4b97110fc9ad1a182579b6a682eba305de056b98f686f43c0b7bf12e04"
+        },
+        {
+          "path": "ellmos-module.v2.json",
+          "previous_sha256": "ce8b31417631d679a9940fd9739d90fece5924cf726b242547dda1e5124332b7",
+          "sha256": "3a1980f9b027fd2d369941d09bb4f2d2c3d985c6aae89117af27c9056bbe39e0"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "8b3c1bc47a02b26243f682960a9fa70e7659cb56dc231a81fff0dc03062924eb",
+          "sha256": "2b5e368072c141825bd6c9d97596d2e31716337f35c7f1215963ab7fc9841055"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "f4df08c67ee64caa47989ae3827d891cd4cf65c3dca251c324f77e6a31a223f6",
+          "sha256": "1f36b30a310a318bd577b08dfbaae8ec9df29a812c4b92886d8c67b1e778ecd7"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "sha256": "d4955f421aa0262b739ed2860d8c2f9824292c09f8db6354708a202e6c13abcb"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "sha256": "1d8e8666a0b113172006a8dced45798e55b44b74b6cb3740788239eb20d1a990"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "sha256": "2390cd6f3769284f62e3a81d4a5908ef1a4f7f0c6c20febe2d701e7a387cb6c3"
         }
       ]
     }
