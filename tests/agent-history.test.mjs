@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateSessionPage,validateSession,validateTaskPage,loadSessionPage,loadSession,loadTaskPage,loadMemoryNotes} from '../src/lib/agent-history.mjs';
+import {validateSessionPage,validateSession,validateTaskPage,loadSessionPage,loadSession,loadTaskPage,loadMemoryNotes,historyView} from '../src/lib/agent-history.mjs';
 const row={id:1,name:'Grüße',chat_id:'gui-web',context_class:null,agent_id:null,archived:false,stored_message_count:2};
 const page=(overrides={})=>({schema:'bach.chat-sessions.v1',source:'session_snapshots',snapshot_type:'chat-transcript.v1',
   context:'global',agent_id:null,archive:'all',sessions:[row],total:1,offset:0,limit:25,has_more:false,save_limits:{max_messages:40,max_content_chars:24000},...overrides});
@@ -78,4 +78,23 @@ test('DOM viewer uses text nodes, suppresses old detail responses and links nati
   const astro=readFileSync(new URL('../src/pages/agenten/sessions.astro',import.meta.url),'utf8');
   assert.doesNotMatch(astro,/CoT-Zwischenspeicher|Konfabulation|Live-Telemetrie/);
   assert.match(astro,/Taskereignisse/);assert.match(astro,/Speicherstand/);
+});
+test('historyView selects tabs and features from mile201 capabilities without changing other hosts',()=>{
+  for(const host of ['shared','unknown','signed-out',null]){
+    assert.deepEqual(historyView(host,{endpoints:[]}),{native:false,tabs:null,profiles:true,returns:true});
+  }
+  const caps={endpoints:[
+    {method:'GET',path:'/api/agent-history/sessions',available:true},
+    {method:'GET',path:'/api/agent-history/sessions/{id}',available:true},
+    {method:'GET',path:'/api/agent-history/tasks',available:true},
+    {method:'GET',path:'/api/user-inbox',available:false},
+    {method:'POST',path:'/api/task-returns',available:true},
+  ]};
+  assert.deepEqual(historyView('mile201',caps),{native:true,tabs:['sessions','tasks'],profiles:false,returns:false});
+  assert.deepEqual(historyView('mile201',{endpoints:[]}),{native:true,tabs:[],profiles:false,returns:false});
+  assert.deepEqual(historyView('mile201',{endpoints:[
+    {method:'GET',path:'/api/user-inbox',available:true},
+    {method:'GET',path:'/api/agents',available:true},
+    {method:'GET',path:'/api/task-returns',available:true},
+  ]}),{native:true,tabs:['inbox','returns'],profiles:true,returns:true});
 });

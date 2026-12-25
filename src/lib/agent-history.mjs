@@ -28,3 +28,22 @@ export async function loadMemoryNotes({signal}={}){
   if(!Array.isArray(data.sessions)||!integer(data.count)||data.count!==data.sessions.length)throw new Error('Gedächtnisnotizen nicht bestätigt.');
   return data.sessions;
 }
+const TAB_ENDPOINTS={
+  inbox:'/api/user-inbox',
+  sessions:'/api/agent-history/sessions',
+  tasks:'/api/agent-history/tasks',
+  returns:'/api/task-returns',
+  notes:'/api/memory/sessions',
+  lessons:'/api/memory/sessions',
+};
+const hasEndpoint=(capabilities,path)=>Array.isArray(capabilities?.endpoints)&&
+  capabilities.endpoints.some(entry=>entry?.method==='GET'&&entry.path===path&&entry.available===true);
+export function historyView(host,capabilities){
+  if(host!=='mile201')return {native:false,tabs:null,profiles:true,returns:true};
+  return {
+    native:true,
+    tabs:Object.keys(TAB_ENDPOINTS).filter(tab=>hasEndpoint(capabilities,TAB_ENDPOINTS[tab])),
+    profiles:hasEndpoint(capabilities,'/api/agents'),
+    returns:hasEndpoint(capabilities,'/api/task-returns'),
+  };
+}

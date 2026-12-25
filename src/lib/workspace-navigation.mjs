@@ -1,5 +1,5 @@
 import {pair, workspaceCopy, workspaceEnglish} from './workspace-copy.mjs';
-import { matchesExact, pathOf, resolveSidebarActive } from './area-nav.mjs';
+import {inboxTab, matchesExact, pathOf, resolveSidebarActive} from './area-nav.mjs';
 
 export const shortcutLimit = 4;
 const shortcutKey = (presetId, preset) => 'bach-ui-shortcuts-v1:' + presetId + (preset?.native ? ':mile201' : '');
@@ -116,6 +116,8 @@ export function writeShortcuts(storage, presetId, preset, ids) {
 export function activeWorkspaceLink(preset, config, pins, pathname, search) {
   const pin = pins.find((item) => matchesExact(item.href, pathname, search));
   if (pin) return pin;
+  // mile201 has no inbox tab, the address opens the history.
+  if (preset.native && pathOf(pathname) === inboxTab.path) search = '';
   const links = workspaceLinks(preset);
   const activeId = resolveSidebarActive(links, config.area_navs, pathname, search)
     ?? config.workspace_route_aliases[pathOf(pathname)];
@@ -344,6 +346,8 @@ export function initializeWorkspaceNavigation(config) {
         const branch = branches.get(item.id);
         if (target.children[index] !== branch.element) target.insertBefore(branch.element, target.children[index] ?? null);
         setMenuLabel(branch.link, item.label);
+        // The static tree holds the target of the shared host.
+        if (config.native_links[item.id]?.href) branch.link.setAttribute('href', item.href);
         if (item.description) branch.link.title = workspaceCopy(item.description);
         else branch.link.removeAttribute('title');
         if (!branch.children) return;
