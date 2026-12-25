@@ -48,6 +48,7 @@
     "tasks",
     "notes",
     "life",
+    "messages",
     { "link": "living-running", "group": "agents", "label": "Agenten" },
     { "link": "settings", "children": ["appearance", "module-catalogue", "help"] }
   ],
@@ -69,7 +70,7 @@
     "life": { "label": "Kalender & Routinen", "description": "Termine und persönliche Routinen" },
     "living-running": { "label": "Deine Agenten", "description": "Agentenplätze, Backend und Modell" },
     "module-catalogue": { "description": "Verfügbarkeit und Versionen der Module" },
-    "messages": { "description": "Zugänge zu Chatverläufen und Aufgaben" },
+    "messages": { "label": "Verlauf", "href": "/agenten/sessions", "description": "Frühere Chats, Läufe und Aufgabenänderungen" },
     "connections": { "label": "Verbindung & Gerät", "description": "Verbindung prüfen und Geräteanmeldung verwalten" },
     "help": { "description": "Kurzanleitung" }
   },
