@@ -5,20 +5,44 @@ import {pageEnglish, pair} from '../lib/workspace-copy.mjs';
 
 const requests = new WeakMap();
 
+// UTC receipts carry up to six fractional digits. Date.parse alone accepts
+// nonexistent calendar dates and silently drops sub-millisecond differences.
+function receiptTime(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^((?!0000)\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,6}))?(?:Z|\+00:00)$/.exec(value);
+  if (!match) return null;
+  const ms = Date.parse(match[1] + 'Z');
+  if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 19) !== match[1]) return null;
+  return {ms, micros: Number((match[2] ?? '').padEnd(6, '0'))};
+}
+
+function elapsed(end, start) {
+  return (end.ms - start.ms) * 1000 + end.micros - start.micros;
+}
+
+// Older BACH hosts enumerate files. They report neither source freshness
+// nor integrity. Never treat a different version of a receipt as this format.
+function directoryCount(row) {
+  const b = row?.backup;
+  return b && typeof b === 'object' && !Array.isArray(b) && !row.error
+    && !['schema', 'source', 'availability', 'observed_at'].some(key => Object.hasOwn(row, key))
+    && Object.keys(b).every(key => key === 'backup_count' || key === 'last_backup')
+    && Number.isSafeInteger(b.backup_count) && b.backup_count >= 0;
+}
+
 // The marker is aggregate evidence from the configured backup service.
 // It says nothing about the number of copies retained or the result of a restore.
 function showReceipts(doc, row) {
   const b = row.backup;
-  const stamp = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)$/.test(value)
-    ? Date.parse(value) : NaN;
-  const first = stamp(b?.oldest_backup), last = stamp(b?.last_backup), observed = stamp(row.observed_at);
+  const first = receiptTime(b?.oldest_backup), last = receiptTime(b?.last_backup), observed = receiptTime(row.observed_at);
   if (row.availability === 'available' && row.error === null && b?.source === 'snapshot_heartbeat'
       && Number.isSafeInteger(b.backup_count) && b.backup_count > 0 && b.backup_count <= 16
-      && first <= last && last <= observed && observed - first <= 48 * 3600000) {
+      && first && last && observed && elapsed(last, first) >= 0 && elapsed(observed, last) >= 0
+      && (b.backup_count > 1 || elapsed(last, first) === 0) && elapsed(observed, first) <= 48 * 3600 * 1e6) {
     const count = b.backup_count;
     setText(doc, 'maint-kpi-backup', count === 1 ? pair('1 Quelle', '1 source')
       : pair('{0} Quellen', '{0} sources', pageEnglish(), count));
-    const time = new Date(first).toLocaleString(pageEnglish() ? 'en-GB' : 'de-DE');
+    const time = new Date(first.ms).toLocaleString(pageEnglish() ? 'en-GB' : 'de-DE');
     setText(doc, 'maint-backup-detail', pair(
       'Ältester Beleg vom {0}. Der Sicherungsdienst hat die Kopien geprüft. Teste die Wiederherstellung gesondert.',
       'Oldest receipt from {0}. The backup service checked the copies. Test restoring them separately.', pageEnglish(), time));
@@ -145,15 +169,17 @@ export async function refreshMaintenanceStatus(doc = document, fetcher = globalT
 
   if (wartung.ok && wartung.data?.schema === 'mile201.wartung-status.v1') {
     if (showReceipts(doc, wartung.data)) okCount += 1;
-  } else if (wartung.ok && wartung.data && wartung.data.schema !== 'mile201.wartung-status.v1' && !wartung.data.error
-      && wartung.data.availability !== 'unavailable' && Number.isSafeInteger(wartung.data.backup?.backup_count)
-      && wartung.data.backup.backup_count >= 0) {
+  } else if (wartung.ok && directoryCount(wartung.data)) {
     okCount += 1;
-    const backup = wartung.data.backup || {};
-    const count = Number.isInteger(backup.backup_count) ? backup.backup_count : 0;
-    const last = backup.last_backup ? formatIso(backup.last_backup) : 'noch nicht erfasst';
-    setText(doc, 'maint-kpi-backup', count > 0 ? `${count} Backups` : 'Kein Backup gezählt');
-    setText(doc, 'maint-backup-detail', count > 0 ? `${count} Sicherungen · letztes Backup: ${last}` : 'Keine Sicherungen im Backup-Verzeichnis gezählt.');
+    const {backup_count: count, last_backup: date} = wartung.data.backup;
+    const last = formatIso(date);
+    const countLabel = count === 0 ? pair('Kein Backup gezählt', 'No backups counted')
+      : count === 1 ? pair('1 Backup', '1 backup') : pair('{0} Backups', '{0} backups', pageEnglish(), count);
+    setText(doc, 'maint-kpi-backup', countLabel);
+    setText(doc, 'maint-backup-detail', !count
+      ? pair('Keine Sicherungen im Verzeichnis gezählt.', 'No backups counted in the directory.')
+      : pair('Dateien im Verzeichnis gezählt. Letzte Änderung am {0}. Integrität nicht geprüft.',
+        'Files counted in the directory. Last modified on {0}. Integrity unchecked.', pageEnglish(), last));
   } else {
     setText(doc, 'maint-kpi-backup', pair('Unbekannt', 'Unknown'));
     setText(doc, 'maint-backup-detail', pair('Wartungsstatus nicht bestätigt.', 'Maintenance status could not be confirmed.'));

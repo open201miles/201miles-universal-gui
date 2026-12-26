@@ -528,7 +528,7 @@
     "src/scripts/financial-page.mjs": "ba7137aa18cde3ee5ab102023159007206338bfb2550dd6fff12762167154b57",
     "src/scripts/gesundheit-page.mjs": "50b21cbae65a7a58a1372cb674fcb3ef103e989d0011c290889c04ebc351219b",
     "src/scripts/kontakte-page.mjs": "de60e9fa71565b67efbc0a7ad8811a7f2b2bdf6e34d49ca1e9bdcee608380237",
-    "src/scripts/maintenance-page.mjs": "2ddba6681896d64ba9fe7e6deb6cea42a55157854b9e8e35820977aa7c2ab306",
+    "src/scripts/maintenance-page.mjs": "1ce1b592ecb69bcad1a6aa9ea144992a1734a9b7b732afe22cdfcbad5cbd9043",
     "src/scripts/persoenlich-page.mjs": "51580164ac3588a3dc139fe108cf42a67b473d45b1fbbd185a8bc821a21b5d6e",
     "src/scripts/plain-governance.mjs": "2293333d64342499cb6d932dfd8d8bf69124210d3b44d1f0de568b7f11210a59",
     "src/scripts/steuer-page.mjs": "6f4bf5a0dc801f764d8443867e6a5ca658666d95f750def399846163eb599064",
@@ -536,10 +536,10 @@
     "tests/personal-views.browser.test.mjs": "c42e61fe713599ff04ac0e3016e585250605c14ac1c2c15b2a1f97579c450055",
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "tests/mile201-tasks.test.mjs": "830ca90f769141257d153b3c254c4bb4d5fff241c64fdefa9a60346220e75196",
-    "src/lib/mile201-chat.mjs": "18ffa88ffdb2be4ad804e0d871bfa9759fb313fe96e974b14c8d5c577561131b",
+    "src/lib/mile201-chat.mjs": "7a5e0f3d00db7fd4d24e3156e264e5f54154590a3e6067e1c258c2ef64d5c047",
     "src/scripts/agent-library.mjs": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
-    "tests/agent-library.browser.test.mjs": "fc7ba72b307bad39b78177882bc757ad09bbc72932d61df62f6619054ed437aa",
+    "tests/agent-library.browser.test.mjs": "b65fb4daaa5300b438f3e1cb9ad2048c9d2a009d0a0f0a005bc601b30764a451",
     "src/lib/agent-profile.mjs": "dbc9212df30bac0c8fd638af98f6fe4091f270c8e26196543ef93a9b1673aae0",
     "tests/agent-profile.browser.test.mjs": "9f3f25c4c3abdf1006fb203746db2a1736551ffe8d81f6c8920b9a365759d2c1",
     "src/lib/connection-check.mjs": "1b8dbcfbd7872de43b08980f03965c8ed7f3b4bd659cc2fddd00a758cfad0a76",
@@ -556,8 +556,9 @@
     "README_de.md": "94ef2206917f9cfe13e743a3560d6c75218f22726a7666c7a4384216ddd8cc1d",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
-    "tests/backup-status.test.mjs": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7",
-    "docs/GUI_031_AGENT_THUMBNAIL_PLAN.md": "193fc2d16d87b540819297ab787873a2fed90057ea56520929697cba777cfe08"
+    "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
+    "docs/GUI_031_AGENT_THUMBNAIL_PLAN.md": "193fc2d16d87b540819297ab787873a2fed90057ea56520929697cba777cfe08",
+    "tests/mile201-chat.test.mjs": "cd0a1fae211c64c4bd609a2b964894e0e90698e21e4119b12ed814739365f6a8"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -13388,6 +13389,38 @@
           "path": "tests/release-provenance.test.mjs",
           "sha256": "b8965211c05eb06a3d1f3085c7cd141cc1c7e2b1565cf716927cdae052d9c5cb",
           "previous_sha256": "185e32d65b40632616699f64d16283dfaf4b7acc3d61c6210106c29dc362282c"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Verify chat assignments and backup receipts",
+      "summary": "Keep archived replies independent of transient controller information. Check source, route, reason and revision before labeling a fresh reply. Distinguish legacy directory totals from versioned receipt sets, check real UTC timestamps at host precision, and localize both views.",
+      "files": [
+        {
+          "path": "src/lib/mile201-chat.mjs",
+          "sha256": "7a5e0f3d00db7fd4d24e3156e264e5f54154590a3e6067e1c258c2ef64d5c047",
+          "previous_sha256": "18ffa88ffdb2be4ad804e0d871bfa9759fb313fe96e974b14c8d5c577561131b"
+        },
+        {
+          "path": "src/scripts/maintenance-page.mjs",
+          "sha256": "1ce1b592ecb69bcad1a6aa9ea144992a1734a9b7b732afe22cdfcbad5cbd9043",
+          "previous_sha256": "2ddba6681896d64ba9fe7e6deb6cea42a55157854b9e8e35820977aa7c2ab306"
+        },
+        {
+          "path": "tests/agent-library.browser.test.mjs",
+          "sha256": "b65fb4daaa5300b438f3e1cb9ad2048c9d2a009d0a0f0a005bc601b30764a451",
+          "previous_sha256": "fc7ba72b307bad39b78177882bc757ad09bbc72932d61df62f6619054ed437aa"
+        },
+        {
+          "path": "tests/backup-status.test.mjs",
+          "sha256": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
+          "previous_sha256": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7"
+        },
+        {
+          "path": "tests/mile201-chat.test.mjs",
+          "sha256": "cd0a1fae211c64c4bd609a2b964894e0e90698e21e4119b12ed814739365f6a8",
+          "previous_sha256": "9e44289f9f413eaff753f8a6f3f26cfee1946b67011334a9bcb9f0df9c0e6a54"
         }
       ]
     }
