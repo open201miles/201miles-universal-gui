@@ -123,4 +123,4 @@ async function loadDaemon() {
 byId('dm-refresh')?.addEventListener('click', () => loadDaemon());
 
 const showingChains = syncTabView();
-if (!showingChains) loadDaemon();
+if (!showingChains) document.addEventListener('bach:page-connected', () => loadDaemon(), {once: true});

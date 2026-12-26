@@ -143,7 +143,7 @@ import BackButton from "../components/BackButton.astro";
   </div>
 
   <script is:inline>
-    (function initTalkPage() {
+    document.addEventListener('bach:page-connected', function initTalkPage() {
       const orb = document.getElementById("talk-orb");
       const canvas = document.getElementById("vizCanvas");
       const ctx = canvas ? canvas.getContext("2d") : null;
@@ -574,7 +574,7 @@ import BackButton from "../components/BackButton.astro";
           if (voicePill) voicePill.textContent = "Sprachstatus nicht erreichbar";
           if (voiceDetail) voiceDetail.textContent = "Sprach-Pipeline (/api/voice/status) derzeit nicht erreichbar.";
         });
-    })();
+    }, {once: true});
   </script>
 </BachLayout>
 

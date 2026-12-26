@@ -42,7 +42,7 @@ export function startPreview(chain,catalog){
   return {chain:structuredClone(current),version:current.version,configuration_version:catalog.configuration_version,
     expected_service_instance:catalog.service_instance,models:selectedModels(current,catalog.agents).map(item=>({...item}))};
 }
-if(typeof document!=='undefined')initialize();
+if(typeof document!=='undefined')document.addEventListener('bach:page-connected', initialize, {once:true});
 function initialize(){
   const $=id=>document.getElementById(id),state={catalog:null,edit:null,steps:[],start:null,startRequest:null,startSnapshot:null,startRejectionStatus:null,pendingStart:false,busy:false,loading:false,queryHandled:false};
   function notify(id,text,error=false){

@@ -84,6 +84,7 @@ import "../styles/workspace-start.css";
       <a data-workspace-copy href="/agenten/running">Agentenplätze ansehen</a>
       <span data-workspace-copy>Der aktuelle Laufstatus ist hier nicht verfügbar.</span>
     </p>
+    <nav id="personal-links" hidden></nav>
     <section id="personal-counts" aria-labelledby="personal-title" hidden>
       <h2 id="personal-title"></h2>
       <p id="personal-summary" role="status" aria-atomic="true"></p>
@@ -94,6 +95,7 @@ import "../styles/workspace-start.css";
 <script>
   import {writeCopy, taskPriorityLabel} from "../lib/workspace-copy.mjs";
   import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
+  import { mountPersonalLinks } from "../lib/personal-views.mjs";
   import { mountPersonalCounts } from "../lib/personal-counts.mjs";
   import { getWorkspaceHost } from "../lib/workspace-host.mjs";
   import { agentAssigneeLabel, loadMile201AgentNames } from "../lib/mile201-agents.mjs";
@@ -102,6 +104,7 @@ import "../styles/workspace-start.css";
   import "../lib/ticket-symbol.mjs";
   import * as AgentOverview from "../lib/agent-overview.mjs";
 
+  void mountPersonalLinks();
   void mountPersonalCounts();
   const taskStatus = document.getElementById("workspace-task-status");
   const taskTotal = document.getElementById("stat-tasks");
@@ -156,7 +159,7 @@ import "../styles/workspace-start.css";
     ownerLabel.className = "workspace-task-owner-label";
     writeCopy(ownerLabel, "Zuständig");
     owner.append(ownerLabel);
-    if (task.assigned_to || task.assignee || task.delegated_to) owner.append(agentAssigneeLabel(agentNames, assignee));
+    if (task.assigned_to || task.assignee || task.delegated_to) owner.append(agentAssigneeLabel(agentNames, assignee, task.assignee_kind));
     else {
       const empty = document.createElement("span");
       writeCopy(empty, "Unzugewiesen");

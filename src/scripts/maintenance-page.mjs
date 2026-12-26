@@ -145,9 +145,5 @@ export function initializeMaintenancePage(doc = document, fetcher = globalThis.f
 }
 
 if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => initializeMaintenancePage(), { once: true });
-  } else {
-    initializeMaintenancePage();
-  }
+  document.addEventListener('bach:page-connected', () => initializeMaintenancePage(), {once: true});
 }

@@ -166,4 +166,4 @@ async function checkReadiness() {
   if (state.reason) showReason(state.reason);
 }
 
-checkReadiness();
+document.addEventListener('bach:page-connected', () => checkReadiness(), {once: true});

@@ -3,11 +3,21 @@ import {newChatId} from './chat-client.mjs';
 export const MILE201_CHAT_LIMIT = 16000;
 export const MILE201_CHAT_HISTORY_PAGE = 30;
 
-const chatIdPattern = /^slot:buddha_chat:[a-f0-9]{32}$/;
-const validChatId = id => typeof id === 'string' && (id === 'gui-web' || chatIdPattern.test(id));
+const rolePattern = /^(?:module-role-[1-9][0-9]{0,9}-v[1-9][0-9]{0,9}|library-[a-f0-9]{64})$/;
+const chatIdPattern = /^slot:([A-Za-z0-9_-]{1,80}):[a-f0-9]{32}$/;
+const validSlot = slot => slot === 'buddha_chat' || typeof slot === 'string' && rolePattern.test(slot);
+const validChatId = id => typeof id === 'string' && (id === 'gui-web' || validSlot(chatIdPattern.exec(id)?.[1]));
 
-export function newMile201ChatId() {
-  return newChatId('buddha_chat');
+export function mile201RoleSlot(search) {
+  const values = new URLSearchParams(search).getAll('role');
+  if (!values.length) return 'buddha_chat';
+  // Readiness must still confirm the selected role and the matching conversation before a POST.
+  return values.length === 1 && rolePattern.test(values[0]) ? values[0] : null;
+}
+
+export function newMile201ChatId(slot = 'buddha_chat') {
+  if (!validSlot(slot)) throw new Mile201ChatError('gui_chat_invalid_id');
+  return newChatId(slot);
 }
 
 export function mile201ChatHasHistory(capabilities) {
@@ -58,7 +68,15 @@ export async function checkMile201Chat(chatId, {fetchImpl = fetch, signal} = {})
   if (result.chat_id !== chatId || result.load_required !== false) {
     throw new Mile201ChatError('invalid_response');
   }
-  if (result.ok === true && result.readiness_state === 'ready') return {ready: true};
+  if (result.ok === true && result.readiness_state === 'ready') {
+    if (rolePattern.test(chatIdPattern.exec(chatId)?.[1])) {
+      const role = result.role_context;
+      if (!role || typeof role.title !== 'string' || !role.title.trim() || !Array.isArray(role.sources)
+          || !role.sources.every(x => typeof x === 'string' && x.length <= 255)) throw new Mile201ChatError('invalid_response');
+      return {ready: true, role};
+    }
+    return {ready: true};
+  }
   if (result.ok === false && result.readiness_state === 'unavailable') {
     return {ready: false, code: result.reason_code};
   }
@@ -88,14 +106,18 @@ export async function sendMile201Chat(chatId, prompt, {fetchImpl = fetch, onSend
   if (result.ok !== true || result.chat_id !== chatId || typeof result.answer !== 'string' || !result.answer.trim()) {
     throw new Mile201ChatError('invalid_response', response.status, true);
   }
-  return {ready: true, answer: result.answer};
+  const source = result.route?.source_ref;
+  return {ready: true, answer: result.answer, ...(typeof source === 'string' && source.length <= 255 ? {source} : {})};
 }
 
-export async function readMile201ChatHistory({chatId, offset = 0, signal} = {}, fetchImpl = fetch) {
+export async function readMile201ChatHistory({chatId, slot = 'buddha_chat', offset = 0, signal} = {}, fetchImpl = fetch) {
   const query = new URLSearchParams({limit: String(MILE201_CHAT_HISTORY_PAGE), offset: String(offset)});
   if (chatId) {
     if (!validChatId(chatId)) throw new Mile201ChatError('gui_chat_invalid_id');
     query.set('chat_id', chatId);
+  } else if (slot !== 'buddha_chat') {
+    if (!validSlot(slot)) throw new Mile201ChatError('gui_chat_invalid_id');
+    query.set('slot_id', slot);
   }
   const response = await fetchImpl('/api/chat-control/history?' + query, {cache: 'no-store', redirect: 'error', signal});
   const result = await chatResponse(response);
@@ -109,7 +131,8 @@ export async function readMile201ChatHistory({chatId, offset = 0, signal} = {}, 
     return {turns: result.turns, hasMore: result.has_more};
   }
   if (!Array.isArray(result.sessions) || !result.sessions.every(session =>
-    validChatId(session?.chat_id) && typeof session.title === 'string'
+    validChatId(session?.chat_id) && (session.chat_id === 'gui-web' ? slot === 'buddha_chat'
+      : session.chat_id.startsWith('slot:' + slot + ':')) && typeof session.title === 'string'
     && Number.isSafeInteger(session.turn_count) && session.turn_count >= 0)) {
     throw new Mile201ChatError('invalid_response');
   }
@@ -117,6 +140,12 @@ export async function readMile201ChatHistory({chatId, offset = 0, signal} = {}, 
 }
 
 const reasonMessages = Object.freeze({
+  agent_role_source_removed: 'Die Rollenquelle wurde entfernt.',
+  agent_role_source_changed: 'Die Rollenquelle wurde geändert. Prüfe die neue Version in der Bibliothek.',
+  agent_role_source_unavailable: 'Die Rollenquelle kann gerade nicht geprüft werden.',
+  agent_route_ambiguous: 'Wähle die Fachrolle mit @ und der angezeigten Kennung am Anfang deiner Nachricht.',
+  agent_route_missing: 'Die gewünschte Fachrolle gehört nicht zu diesem Agenten.',
+  agent_route_split: 'Teile den Auftrag auf und wähle je Nachricht eine Fachrolle.',
   gui_chat_binding_changed: 'Die Konfiguration dieses Gesprächs hat sich geändert. Öffne einen neuen Chat.',
   gui_chat_concurrent_turn: 'Der Verlauf wurde inzwischen geändert. Prüfe den aktuellen Chatverlauf vor einem erneuten Senden.',
   gui_chat_empty_prompt: 'Gib eine Nachricht mit höchstens 16.000 Zeichen ein.',

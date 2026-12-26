@@ -101,4 +101,4 @@ byId('ati-refresh')?.addEventListener('click', () => loadAti());
 byId('ati-search')?.addEventListener('input', () => renderTasks());
 byId('ati-filter-status')?.addEventListener('change', () => renderTasks());
 
-loadAti();
+document.addEventListener('bach:page-connected', () => loadAti(), {once: true});

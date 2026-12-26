@@ -116,4 +116,4 @@ async function initialize(){
   }
   document.getElementById('domains-refresh')?.addEventListener('click',load);load();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
+document.addEventListener('bach:page-connected', initialize, {once:true});

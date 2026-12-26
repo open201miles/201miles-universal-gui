@@ -4,7 +4,7 @@ import test from 'node:test';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
 const speak = (page, code) => page.evaluate(value => window.bachI18n.setLocale(value), code);
-const agent = {id: 'system-blueprint-3', blueprint_id: 3, name: 'Planung', description: '', next_task: {id: 9, title: 'Neue Aufgabe'}, profile_version: 1,
+const agent = {id: 'system-blueprint-3', blueprint_id: 3, name: 'Planung', description: '', next_task: {id: 9, version: 1, title: 'Neue Aufgabe'}, profile_version: 1,
   blueprint_version: 1, runtime_verified: true, runtime_reason_code: null, running: false, status: 'ready', auto_work: false, backend: 'ollama', model: 'm', last_run: null};
 const role = {id: 3, instance: agent, version: 1, kind: 'role', name: 'planung', title: 'Planung', description: '', persona_role: 'task_worker', contractus: {}};
 const schedule = {id: 't1', version: 1, revision: 1, enabled: true, deleted: false, executor: 'agent', agent_id: agent.id, authorities: [],

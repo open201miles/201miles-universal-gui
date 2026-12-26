@@ -12,7 +12,10 @@ const {lists} = Astro.props;
 
   void getWorkspace().then(({host, capabilities}) => {
     const path = location.pathname.replace(/(\/index)?\.html$|\/$/, '');
-    if (host === 'mile201' && !pageIsUnconnected(path, host, capabilities)) mountPlainGovernance();
+    if (host === 'mile201' && !pageIsUnconnected(path, host, capabilities)) {
+      mountPlainGovernance(name => !pageIsUnconnected(
+        name === 'locks' ? '/governance/sperren' : '/governance/regeln', host, capabilities));
+    }
   });
 </script>
 <style is:global>

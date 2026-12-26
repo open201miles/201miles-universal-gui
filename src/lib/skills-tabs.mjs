@@ -69,5 +69,5 @@ export function mountSkillsTabs(root, view = window) {
 
 if (typeof document !== 'undefined') {
   const board = document.querySelector('[data-board="skills"]');
-  if (board) mountSkillsTabs(board);
+  if (board) document.addEventListener('bach:page-connected', () => mountSkillsTabs(board), {once: true});
 }
