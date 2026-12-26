@@ -440,8 +440,8 @@
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
     "src/components/Mile201Agents.astro": "d098409447c5d1d84ad44ef7fe37327fa9239357ff39a4d8015c0e3e7cf5aca0",
-    "src/lib/mile201-agents.mjs": "bc7d6b8b9f826e8d5c4a498f6b76ec0af462d53e1600a54ff6eab968b0859db6",
-    "tests/mile201-agents.test.mjs": "87edc332ad68d9dd9b1c24f648b3b9599dafa5fb1fa3560eb2b60bf7082a8f53",
+    "src/lib/mile201-agents.mjs": "3750b12152b58d6d79ff6cf2b193432cfb7b3d84b8ffbadfc5b21032cd5a271c",
+    "tests/mile201-agents.test.mjs": "904351e044c1fb3dfa5cc89ad161095b01c096a73776d7ddcb238b8b7bbb0b48",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -12578,6 +12578,23 @@
           "path": "tests/workspace-pages.browser.test.mjs",
           "sha256": "ff21556187dcc92219653510f562a386e771d1a6bed01997cddfc8cd636e547f",
           "previous_sha256": "5351688be0a7a8c106e22922fb55e53691e4108df4cdc57c12853b3ef4c659aa"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "role-block-history",
+      "summary": "Recognize the three verified role-source blocks in run history. The current source state governs the next action.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "sha256": "3750b12152b58d6d79ff6cf2b193432cfb7b3d84b8ffbadfc5b21032cd5a271c",
+          "previous_sha256": "bc7d6b8b9f826e8d5c4a498f6b76ec0af462d53e1600a54ff6eab968b0859db6"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "sha256": "904351e044c1fb3dfa5cc89ad161095b01c096a73776d7ddcb238b8b7bbb0b48",
+          "previous_sha256": "87edc332ad68d9dd9b1c24f648b3b9599dafa5fb1fa3560eb2b60bf7082a8f53"
         }
       ]
     }

@@ -129,7 +129,7 @@ function utcKey(value) {
 }
 
 const interruptedCodes = ['agent_run_stopped', 'agent_run_interrupted'];
-const blockedCodes = ['agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
+const blockedCodes = [...sourceReasons, 'agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
   'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable',
   'agent_run_legacy_task_list_ambiguous'];
 
@@ -309,8 +309,16 @@ export function when(value) {
     : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
-export const runReason = code => Object.hasOwn(runReasons, code ?? '') ? runReasons[code]
-  : 'Der Lauf ist an einem internen Fehler gescheitert.';
+export function runReason(code) {
+  if (code === 'agent_role_source_removed') return pair(
+    'Die Rollenquelle war vor dem Start entfernt worden.', 'The role source was missing at the start of the run.');
+  if (code === 'agent_role_source_changed') return pair(
+    'Die Rollenquelle hatte sich vor dem Start geändert.', 'The role source had changed before the run.');
+  if (code === 'agent_role_source_unavailable') return pair(
+    'Die Rollenquelle ließ sich beim Start nicht prüfen.', 'The role source could not be verified at the start of the run.');
+  return Object.hasOwn(runReasons, code ?? '') ? runReasons[code]
+    : 'Der Lauf ist an einem internen Fehler gescheitert.';
+}
 
 /** What the checkbox for working by itself does, and what it leaves alone. */
 export function autoWorkHint(agent) {
