@@ -5,6 +5,7 @@ import portraitAtlas from '../../assets/agent-portraits.png';
 import '../../styles/agent-avatars.css';
 import '../../styles/mile201-tasks.css';
 import "../../styles/agent-workshop.css";
+import "../../styles/agent-library.css";
 import '../../styles/ticket-symbols.css';
 import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
 ---
@@ -121,6 +122,7 @@ import {TICKET_SYMBOL_URLS} from '../../lib/ticket-symbol-assets.mjs';
     </section>
   </section>
   <section id="studio-roles-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-roles" hidden>
+  <details id="agent-library" hidden></details>
   <section id="ocean-role-socket-panel" class="studio-header" data-schema="ellmos.role-socket-catalog.v1" style="margin-top:1.25rem;margin-bottom:1.1rem;">
     <div style="width:100%;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.5rem;">

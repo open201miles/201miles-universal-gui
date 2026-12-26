@@ -1440,6 +1440,11 @@
     "required": false
    },
    {
+    "method": "POST",
+    "path": "/api/agent-studio/route-preview",
+    "required": false
+   },
+   {
     "method": "PUT",
     "path": "/api/system/core-prompts/{key}",
     "required": false,

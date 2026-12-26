@@ -1,0 +1,155 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {browser, open, origin} from './fixtures/workspace-browser.mjs';
+
+const path = '/api/agent-studio/route-preview';
+const sources = [
+  {id: 'task-master:pingpong', source: 'module_manifest_role', role_id: 'pingpong', module_id: 'task-master', label: 'PingPong'},
+  {id: 'skill:pingpong:pingpong', source: 'skill_frontmatter_role', role_id: 'pingpong', module_id: 'skill:pingpong',
+    skill_id: 'pingpong', component_id: 'protocol:test:pingpong', label: 'PingPong'},
+  {id: 'task-master:review', source: 'module_manifest_role', role_id: 'review', module_id: 'task-master', label: 'Review'},
+].map((s, i) => ({...s, source_revision: 'abc'[i].repeat(40), prompt: 'test.md',
+  prompt_text: 'Fixture <img src=x>', request: 'Check the fixture', draft_available: true, providers: ['local'], modes: []}));
+
+async function studio(t, lang, width = 1280) {
+  const page = await open(t, '/help', {width, host: 'mile201', endpoints: [{path, method: 'POST', available: true}]});
+  const requests = [], writes = [], errors = [], drafts = [];
+  page.on('pageerror', e => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
+  page.setDefaultTimeout(5000);
+  await page.addInitScript(locale => {
+    localStorage.setItem('bach-lang', locale);
+    localStorage.setItem('bach_device_token', 'fixture-session');
+  }, lang);
+  await page.route(origin + '/api/agenten/library', route => route.fulfill({json: {templates: sources}}));
+  await page.route(origin + '/api/agent-studio/blueprints**', route => {
+    if (route.request().method() === 'GET') {
+      const row = route.request().url().endsWith('/17');
+      return route.fulfill({json: row ? drafts[0] : {templates: [], blueprints: drafts}});
+    }
+    const data = route.request().postDataJSON();
+    writes.push(data);
+    const saved = {...data, id: 17, version: data.expected_version + 1,
+      chat_slot_id: 'module-role-17-v' + (data.expected_version + 1), content_sha256: 'a'.repeat(64)};
+    drafts.splice(0, drafts.length, saved);
+    return route.fulfill({json: {success: true, id: 17, version: saved.version, status: 'saved', snapshot_sha256: saved.content_sha256}});
+  });
+  await page.route(origin + path, route => {
+    const data = route.request().postDataJSON();
+    requests.push(data);
+    const item = data.role_bindings[0];
+    return route.fulfill({json: {schema: 'mile201.route-preview.v1', authority: 'none', status: 'resolved',
+      parts: [{status: 'resolved', authority: 'none', source_ref: item.id, source_revision: item.source_revision,
+        style: item.style, reason: 'intent', skill_id: 'pingpong', skill_state: 'installed', chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
+  });
+  await page.goto(origin + '/agenten/blueprints?tab=roles');
+  return {page, requests, writes, drafts};
+}
+
+for (const lang of ['de', 'en']) test('combine two roles and choose one exact installed carrier in ' + lang, async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page, requests, writes} = await studio(t, lang, lang === 'de' ? 380 : 1280);
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  await scope.locator('[data-role-choice]').first().waitFor();
+  assert.equal(await scope.locator('[data-role-choice]').count(), 3);
+  assert.equal(await scope.locator('img').count(), 0);
+  await scope.locator('[data-role-choice]').nth(1).check();
+  await scope.locator('[data-role-style]').nth(1).selectOption('brief');
+  await scope.locator('[data-role-choice]').nth(2).check();
+  await scope.locator('[data-role-task]').fill('PingPong');
+  await scope.locator('[data-role-preview]').click();
+  const link = scope.locator('[data-role-chat]');
+  await link.waitFor();
+  assert.equal(await link.getAttribute('href'), '/chat?role=' + 'library-' + 'e'.repeat(64));
+  assert.equal(requests.length, 1);
+  assert.equal(writes.length, 0);
+  assert.deepEqual(requests[0].role_bindings.map(x => x.id), sources.slice(1).map(x => x.id));
+  assert.match(await scope.innerText(), lang === 'de' ? /Werkzeugrechte/ : /tool permissions/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), true);
+  await scope.locator('[data-role-task]').fill('Different');
+  assert.equal(await link.count(), 0);
+  await scope.locator('[data-role-title]').fill('River');
+  await scope.locator('[data-role-save]').click();
+  await page.locator('[data-compose="17"]').waitFor();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].title, 'River');
+  assert.equal(writes[0].role_bindings[0].style, 'brief');
+  assert.ok(!JSON.stringify(writes[0]).includes('Fixture'));
+  assert.ok(!('auto_work' in writes[0]) && !('permissions' in writes[0]));
+  await page.locator('[data-compose="17"]').click();
+  await scope.locator('[data-role-choice]').last().waitFor();
+  assert.equal(await scope.locator('[data-role-choice]:checked').count(), 2);
+  assert.equal(await scope.locator('[data-role-style]').nth(1).inputValue(), 'brief');
+  await scope.locator('[data-role-choice]').nth(1).uncheck();
+  await scope.locator('[data-confirm-role-change]').check();
+  await scope.locator('[data-role-save]').click();
+  await page.locator('a[href="/chat?role=module-role-17-v2"]').waitFor();
+  assert.equal(writes[1].confirm_role_change, 'a'.repeat(64));
+  assert.equal(writes[1].name, writes[0].name);
+});
+
+test('changing the device cancels an unsubmitted choice and never sends it to the next owner', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page, writes, requests} = await studio(t, 'de');
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  await scope.locator('[data-role-choice]').first().check();
+  await scope.locator('[data-role-title]').fill('Only mine');
+  await page.evaluate(() => localStorage.setItem('bach_device_token', 'different'));
+  await scope.locator('[data-role-save]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-role-title]')?.value);
+  assert.equal(requests.length + writes.length, 0);
+});
+
+test('role links and chat history stay on one source and never fall back to general chat', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const slot = 'library-' + 'e'.repeat(64);
+  const calls = [], sent = [], keys = [];
+  const page = await open(t, '/help', {host: 'mile201', width: 380, endpoints: [
+    {path, method: 'POST', available: true}, {path: '/api/chat-control/history', method: 'GET', available: true},
+  ]});
+  page.setDefaultTimeout(5000);
+  await page.route(origin + '/api/chat-control/readiness?**', r => {
+    const id = new URL(r.request().url()).searchParams.get('chat_id');
+    calls.push(id);
+    return r.fulfill({json: {ok: true, chat_id: id, load_required: false, readiness_state: 'ready',
+      role_context: {title: 'PingPong', sources: ['skill:pingpong:pingpong']}}});
+  });
+  await page.route(origin + '/api/chat-control/history?**', r => {
+    keys.push(new URL(r.request().url()).searchParams.get('slot_id'));
+    return r.fulfill({json: {ok: true, sessions: [], has_more: false}});
+  });
+  await page.route(origin + '/api/chat-control/chat', r => {
+    const body = r.request().postDataJSON();
+    sent.push(body);
+    return r.fulfill({json: {ok: true, chat_id: body.chat_id, answer: 'Synthetic answer'}});
+  });
+  await page.goto(origin + '/chat?role=' + slot);
+  const view = page.locator('[data-mile201-chat]');
+  await view.locator('[data-role-context]').filter({hasText: 'PingPong'}).waitFor();
+  await view.locator('[data-input]').fill('A request');
+  await view.locator('[data-send]').click();
+  await view.getByText('Synthetic answer', {exact: true}).first().waitFor();
+  await view.locator('[data-new]').click();
+  await page.waitForFunction(() => !!document.querySelector('[data-mile201-chat] [data-input]'));
+  assert.ok(calls.length >= 2 && calls.every(id => id.startsWith('slot:' + slot + ':')));
+  assert.ok(keys.length && keys.every(id => id === slot));
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0], {chat_id: calls[0], prompt: 'A request'});
+  await page.goto(origin + '/chat?role=' + slot + '&role=other');
+  await view.locator('[data-role-error]').waitFor();
+  assert.ok(calls.every(id => id.startsWith('slot:' + slot + ':')));
+});
+
+test('direct skill draft retains source type and exact pin', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page, writes} = await studio(t, 'de');
+  await page.locator('#ocean-role-socket-list button').nth(1).click();
+  await page.locator('#blueprint-editor').waitFor();
+  await page.locator('#blueprint-editor button[type="submit"]').first().click();
+  await page.waitForFunction(() => !document.querySelector('#blueprint-editor[open]'));
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].module_role_origin.source, 'skill_frontmatter_role');
+  assert.equal(writes[0].module_role_origin.source_revision, 'b'.repeat(40));
+});

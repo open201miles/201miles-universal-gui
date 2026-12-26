@@ -1,7 +1,7 @@
 {
   "source_repository": "open201miles/mile201",
   "source_commit": "9206326",
-  "local_contract_additions": ["GET /api/agent-studio/runs", "GET /api/personal/counts", "POST /api/agents/{}/memory-mode", "POST /api/calendar/events/{}/complete", "POST /api/calendar/events/{}/reopen"],
+  "local_contract_additions": ["POST /api/agent-studio/route-preview", "GET /api/agent-studio/runs", "GET /api/personal/counts", "POST /api/agents/{}/memory-mode", "POST /api/calendar/events/{}/complete", "POST /api/calendar/events/{}/reopen"],
   "export": "mile201.app.create_app().routes, /api/ methods and paths with parameters normalized to {}",
   "routes": [
     "DELETE /api/agent-studio/blueprints/{}",
