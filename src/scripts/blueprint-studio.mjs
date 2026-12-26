@@ -543,7 +543,7 @@ function initializeStudio() {
     if(editor.open)editor.close();
     openEditor();
     state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",
-      module_id:role.module_id,role_id:role.role_id,source_revision:null};
+      module_id:role.module_id,role_id:role.role_id,source_revision:role.source_revision ?? null};
     $("bp-persona").maxLength=rolePromptMaxLength(state.pendingModuleRoleOrigin);
     $("bp-name").value=moduleName(role);
     $("bp-title").value=role.label;
@@ -595,6 +595,14 @@ function initializeStudio() {
         saved=await post("/api/agent-studio/blueprints",payload);
       } catch (error) {
         if (!current()) return;
+        if (moduleDraft && ["module_role_not_bound", "module_role_origin_not_unique_or_current"].includes(error.message)) {
+          retry=false;
+          showStatus=true;
+          notify("editor-status", ()=>local(
+            "Die ausgewählte Modulrolle ist nicht mehr aktuell. Kopiere deine Eingaben, lade die Seite neu und wähle die Rolle erneut aus.",
+            "The selected module role is out of date. Copy your edits, reload the page and select the role again."), true);
+          return;
+        }
         if (!moduleDraft || error.status !== 409 || error.message !== "blueprint_name_conflict") {
           if(mile201 && (!error.status || error.status>=500))retry=false;
           throw error;

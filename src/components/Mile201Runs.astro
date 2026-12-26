@@ -21,7 +21,7 @@ import Icon from './Icon.astro';
 </div>
 <script>
   import {mile201AgentMessage} from '../lib/mile201-agents.mjs';
-  import {describeMile201Run, hostListsRuns, loadMile201Runs, loadMile201TaskRuns, mergeMile201Runs} from '../lib/mile201-runs.mjs';
+  import {describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs} from '../lib/mile201-runs.mjs';
   import {badge, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {readMile201TaskLink} from '../lib/mile201-tasks.mjs';
   import {pageLanguage, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
@@ -66,9 +66,15 @@ import Icon from './Icon.astro';
     const root = document.querySelector('[data-host-runs]');
     if (host !== 'mile201' || !root) return;
     const el = name => root.querySelector('[data-runs-' + name + ']');
-    const status = el('status'), older = el('older'), task = readMile201TaskLink(location.search).id;
+    const status = el('status'), older = el('older');
+    const {id: task, invalidId} = readMile201TaskLink(location.search);
     let data = null, error = null, drawn = '', version = 0, timer = 0, arrived = !task;
     root.hidden = false;
+    if (invalidId) {
+      el('all').hidden = false;
+      writeCopy(status, en => en ? 'Invalid task link.' : 'Ungültiger Aufgabenlink.');
+      return;
+    }
     if (task) {
       writeCopy(el('title'), 'Läufe zu Aufgabe ' + task);
       el('all').hidden = false;
@@ -89,9 +95,9 @@ import Icon from './Icon.astro';
         el('others').hidden = !others.length;
         drawn = signature;
       }
-      el('more').hidden = !hasMore || !!task;
+      el('more').hidden = !hasMore;
       const empty = !task ? 'Auf diesem Host hat noch kein Agent gearbeitet.'
-        : hasMore ? 'Unter den letzten Läufen ist keiner zu dieser Aufgabe.' : 'Zu dieser Aufgabe gibt es keinen Lauf.';
+        : 'Zu dieser Aufgabe gibt es keinen Lauf.';
       writeCopy(status, error ? mile201AgentMessage(error) : runs.length ? '' : empty);
       status.hidden = !status.textContent;
     }
@@ -101,13 +107,13 @@ import Icon from './Icon.astro';
       clearTimeout(timer);
       let next = null, failure = null;
       try {
-        next = task ? await loadMile201TaskRuns(task) : await loadMile201Runs({before});
+        next = await loadMile201Runs({before, taskId: task || undefined});
       } catch (caught) {
         failure = caught;
       }
       if (current !== version) return;
       // After an error nothing old stays on the page: the device may have lost its access.
-      data = !next ? null : before ? {...next, runs: [...data.runs, ...next.runs]} : task ? next : mergeMile201Runs(data, next);
+      data = !next ? null : before ? {...next, runs: [...data.runs, ...next.runs]} : mergeMile201Runs(data, next);
       error = failure;
       show();
       if (!arrived) {
