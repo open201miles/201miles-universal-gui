@@ -24,7 +24,7 @@
     "package-lock.json": "2b5e368072c141825bd6c9d97596d2e31716337f35c7f1215963ab7fc9841055",
     "package.json": "1f36b30a310a318bd577b08dfbaae8ec9df29a812c4b92886d8c67b1e778ecd7",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
-    "public/page-reads.v1.json": "d74e26a3b9b96fe27cc85ed08e16e2c13886a0a52b3ecd00288d7b3dd21aeaf1",
+    "public/page-reads.v1.json": "807484c648524d4cd21ba7d9623af6aaf7562627b15a875781e7afd52c2e57fe",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "903a163f29721a3f8ee9149f5f17d114478010a2a94f553c945e0aae10add6d6",
+    "tests/route-contract.test.mjs": "44e804ea462e1ecd905471c3d735aeef3cd076e2f9a2160cc48174c47178a289",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -456,7 +456,7 @@
     "src/styles/mile201-tasks.css": "56564eeaee036b74fd0e30c0fd813cdb9fd6f34a60d6606a32a751390722a223",
     "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
     "tests/agent-permissions.test.mjs": "8121c1564cdcc611b817f6e4d57a51e3ae26e432a532be0f8a3de86d57859dd8",
-    "tests/fixtures/mile201-routes.v1.json": "a65b62b9b943bb1b596a06aab84208bdd4a1daaef2620bc390e16a52bc755cc1",
+    "tests/fixtures/mile201-routes.v1.json": "cf13765a8b5f79aa4c23e7a3b38479b9ca0817d68b05a5775591e40039aa5f94",
     "tests/module-role-drafts.browser.test.mjs": "33a447a6311e44cdc9c8a660d131a0b3588c3017a0270773b1cf8bc61896706c",
     "src/components/AiReportDialog.astro": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f",
     "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
@@ -525,20 +525,21 @@
     "src/pages/governance/sperren.astro": "a654b8897152e4e7119ea636eba1d5d6bf1fca29137a774e796b09420ba51760",
     "src/scripts/ati-page.mjs": "788bd3238381008aae47091642a988bf7e02a97bb6b8e47d0bb0bdb0167866e9",
     "src/scripts/daemon-page.mjs": "155ff6236862f7b1848e0616bc771b6fdd6954cf9aa2973805915446db60c520",
-    "src/scripts/financial-page.mjs": "d3d7016d0362eb357bd165e19bbe646696a35b1447063b94dab87288fb31ae61",
+    "src/scripts/financial-page.mjs": "ba7137aa18cde3ee5ab102023159007206338bfb2550dd6fff12762167154b57",
     "src/scripts/gesundheit-page.mjs": "50b21cbae65a7a58a1372cb674fcb3ef103e989d0011c290889c04ebc351219b",
     "src/scripts/kontakte-page.mjs": "de60e9fa71565b67efbc0a7ad8811a7f2b2bdf6e34d49ca1e9bdcee608380237",
     "src/scripts/maintenance-page.mjs": "a8f2b68958ec3229544eb9338a62d6f22c3efcad78a495c989ac0d1f1a9e70e8",
     "src/scripts/persoenlich-page.mjs": "51580164ac3588a3dc139fe108cf42a67b473d45b1fbbd185a8bc821a21b5d6e",
     "src/scripts/plain-governance.mjs": "2293333d64342499cb6d932dfd8d8bf69124210d3b44d1f0de568b7f11210a59",
-    "src/scripts/steuer-page.mjs": "4e25dc1292f8d1ddb881168aa951d40ec0dedf102bec9c172d177e277f1f374c",
-    "src/lib/personal-views.mjs": "2592b34aa8026cf6035e5c924d27b72faadb0d8dabd18de0d5fcc3d3dfe24c10",
+    "src/scripts/steuer-page.mjs": "6f4bf5a0dc801f764d8443867e6a5ca658666d95f750def399846163eb599064",
+    "src/lib/personal-views.mjs": "d7b4df048c4a5d4126b99d61ea36a2dbccdadf7e03bff3f395af80495309c745",
     "tests/personal-views.browser.test.mjs": "c42e61fe713599ff04ac0e3016e585250605c14ac1c2c15b2a1f97579c450055",
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "src/lib/connection-check.mjs": "1b8dbcfbd7872de43b08980f03965c8ed7f3b4bd659cc2fddd00a758cfad0a76",
     "tests/connection-check.browser.test.mjs": "0eee7bd7694801e4546dff0f63888e711d37db29e53719e9fb7d8fc502b450a3",
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
-    "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22"
+    "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22",
+    "tests/personal-summaries.browser.test.mjs": "041a2bcaaee90279d847759df5ee9f00114ee35b9357b7799f6241e2344f890a"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -12613,6 +12614,48 @@
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "d02ba858c30aaded6d218bb272cab973516d1fcfb9ea1beb42a837126c7a9e1d",
           "sha256": "903a163f29721a3f8ee9149f5f17d114478010a2a94f553c945e0aae10add6d6"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Device-specific account and tax year summaries",
+      "summary": "Show only the summaries granted to the paired device and keep financial snapshot checks separate from profile-specific tax counts.",
+      "files": [
+        {
+          "path": "public/page-reads.v1.json",
+          "previous_sha256": "d74e26a3b9b96fe27cc85ed08e16e2c13886a0a52b3ecd00288d7b3dd21aeaf1",
+          "sha256": "807484c648524d4cd21ba7d9623af6aaf7562627b15a875781e7afd52c2e57fe"
+        },
+        {
+          "path": "src/lib/personal-views.mjs",
+          "previous_sha256": "2592b34aa8026cf6035e5c924d27b72faadb0d8dabd18de0d5fcc3d3dfe24c10",
+          "sha256": "d7b4df048c4a5d4126b99d61ea36a2dbccdadf7e03bff3f395af80495309c745"
+        },
+        {
+          "path": "src/scripts/financial-page.mjs",
+          "previous_sha256": "d3d7016d0362eb357bd165e19bbe646696a35b1447063b94dab87288fb31ae61",
+          "sha256": "ba7137aa18cde3ee5ab102023159007206338bfb2550dd6fff12762167154b57"
+        },
+        {
+          "path": "src/scripts/steuer-page.mjs",
+          "previous_sha256": "4e25dc1292f8d1ddb881168aa951d40ec0dedf102bec9c172d177e277f1f374c",
+          "sha256": "6f4bf5a0dc801f764d8443867e6a5ca658666d95f750def399846163eb599064"
+        },
+        {
+          "path": "tests/fixtures/mile201-routes.v1.json",
+          "previous_sha256": "a65b62b9b943bb1b596a06aab84208bdd4a1daaef2620bc390e16a52bc755cc1",
+          "sha256": "cf13765a8b5f79aa4c23e7a3b38479b9ca0817d68b05a5775591e40039aa5f94"
+        },
+        {
+          "path": "tests/personal-summaries.browser.test.mjs",
+          "previous_sha256": null,
+          "sha256": "041a2bcaaee90279d847759df5ee9f00114ee35b9357b7799f6241e2344f890a"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "previous_sha256": "903a163f29721a3f8ee9149f5f17d114478010a2a94f553c945e0aae10add6d6",
+          "sha256": "44e804ea462e1ecd905471c3d735aeef3cd076e2f9a2160cc48174c47178a289"
         }
       ]
     }

@@ -161,6 +161,11 @@
   "/financial": [
    {
     "method": "GET",
+    "path": "/api/personal/finance",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/personal/subscriptions",
     "required": false
    },
@@ -367,6 +372,11 @@
   ],
   "/sessions": [],
   "/steuer": [
+   {
+    "method": "GET",
+    "path": "/api/personal/tax",
+    "required": false
+   },
    {
     "method": "GET",
     "path": "/api/steuer/dokumente/unlinked",

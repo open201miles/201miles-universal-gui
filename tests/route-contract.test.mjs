@@ -17,7 +17,8 @@ const nativeRoutes = new Set([...native.routes, ...native.local_contract_additio
 const nativeCallers = new Map([
   ['src/pages/life.astro', new Set(['POST /api/calendar/events/{}/complete', 'POST /api/calendar/events/{}/reopen'])],
   ['src/scripts/kontakte-page.mjs', new Set(['GET /api/personal/contacts'])],
-  ['src/scripts/financial-page.mjs', new Set(['GET /api/personal/subscriptions'])],
+  ['src/scripts/financial-page.mjs', new Set(['GET /api/personal/finance', 'GET /api/personal/subscriptions'])],
+  ['src/scripts/steuer-page.mjs', new Set(['GET /api/personal/tax'])],
   ['src/lib/routine-export.mjs', new Set(['GET /api/routines/export'])],
   ['src/lib/connection-check.mjs', new Set(['GET /api/connections/check'])],
   ['src/lib/personal-counts.mjs', new Set(['GET /api/personal/counts'])],
