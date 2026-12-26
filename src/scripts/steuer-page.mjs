@@ -1,3 +1,5 @@
+import {mountPersonalPage} from "../lib/personal-views.mjs";
+
 // Client-Logik für /steuer — liest /api/steuer/dokumente/unlinked und /api/financial/* via DOM-Textknoten
 const byId = (id) => document.getElementById(id);
 
@@ -87,3 +89,6 @@ async function loadSteuer() {
 
 byId('st-refresh')?.addEventListener('click', () => loadSteuer());
 document.addEventListener('bach:page-connected', () => loadSteuer(), {once: true});
+
+void mountPersonalPage("tax", (offset, signal) =>
+  fetch(`/api/personal/tax?limit=25&offset=${offset}`, {cache: "no-store", redirect: "error", signal}));

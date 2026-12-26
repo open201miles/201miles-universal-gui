@@ -5,11 +5,21 @@ import Icon from "../components/Icon.astro";
 ---
 
 <BachLayout title="Connectoren & Geräte-Steuerung" currentPath="/connectors">
-  <div class="connectors-page">
+  <section id="connection-check" class="card" hidden>
+    <p></p>
+    <div>
+      <label for="service-choice"></label>
+      <select id="service-choice" disabled></select>
+      <button type="button" class="btn btn-primary" disabled></button>
+    </div>
+    <p role="status" aria-atomic="true"></p>
+    <a class="btn btn-secondary" hidden></a>
+  </section>
+  <div class="connectors-page" hidden>
     <header class="card-header" style="margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
       <div>
         <span class="badge"><Icon name="plug" size={14} /> Connectoren · Messaging, HomeControl &amp; Robotics MCP</span>
-        <h1 style="margin:0.35rem 0 0.2rem;font-size:1.5rem;">Connectoren &amp; Geräte-Steuerung verbinden</h1>
+        <h1 id="connections-title" style="margin:0.35rem 0 0.2rem;font-size:1.5rem;">Connectoren &amp; Geräte-Steuerung verbinden</h1>
         <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
           Verbinde Messaging-Kanäle (Telegram, WhatsApp, Discord, E-Mail-Bridge) sowie Smart-Home-Geräte (<code>ellmos-homecontrol</code>) und Roboter-Telemetrie (<code>ellmos-robotics</code> MCP).
         </p>
@@ -48,3 +58,33 @@ import Icon from "../components/Icon.astro";
     </div>
   </div>
 </BachLayout>
+
+<script>
+  import {mountConnectionCheck} from "../lib/connection-check.mjs";
+  void mountConnectionCheck();
+</script>
+<style>
+  #connection-check:not([hidden]) {
+    display: grid;
+    gap: 1rem;
+    max-width: 46rem;
+    justify-items: start;
+    overflow-wrap: anywhere;
+  }
+  #connection-check div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    min-width: 0;
+  }
+  #service-choice {
+    max-width: 100%;
+    padding: .6rem;
+    color: inherit;
+    background: var(--bg-card);
+    border: 1px solid currentColor;
+    border-radius: .4rem;
+  }
+  #connection-check [hidden], .connectors-page[hidden] { display: none; }
+</style>

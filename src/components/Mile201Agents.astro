@@ -64,6 +64,7 @@ import '../styles/mile201-tasks.css';
 
 <script>
   import {validProfile, scopes} from '../lib/agent-permissions.mjs';
+  import {editProfile, profileFeatures} from '../lib/agent-profile.mjs';
   import {editPermissions, permissionTitle, resultTitle, showRunResult} from '../lib/agent-permission-dialogs.mjs';
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory, memoryUnavailableReason} from '../lib/agent-memory.mjs';
@@ -83,6 +84,7 @@ import '../styles/mile201-tasks.css';
   const list = el('list'), status = el('status'), error = el('error'), empty = el('empty');
   const refresh = el('refresh') as HTMLButtonElement;
   const memory = createMemoryDialog({document});
+  let profileTools = {rename: false, read: false};
   let state: State & {stale?: boolean} | null = null, shown = '', opener = '', keepsMemory = false, busy = false, timer = 0;
 
   // Bind sensitive views to the profile that opened them, not the lifetime of a list row.
@@ -182,6 +184,16 @@ import '../styles/mile201-tasks.css';
     const policy = state!.permissions;
     const version = state!.configurationVersion;
     const supported = validProfile(agent, policy);
+    if (agent.deviceProfile && !state!.stale && (profileTools.rename || profileTools.read)) {
+      const profile = button('profile' + agent.id, pair('Agentenprofil', 'Agent profile'), 'pencil', () =>
+        watch(agent, editProfile({agent, features: profileTools, version, onUnconfirmed: unconfirmed,
+          afterSave: (changed: number) => {
+            remember(agent.id, changed);
+            return load();
+          }})));
+      profile.dataset.agentProfile = '';
+      actions.append(profile);
+    }
     if (supported) {
       const settings = button('permissions' + agent.id, permissionTitle(), 'settings', () =>
         watch(agent, editPermissions({onUnconfirmed: unconfirmed, id: agent.blueprint_id, name: agent.name, version, policy, agent,
@@ -343,6 +355,7 @@ import '../styles/mile201-tasks.css';
       el('panel').hidden = true;
       return;
     }
+    profileTools = profileFeatures(capabilities);
     keepsMemory = hostKeepsAgentMemory(capabilities);
     const reason = memoryUnavailableReason(capabilities);
     if (reason) el(reason.toLowerCase()).hidden = false;

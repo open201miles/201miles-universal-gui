@@ -124,6 +124,43 @@ function reasonText(value) {
   return REASONS.get(reason) || reason;
 }
 
+// Keep destinations independent of URLs, paths, aliases or labels supplied by a host.
+const README_REPOS = new Map([
+  ["mile201", "open201miles/mile201"],
+  ["201miles-chat", "open201miles/201miles-chat"],
+  ["ellmos-scheduler", "open201miles/201miles-scheduler"],
+  ["assistant-core", "open201miles/assistant-core"],
+  ["task-master", "open201miles/task-master"],
+  ["USMC", "open201miles/usmc"],
+  ["GARDENER", "open201miles/gardener"],
+  ["policy-registry", "open201miles/policy-registry"],
+  ["lock-master", "open201miles/lock-master"],
+  ["connectors", "open201miles/connectors"],
+  ["ocean-resources", "open201miles/201miles-resources"],
+  ["201miles-agent-bridge", "open201miles/201miles-agent-bridge"],
+  ["ellmos-talk", "open201miles/201miles-talk"],
+  ["llm-note", "13upto200/llm-note"],
+]);
+
+function installedSource(module) {
+  const revision = module.source_commit;
+  const valid = module.profile === "marker" && typeof revision === "string" && revision !== "0".repeat(40) && /^[0-9a-f]{40}$/.test(revision);
+  if (module.id === "ellmos-system-gui") {
+    const verified = valid && module.installation_kind === "gui_archive" && module.module_kind === "web_bundle"
+      && module.status === "available" && module.available === true;
+    return {archive: true, revision: verified ? revision : "", guides: []};
+  }
+  const repo = README_REPOS.get(module.id);
+  if (!valid || !repo || module.installation_kind !== "git" || module.module_kind === "web_bundle") {
+    return {archive: false, revision: "", guides: []};
+  }
+  const languages = Array.isArray(module.readme_languages) ? module.readme_languages : [];
+  const guides = ["de", "en"].filter(lang => languages.includes(lang)).map(lang => ({
+    lang, href: "https://github.com/" + repo + "/blob/" + revision + (lang === "de" ? "/README_de.md" : "/README.md"),
+  }));
+  return {archive: false, revision, guides};
+}
+
 export function parseNativeModules(payload) {
   if (payload?.ok !== true || !Array.isArray(payload.modules)) {
     throw new Error("Unbekannte Modulantwort");
@@ -136,6 +173,7 @@ export function parseNativeModules(payload) {
       name: moduleName(id, module.display_name),
       status: NATIVE_STATES.get(module.status) || UNKNOWN,
       version: string(module.version),
+      source: installedSource(module),
       role: string(module.detail?.role),
       packageName: string(module.package_name),
       capabilities: Array.isArray(module.capabilities) ? module.capabilities.map(string).filter(Boolean) : [],
