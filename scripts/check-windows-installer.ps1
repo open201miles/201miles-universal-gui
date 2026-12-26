@@ -110,29 +110,62 @@ function Close-TestDesktop($Process, $Mode, $Port) {
         throw "[$Mode] Could not request backend window close."
     }
     $deadline = [Diagnostics.Stopwatch]::StartNew()
-    do {
+    $verified = [IntPtr]::Zero
+    $changes = 0
+    $refused = 0
+    $requested = $false
+    $missing = 0
+    $previous = 0
+    while ($deadline.ElapsedMilliseconds -lt 10000) {
         $Process.Refresh()
-        if ($Process.HasExited) { throw "[$Mode] App stopped before connection restore (exit $($Process.ExitCode))." }
+        if ($Process.HasExited) { throw "[$Mode] App stopped before connection close (exit $($Process.ExitCode))." }
         $active = $Process.MainWindowHandle
-        if ($active -ne [IntPtr]::Zero -and $active -ne $first) { break }
+        if ($verified -ne [IntPtr]::Zero -and $active -ne $verified) {
+            $changes++
+            $verified = [IntPtr]::Zero
+        }
+        if ($active -eq [IntPtr]::Zero -or $active -eq $first) {
+            if ($active -eq $first) { $previous++ } else { $missing++ }
+            $verified = [IntPtr]::Zero
+            Start-Sleep -Milliseconds 100
+            continue
+        }
+        if ($verified -ne $active) {
+            try { Confirm-RestoredWebView $Port (10000 - $deadline.ElapsedMilliseconds) }
+            catch {
+                if ($Process.HasExited) { throw "[$Mode] App stopped before the form was ready (exit $($Process.ExitCode))." }
+                throw "[$Mode] Connection restore failed. $($_.Exception.Message)"
+            }
+            $verified = $active
+            $Process.Refresh()
+            if ($Process.HasExited) { throw "[$Mode] App stopped before connection close (exit $($Process.ExitCode))." }
+            if ($Process.MainWindowHandle -ne $verified) {
+                $changes++
+                $verified = [IntPtr]::Zero
+                continue
+            }
+        }
+        if ($deadline.ElapsedMilliseconds -ge 10000) { break }
+        if ($Process.CloseMainWindow()) {
+            $requested = $true
+            break
+        }
+        $refused++
         Start-Sleep -Milliseconds 100
-    } while ($deadline.ElapsedMilliseconds -lt 10000)
-    if ($active -eq [IntPtr]::Zero -or $active -eq $first) {
-        throw "[$Mode] Timed out waiting for the connection window handle."
     }
-    try { Confirm-RestoredWebView $Port (10000 - $deadline.ElapsedMilliseconds) }
-    catch {
-        if ($Process.HasExited) { throw "[$Mode] App stopped before the form was ready (exit $($Process.ExitCode))." }
-        throw "[$Mode] Connection restore failed. $($_.Exception.Message)"
-    }
-    $Process.Refresh()
-    if ($Process.HasExited) { throw "[$Mode] App stopped before connection close (exit $($Process.ExitCode))." }
-    if ($Process.MainWindowHandle -ne $active -or -not $Process.CloseMainWindow()) {
-        throw "[$Mode] Could not close the verified connection window."
+    if (-not $requested) {
+        throw "[$Mode] Timed out closing the verified connection window (missing=$missing, previous=$previous, changed=$changes, refused=$refused)."
     }
     if (-not $Process.WaitForExit(10000)) { throw "[$Mode] Timed out waiting for desktop exit after connection close." }
     if ($Process.ExitCode -ne 0) { throw "[$Mode] Desktop stopped abnormally (exit $($Process.ExitCode))." }
-    return [ordered]@{ connection_restored_after_backend_close = $true; exit_code = $Process.ExitCode }
+    return [ordered]@{
+        connection_restored_after_backend_close = $true
+        exit_code = $Process.ExitCode
+        handle_changes = $changes
+        refused_close_requests = $refused
+        missing_handle_polls = $missing
+        previous_handle_polls = $previous
+    }
 }
 
 function Test-SignedNsisUpdate($Installer, $InstallerHash, $PayloadHash, $Version, $RegistrationKey, $ProfileSamples) {

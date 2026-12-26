@@ -51,14 +51,20 @@ $definition = $ast.Find({ param($n)
 function Confirm-RestoredWebView($Port, $RemainingMs) {
     if ($Port -ne 4321 -or $RemainingMs -le 0 -or $RemainingMs -gt 10000) { throw 'Wrong request' }
     if ($case -eq 'stale') { throw 'stale form' }
+    $item.Probes++
     $item.Ready = $true
+    if ($case -eq 'changed' -and $item.Probes -eq 1) {
+        $item.MainWindowHandle = [IntPtr]103
+        $item.Ready = $false
+    }
 }
-foreach ($case in 'early','stale','timeout','crash','clean') {
+foreach ($case in 'early','stale','timeout','crash','clean','changed','retry','retry-switch','stops') {
     $item = [pscustomobject]@{
         HasExited = $false
         MainWindowHandle = [IntPtr]101
         ExitCode = $(if ($case -eq 'crash') { 42 } else { 0 })
         Closes = 0
+        Probes = 0
         Ready = $false
     }
     $item | Add-Member ScriptMethod Refresh {}
@@ -68,6 +74,14 @@ foreach ($case in 'early','stale','timeout','crash','clean') {
             $this.MainWindowHandle = [IntPtr]102
             $this.HasExited = $case -eq 'early'
         } elseif (-not $this.Ready) { throw 'Closed before form reset' }
+        elseif ($this.Closes -eq 2 -and $case -in @('retry','retry-switch','stops')) {
+            if ($case -eq 'retry-switch') {
+                $this.MainWindowHandle = [IntPtr]103
+                $this.Ready = $false
+            }
+            if ($case -eq 'stops') { $this.HasExited = $true }
+            return $false
+        }
         return $true
     }
     $item | Add-Member ScriptMethod WaitForExit {
@@ -78,9 +92,18 @@ foreach ($case in 'early','stale','timeout','crash','clean') {
     $message = ''
     try { $receipt = Close-TestDesktop $item 'fixture' 4321 }
     catch { $message = $_.Exception.Message }
-    $wanted = @{early='before.*exit 0'; stale='stale form'; timeout='timed out'; crash='exit 42'; clean='^$'}
+    $wanted = @{early='before.*exit 0'; stale='stale form'; timeout='timed out'; crash='exit 42'; clean='^$';
+        changed='^$'; retry='^$'; 'retry-switch'='^$'; stops='before.*exit 0'}
     if ($message -notmatch $wanted[$case]) { throw "Case $case got [$message]" }
     if ($case -in @('early','stale') -and $item.Closes -ne 1) { throw 'Unexpected second close' }
+    if ($case -in @('clean','changed','retry','retry-switch')) {
+        $changed = $case -in @('changed','retry-switch')
+        $retry = $case -in @('retry','retry-switch')
+        if ($item.Probes -ne (1 + [int]$changed) -or $item.Closes -ne (2 + [int]$retry) -or
+            $receipt.handle_changes -ne [int]$changed -or $receipt.refused_close_requests -ne [int]$retry) {
+            throw "Wrong attempts or unverified handle in case $case"
+        }
+    }
     if ($case -eq 'clean' -and ($item.Closes -ne 2 -or $receipt.exit_code -ne 0 -or
         -not $receipt.connection_restored_after_backend_close)) { throw 'Missing receipt' }
 }
