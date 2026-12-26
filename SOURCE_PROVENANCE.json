@@ -547,7 +547,12 @@
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
     "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22",
     "tests/personal-summaries.browser.test.mjs": "041a2bcaaee90279d847759df5ee9f00114ee35b9357b7799f6241e2344f890a",
-    "tests/workspace-modules.test.mjs": "43c5d07d7ea73faf790aae485095840394b1d754bc7f9d445f678afbfc9211ec"
+    "tests/workspace-modules.test.mjs": "43c5d07d7ea73faf790aae485095840394b1d754bc7f9d445f678afbfc9211ec",
+    "docs/DESKTOP-APP.md": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
+    "scripts/check-native-gui-pages.mjs": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
+    "scripts/check-windows-installer.ps1": "0afb6edb952c873244aadcb071ce07653dcb010a22af4e9b221292dbbf194721",
+    "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
+    "tests/windows-restore.test.mjs": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -12984,6 +12989,87 @@
           "path": "src/pages/help.astro",
           "sha256": "a001e4c43675144734d124988f0abd5475125739613ba7402da47caf41cc18ee",
           "previous_sha256": "c75f7d10e8380fc6b46f971217bf1140b5b3431267df7c2a508d781d5b57bb60"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Require local tool evidence in the Windows installer smoke",
+      "summary": "Check the native menu in the installed app on disposable Windows runners. Require both rejection dialogs and a visible synthetic child window.",
+      "files": [
+        {
+          "path": "scripts/check-windows-installer.ps1",
+          "sha256": "a0590f82bf93d627abf928b0afb9d070ba7ac4be2151f566472d22093bb18546",
+          "previous_sha256": "6d95453d7d187ca54689d7f5a469585178ea298be9c76abf0ec1510beedf9938"
+        },
+        {
+          "path": "tests/windows-restore.test.mjs",
+          "sha256": "83a960426f31e205d2cd176848ae0bb5d84b743420a31614a8e9a683e800b970",
+          "previous_sha256": "7da6ed64a1ee05ec4ab06e6e5390bac1f3c9a6d4339997e3203eb90c639f6228"
+        },
+        {
+          "path": "docs/DESKTOP-APP.md",
+          "sha256": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
+          "previous_sha256": "810a84636970789a7b14e2a9dc53c60e3f2149ac7181aab83566c047a74bf3ba"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Verify native window attachment",
+      "summary": "Pin the Windows child before checking its exit code. Reload a detached bundled Linux form once and still require an installed, visible window.",
+      "files": [
+        {
+          "path": "scripts/check-native-gui-pages.mjs",
+          "sha256": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
+          "previous_sha256": "f9c76e641fcbc89ea90b1bc2c6f8ad89ce3069e2433e21908690f46fa213f21c"
+        },
+        {
+          "path": "scripts/check-windows-installer.ps1",
+          "sha256": "0afb6edb952c873244aadcb071ce07653dcb010a22af4e9b221292dbbf194721",
+          "previous_sha256": "a0590f82bf93d627abf928b0afb9d070ba7ac4be2151f566472d22093bb18546"
+        },
+        {
+          "path": "tests/desktop-workspace-contract.test.mjs",
+          "sha256": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
+          "previous_sha256": "46de1d52e94e3f3d121a424e2d7ded00b1907416e888e439c7c6b0ab6d77b46a"
+        },
+        {
+          "path": "tests/windows-restore.test.mjs",
+          "sha256": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30",
+          "previous_sha256": "83a960426f31e205d2cd176848ae0bb5d84b743420a31614a8e9a683e800b970"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Verify native window attachment after the integrated agent and module updates",
+      "summary": "Keep both verified histories from e33eb60c41db96b1b09fb0344cafe0a96736089a and 6699bc50392d30ba6383117ef44d6e638eb925cf since a47533db05a1caeec0d0f015ba4326532d7e90da. Require exit code evidence from the installer test process and the newly visible window after a restore.",
+      "files": [
+        {
+          "path": "docs/DESKTOP-APP.md",
+          "sha256": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
+          "previous_sha256": "810a84636970789a7b14e2a9dc53c60e3f2149ac7181aab83566c047a74bf3ba"
+        },
+        {
+          "path": "scripts/check-native-gui-pages.mjs",
+          "sha256": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
+          "previous_sha256": "f9c76e641fcbc89ea90b1bc2c6f8ad89ce3069e2433e21908690f46fa213f21c"
+        },
+        {
+          "path": "scripts/check-windows-installer.ps1",
+          "sha256": "0afb6edb952c873244aadcb071ce07653dcb010a22af4e9b221292dbbf194721",
+          "previous_sha256": "0ffd72e9755db98f8150b988f13556b087e3684a1b5c7a7a16a73ae374af231e"
+        },
+        {
+          "path": "tests/desktop-workspace-contract.test.mjs",
+          "sha256": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
+          "previous_sha256": "46de1d52e94e3f3d121a424e2d7ded00b1907416e888e439c7c6b0ab6d77b46a"
+        },
+        {
+          "path": "tests/windows-restore.test.mjs",
+          "sha256": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30",
+          "previous_sha256": "4fb845f56255b909a9a091ec78605e53e023082c022e65a04305336414eed601"
         }
       ]
     }
