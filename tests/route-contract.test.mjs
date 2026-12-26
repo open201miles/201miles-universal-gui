@@ -18,6 +18,7 @@ const nativeCallers = new Map([
   ['src/pages/life.astro', new Set(['POST /api/calendar/events/{}/complete', 'POST /api/calendar/events/{}/reopen'])],
   ['src/scripts/kontakte-page.mjs', new Set(['GET /api/personal/contacts'])],
   ['src/scripts/financial-page.mjs', new Set(['GET /api/personal/subscriptions'])],
+  ['src/lib/connection-check.mjs', new Set(['GET /api/connections/check'])],
   ['src/lib/personal-counts.mjs', new Set(['GET /api/personal/counts'])],
   ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
   ['src/lib/mile201-schedules.mjs', new Set(['GET /api/scheduler/status'])],

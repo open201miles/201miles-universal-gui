@@ -150,7 +150,13 @@
     "required": false
    }
   ],
-  "/connectors": [],
+  "/connectors": [
+   {
+    "method": "GET",
+    "path": "/api/connections/check",
+    "required": false
+   }
+  ],
   "/denkarium": [],
   "/financial": [
    {
