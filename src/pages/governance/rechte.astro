@@ -73,6 +73,6 @@ import "../../styles/governance.css";
     const load = () => request.load("/api/governance/permission-matrix", parsePermissionMatrix,
       (_url, {signal}) => fetch("/api/governance/permission-matrix", {method: "GET", cache: "no-store", signal}), () => "ok");
     $("matrix-reload").addEventListener("click", load);
-    load();
+    document.addEventListener('bach:page-connected', () => load(), {once: true});
   </script>
 </BachLayout>

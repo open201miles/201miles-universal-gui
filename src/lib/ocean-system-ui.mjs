@@ -373,5 +373,5 @@ if (root) {
   window.addEventListener('resize', () => { if (catalog && view === 'schaltplan' && redraw) requestAnimationFrame(redraw); });
   syncModuleListPageMode();
   renderTabs();
-  load();
+  document.addEventListener('bach:page-connected', () => load(), {once: true});
 }

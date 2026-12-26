@@ -72,4 +72,4 @@ async function loadPersonal() {
 }
 
 byId('pa-refresh')?.addEventListener('click', () => loadPersonal());
-loadPersonal();
+document.addEventListener('bach:page-connected', () => loadPersonal(), {once: true});

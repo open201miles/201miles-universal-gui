@@ -41,9 +41,9 @@ function node(tag, content = '') {
   return element;
 }
 
-export function mountPlainGovernance() {
+export function mountPlainGovernance(connected) {
   const box = document.querySelector('[data-plain-governance]'), technical = document.querySelector('[data-plain-technical]');
-  const names = box.dataset.plainGovernance.split(' ');
+  const names = box.dataset.plainGovernance.split(' ').filter(connected);
   const heading = node('h1'), reload = node('button');
   reload.type = 'button';
   reload.className = 'btn btn-sm';

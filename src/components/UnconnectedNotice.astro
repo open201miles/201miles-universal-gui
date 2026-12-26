@@ -17,9 +17,22 @@ const notice = unconnectedPage(path);
   import {getWorkspace} from '../lib/workspace-host.mjs';
 
   const notice = document.querySelector<HTMLElement>('[data-unconnected]');
-  if (notice) void getWorkspace().then(({host, capabilities}) => {
-    if (!pageIsUnconnected(notice.dataset.unconnected!, host, capabilities)) return;
-    notice.hidden = false;
-    document.documentElement.dataset.pageUnconnected = '';
-  });
+  // Inline and bundled page scripts register before DOMContentLoaded. A hidden
+  // page must not start its readers while the shell is still identifying the host.
+  if (notice) {
+    const workspace = getWorkspace();
+    document.addEventListener('DOMContentLoaded', async () => {
+      const {host, capabilities} = await workspace;
+      if (host === 'signed-out') return;
+      if (pageIsUnconnected(notice.dataset.unconnected!, host, capabilities)) {
+        notice.hidden = false;
+        document.documentElement.dataset.pageUnconnected = '';
+        return;
+      }
+      const canRead = (path: string) => host !== 'mile201' ||
+        (Array.isArray(capabilities?.endpoints) && capabilities.endpoints.some(
+          entry => entry?.method === 'GET' && entry.path === path && entry.available === true));
+      document.dispatchEvent(new CustomEvent('bach:page-connected', {detail: {canRead}}));
+    }, {once: true});
+  }
 </script>

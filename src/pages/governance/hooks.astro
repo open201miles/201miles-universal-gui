@@ -77,6 +77,6 @@ import "../../styles/governance.css";
     const load = () => request.load("/api/governance/hooks", parseHooks,
       (_url, {signal}) => fetch("/api/governance/hooks", {method: "GET", cache: "no-store", signal}), () => "ok");
     $("hooks-reload").addEventListener("click", load);
-    load();
+    document.addEventListener('bach:page-connected', () => load(), {once: true});
   </script>
 </BachLayout>

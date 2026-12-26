@@ -76,11 +76,11 @@ import OceanSystem from '../../components/OceanSystem.astro';
         if (node) node.textContent = text;
       }
     }
-    showHostStatus();
+    document.addEventListener('bach:page-connected', () => showHostStatus(), {once: true});
   </script>
 
   <script is:inline>
-    (async function hydrateModuleSurfacesGrid() {
+    document.addEventListener('bach:page-connected', async function hydrateModuleSurfacesGrid() {
       const statusEl = document.getElementById('ocean-surfaces-status');
       const kpisEl = document.getElementById('ocean-surfaces-kpis');
       const gridEl = document.getElementById('ocean-module-surfaces-grid');
@@ -235,7 +235,7 @@ import OceanSystem from '../../components/OceanSystem.astro';
       } catch (_) {
         if (statusEl) statusEl.textContent = 'Modul-Anbindungsraster (/api/modules/surfaces) derzeit nicht erreichbar.';
       }
-    })();
+    }, {once: true});
   </script>
 </BachLayout>
 <style>

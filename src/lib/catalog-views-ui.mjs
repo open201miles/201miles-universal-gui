@@ -88,5 +88,5 @@ async function refresh() {
 
 if (root) {
   part('refresh').addEventListener('click', refresh);
-  refresh();
+  document.addEventListener('bach:page-connected', () => refresh(), {once: true});
 }

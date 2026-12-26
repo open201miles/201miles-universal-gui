@@ -86,4 +86,4 @@ async function loadSteuer() {
 }
 
 byId('st-refresh')?.addEventListener('click', () => loadSteuer());
-loadSteuer();
+document.addEventListener('bach:page-connected', () => loadSteuer(), {once: true});

@@ -89,4 +89,4 @@ async function loadHealth() {
 
 byId('gh-refresh')?.addEventListener('click', () => loadHealth());
 byId('gh-search')?.addEventListener('input', () => renderDoctors());
-loadHealth();
+document.addEventListener('bach:page-connected', () => loadHealth(), {once: true});

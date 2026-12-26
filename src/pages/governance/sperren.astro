@@ -46,6 +46,6 @@ import "../../styles/governance.css";
 
   <script>
     import {mountReader} from "../../scripts/governance-reader.mjs";
-    mountReader("locks");
+    document.addEventListener('bach:page-connected', () => mountReader("locks"), {once: true});
   </script>
 </BachLayout>

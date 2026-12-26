@@ -53,11 +53,14 @@ function mount(fetchImpl, scriptOverride = null, confirmImpl = () => false) {
     get: (t, k) => k in t ? t[k] : (...a) => (k === 'querySelector' || k === 'createElement' ? make() : undefined),
     set: (t, k, v) => (t[k] = v, true),
   });
-  const document = {getElementById: id => nodes.get(id) ?? nodes.set(id, make()).get(id), createElement: make};
+  const document = Object.assign(new EventTarget(), {
+    getElementById: id => nodes.get(id) ?? nodes.set(id, make()).get(id), createElement: make,
+  });
   const script = scriptOverride ?? page.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*$/m, '');
   const context = {document, fetch: fetchImpl, sourceErrorMessage, sourceNotice, sourceReadOnlyState, confirm: confirmImpl,
     encodeURIComponent, Number, String, Array, Set, Object, Error, Promise, FormData: class {}};
   vm.runInNewContext(script, context);
+  document.dispatchEvent(new Event('bach:page-connected'));
   return nodes;
 }
 
