@@ -5,7 +5,7 @@ const tasks = ['/tasks', 'Aufgaben öffnen'], chat = ['/chat', 'Chat öffnen'], 
 const modules = ['/modules', 'Module öffnen'], agents = ['/agenten/running', 'Agenten öffnen'];
 const schedules = ['/routinen', 'Zeitpläne öffnen'], roles = ['/agenten/blueprints?tab=roles', 'Rollen öffnen'];
 
-const personal = 'Persönliche Daten wie Kontakte, Termine, Gesundheit und Finanzen kann mile201 noch nicht laden.';
+const personal = 'Auf diesem Gerät sind für diese Seite keine persönlichen Daten verfügbar.';
 const rules = 'Regeln, Rechte, Sperren und Protokolle des ganzen Systems kann mile201 hier noch nicht anzeigen. Was ein Agent darf, stellst du beim Agenten ein.';
 const skills = 'Den Katalog der Skills, Plugins und Werkzeuge kann mile201 noch nicht laden. Welche Module installiert sind, siehst du unter „Module“.';
 const services = 'Den Zustand der Dienste und die Wartung kann mile201 hier noch nicht anzeigen.';
