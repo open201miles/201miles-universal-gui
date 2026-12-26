@@ -1018,3 +1018,47 @@ for (const lang of ['de', 'en']) test('a queue change asks for a fresh choice, o
   await view.getByRole('link', {name: 'Beta'}).waitFor();
   assert.deepEqual(posts.map(body => [body.expected_task_id, body.expected_task_version]), [[8, 3]]);
 });
+
+
+test('a later host model choice and a pending response are distinct from a running request', () => {
+  const current = agent({model_source: 'host', active_execution: {backend: 'ollama', model: 'current'},
+    next_execution: {backend: 'ollama', model: 'next'}, last_run: run('running'), pending_replies: 1});
+  const result = describeMile201Agent(current);
+  assert.equal(result.action, 'stop');
+  assert.ok(result.rows.some(row => row.text === 'current'));
+  assert.ok(result.rows.some(row => row.text === 'next'));
+  assert.ok(result.rows.some(row => row.text.includes('verworfen')));
+  assert.ok(!JSON.stringify(describeMile201Agent({...current, unverified: true})).includes('current'));
+  const ready = agent({next_task: {id: 5, title: 'Todo', version: 1}, run_slot: 'running'});
+  assert.equal(describeMile201Agent(ready).action, 'none');
+  assert.equal(describeMile201Agent({...ready, run_slot: 'free'}).action, 'start');
+  for (const code of ['agent_schedule_active', 'agent_schedule_check_unavailable', 'agent_role_source_removed']) {
+    assert.notEqual(mile201AgentMessage({code}), mile201AgentMessage({code: 'unknown'}));
+  }
+});
+
+test('a verified source block remains visible and does not outlive the cause', async () => {
+  const next_task = {id: 8, version: 3, title: 'Notizen ordnen'};
+  for (const [error_code, reason] of [
+    ['agent_role_source_removed', 'entfernt'],
+    ['agent_role_source_changed', 'geändert'],
+    ['agent_role_source_unavailable', 'prüfen'],
+  ]) {
+    const last_run = run('blocked', {error_code, task_status: 'open'});
+    for (const restored of [false, true]) {
+      const current = agent({last_run, next_task, ...(!restored && {
+        runtime_reason_code: error_code, running: null, status: 'configured', runtime_verified: false,
+      })});
+      const {agents: [item]} = await loadMile201Agents(source(current));
+      assert.equal(item.unverified, false);
+      const view = describeMile201Agent(item);
+      assert.equal(view.action, restored ? 'start' : 'role');
+      assert.ok(view.rows[0].note.includes(reason), view.rows[0].note);
+    }
+  }
+  for (const [state, error_code] of [['blocked', 'agent_role_source_unknown'], ['interrupted', 'agent_role_source_removed']]) {
+    const {agents: [item]} = await loadMile201Agents(source(agent({last_run: run(state, {error_code}), next_task})));
+    assert.equal(item.unverified, true);
+    assert.equal(describeMile201Agent(item).action, 'none');
+  }
+});

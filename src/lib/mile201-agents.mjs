@@ -29,7 +29,8 @@ const runReasons = Object.freeze({
   agent_run_not_started: 'Der Lauf konnte nicht beginnen.',
 });
 
-const roleReasons = ['agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];
+const sourceReasons = ['agent_role_source_removed', 'agent_role_source_changed', 'agent_role_source_unavailable'];
+const roleReasons = [...sourceReasons, 'agent_run_role_not_permitted', 'blueprint_role_prompt_exceeds_chat_context'];
 // BlueprintStore.agents reports either a verified runtime or a reason from AgentRuns.reason.
 const memoryReasons = ['agent_memory_context_unavailable', 'agent_memory_module_unavailable'];
 const runtimeReasons = [...roleReasons, ...memoryReasons, 'agent_runtime_unavailable', 'gui_chat_provider_not_configured',
@@ -51,6 +52,21 @@ function agentMessage(error) {
   if (error?.outcomeUnknown) return 'Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.';
   if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
+  if (code === 'agent_schedule_active') return pair(
+    'Pausiere zuerst die aktiven Zeitpläne dieses Agenten. Prüfe danach, für welche Rolle sie gelten sollen.',
+    'Pause this agent’s active schedules first. Then confirm which role they should use.');
+  if (code === 'agent_schedule_check_unavailable') return pair(
+    'Die Zeitpläne lassen sich gerade nicht prüfen. Die bisherige Rolle bleibt aktiv.',
+    'Schedules could not be checked. The previous role is still selected.');
+  if (code === 'agent_role_source_removed') return pair(
+    'Die Quelle der Rolle wurde entfernt. Installiere sie erneut oder wähle eine andere Rolle.',
+    'The source of this role was removed. Install it again or select another role.');
+  if (code === 'agent_role_source_changed') return pair(
+    'Die Quelle hat sich geändert. Prüfe die neue Fassung, bevor du den Agenten erneut einrichtest.',
+    'The source has changed. Review the new version before setting up the agent again.');
+  if (code === 'agent_role_source_unavailable') return pair(
+    'Die Rollenquelle lässt sich gerade nicht prüfen. Versuche es erneut, sobald sie erreichbar ist.',
+    'The role source cannot be checked right now. Try again when it is available.');
   if (code === 'agent_next_task_changed') {
     return pair('Die nächste Aufgabe hat sich geändert. Prüfe die Liste, bevor du den Agenten startest.',
       'The next task has changed. Check the list before starting the agent.');
@@ -113,7 +129,7 @@ function utcKey(value) {
 }
 
 const interruptedCodes = ['agent_run_stopped', 'agent_run_interrupted'];
-const blockedCodes = ['agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
+const blockedCodes = [...sourceReasons, 'agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
   'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable',
   'agent_run_legacy_task_list_ambiguous'];
 
@@ -152,6 +168,7 @@ async function loadCoreAgents(fetchImpl) {
     || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
   return {
     permissions: permissionPolicy(core),
+    ...(typeof core.run_slot === 'string' ? {runSlot: core.run_slot} : {}),
     configurationVersion: core.configuration_version,
     agents: core.agents.map(agent => {
       const deviceProfile = core.schema === 'bach.core-system-agents.v1'
@@ -159,6 +176,7 @@ async function loadCoreAgents(fetchImpl) {
       const unverified = !hasRunEvidence(agent, deviceProfile);
       return {
         ...agent, deviceProfile, unverified, last_run: unverified ? null : agent.last_run,
+        ...(typeof core.run_slot === 'string' ? {run_slot: core.run_slot} : {}),
       };
     }),
   };
@@ -176,7 +194,8 @@ export async function loadMile201AgentNames(fetchImpl = fetch) {
 
 // The number tells agents of the same name apart, and an agent from a person of that name.
 /** How tasks show an assignee. */
-export function agentAssigneeLabel(names, id) {
+export function agentAssigneeLabel(names, id, kind) {
+  if (kind && kind !== 'agent') return id;
   return names.has(id) ? `${names.get(id)} (Agent ${id.slice('system-blueprint-'.length)})` : id;
 }
 
@@ -290,8 +309,16 @@ export function when(value) {
     : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
-export const runReason = code => Object.hasOwn(runReasons, code ?? '') ? runReasons[code]
-  : 'Der Lauf ist an einem internen Fehler gescheitert.';
+export function runReason(code) {
+  if (code === 'agent_role_source_removed') return pair(
+    'Die Rollenquelle war vor dem Start entfernt worden.', 'The role source was missing at the start of the run.');
+  if (code === 'agent_role_source_changed') return pair(
+    'Die Rollenquelle hatte sich vor dem Start geändert.', 'The role source had changed before the run.');
+  if (code === 'agent_role_source_unavailable') return pair(
+    'Die Rollenquelle ließ sich beim Start nicht prüfen.', 'The role source could not be verified at the start of the run.');
+  return Object.hasOwn(runReasons, code ?? '') ? runReasons[code]
+    : 'Der Lauf ist an einem internen Fehler gescheitert.';
+}
 
 /** What the checkbox for working by itself does, and what it leaves alone. */
 export function autoWorkHint(agent) {
@@ -326,6 +353,21 @@ export function describeMile201Agent(agent) {
   if (role && role.version !== agent.blueprint_version) {
     rows.push({label: 'Rolle', text: 'Die Rolle wurde geändert. Der Agent arbeitet bis zur Aktualisierung mit der vorigen Fassung.', task: null, note: ''});
   }
+  if (!unverified && agent.model_source === 'host') {
+    const model = info => typeof info?.model === 'string' && info.model.trim() && typeof info.backend === 'string' && info.backend.trim()
+      ? info.model : '';
+    if (running && model(agent.active_execution)) {
+      rows.push({label: pair('Laufendes Modell', 'Current model'), text: model(agent.active_execution), task: null, note: '', name: model(agent.active_execution)});
+    }
+    const selected = model(agent.next_execution);
+    rows.push({label: pair('Nächstes Hostmodell', 'Next host model'),
+      text: selected || pair('Kein Modell gewählt', 'No model selected'), task: null, note: '', name: selected || undefined});
+    if (Number.isSafeInteger(agent.pending_replies) && agent.pending_replies > 0) rows.push({
+      label: pair('Nach dem Anhalten', 'After stopping'),
+      text: pair('Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.',
+        'The model server may still be working. Late replies are discarded.'), task: null, note: '',
+    });
+  }
   if (agent.deviceProfile) {
     rows.push({label: 'Profilquelle', text: 'Geräteprofil in mile201', task: null, note: ''});
     rows.push({label: 'Zuletzt konfiguriert', text: when(agent.configured_at) || 'Zeitpunkt unbekannt', task: null, note: ''});
@@ -343,6 +385,12 @@ export function describeMile201Agent(agent) {
   if (!running && !reason && roleWarning) return {
     state: {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'},
     rows, reason: roleWarning, action: 'none',
+  };
+  if (!running && !reason && next && agent.run_slot && agent.run_slot !== 'free') return {
+    state: {id: 'unavailable', label: pair('Wartet', 'Waiting'), icon: 'clock'}, rows, action: 'none',
+    reason: agent.run_slot === 'running'
+      ? pair('Ein anderer Agent belegt gerade den Laufplatz.', 'Another agent is using the run slot.')
+      : pair('Dieser Host kann gerade keinen Lauf übernehmen.', 'This host cannot start a run right now.'),
   };
   const state = running ? {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}
     : reason ? {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'}
