@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {browser, open, origin} from './fixtures/workspace-browser.mjs';
+
+const id = 'system-blueprint-3';
+const endpoint = (method, tail) => ({method, available: true, path: '/api/agents/{id}/' + tail});
+const names = endpoint('POST', 'display-name');
+const show = endpoint('GET', 'skill-actions');
+const perform = endpoint('POST', 'skill-actions');
+const offer = {
+  source_ref: 'skill:demo:review', revision: 'a'.repeat(40), mode: 'Read', provider: 'local',
+  label: '<b>Fixture</b>', profile_version: 2, blueprint_version: 1, approval_id: 'a'.repeat(32),
+};
+
+async function setup(t, endpoints, en = false) {
+  const page = await open(t, '/help', {host: 'mile201', width: en ? 1280 : 320, height: 814, endpoints: [
+    {method: 'GET', path: '/api/system/core-agents', available: true}, ...endpoints,
+  ]});
+  if (en) await page.addInitScript(() => localStorage.setItem('bach-lang', 'en'));
+  const errors = [], writes = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const agent = {id, blueprint_id: 3, name: 'Nora', display_name: null, next_task: null,
+    profile_version: 2, blueprint_version: 1, memory_mode: 'none', allow_task_context: true,
+    last_run: null, status: 'ready', runtime_reason_code: null, runtime_verified: true, running: false};
+  const core = {schema: 'bach.core-system-agents.v1', agents: [agent], configuration_version: 'v2'};
+  const state = {pending: [offer], recent: []};
+  await page.route(origin + '/api/system/core-agents', r => r.fulfill({json: core}));
+  await page.route(origin + '/api/agent-studio/blueprints', r => r.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agents/' + id + '/display-name', r => {
+    const body = r.request().postDataJSON();
+    writes.push(body);
+    core.configuration_version = 'v3';
+    Object.assign(agent, {profile_version: 3, name: body.display_name || 'Nora', display_name: body.display_name});
+    return r.fulfill({json: {slot_id: id, profile_version: 3, name: agent.name,
+      display_name: agent.display_name, configuration_version: 'v3'}});
+  });
+  const actions = origin + '/api/agents/' + id + '/skill-actions';
+  await page.route(actions, async r => {
+    if (r.request().method() === 'GET') return r.fulfill({json: state});
+    writes.push(r.request().postDataJSON());
+    const item = {...offer, assignment_id: 'c'.repeat(32), status: 'completed', outcome: 'idle'};
+    delete item.approval_id;
+    Object.assign(state, {pending: [], recent: [item]});
+    await new Promise(resolve => setTimeout(resolve, 70));
+    await r.fulfill({json: item});
+  });
+  await page.goto(origin + '/agenten/running');
+  const row = page.locator('[data-agents-list] li').filter({hasText: 'Nora'}).first();
+  await row.waitFor({timeout: 5000});
+  const button = row.locator('[data-agent-profile]');
+  const panel = page.locator('dialog[data-profile-panel][open]');
+  return {page, row, button, panel, actions, state, agent, core, errors, writes};
+}
+
+for (const en of [false, true]) test('owner edits the name and confirms one read on ' + (en ? 'EN' : 'DE'), async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, button, panel, writes, errors} = await setup(t, [names, show, perform], en);
+  await button.click({timeout: 3000});
+  await panel.getByText('<b>Fixture</b>', {exact: true}).waitFor();
+  assert.equal(await panel.locator('b').count(), 0);
+  assert.match(await panel.innerText(), en ? /Display name/ : /Anzeigename/);
+  assert.match(await panel.innerText(), /skill:demo:review/);
+  assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+  assert.ok(await panel.evaluate(el => [...el.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44)));
+  const once = panel.locator('[data-confirm-read]');
+  assert.deepEqual(writes, []);
+  await once.evaluate(b => { b.click(); b.click(); });
+  await panel.locator('[data-read-receipt]').waitFor();
+  assert.deepEqual(writes, [{approval_id: 'a'.repeat(32), confirm: true}]);
+  assert.match(await panel.innerText(), en ? /Idle/ : /Keine offenen Aufrufe/);
+  assert.equal(await once.count(), 0);
+  const input = panel.locator('[data-display-name]');
+  await input.fill('system-blueprint-77');
+  assert.equal(await panel.locator('[data-name-save]').isDisabled(), true);
+  await input.fill('Elif');
+  await panel.locator('[data-name-save]').click();
+  await page.locator('[data-agents-list] h3').filter({hasText: 'Elif'}).waitFor();
+  assert.deepEqual(writes[1], {configuration_version: 'v2', display_name: 'Elif'});
+  assert.equal(await panel.count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('older hosts receive no profile actions or extra reads', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const ui = await setup(t, [perform, {...names, available: false}]);
+  assert.equal(await ui.button.count(), 0);
+  assert.deepEqual(ui.writes, []);
+});
+
+test('a late read cannot repaint a closed panel and device denial removes the list', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, panel, button, actions, writes, errors} = await setup(t, [show, perform]);
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  let first = true;
+  await page.route(actions, async r => {
+    if (first) {
+      first = false;
+      await held;
+      return r.fulfill({json: {pending: [offer], recent: []}}).catch(() => {});
+    }
+    await r.fulfill({status: 401, json: {}});
+  });
+  const hit = page.waitForRequest(actions);
+  await button.click({timeout: 3000});
+  await hit;
+  await page.keyboard.press('Escape');
+  await panel.waitFor({state: 'detached'});
+  release();
+  await button.click();
+  await page.locator('[data-agents-list] li').first().waitFor({state: 'detached'});
+  assert.equal(await panel.count(), 0);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(errors, []);
+});
+
+test('a revoked offer never sends a second confirmation or shows invented success', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, panel, button, actions, writes} = await setup(t, [show, perform]);
+  await page.route(actions, async r => {
+    if (r.request().method() === 'GET') return r.fallback();
+    writes.push(r.request().postDataJSON());
+    return r.fulfill({status: 409, json: {detail: 'agent_role_source_removed'}});
+  });
+  await button.click({timeout: 3000});
+  await panel.locator('[data-confirm-read]').click();
+  await panel.getByText(/nicht bestätigt/).waitFor();
+  assert.equal(await panel.locator('[data-confirm-read]:enabled').count(), 0);
+  assert.equal(await panel.locator('[data-read-receipt]').count(), 0);
+  assert.equal(writes.length, 1);
+});

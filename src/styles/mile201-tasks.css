@@ -366,11 +366,46 @@
   font-weight: 600;
 }
 
+.agent-panel-content .agent-display-name,
 .agent-panel-content select {
   display: block;
   width: 100%;
   margin-top: 0.4rem;
   font-size: 0.9375rem;
+}
+
+.agent-panel-content .agent-display-name {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border-hover);
+  border-radius: .5rem;
+  padding: .6rem .75rem;
+  min-height: 44px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.agent-panel-content .profile-reads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+  padding-top: .9rem;
+  border-top: 1px solid var(--border-hover);
+}
+
+.profile-reads h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.agent-panel-content code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.profile-reads [data-read-receipt] {
+  border-inline-start: .2rem solid var(--border-hover);
+  padding-inline-start: .65rem;
 }
 
 .agent-panel-content .agent-context {

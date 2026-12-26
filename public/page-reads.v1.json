@@ -1589,6 +1589,27 @@
   ],
   "/agenten/running": [
    {
+    "method": "POST",
+    "path": "/api/agents/{id}/display-name",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-profile.mjs#rename"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agents/{id}/skill-actions",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-profile.mjs#listReads"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agents/{id}/skill-actions",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-profile.mjs#confirmRead"
+   },
+   {
     "method": "GET",
     "path": "/api/agent-studio/runs",
     "required": false

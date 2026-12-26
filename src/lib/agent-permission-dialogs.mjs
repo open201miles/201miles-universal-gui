@@ -14,6 +14,8 @@ export const sharingNotice = () => local(
 const make = (tag, text = '') => Object.assign(document.createElement(tag), {textContent: text});
 const action = text => Object.assign(make('button', text), {type: 'button', className: 'btn'});
 
+export {panel as agentPanel};
+
 function panel(title) {
   const box = make('dialog');
   box.setAttribute('aria-label', title);

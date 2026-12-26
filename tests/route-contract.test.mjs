@@ -28,6 +28,8 @@ const nativeCallers = new Map([
     'POST /api/agents/{}/memory', 'DELETE /api/agents/{}/memory/{}'])],
   ['src/lib/mile201-agents.mjs', new Set(['POST /api/agent-studio/blueprints/{}/runs/{}/stop'])],
   ['src/lib/mile201-runs.mjs', new Set(['GET /api/agent-studio/runs'])],
+  ['src/lib/agent-profile.mjs', new Set(['POST /api/agents/{}/display-name',
+    'GET /api/agents/{}/skill-actions', 'POST /api/agents/{}/skill-actions'])],
   ['src/lib/chat-provider.mjs', new Set(['GET /api/chat-provider', 'PUT /api/chat-provider', 'DELETE /api/chat-provider'])],
   ['src/lib/mile201-tasks.mjs', new Set(['GET /api/tasks', 'POST /api/tasks', 'GET /api/tasks/{}', 'PATCH /api/tasks/{}'])],
 ]);
