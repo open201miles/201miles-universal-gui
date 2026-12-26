@@ -200,3 +200,18 @@ test('the task page shows and saves an agent by name', async t => {
   assert.deepEqual(saved, {assignee: 'system-blueprint-4'});
   assert.equal(await input.inputValue(), 'Prüfer (Agent 4)');
 });
+
+
+test('typed assignments distinguish people, agents and unresolved legacy matches', async () => {
+  const prior = fixtureTask(5, {assignee: 'system-blueprint-3', assignee_kind: 'text'});
+  const names = new Map([['system-blueprint-3', 'Elif']]);
+  assert.deepEqual(mile201TaskPageSearch([prior], 'Elif', names), []);
+  const next = {...prior, assignee_kind: 'agent'};
+  assert.deepEqual(mile201TaskChanges(prior, next), {assignee: 'system-blueprint-3', assignee_kind: 'agent'});
+  assert.deepEqual(mile201TaskChanges(next, prior), {assignee: 'system-blueprint-3', assignee_kind: 'text'});
+  assert.equal(mile201TaskChanges(null, prior).assignee_kind, 'text');
+  assert.deepEqual(mile201TaskChanges(prior, {...prior, status: 'done'}), {status: 'done'});
+  const unknown = {...prior, assignee: 'Elif', assignee_kind: 'ambiguous'};
+  assert.deepEqual(mile201TaskChanges(unknown, {...unknown, status: 'review'}), {status: 'review'});
+  assert.deepEqual(mile201TaskChanges(unknown, {...unknown, assignee_kind: 'text'}), {assignee: 'Elif', assignee_kind: 'text'});
+});

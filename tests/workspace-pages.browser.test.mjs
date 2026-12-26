@@ -728,3 +728,59 @@ test('completed shared tasks retain readable actions and expose the full reason 
   await page.keyboard.press('Enter');
   assert.doesNotMatch(await row.innerText(), /require_user_review/);
 });
+
+
+test('typed task assignment preserves free text and binds two equal names by stable id', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const capabilities = [
+    {method: 'GET', path: '/api/system/core-agents', available: true},
+    {method: 'POST', path: '/api/tasks', available: true, assignee_kinds: ['agent', 'text']},
+    {method: 'PATCH', path: '/api/tasks/{id}', available: true, assignee_kinds: ['agent', 'text']},
+  ];
+  const page = await nativePage(t, {endpoints: capabilities, width: 390, height: 840});
+  const records = [];
+  let row;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    agents: [4, 8].map(n => ({name: 'Elif', id: 'system-blueprint-' + n, blueprint_id: n, next_task: null})),
+  }}));
+  await page.route(origin + '/api/tasks**', route => {
+    const req = route.request();
+    if (req.method() === 'GET') return route.fulfill({json: {ok: true, tasks: row ? [row] : [], task: row}});
+    const {expected_version, ...changes} = req.postDataJSON();
+    if (row) assert.equal(expected_version, row.version);
+    records.push(changes);
+    row = {id: 214, ...row, ...changes, version: records.length};
+    return route.fulfill({json: {ok: true, task: row}});
+  });
+  await page.goto(origin + '/tasks?new=1');
+  const board = page.locator('[data-mile201-tasks]');
+  const dialog = board.locator('dialog[open]');
+  const select = dialog.locator('[data-assignee-choice]');
+  const field = dialog.locator('[name=assignee]');
+  const save = dialog.locator('[data-save]');
+  await dialog.locator('[name=title]').fill('Korrektur');
+  await field.fill('Elif (Agent 8)');
+  await select.locator('option[value="system-blueprint-8"]').waitFor({state: 'attached', timeout: 3500});
+  assert.equal(await select.inputValue(), 'text');
+  await save.click();
+  await dialog.locator('[data-confirmation]').filter({hasText: 'erstellt.'}).waitFor();
+  assert.equal(records[0].assignee, 'Elif (Agent 8)');
+  assert.equal(records[0].assignee_kind, 'text');
+  await select.selectOption('system-blueprint-8');
+  assert.equal(await field.isVisible(), false);
+  await save.click();
+  await dialog.locator('[data-confirmation]').filter({hasText: 'gespeichert.'}).waitFor();
+  assert.deepEqual(records[1], {assignee: 'system-blueprint-8', assignee_kind: 'agent'});
+  assert.equal(await select.inputValue(), 'system-blueprint-8');
+  await select.selectOption('system-blueprint-4');
+  await save.click();
+  await page.waitForFunction(() => document.querySelector('[data-mile201-tasks] [data-save]').disabled);
+  await dialog.locator('[data-confirmation]').filter({hasText: 'gespeichert.'}).waitFor();
+  assert.deepEqual(records[2], {assignee: 'system-blueprint-4', assignee_kind: 'agent'});
+  assert.ok(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+  await page.keyboard.press('Escape');
+  await page.goto(origin + '/tasks?new=1&assigned_slot=system-blueprint-8');
+  await select.locator('option[value="system-blueprint-4"]').waitFor({state: 'attached'});
+  assert.equal(await select.inputValue(), 'system-blueprint-8');
+  assert.equal(await field.isVisible(), false);
+});

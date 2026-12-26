@@ -71,7 +71,12 @@ const statuses = Object.entries(mile201TaskStatuses);
             {Object.entries(mile201TaskPriorities).map(([value, label]) => <option data-workspace-copy value={value} selected={value === 'normal'}>{label}</option>)}
           </select>
         </label>
-        <label data-workspace-copy class="mile-task-wide">Zuständigkeit
+        <label class="mile-task-wide" data-assignment hidden>
+          <span data-assignment-title></span>
+          <select data-assignee-choice></select>
+        </label>
+        <p data-assignment-conflict class="mile-task-wide" role="status" hidden></p>
+        <label class="mile-task-wide" data-assignee-text><span data-assignee-label></span>
           <input data-workspace-copy name="assignee" maxlength="200" placeholder="Nicht zugewiesen" list="mile-task-agents" />
         </label>
         <datalist id="mile-task-agents" data-agents></datalist>
@@ -98,7 +103,7 @@ const statuses = Object.entries(mile201TaskStatuses);
   <AiReportDialog />
 </section>
 <script>
-  import {writeCopy, workspaceCopy, taskPriorityLabel} from '../lib/workspace-copy.mjs';
+  import {pair, writeCopy, workspaceCopy, taskPriorityLabel} from '../lib/workspace-copy.mjs';
   import {taskResultLink, readTaskResult} from '../lib/agent-permissions.mjs';
   import {resultTitle, showResult} from '../lib/agent-permission-dialogs.mjs';
   import {agentAnswers, mountAiReport} from '../lib/ai-report.mjs';
@@ -152,6 +157,40 @@ const statuses = Object.entries(mile201TaskStatuses);
     const fieldNames = ['title', 'status', 'priority', 'assignee', 'description'];
     const isClosedTask = (task) => task.status === 'done' || task.status === 'cancelled';
     let agentNames = new Map();
+    const typed = [['POST', '/api/tasks'], ['PATCH', '/api/tasks/{id}']].every(([method, path]) =>
+      capabilities?.endpoints?.some?.(row => row?.method === method && row.path === path && row.available === true
+        && Array.isArray(row.assignee_kinds) && ['agent', 'text'].every(kind => row.assignee_kinds.includes(kind))));
+    const choice = element('assignee-choice');
+    const assignee = form.elements.namedItem('assignee');
+    element('assignment').hidden = !typed;
+    if (typed) assignee.removeAttribute('list');
+    writeCopy(element('assignment-title'), en => pair('Aufgabe zuweisen', 'Assign task', en));
+    writeCopy(element('assignee-label'), en => typed
+      ? pair('Person oder Team', 'Person or team', en) : workspaceCopy('Zuständigkeit', en));
+    writeCopy(element('assignment-conflict'), en => pair(
+      'Mehrere Agenten haben diesen Namen. Wähle den richtigen Agenten oder trage eine Person ein.',
+      'Several agents have this name. Select the intended agent or enter a person.', en));
+    function reflectAssignment() {
+      element('assignee-text').hidden = typed && choice.value !== 'text';
+      element('assignment-conflict').hidden = !typed || choice.value !== 'ambiguous';
+    }
+    function showChoices(selected) {
+      const manual = new Option('', 'text');
+      writeCopy(manual, en => pair('Freitext oder unbesetzt', 'Free text or unassigned', en));
+      const options = [manual];
+      if (selected === 'ambiguous') {
+        const conflict = new Option('', 'ambiguous');
+        writeCopy(conflict, en => pair('Zuordnung prüfen', 'Review assignment', en));
+        conflict.disabled = true;
+        options.push(conflict);
+      }
+      const ids = [...agentNames.keys()];
+      if (/^system-blueprint-[1-9]\d*$/.test(selected) && !agentNames.has(selected)) ids.push(selected);
+      for (const id of ids) options.push(new Option(agentAssigneeLabel(agentNames, id), id));
+      choice.replaceChildren(...options);
+      choice.value = selected;
+      reflectAssignment();
+    }
     let page = pageLink.page;
     let tasks = [];
     let listRequest = null;
@@ -166,11 +205,15 @@ const statuses = Object.entries(mile201TaskStatuses);
     async function loadAgentNames() {
       if (!hostRunsAgents(capabilities)) return;
       const found = await loadMile201AgentNames();
-      const input = form.elements.namedItem('assignee');
-      const chosen = agentAssigneeId(agentNames, input.value);
-      agentNames = found;
-      input.value = agentAssigneeLabel(found, chosen);
-      element('agents').replaceChildren(...[...found.keys()].map(id => new Option('', agentAssigneeLabel(found, id))));
+      if (typed) {
+        agentNames = found;
+        showChoices(choice.value || 'text');
+      } else {
+        const chosen = agentAssigneeId(agentNames, assignee.value);
+        agentNames = found;
+        assignee.value = agentAssigneeLabel(found, chosen);
+        element('agents').replaceChildren(...[...found.keys()].map(id => new Option('', agentAssigneeLabel(found, id))));
+      }
       if (!listRequest && feedback.dataset.error !== 'true') renderList();
     }
 
@@ -221,7 +264,9 @@ const statuses = Object.entries(mile201TaskStatuses);
         prependIcon(status, mile201TaskStatuses[task.status].icon);
         writeCopy(row.querySelector('[data-priority]'), taskPriorityLabel(mile201TaskPriorities[task.priority]));
         const assignee = row.querySelector('[data-assignee]');
-        if (task.assignee) assignee.textContent = agentAssigneeLabel(agentNames, task.assignee);
+        if (task.assignee_kind === 'ambiguous') {
+          writeCopy(assignee, en => pair('{0} · Zuordnung prüfen', '{0} · Review assignment', en, task.assignee));
+        } else if (task.assignee) assignee.textContent = agentAssigneeLabel(agentNames, task.assignee, task.assignee_kind);
         else writeCopy(assignee, 'Nicht zugewiesen');
         if (mile201TaskOrigin(task)) {
           const origin = document.createElement('p');
@@ -285,7 +330,10 @@ const statuses = Object.entries(mile201TaskStatuses);
 
     function draft() {
       const values = Object.fromEntries(fieldNames.map(name => [name, form.elements.namedItem(name).value]));
-      return {...values, assignee: agentAssigneeId(agentNames, values.assignee)};
+      if (!typed) return {...values, assignee: agentAssigneeId(agentNames, values.assignee)};
+      if (choice.value === 'ambiguous') return {...values, assignee: activeTask?.assignee ?? '', assignee_kind: 'ambiguous'};
+      return choice.value === 'text' ? {...values, assignee_kind: 'text'}
+        : {...values, assignee: choice.value, assignee_kind: 'agent'};
     }
 
     function syncDialogActions() {
@@ -311,7 +359,12 @@ const statuses = Object.entries(mile201TaskStatuses);
       if (task) {
         for (const name of fieldNames) form.elements.namedItem(name).value = task[name];
       }
-      form.elements.namedItem('assignee').value = agentAssigneeLabel(agentNames, task ? task.assignee : pageLink.assignee);
+      const target = task ? task.assignee : pageLink.assignee;
+      if (typed) {
+        const bound = task ? task.assignee_kind === 'agent' : /^system-blueprint-[1-9]\d*$/.test(target);
+        assignee.value = bound ? '' : target;
+        showChoices(bound ? target : task?.assignee_kind === 'ambiguous' ? 'ambiguous' : 'text');
+      } else assignee.value = agentAssigneeLabel(agentNames, target);
       fillOrigin(element('origin'), task);
       result.hidden = !supportsResults || !taskResultLink(task);
       report.hidden = !task || !agentAnswers(task.description);
@@ -412,6 +465,10 @@ const statuses = Object.entries(mile201TaskStatuses);
         : null;
       const target = returnFocus?.isConnected ? returnFocus : replacement || search;
       target.focus();
+    });
+    choice.addEventListener('change', () => {
+      reflectAssignment();
+      syncDialogActions();
     });
     form.addEventListener('input', () => {
       form.elements.namedItem('title').setCustomValidity('');
