@@ -109,6 +109,11 @@ export function mountAgentLibrary(root, {loadLibrary, plan, saveDraft, current, 
 
   function failure(error) {
     if (error?.status === 401 || !current()) return clear();
+    if (error?.code === 'agent_permissions_unconfirmed') {
+      notice.textContent = pair('Der Host hat die Berechtigungen nicht bestätigt. Lade die Seite neu und richte den Agenten über die Rollenkarte ein.',
+        'The host did not confirm the permission choices. Reload the page and set up the agent from its role card.');
+      return;
+    }
     notice.textContent = error?.status === 409
       ? pair('Die Rolle oder ihre Quelle wurde geändert. Lade die Bibliothek neu und prüfe die Versionen.',
         'The role or its source changed. Reload the library and check the versions.')

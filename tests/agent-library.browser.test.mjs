@@ -189,3 +189,41 @@ for (const [lang, action, invalid] of [
   assert.equal(await link.count(), 0, 'a stale source must not open another chat');
   assert.equal(pending, 0, 'hide the previous decision before contacting the host');
 });
+
+for (const entry of ['activate', 'card']) test('require a permission dialog for a library role via ' + entry, async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page} = await studio(t, entry === 'card' ? 'en' : 'de');
+  const core = {schema: 'bach.core-system-agents.v1', agents: [], configuration_version: 'a'};
+  let attempts = 0;
+  await page.route(origin + '/api/system/core-agents', r => r.fulfill({json: core}));
+  await page.route(origin + '/api/chat-provider', r => r.fulfill({json: {
+    schema: 'mile201.chat-provider.v1', editable: true, available: true, reason_code: null,
+    selected: {backend: 'lmstudio', model: 'test'}, backends: [],
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints/17/materialize', r => {
+    attempts++;
+    return r.fulfill({status: 409, json: {detail: 'unexpected_materialization'}});
+  });
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  await scope.locator('[data-role-choice]').nth(0).check();
+  await scope.locator('[data-role-choice]').nth(1).check();
+  await scope.locator('[data-role-title]').fill('River');
+  await scope.locator('[data-role-save]').click();
+  await scope.locator('[data-role-activate]').waitFor();
+  const card = page.locator('[data-instance="17"]');
+  if (entry === 'activate') {
+    await scope.locator('[data-role-activate]').click();
+    await scope.locator('[data-role-notice]').waitFor();
+  } else {
+    await card.click();
+    await page.locator('#studio-status[data-error="true"]').waitFor();
+  }
+  assert.equal(attempts, 0, 'a host with no permission choices must receive no setup request');
+  Object.assign(core, {memory_modes: ['none', 'private'], memory_unavailable_reason: null, task_context_supported: true});
+  await card.click();
+  await page.locator('dialog.agent-panel[open]').waitFor();
+  assert.equal(await page.locator('[data-memory-mode]').inputValue(), 'none');
+  assert.equal(await page.locator('[data-allow-task-context]').isChecked(), false);
+  assert.equal(attempts, 0);
+});

@@ -326,7 +326,7 @@
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "c413ed71583606998880b1331725057e8a3eabc7362334be024b37f4b8b5318a",
     "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "a55f23d89ad18500cc452e976328a5ba8830ba4b537cf0d2e9ea0e6905b11e56",
+    "src/scripts/blueprint-studio.mjs": "5df189dd8b813293a1c375a55b3b873dbf8fcee8ddf3a80fce3e3aad58913ffd",
     "src/scripts/domain-studio.mjs": "7a93d37e73c1b97e7ad2724b8553839b9934ec84c782285e40266e693851f000",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "97bb5befd55d4527c0b050d140084a528b0f25be5c1bb2cc47eaaf2d8d73e91d",
@@ -537,9 +537,9 @@
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "tests/mile201-tasks.test.mjs": "830ca90f769141257d153b3c254c4bb4d5fff241c64fdefa9a60346220e75196",
     "src/lib/mile201-chat.mjs": "5cafbe62b873cdadfc7122de9b9e415171f976477cc344b4fe2f7997284bedbb",
-    "src/scripts/agent-library.mjs": "fe7412d6b1252b83dd580c3961916f1722f97b575e857ad075af55ae48089dea",
+    "src/scripts/agent-library.mjs": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
-    "tests/agent-library.browser.test.mjs": "04ca379350810cb456fec409b8d88c82f93de2b563898d7f184ea2e791dad503"
+    "tests/agent-library.browser.test.mjs": "d29952104d16edc7530dc2d6c1223a20046108b24f1ea39af84065db9448dcdf"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -12680,6 +12680,28 @@
           "path": "tests/agent-library.browser.test.mjs",
           "sha256": "04ca379350810cb456fec409b8d88c82f93de2b563898d7f184ea2e791dad503",
           "previous_sha256": "c37ede762a502adca9bff8a53a772b26dde056abc21cd707cbe5bbb7c387adbd"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Require permission choices for roles from the library",
+      "summary": "Check the host policy before setup from a saved draft or its card. Do not use the legacy activation shortcut for composed roles or role metadata from an installed skill.",
+      "files": [
+        {
+          "path": "src/scripts/agent-library.mjs",
+          "sha256": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
+          "previous_sha256": "fe7412d6b1252b83dd580c3961916f1722f97b575e857ad075af55ae48089dea"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "sha256": "5df189dd8b813293a1c375a55b3b873dbf8fcee8ddf3a80fce3e3aad58913ffd",
+          "previous_sha256": "a55f23d89ad18500cc452e976328a5ba8830ba4b537cf0d2e9ea0e6905b11e56"
+        },
+        {
+          "path": "tests/agent-library.browser.test.mjs",
+          "sha256": "d29952104d16edc7530dc2d6c1223a20046108b24f1ea39af84065db9448dcdf",
+          "previous_sha256": "04ca379350810cb456fec409b8d88c82f93de2b563898d7f184ea2e791dad503"
         }
       ]
     }
