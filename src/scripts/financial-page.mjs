@@ -205,4 +205,5 @@ selectTab('contracts');
 document.addEventListener('bach:page-connected', () => loadAll(), {once: true});
 
 void mountPersonalPage("subscriptions", (offset, signal) =>
-  fetch(`/api/personal/subscriptions?limit=25&offset=${offset}`, {cache: "no-store", redirect: "error", signal}));
+  fetch(`/api/personal/subscriptions?limit=25&offset=${offset}`, {cache: "no-store", redirect: "error", signal}),
+  (offset, signal) => fetch(`/api/personal/finance?limit=25&offset=${offset}`, {cache: "no-store", redirect: "error", signal}));

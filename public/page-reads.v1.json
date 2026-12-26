@@ -150,9 +150,20 @@
     "required": false
    }
   ],
-  "/connectors": [],
+  "/connectors": [
+   {
+    "method": "GET",
+    "path": "/api/connections/check",
+    "required": false
+   }
+  ],
   "/denkarium": [],
   "/financial": [
+   {
+    "method": "GET",
+    "path": "/api/personal/finance",
+    "required": false
+   },
    {
     "method": "GET",
     "path": "/api/personal/subscriptions",
@@ -361,6 +372,11 @@
   ],
   "/sessions": [],
   "/steuer": [
+   {
+    "method": "GET",
+    "path": "/api/personal/tax",
+    "required": false
+   },
    {
     "method": "GET",
     "path": "/api/steuer/dokumente/unlinked",
@@ -638,6 +654,11 @@
     "method": "GET",
     "path": "/api/routines",
     "required": true
+   },
+   {
+    "method": "GET",
+    "path": "/api/routines/export",
+    "required": false
    },
    {
     "method": "GET",
@@ -1598,6 +1619,27 @@
    }
   ],
   "/agenten/running": [
+   {
+    "method": "POST",
+    "path": "/api/agents/{id}/display-name",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-profile.mjs#rename"
+   },
+   {
+    "method": "GET",
+    "path": "/api/agents/{id}/skill-actions",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-profile.mjs#listReads"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agents/{id}/skill-actions",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-profile.mjs#confirmRead"
+   },
    {
     "method": "GET",
     "path": "/api/agent-studio/runs",

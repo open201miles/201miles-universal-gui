@@ -153,6 +153,11 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
             <button type="button" id="routine-refresh" class="btn btn-secondary btn-sm">Aktualisieren</button>
           </div>
         </div>
+        <div id="routine-export" hidden>
+          <p class="card-desc" id="routine-export-note" hidden></p>
+          <button type="button" class="btn btn-secondary btn-sm" aria-describedby="routine-export-note" hidden></button>
+          <p class="load-status" role="status" aria-atomic="true"></p>
+        </div>
         <p id="routine-load-status" class="load-status" role="status" aria-live="polite">Lade Routinen …</p>
         <div class="routine-stats" aria-label="Routinenstatus">
           <span>Gesamt: <strong id="routine-stat-total">–</strong></span>
@@ -972,6 +977,10 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
       border-radius: 4px;
     }
+
+    #routine-export[hidden], #routine-export [hidden] { display: none; }
+    #routine-export button { max-width: 100%; white-space: normal; }
+    #routine-export .card-desc { margin-bottom: .5rem; }
   </style>
 
   <script is:inline>
@@ -2668,6 +2677,8 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
   </script>
   <script>
     import {workspaceCopy} from '../lib/workspace-copy.mjs';
+    import {mountRoutineExport} from '../lib/routine-export.mjs';
+    void mountRoutineExport();
     import {getWorkspace} from '../lib/workspace-host.mjs';
     getWorkspace().then(({capabilities}) => {
       (globalThis as any).setCalendarStatusCapabilities(capabilities?.endpoints);
