@@ -62,6 +62,7 @@ function createHarness({events = [], fetchImpl, confirmImpl = () => true, status
   };
   const ctx = vm.createContext({
     document: doc,
+    _eventStatusAvailable: true,
     fetch: fetchImpl,
     encodeURIComponent,
     confirm: confirmImpl,
@@ -300,4 +301,13 @@ test('workspaceCopy translates all new calendar status labels without German lef
     assert.equal(out, en);
     assert.doesNotMatch(out, /[äöüß]|Termin|Kalender/i);
   }
+});
+
+test('absent status capability prevents a write even if a stale button is clicked', async () => {
+  const calls = [];
+  const {ctx} = createHarness({events: [{id: 'open-1', status: 'open'}], fetchImpl: (...args) => calls.push(args)});
+  ctx._eventStatusAvailable = false;
+  assert.equal(await ctx.toggleCalendarEventStatus('open-1', 'complete'), false);
+  assert.equal(await ctx.toggleCalendarEventStatus('open-1', 'reopen'), false);
+  assert.deepEqual(calls, []);
 });
