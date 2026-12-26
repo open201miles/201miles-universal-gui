@@ -539,7 +539,10 @@
     "src/lib/mile201-chat.mjs": "5cafbe62b873cdadfc7122de9b9e415171f976477cc344b4fe2f7997284bedbb",
     "src/scripts/agent-library.mjs": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
-    "tests/agent-library.browser.test.mjs": "d29952104d16edc7530dc2d6c1223a20046108b24f1ea39af84065db9448dcdf"
+    "tests/agent-library.browser.test.mjs": "d29952104d16edc7530dc2d6c1223a20046108b24f1ea39af84065db9448dcdf",
+    "scripts/check-windows-installer.ps1": "a0590f82bf93d627abf928b0afb9d070ba7ac4be2151f566472d22093bb18546",
+    "tests/windows-restore.test.mjs": "83a960426f31e205d2cd176848ae0bb5d84b743420a31614a8e9a683e800b970",
+    "docs/DESKTOP-APP.md": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -12702,6 +12705,28 @@
           "path": "tests/agent-library.browser.test.mjs",
           "sha256": "d29952104d16edc7530dc2d6c1223a20046108b24f1ea39af84065db9448dcdf",
           "previous_sha256": "04ca379350810cb456fec409b8d88c82f93de2b563898d7f184ea2e791dad503"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Require local tool evidence in the Windows installer smoke",
+      "summary": "Check the native menu in the installed app on disposable Windows runners. Require both rejection dialogs and a visible synthetic child window.",
+      "files": [
+        {
+          "path": "scripts/check-windows-installer.ps1",
+          "sha256": "a0590f82bf93d627abf928b0afb9d070ba7ac4be2151f566472d22093bb18546",
+          "previous_sha256": "6d95453d7d187ca54689d7f5a469585178ea298be9c76abf0ec1510beedf9938"
+        },
+        {
+          "path": "tests/windows-restore.test.mjs",
+          "sha256": "83a960426f31e205d2cd176848ae0bb5d84b743420a31614a8e9a683e800b970",
+          "previous_sha256": "7da6ed64a1ee05ec4ab06e6e5390bac1f3c9a6d4339997e3203eb90c639f6228"
+        },
+        {
+          "path": "docs/DESKTOP-APP.md",
+          "sha256": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
+          "previous_sha256": "810a84636970789a7b14e2a9dc53c60e3f2149ac7181aab83566c047a74bf3ba"
         }
       ]
     }

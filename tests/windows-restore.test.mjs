@@ -34,7 +34,119 @@ test('WebView2 rejects a form on another host, path or port before touching the 
   }
 });
 
+test('the disposable Windows launch check requires the native tool evidence before WebView navigation', async () => {
+  const script = await readFile(new URL('../scripts/check-windows-installer.ps1', import.meta.url), 'utf8');
+  const start = script.indexOf('$app = Start-Process -FilePath $installed');
+  const probe = script.indexOf('$toolProof = Test-LocalTool $app $toolFixture');
+  const webview = script.indexOf("$probe = node (Join-Path $PSScriptRoot 'check-windows-webview.mjs')");
+  assert.ok(script.includes("$env:RUNNER_ENVIRONMENT -ne 'github-hosted'"));
+  const hashCheck = script.indexOf('$installedHash -cne $payloadHash');
+  const prepare = script.indexOf('$toolFixture = Initialize-ToolProbe');
+  assert.ok(hashCheck >= 0 && hashCheck < prepare && prepare < start && start < probe && probe < webview);
+  assert.match(script, /if \(\$null -eq \$legacy -and \$toolProof\.visible_child_window -ne \$true\)/);
+  assert.match(script, /native_local_tool = \$toolProof/);
+  assert.match(script, /Label\(sub, 0\) != "Lokales Werkzeug öffnen"/);
+  assert.match(script, /!Owned\(found, pid\)[\s\S]*!PostMessage\(found, 0x111,/);
+  assert.match(script, /'CreateNew', 'ReadWrite', 'Read'/);
+  assert.doesNotMatch(script, /SendKeys|SetForegroundWindow|mouse_event|SendInput/);
+});
+
 if (process.platform === 'win32' || process.env.TEST_WINDOWS_PWSH === '1') {
+  test('native tool checks guard ownership, dialogs, visibility and the runner configuration', () => {
+    const script = String.raw`
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+$file = (Resolve-Path 'scripts/check-windows-installer.ps1').Path
+$errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$null, [ref]$errors)
+if ($errors.Count) { throw $errors[0] }
+# Compile both C# snippets as in-memory libraries, never call native code or start the application.
+$sources = $ast.FindAll({param($n)
+    $n -is [Management.Automation.Language.StringConstantExpressionAst] -and $n.Value.StartsWith('using System;')
+}, $true)
+if ($sources.Count -ne 2) { throw 'Expected two C# snippets' }
+foreach ($source in $sources) { Add-Type -TypeDefinition ($source.Value.Replace('NativeToolProof','CompiledProof')) }
+foreach ($name in 'New-ToolConfiguration','Set-ToolConfiguration','Remove-ToolConfiguration','Test-LocalTool') {
+    $def = $ast.Find({param($n)
+        $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name
+    }, $false)
+    . ([ScriptBlock]::Create($def.Extent.Text))
+}
+class NativeToolProof {
+    static [int]$calls
+    static [bool]$visible
+    static [void] Invoke([int]$id) {
+        if ($id -ne 700) { throw 'Wrong process' }
+        [NativeToolProof]::calls++
+        if ([NativeToolProof]::calls -eq 3) { [IO.File]::WriteAllText($env:FAKE_RECEIPT,'701') }
+    }
+    static [void] ExpectError([int]$id, [string]$reason) {
+        $messages = @('not an object with exactly one key','program is not an existing file')
+        if ($id -ne 700 -or $reason -cne $messages[([NativeToolProof]::calls - 1)]) { throw 'Wrong refusal' }
+    }
+    static [bool] IsWindowVisible([IntPtr]$handle) { return [NativeToolProof]::visible -and $handle -eq [IntPtr]9 }
+}
+function Get-CimInstance($ClassName, $Filter) {
+    if ($ClassName -ne 'Win32_Process' -or $Filter -ne 'ProcessId=701') { throw 'Wrong query' }
+    [pscustomobject]@{ ParentProcessId = $parentId }
+}
+function Get-Process($Id) {
+    if ($Id -ne 701) { throw 'Wrong child' }
+    $child = [pscustomobject]@{
+        Path = $tool; HasExited = $false; MainWindowTitle = 'mile201 test tool'; MainWindowHandle = [IntPtr]9; ExitCode = 0
+    }
+    $child | Add-Member ScriptMethod Refresh { if (-not [NativeToolProof]::visible) { $this.HasExited = $true } }
+    $child | Add-Member ScriptMethod CloseMainWindow { $true }
+    $child | Add-Member ScriptMethod WaitForExit { $true }
+    $child | Add-Member ScriptMethod Dispose {}
+    $child
+}
+$base = Join-Path ([IO.Path]::GetTempPath()) ('local-proof-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $base | Out-Null
+$tool = Join-Path $base 'synthetic data.txt'
+$env:FAKE_RECEIPT = Join-Path $base 'started.txt'
+[IO.File]::WriteAllText($tool,'No executable')
+$profileDir = Join-Path $base 'fixture'
+foreach ($case in 'valid','foreign','hidden') {
+    $parentId = if ($case -eq 'foreign') { 900 } else { 700 }
+    [NativeToolProof]::visible = $case -ne 'hidden'
+    [NativeToolProof]::calls = 0
+    $fixture = New-ToolConfiguration $profileDir $tool
+    $message = ''
+    try {
+        $proof = Test-LocalTool ([pscustomobject]@{HasExited=$false; Id=700}) $fixture
+    } catch { $message = $_.Exception.Message }
+    finally { Remove-ToolConfiguration $fixture }
+    if ($case -eq 'valid' -and ($message -or -not $proof.visible_child_window -or [NativeToolProof]::calls -ne 3)) {
+        throw "Unexpected proof: $message"
+    }
+    if ($case -eq 'foreign' -and $message -notmatch 'Unexpected tool process') { throw 'Wrong parent accepted' }
+    if ($case -eq 'hidden' -and $message -notmatch 'before displaying') { throw 'Invisible child accepted' }
+    Remove-Item -LiteralPath $env:FAKE_RECEIPT
+}
+$file = Join-Path $profileDir 'local-tool.json'
+[IO.File]::WriteAllText($file,'Existing fixture')
+$blocked = $false
+try { New-ToolConfiguration $profileDir $tool } catch { $blocked = $_.Exception.Message -like '*not empty*' }
+if (-not $blocked -or [IO.File]::ReadAllText($file) -cne 'Existing fixture') { throw 'Existing files must be preserved' }
+Remove-Item -LiteralPath $file
+$fixture = New-ToolConfiguration $profileDir $tool
+$fixture.Stream.Dispose()
+[IO.File]::WriteAllText($file,'Replaced fixture')
+$blocked = $false
+try { Remove-ToolConfiguration $fixture } catch { $blocked = $_.Exception.Message -like '*Refusing to remove*' }
+if (-not $blocked -or [IO.File]::ReadAllText($file) -cne 'Replaced fixture') { throw 'Replacement must survive cleanup' }
+Remove-Item -LiteralPath $file
+Remove-Item -LiteralPath $tool
+[IO.Directory]::Delete($profileDir)
+[IO.Directory]::Delete($base)
+'Local tool checks passed'`;
+    const run = spawnSync('pwsh', ['-NoLogo','-NoProfile','-NonInteractive','-Command',script],
+      {encoding:'utf8',timeout:30000});
+    assert.equal(run.status, 0, String(run.error ?? run.stderr));
+    assert.match(run.stdout, /Local tool checks passed/);
+  });
+
   test('the Windows installer rejects premature exit, stale content, timeout and nonzero exit', () => {
     const script = String.raw`
 $ErrorActionPreference = 'Stop'

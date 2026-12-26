@@ -6,6 +6,211 @@ if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONME
     throw 'Run this installer check on the disposable Windows CI runner.'
 }
 
+# Windows-only. Bind commands to the installed process and the actual menu labels.
+# No coordinates, foreground keyboard input or commands from the WebView.
+function Initialize-ToolProbe([string]$Sandbox) {
+    if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+        throw 'The native tool probe requires a disposable Windows CI runner.'
+    }
+    Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+using System.Threading;
+public static class NativeToolProof {
+    delegate bool Callback(IntPtr window, IntPtr context);
+    [DllImport("user32.dll")] static extern bool EnumWindows(Callback callback, IntPtr context);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+    [DllImport("user32.dll")] static extern IntPtr GetMenu(IntPtr window);
+    [DllImport("user32.dll")] static extern int GetMenuItemCount(IntPtr menu);
+    [DllImport("user32.dll")] static extern IntPtr GetSubMenu(IntPtr menu, int index);
+    [DllImport("user32.dll")] static extern uint GetMenuItemID(IntPtr menu, int index);
+    [DllImport("user32.dll")] static extern uint GetMenuState(IntPtr menu, uint index, uint flags);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetMenuString(IntPtr menu, uint index, StringBuilder text, int size, uint flags);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int size);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr window, IntPtr after, string cls, string title);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr w, uint msg, UIntPtr count, StringBuilder text, uint flags, uint ms, out UIntPtr result);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessage(IntPtr w, uint msg, UIntPtr arg, IntPtr data);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+
+    static bool Owned(IntPtr window, uint pid) {
+        uint owner;
+        return GetWindowThreadProcessId(window, out owner) != 0 && owner == pid;
+    }
+    static string Label(IntPtr menu, int index) {
+        var label = new StringBuilder(160);
+        GetMenuString(menu, (uint)index, label, label.Capacity, 0x400);
+        return label.ToString().Replace("&", "").Split('\t')[0];
+    }
+    public static void Invoke(uint pid) {
+        IntPtr found = IntPtr.Zero;
+        uint command = 0;
+        int matches = 0;
+        EnumWindows((window, _) => {
+            if (!Owned(window, pid)) return true;
+            var menu = GetMenu(window);
+            for (int i = 0; i < GetMenuItemCount(menu); i++) {
+                if (Label(menu, i) != "Werkzeuge") continue;
+                var sub = GetSubMenu(menu, i);
+                if (GetMenuItemCount(sub) != 1 || Label(sub, 0) != "Lokales Werkzeug öffnen" ||
+                    (GetMenuState(sub, 0, 0x400) & 3) != 0) continue;
+                found = window;
+                command = GetMenuItemID(sub, 0);
+                matches++;
+            }
+            return true;
+        }, IntPtr.Zero);
+        if (matches != 1 || command == 0 || command > 65535 || !Owned(found, pid) ||
+            !PostMessage(found, 0x111, (UIntPtr)command, IntPtr.Zero))
+            throw new Exception("Missing, ambiguous or unavailable native tool command.");
+    }
+    public static void ExpectError(uint pid, string reason) {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var expected = "Das lokale Werkzeug konnte nicht gestartet werden.\n\nGrund: " + reason;
+        IntPtr dialog = IntPtr.Zero;
+        while (timer.ElapsedMilliseconds < 10000 && dialog == IntPtr.Zero) {
+            EnumWindows((window, _) => {
+                if (!Owned(window, pid) || !IsWindowVisible(window)) return true;
+                var text = new StringBuilder(512);
+                GetClassName(window, text, text.Capacity);
+                if (text.ToString() != "#32770") return true;
+                GetWindowText(window, text, text.Capacity);
+                if (text.ToString() != "mile201") return true;
+                IntPtr child = IntPtr.Zero;
+                while ((child = FindWindowEx(window, child, "Static", null)) != IntPtr.Zero) {
+                    UIntPtr size;
+                    text.Clear();
+                    if (SendMessageTimeout(child, 0xD, (UIntPtr)512, text, 2, 500, out size) != IntPtr.Zero &&
+                        text.ToString().Replace("\r\n", "\n") == expected) {
+                        dialog = window;
+                        return false;
+                    }
+                }
+                return true;
+            }, IntPtr.Zero);
+            Thread.Sleep(50);
+        }
+        if (dialog == IntPtr.Zero || !Owned(dialog, pid) || !PostMessage(dialog, 0x10, UIntPtr.Zero, IntPtr.Zero))
+            throw new Exception("Expected a visible native failure dialog: " + reason);
+        while (Owned(dialog, pid) && timer.ElapsedMilliseconds < 12000) Thread.Sleep(50);
+        if (Owned(dialog, pid)) throw new Exception("Native failure dialog stayed open.");
+    }
+}
+'@
+    $folder = Join-Path $Sandbox 'Synthetic tool'
+    New-Item -ItemType Directory -Path $folder | Out-Null
+    $source = Join-Path $folder 'Fixture.cs'
+    $program = Join-Path $folder 'Fixture.exe'
+    @'
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+class LocalToolFixture {
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    static extern int MessageBox(IntPtr hwnd, string text, string title, uint flags);
+    static int Main(string[] args) {
+        string directory = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+        if (args.Length != 0 || !String.Equals(Environment.CurrentDirectory, directory, StringComparison.OrdinalIgnoreCase))
+            return 2;
+        var process = System.Diagnostics.Process.GetCurrentProcess();
+        using (var file = new FileStream("starting.txt", FileMode.CreateNew, FileAccess.Write))
+        using (var writer = new StreamWriter(file)) writer.WriteLine(process.Id);
+        File.Move("starting.txt", "started.txt");
+        using (var timeout = new System.Threading.Timer(_ => Environment.Exit(3), null, 30000, -1))
+            return MessageBox(IntPtr.Zero, "Synthetic data only", "mile201 test tool", 0) == 1 ? 0 : 4;
+    }
+}
+'@ | Set-Content -LiteralPath $source -Encoding utf8NoBOM
+    $compiler = Join-Path $env:SystemRoot 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    & $compiler /nologo /target:winexe "/out:$program" $source | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Could not compile the local test tool.' }
+    $roaming = [Environment]::GetFolderPath('ApplicationData')
+    if (-not $roaming -or $roaming -ine $env:APPDATA) { throw 'Unexpected runner application data folder.' }
+    return New-ToolConfiguration (Join-Path $roaming 'ai.ellmos.system-gui.desktop') $program
+}
+
+function New-ToolConfiguration([string]$Directory, [string]$Program) {
+    if (Test-Path -LiteralPath $Directory) {
+        $item = Get-Item -Force -LiteralPath $Directory
+        if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            (Get-ChildItem -Force -LiteralPath $Directory)) { throw 'The runner app folder is not empty and isolated.' }
+    } else {
+        New-Item -ItemType Directory -Path $Directory | Out-Null
+    }
+    $path = Join-Path $Directory 'local-tool.json'
+    $hash = (Get-FileHash -LiteralPath $Program -Algorithm SHA256).Hash
+    $stream = [IO.File]::Open($path, 'CreateNew', 'ReadWrite', 'Read')
+    $fixture = @{ Path = $path; Program = $Program; Hash = $hash; Stream = $stream; Bytes = $null }
+    try { Set-ToolConfiguration $fixture @{ program = $Program } }
+    catch { $stream.Dispose(); throw }
+    return $fixture
+}
+
+function Set-ToolConfiguration($Fixture, $Value) {
+    $data = [Text.Encoding]::UTF8.GetBytes(($Value | ConvertTo-Json -Compress))
+    $Fixture.Stream.SetLength(0)
+    $Fixture.Stream.Position = 0
+    $Fixture.Stream.Write($data, 0, $data.Length)
+    $Fixture.Stream.Flush($true)
+    $Fixture.Bytes = $data
+}
+
+function Remove-ToolConfiguration($Fixture) {
+    $Fixture.Stream.Dispose()
+    $item = Get-Item -LiteralPath $Fixture.Path -Force
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        (Get-FileHash -LiteralPath $Fixture.Path -Algorithm SHA256).Hash -cne
+        [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Fixture.Bytes))) {
+        throw 'Refusing to remove an unexpected local tool configuration.'
+    }
+    Remove-Item -LiteralPath $Fixture.Path
+}
+
+function Test-LocalTool($App, $Fixture) {
+    $program = $Fixture.Program
+    $started = Join-Path (Split-Path -Parent $program) 'started.txt'
+    $missing = "$program.missing"
+    if ((Test-Path -LiteralPath $started) -or (Test-Path -LiteralPath $missing)) { throw 'Unexpected tool fixture.' }
+    foreach ($case in @(
+        @{ Config = @{ program = $program; args = @() }; Reason = 'not an object with exactly one key' }
+        @{ Config = @{ program = $missing }; Reason = 'program is not an existing file' }
+    )) {
+        Set-ToolConfiguration $Fixture $case.Config
+        if ($App.HasExited) { throw 'The desktop closed before the tool probe.' }
+        [NativeToolProof]::Invoke($App.Id)
+        [NativeToolProof]::ExpectError($App.Id, $case.Reason)
+        if (Test-Path -LiteralPath $started) { throw 'A rejected tool configuration launched a program.' }
+    }
+    Set-ToolConfiguration $Fixture @{ program = $program }
+    if ($App.HasExited -or (Get-FileHash -LiteralPath $program -Algorithm SHA256).Hash -cne $Fixture.Hash) {
+        throw 'The test executable or desktop changed.'
+    }
+    [NativeToolProof]::Invoke($App.Id)
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while (-not (Test-Path -LiteralPath $started) -and $watch.ElapsedMilliseconds -lt 10000) { Start-Sleep -Milliseconds 100 }
+    $childId = [int](Get-Content -LiteralPath $started -Raw)
+    $child = Get-Process -Id $childId
+    try {
+        $record = Get-CimInstance Win32_Process -Filter "ProcessId=$childId"
+        if ($App.HasExited -or $child.Path -ine $program -or $record.ParentProcessId -ne $App.Id) {
+            throw 'Unexpected tool process or parent.'
+        }
+        while ($watch.ElapsedMilliseconds -lt 15000) {
+            $child.Refresh()
+            if ($child.HasExited) { throw 'Tool stopped before displaying a window.' }
+            if ($child.MainWindowTitle -ceq 'mile201 test tool' -and [NativeToolProof]::IsWindowVisible($child.MainWindowHandle)) { break }
+            Start-Sleep -Milliseconds 100
+        }
+        if ($child.MainWindowTitle -cne 'mile201 test tool' -or -not [NativeToolProof]::IsWindowVisible($child.MainWindowHandle) -or
+            -not $child.CloseMainWindow() -or -not $child.WaitForExit(5000) -or $child.ExitCode -ne 0) {
+            throw 'Local tool did not display and close its own window cleanly.'
+        }
+    } finally { $child.Dispose() }
+    return [ordered]@{ test_program_sha256 = $Fixture.Hash; unsupported_arguments_rejected = $true
+        missing_program_rejected = $true; visible_child_window = $true; no_arguments = $true; working_directory_verified = $true }
+}
+
 function Invoke-Nsis($Program, $Arguments) {
     $process = Start-Process -FilePath $Program -ArgumentList $Arguments -WindowStyle Hidden -PassThru
     try {
@@ -364,7 +569,14 @@ $uninstallCopy = Join-Path $sandbox 'uninstall.exe'
 $testPolicyKey = 'SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
 $testPolicy = $null
 $ownsTestPolicy = $false
+$toolFixture = $null
+$toolProof = $null
 try {
+    # Manual migration runs already contain intentional profile samples.
+    if ($null -eq $legacy) {
+        if ($config.identifier -cne 'ai.ellmos.system-gui.desktop') { throw 'Unexpected app ID.' }
+        $toolFixture = Initialize-ToolProbe $sandbox
+    }
     # Elevated WebView2 hosts ignore debug arguments from the environment.
     $testPolicy = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey($testPolicyKey)
     if ($testPolicy.GetValueNames() -contains $binaryName) {
@@ -405,6 +617,14 @@ try {
             }
             if (-not $runtime.CommandLine.Contains("--remote-debugging-port=$webviewPort")) {
                 throw 'WebView2 did not apply the executable-specific debug policy.'
+            }
+            if ($mode -eq 'fixture' -and $null -eq $legacy) {
+                try { $toolProof = Test-LocalTool $app $toolFixture }
+                finally {
+                    $ownedTool = $toolFixture
+                    $toolFixture = $null
+                    Remove-ToolConfiguration $ownedTool
+                }
             }
             if ($mode -eq 'bach') {
                 $output = Join-Path $package 'bach-native-smoke'
@@ -457,7 +677,8 @@ try {
     }
 } finally {
     try {
-        if ($ownsTestPolicy) { $testPolicy.DeleteValue($binaryName) }
+        try { if ($toolFixture) { Remove-ToolConfiguration $toolFixture } }
+        finally { if ($ownsTestPolicy) { $testPolicy.DeleteValue($binaryName) } }
     } finally {
         if ($testPolicy) { $testPolicy.Dispose() }
         Uninstall-Nsis $installDir $regPath $uninstallCopy
@@ -481,6 +702,9 @@ if ($null -ne $legacy) {
     $legacy['roaming_and_local_data_samples_preserved'] = $true
 }
 
+if ($null -eq $legacy -and $toolProof.visible_child_window -ne $true) {
+    throw 'Missing local tool window evidence.'
+}
 $evidence = [ordered]@{
     schema = 'ellmos-system-gui.windows-installer-check.v1'
     environment = 'github-hosted-windows'
@@ -493,6 +717,7 @@ $evidence = [ordered]@{
     installed_binary_sha256 = $installedHash
     per_user_registration_verified = $true
     windows_message_loop_idle = $true
+    native_local_tool = $toolProof
     installed_webview = [ordered]@{
         runtime_child_started = $true
         isolated_profile_created = $true

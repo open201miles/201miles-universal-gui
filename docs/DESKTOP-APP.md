@@ -129,6 +129,22 @@ Was die Shell zusagt:
   Programm bestimmen. `tests/pb19-tauri-parity.test.mjs` prüft diese Zusage
   statisch, die Dateiprüfung hat eigene Rust-Unit-Tests (`local_tool::tests`).
 
+Im normalen Windows-Installertest auf einem frischen, von GitHub gehosteten
+Runner prüft das Skript die installierte EXE vor dem WebView-Test. Es legt nur
+in einem leeren App-Ordner eine eigene Konfiguration an. Über die Menü-ID aus
+dem Fenster dieses Prozesses löst es den nativen Befehl aus. Ein zusätzlicher
+Schlüssel und ein nicht existierendes Ziel müssen jeweils den passenden
+sichtbaren Fehlerdialog erzeugen. Danach muss ein eigens kompiliertes
+Testprogramm ohne Argumente im eigenen Ordner ein sichtbares Fenster öffnen.
+Der Test prüft Elternprozess, Programmdatei und Fenster, schließt das Fenster
+und entfernt nur die eigene, unveränderte Konfigurationsdatei.
+
+Der Beleg steht unter `native_local_tool` in `windows-installer-check.json`.
+Eine manuelle Altversionsmigration verwendet bereits Testprofildaten. Dort
+bleibt das Feld leer. Der Test belegt weder einen physischen Mausklick noch
+den Start eines persönlichen Programms. Die Ablehnung betrifft die ungültige
+Datei. Die Anwendung hat keinen Bestätigungsdialog zur Auswahl des Programms.
+
 Unter Windows startet die Shell das Programm mit `CREATE_NO_WINDOW`, damit bei
 einer `.bat`- oder `.cmd`-Datei kein Konsolenfenster aufblitzt. Rusts
 `std::process::Command` führt solche Dateien derzeit über `cmd.exe` aus; ein
