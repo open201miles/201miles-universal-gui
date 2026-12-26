@@ -50,22 +50,38 @@ async function listReads(agent, signal, fetchImpl = fetch) {
   return data;
 }
 
-const matches = (item, agent) => item?.profile_version === agent.profile_version
-  && item.blueprint_version === agent.blueprint_version && /^[a-f0-9]{40}$/.test(item.revision)
-  && ['source_ref', 'label', 'mode', 'provider'].every(k => typeof item[k] === 'string' && item[k].length <= 255)
-  && item.source_ref.startsWith('skill:') && /^[a-f0-9]{32}$/.test(item.approval_id);
+const roleFields = ['source_ref', 'revision', 'label', 'mode', 'provider', 'profile_version', 'blueprint_version'];
+const outcomes = new Set(['idle', 'ready', 'available', 'unavailable', 'pending', 'ok']);
+const positive = value => Number.isSafeInteger(value) && value > 0;
+const token = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
+const identifier = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(value);
+const evidence = row => positive(row?.profile_version) && positive(row.blueprint_version)
+  && typeof row.revision === 'string' && /^[a-f0-9]{40}$/.test(row.revision)
+  && typeof row.source_ref === 'string' && /^skill:[a-z0-9][a-z0-9_.-]{0,79}:[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(row.source_ref)
+  && typeof row.label === 'string' && row.label.trim().length > 0 && Array.from(row.label).length <= 255
+  && !/[\p{C}\p{Zl}\p{Zp}]/u.test(row.label) && identifier(row.mode) && identifier(row.provider);
+const matches = (item, agent) => evidence(item) && item.profile_version === agent.profile_version
+  && item.blueprint_version === agent.blueprint_version && token(item.approval_id);
+const assignment = value => token(value) || (typeof value === 'string'
+  && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value));
+const completed = (row, item) => assignment(row?.assignment_id) && row.status === 'completed'
+  && outcomes.has(row.outcome) && roleFields.every(field => row[field] === item[field]);
+
+function unique(rows, key) {
+  const keys = new Map();
+  for (const row of rows) keys.set(row?.[key], (keys.get(row?.[key]) ?? 0) + 1);
+  return rows.filter(row => keys.get(row?.[key]) === 1);
+}
 
 async function confirmRead(agent, item, signal, fetchImpl = fetch) {
   const result = await checked(await fetchImpl(`/api/agents/${agent.id}/skill-actions`, {
     method: 'POST', redirect: 'error', signal, headers,
     body: JSON.stringify({approval_id: item.approval_id, confirm: true}),
   }));
-  if (!result?.assignment_id || result.status !== 'completed'
-      || ['source_ref', 'mode', 'provider', 'revision', 'profile_version', 'blueprint_version']
-        .some(field => result[field] !== item[field])) throw new Error('unconfirmed action');
+  if (!completed(result, item)) throw new Error('unconfirmed action');
   const current = await listReads(agent, signal, fetchImpl);
-  if (!current.recent.some(row => row?.assignment_id === result.assignment_id && row.status === result.status
-      && row.outcome === result.outcome && row.revision === item.revision && row.source_ref === item.source_ref)
+  const receipts = current.recent.filter(row => row?.assignment_id === result.assignment_id);
+  if (receipts.length !== 1 || !completed(receipts[0], item) || receipts[0].outcome !== result.outcome
       || current.pending.some(row => row?.approval_id === item.approval_id)) throw new Error('no matching receipt');
   return current;
 }
@@ -161,7 +177,7 @@ export function editProfile({agent, features, version, afterSave, onUnconfirmed}
 
   function render(data) {
     reads.replaceChildren(make('h3', pair('Leseaktionen', 'Read actions')));
-    const pending = data.pending.filter(row => matches(row, agent));
+    const pending = unique(data.pending, 'approval_id').filter(row => matches(row, agent));
     if (!pending.length) reads.append(make('p', pair('Keine Leseaktion freigegeben.', 'No approved read available.')));
     for (const row of pending) {
       const label = make('strong', row.label);
@@ -190,9 +206,9 @@ export function editProfile({agent, features, version, afterSave, onUnconfirmed}
       };
       reads.append(label, source, make('span', row.provider + ' · ' + row.mode), once);
     }
-    if (data.recent.length) reads.append(make('h3', pair('Letzte Belege', 'Recent receipts')));
-    for (const row of data.recent.slice(0, 5)) {
-      if (typeof row?.label !== 'string' || typeof row.source_ref !== 'string') continue;
+    const receipts = unique(data.recent, 'assignment_id').filter(row => evidence(row) && assignment(row.assignment_id));
+    if (receipts.length) reads.append(make('h3', pair('Letzte Belege', 'Recent receipts')));
+    for (const row of receipts.slice(0, 5)) {
       const receipt = make('p');
       receipt.dataset.readReceipt = '';
       receipt.append(make('strong', row.label + ' · ' + statusText(row)), make('br'), make('code', row.source_ref));

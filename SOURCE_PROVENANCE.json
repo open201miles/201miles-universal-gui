@@ -540,8 +540,8 @@
     "src/scripts/agent-library.mjs": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
     "tests/agent-library.browser.test.mjs": "fc7ba72b307bad39b78177882bc757ad09bbc72932d61df62f6619054ed437aa",
-    "src/lib/agent-profile.mjs": "9dcbcb2cf324a34f853b708c8a1a5cedccca43ecfe4d094a040c0046a38dca98",
-    "tests/agent-profile.browser.test.mjs": "fc07fcde46c3a4f3150618b6e7c799256ebf15b0c2b0523088e8cff82dcbe3fb",
+    "src/lib/agent-profile.mjs": "dbc9212df30bac0c8fd638af98f6fe4091f270c8e26196543ef93a9b1673aae0",
+    "tests/agent-profile.browser.test.mjs": "9f3f25c4c3abdf1006fb203746db2a1736551ffe8d81f6c8920b9a365759d2c1",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7"
@@ -12829,6 +12829,23 @@
         {
           "path": "tests/backup-status.test.mjs",
           "sha256": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Verify the complete read receipt",
+      "summary": "Match one offer and exactly one local receipt with the same assignment, label, provider, mode, role and versions. Hide incomplete or repeated offers. Check the outcome before reporting success.",
+      "files": [
+        {
+          "path": "src/lib/agent-profile.mjs",
+          "sha256": "dbc9212df30bac0c8fd638af98f6fe4091f270c8e26196543ef93a9b1673aae0",
+          "previous_sha256": "9dcbcb2cf324a34f853b708c8a1a5cedccca43ecfe4d094a040c0046a38dca98"
+        },
+        {
+          "path": "tests/agent-profile.browser.test.mjs",
+          "sha256": "9f3f25c4c3abdf1006fb203746db2a1736551ffe8d81f6c8920b9a365759d2c1",
+          "previous_sha256": "fc07fcde46c3a4f3150618b6e7c799256ebf15b0c2b0523088e8cff82dcbe3fb"
         }
       ]
     }
