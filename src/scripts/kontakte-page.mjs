@@ -149,4 +149,4 @@ byId('knt-create-form')?.addEventListener('submit', async (event) => {
   }
 });
 
-loadContacts();
+document.addEventListener('bach:page-connected', () => loadContacts(), {once: true});

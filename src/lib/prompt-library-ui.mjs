@@ -151,5 +151,5 @@ if (root) {
   part('new').addEventListener('click', startCreate);
   part('import').addEventListener('click', importPromptBoard);
   part('refresh').addEventListener('click', loadList);
-  loadList();
+  document.addEventListener('bach:page-connected', () => loadList(), {once: true});
 }

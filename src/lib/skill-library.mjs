@@ -249,5 +249,5 @@ function mountSkillLibrary(root) {
 
 if (typeof document !== 'undefined') {
   const root = document.getElementById('skill-library');
-  if (root) mountSkillLibrary(root);
+  if (root) document.addEventListener('bach:page-connected', () => mountSkillLibrary(root), {once: true});
 }

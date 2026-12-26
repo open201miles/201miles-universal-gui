@@ -200,4 +200,4 @@ byId('fin-search')?.addEventListener('input', () => renderPanels());
 byId('fin-refresh')?.addEventListener('click', () => loadAll());
 
 selectTab('contracts');
-loadAll();
+document.addEventListener('bach:page-connected', () => loadAll(), {once: true});

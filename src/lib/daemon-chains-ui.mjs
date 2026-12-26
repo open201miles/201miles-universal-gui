@@ -181,5 +181,5 @@ function startEdit(chain) {
 if (root) {
   part('new').addEventListener('click', () => startEdit(null));
   part('refresh').addEventListener('click', load);
-  load();
+  document.addEventListener('bach:page-connected', () => load(), {once: true});
 }

@@ -144,7 +144,8 @@ import "../../styles/governance.css";
   </div>
 
   <script is:inline>
-    (async function loadGovernanceDecisionRules() {
+    document.addEventListener('bach:page-connected', async function loadGovernanceDecisionRules({detail: {canRead}}) {
+      if (!canRead('/api/governance/decision-rules')) return;
       try {
         const res = await fetch("/api/governance/decision-rules");
         if (!res.ok) return;
@@ -157,7 +158,7 @@ import "../../styles/governance.css";
             : `Lokal (${cfg.execution_locality || "local_ocean_bach_only"}) · wishes_redirect: aus`;
         }
       } catch (_e) {}
-    })();
+    }, {once: true});
   </script>
 
   <script>
@@ -166,8 +167,10 @@ import "../../styles/governance.css";
     const tab = readTab(location.search);
     // Locks have their own page since the split; an old ?tab=locks link lands there.
     if (tab === "locks") location.replace("/governance/sperren");
-    mountTablist(tab);
-    if (tab === "status") loadStatus();
-    else mountReader(tab);
+    document.addEventListener('bach:page-connected', ({detail: {canRead}}) => {
+      mountTablist(tab);
+      if (tab !== "status") mountReader(tab);
+      else if (canRead('/api/governance/status')) loadStatus();
+    }, {once: true});
   </script>
 </BachLayout>

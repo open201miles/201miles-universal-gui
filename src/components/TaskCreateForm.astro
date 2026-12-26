@@ -103,11 +103,9 @@ const { id, label = "Neue Aufgabe", defaultAssignee = "user", fixedAssignee = fa
   import {getWorkspaceHost} from '../lib/workspace-host.mjs';
   (async () => {
     const forms = document.querySelectorAll('[data-task-create-form]');
-    const sharedTaskBoard = document.querySelector('[data-shared-task-board]');
-    if (sharedTaskBoard) {
-      const host = await getWorkspaceHost();
-      if (host === 'mile201' || host === 'signed-out') return;
-    }
+    // The same shared-host dialog is also embedded on both history routes.
+    const host = await getWorkspaceHost();
+    if (host === 'mile201' || host === 'signed-out') return;
     for (const form of forms) {
       if (form.dataset.bound === 'true') continue;
       form.dataset.bound = 'true';

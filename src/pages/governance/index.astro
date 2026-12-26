@@ -84,9 +84,6 @@ import "../../styles/governance.css";
     import {parseHooks, parsePermissionMatrix} from "../../lib/governance-readers.mjs";
     import {createGovernanceRequest} from "../../lib/governance-request.mjs";
 
-    mountCapabilities();
-    loadStatus();
-
     function figure(id, describe) {
       const target = document.getElementById(id);
       return result => {
@@ -95,11 +92,15 @@ import "../../styles/governance.css";
         else target.textContent = result.failure?.label || result.label || "unbekannt";
       };
     }
-    createGovernanceRequest(figure("hooks-count-badge", model =>
-      model.hooks.length + " Guard-Dateien gefunden" + (model.available ? "" : " (Backend meldet: nicht verfügbar)")))
-      .load("/api/governance/hooks", parseHooks, (_url, {signal}) => fetch("/api/governance/hooks", {method: "GET", cache: "no-store", signal}), () => "ok");
-    createGovernanceRequest(figure("authority-count-badge", model =>
-      model.actions.length + " Handlungen × " + model.actors.length + " Akteure (Raster v" + (model.revision ?? "unbekannt") + ")"))
-      .load("/api/governance/permission-matrix", parsePermissionMatrix, (_url, {signal}) => fetch("/api/governance/permission-matrix", {method: "GET", cache: "no-store", signal}), () => "ok");
+    document.addEventListener('bach:page-connected', ({detail: {canRead}}) => {
+      mountCapabilities();
+      if (canRead('/api/governance/status')) loadStatus();
+      if (canRead('/api/governance/hooks')) createGovernanceRequest(figure("hooks-count-badge", model =>
+        model.hooks.length + " Guard-Dateien gefunden" + (model.available ? "" : " (Backend meldet: nicht verfügbar)")))
+        .load("/api/governance/hooks", parseHooks, (_url, {signal}) => fetch("/api/governance/hooks", {method: "GET", cache: "no-store", signal}), () => "ok");
+      if (canRead('/api/governance/permission-matrix')) createGovernanceRequest(figure("authority-count-badge", model =>
+        model.actions.length + " Handlungen × " + model.actors.length + " Akteure (Raster v" + (model.revision ?? "unbekannt") + ")"))
+        .load("/api/governance/permission-matrix", parsePermissionMatrix, (_url, {signal}) => fetch("/api/governance/permission-matrix", {method: "GET", cache: "no-store", signal}), () => "ok");
+    }, {once: true});
   </script>
 </BachLayout>

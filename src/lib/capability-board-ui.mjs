@@ -56,7 +56,7 @@ export function formatSkillOrigin(item) {
 }
 
 const board = typeof document !== 'undefined' ? document.getElementById('capability-board') : null;
-if (board) {
+if (board) document.addEventListener('bach:page-connected', () => {
   const kind = board.dataset.board;
   const symbolUrls=JSON.parse(board.dataset.ticketSymbols);
   const byId = id => document.getElementById(id);
@@ -541,4 +541,4 @@ if (board) {
     refresh();
     if (kind === 'mcp') loadRecipes();
   }
-}
+}, {once: true});

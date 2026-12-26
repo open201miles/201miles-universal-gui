@@ -449,7 +449,7 @@ import BachLayout from "../../layouts/BachLayout.astro";
         finally{button.disabled=!canMutate();}
       });
       applySourceAccess();
-      load();
+      document.addEventListener('bach:page-connected', () => load(), {once: true});
     })();
   </script>
 </BachLayout>

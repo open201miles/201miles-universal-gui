@@ -98,7 +98,7 @@ import Icon from "../../components/Icon.astro";
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('bach:page-connected', () => {
     document.getElementById('audit-refresh').addEventListener('click', refreshAudit);
     document.getElementById('audit-filter').addEventListener('input', renderAudit);
     refreshAudit();
