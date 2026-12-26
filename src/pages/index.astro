@@ -159,7 +159,7 @@ import "../styles/workspace-start.css";
     ownerLabel.className = "workspace-task-owner-label";
     writeCopy(ownerLabel, "Zuständig");
     owner.append(ownerLabel);
-    if (task.assigned_to || task.assignee || task.delegated_to) owner.append(agentAssigneeLabel(agentNames, assignee));
+    if (task.assigned_to || task.assignee || task.delegated_to) owner.append(agentAssigneeLabel(agentNames, assignee, task.assignee_kind));
     else {
       const empty = document.createElement("span");
       writeCopy(empty, "Unzugewiesen");

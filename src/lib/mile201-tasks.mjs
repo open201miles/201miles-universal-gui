@@ -48,7 +48,7 @@ export function mile201TaskOrigin(task) {
 export function mile201TaskPageSearch(tasks, input, agentNames = new Map()) {
   const terms = input.trim().toLocaleLowerCase('de-DE').split(/\s+/).filter(Boolean);
   return tasks.filter(task => {
-    const text = [task.title, task.description, task.assignee, agentAssigneeLabel(agentNames, task.assignee), String(task.id), '#' + task.id]
+    const text = [task.title, task.description, task.assignee, agentAssigneeLabel(agentNames, task.assignee, task.assignee_kind), String(task.id), '#' + task.id]
       .join(' ').toLocaleLowerCase('de-DE');
     // "system-blueprint-3" is a complete id and must not also find "system-blueprint-31".
     return terms.every(term => /-[0-9]+$/.test(term)
@@ -59,8 +59,14 @@ export function mile201TaskPageSearch(tasks, input, agentNames = new Map()) {
 
 export function mile201TaskChanges(previous, draft) {
   const cleaned = {...draft, title: draft.title.trim(), assignee: draft.assignee.trim()};
-  return Object.fromEntries(taskFields.filter(field => !previous || previous[field] !== cleaned[field])
+  const changes = Object.fromEntries(taskFields.filter(field => !previous || previous[field] !== cleaned[field])
     .map(field => [field, cleaned[field]]));
+  if (['agent', 'text'].includes(draft.assignee_kind)
+    && (previous?.assignee_kind !== draft.assignee_kind || Object.hasOwn(changes, 'assignee'))) {
+    changes.assignee = cleaned.assignee;
+    changes.assignee_kind = draft.assignee_kind;
+  }
+  return changes;
 }
 
 class Mile201TaskError extends Error {

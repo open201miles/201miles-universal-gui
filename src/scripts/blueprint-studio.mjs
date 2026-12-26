@@ -8,6 +8,7 @@ import {consumerApiHeaders} from '../lib/consumer-api-auth.mjs';
 import {getWorkspace} from '../lib/workspace-host.mjs';
 import {pair as local, plain, workspaceCopy, workspaceEnglish, writeCopy} from '../lib/workspace-copy.mjs';
 import {loadChatProvider} from '../lib/chat-provider.mjs';
+import {mile201AgentMessage} from '../lib/mile201-agents.mjs';
 import {applyAgentColor, normalizeAgentColor, colorReadbackMatches} from './agent-color.mjs';
 import {createAvatar,mountAvatarPicker} from '../lib/agent-avatar.mjs';
 import {createSymbol,mountSymbolPicker} from '../lib/ticket-symbol.mjs';
@@ -47,6 +48,8 @@ export function rolePromptMaxLength(origin) {
 }
 export function blueprintEditorErrorMessage(error) {
   const reason = error instanceof Error ? error.message : String(error ?? '');
+  if (['agent_schedule_active', 'agent_schedule_check_unavailable', 'agent_role_source_removed',
+    'agent_role_source_changed', 'agent_role_source_unavailable'].includes(reason)) return () => mile201AgentMessage({code: reason});
   if (reason === 'module_role_origin_not_unique_or_current')
     return 'Die ausgewählte Modulrolle ist im aktuellen Katalog nicht mehr eindeutig verfügbar. Deine Eingaben bleiben erhalten. Bitte aktualisiere den Katalog und wähle eine aktuelle Rolle aus.';
   if (reason === 'blueprint_version_conflict' || reason === 'agent_profile_configuration_conflict')
