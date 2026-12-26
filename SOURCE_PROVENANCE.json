@@ -12815,7 +12815,8 @@
           "previous_sha256": "0a0fde0f81b6255a326c2bb02879da1a4421f40c28b186a5907326cfbbe84809",
           "sha256": "d02ba858c30aaded6d218bb272cab973516d1fcfb9ea1beb42a837126c7a9e1d"
         }
-      ]
+      ],
+      "source_base_commit": "1bd2c7a275773a03966fc21c4711cf61dda0b19b"
     },
     {
       "date": "2026-12-26",
@@ -12903,25 +12904,34 @@
     },
     {
       "date": "2026-12-26",
-      "scope": "Combined agent and personal route contracts",
-      "summary": "Keep the agent library, single-use read confirmations and assignments alongside profile summaries, local checks and routine downloads.",
+      "scope": "GUI #296: integrate deployed GUI branch and current main without losing branch provenance",
+      "summary": "Keep the agent library, single-use read confirmations and assignments alongside profile summaries, local checks and routine downloads. Merge the profile and library changes from #298 with the service checks, downloads and summaries that branched from #295.",
       "files": [
         {
           "path": "public/page-reads.v1.json",
           "previous_sha256": "807484c648524d4cd21ba7d9623af6aaf7562627b15a875781e7afd52c2e57fe",
-          "sha256": "f2fb642c0a73a0a8d274eb98efe8174cc918857ecb8eb1d9eee342b491edeace"
+          "sha256": "f2fb642c0a73a0a8d274eb98efe8174cc918857ecb8eb1d9eee342b491edeace",
+          "other_parent_sha256": "b1a8e0cd4f0da23474897f07c1b1a474204f33a6d5532d9b793bd38f37aa0436"
         },
         {
           "path": "tests/fixtures/mile201-routes.v1.json",
           "previous_sha256": "cf13765a8b5f79aa4c23e7a3b38479b9ca0817d68b05a5775591e40039aa5f94",
-          "sha256": "d43b8ff970b2b41cf431a9c841696dea5825ed81b27d1a3e7f52ff47a918af9e"
+          "sha256": "d43b8ff970b2b41cf431a9c841696dea5825ed81b27d1a3e7f52ff47a918af9e",
+          "other_parent_sha256": "59531df4641dbdc1906acc201e951b9db5e713a9fe78baf149c045dfebd6b7db"
         },
         {
           "path": "tests/route-contract.test.mjs",
           "previous_sha256": "44e804ea462e1ecd905471c3d735aeef3cd076e2f9a2160cc48174c47178a289",
-          "sha256": "49349b546b0358cdc75e9dfc60b223aecf9e61d642e6de850ad7ea9a8345b747"
+          "sha256": "49349b546b0358cdc75e9dfc60b223aecf9e61d642e6de850ad7ea9a8345b747",
+          "other_parent_sha256": "3c4ceef4dff46047330d5ebdd5c5a002867cd291ff29cdfe72a5261a841f6bd1"
         }
-      ]
+      ],
+      "branch_bases": [
+        "1bd2c7a275773a03966fc21c4711cf61dda0b19b",
+        "1432d609998687aa07c6a602c38773e9fafac94d",
+        "52daed5029fbfb5f1bbe6fcb80b917a425ca8ea1"
+      ],
+      "source_base_commit": "52daed5029fbfb5f1bbe6fcb80b917a425ca8ea1"
     },
     {
       "date": "2026-12-26",
