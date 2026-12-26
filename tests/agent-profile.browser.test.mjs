@@ -129,3 +129,58 @@ test('a revoked offer never sends a second confirmation or shows invented succes
   assert.equal(await panel.locator('[data-read-receipt]').count(), 0);
   assert.equal(writes.length, 1);
 });
+
+test('only unique complete native offers have a confirmation button', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {panel, button, state, errors, writes} = await setup(t, [show, perform]);
+  const invalid = [{approval_id: [offer.approval_id]}, {revision: [offer.revision]}, {label: ''},
+    {mode: ''}, {provider: ' '}, {source_ref: 'skill:'}, {profile_version: '2'}, {mode: 'A/B'}];
+  state.pending = [offer, {...offer, label: 'Duplicate'}, ...invalid.map((fields, i) => ({
+    ...offer, approval_id: (i + 1).toString(16).repeat(32), ...fields,
+  })), {...offer, approval_id: 'b'.repeat(32), label: 'Valid'}];
+  await button.click();
+  await panel.getByRole('button', {name: /Valid/}).waitFor();
+  assert.equal(await panel.locator('[data-confirm-read]').count(), 1);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(errors, []);
+});
+
+test('one completed read needs consistent offer, response and exactly one matching receipt', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, panel, actions, button, errors, writes} = await setup(t, [show, perform]);
+  const start = {...offer, assignment_id: '300504f6-39d3-473d-a193-eaf7bc329dcd', status: 'completed', outcome: 'idle'};
+  delete start.approval_id;
+  let next, response;
+  await page.route(actions, async r => {
+    if (r.request().method() === 'GET') return r.fulfill({json: next || {pending: [offer], recent: []}});
+    writes.push(r.request().postDataJSON());
+    next = {pending: [], recent: response.recent};
+    return r.fulfill({json: response.result});
+  });
+  const changed = [{profile_version: 3}, {blueprint_version: 2}, {provider: 'other'}, {mode: 'write'},
+    {revision: 'b'.repeat(40)}, {source_ref: 'skill:demo:other'}, {label: 'Other'}];
+  const scenarios = [
+    ...changed.map(delta => [start, [{...start, ...delta}]]),
+    ...[{label: 'Other'}, {outcome: null}, {outcome: 'other'}, {outcome: undefined},
+      {assignment_id: 7}, {assignment_id: [start.assignment_id]}].map(delta =>
+      [{...start, ...delta}, [{...start, ...delta}]]),
+    [start, [start, {...start, outcome: 'ok'}]],
+    [start, [start, start]], [start, [{...start, outcome: 'pending'}]],
+    [start, [start], true],
+  ];
+  const bad = [];
+  for (const [result, recent, ok = false] of scenarios) {
+    response = {result, recent};
+    next = null;
+    await button.click();
+    await panel.locator('[data-confirm-read]').click();
+    await panel.getByText(/^Leseaktion (nicht )?bestätigt/).waitFor({timeout: 3000});
+    const message = await panel.locator('[role=status]').innerText();
+    if (message.startsWith('Leseaktion bestätigt.') !== ok) bad.push({result, recent, message});
+    await page.keyboard.press('Escape');
+    await panel.waitFor({state: 'hidden'});
+  }
+  assert.equal(writes.length, scenarios.length);
+  assert.deepEqual(errors, []);
+  assert.equal(bad.length, 0, 'incorrect confirmations: ' + bad.length);
+});
