@@ -1,6 +1,6 @@
 # Aufgabenansicht: Übernahme und Regeln
 
-Session: 01a164ec-6c99-7ae0-8363-4981e58c2954 · codex@ASUS-GEI · 2026-10-23
+Stand vom 23. Oktober 2026
 Task: #2212 · Teilbezug: #2254/#2258
 
 ## Gemeinsame Quelle

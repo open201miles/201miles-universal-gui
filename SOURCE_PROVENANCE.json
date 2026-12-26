@@ -17,9 +17,9 @@
     "docs/GUI-LEGACY-ROUTE-FALLBACK.md": "8bce644156882b77f31e0d89a2463e25b4f26f229c6f35e9f8bf0054ca26e218",
     "docs/GUI-SHELL-NAVIGATION.md": "64d51feb719289d7445841a1aed2b09a9708f9147059c6923fa1f14769a03ae1",
     "docs/GUI-TASKS-ROUTINES.md": "53e7b8a74f4b630744629a328a0466cbfbf7f7186eaed605997bdc99e05812c4",
-    "docs/blueprint-revisions.md": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2",
-    "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
-    "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
+    "docs/blueprint-revisions.md": "649fdfe61ef5a0a31e6aba1652703b056da14b8ed238ea1fe71e49a0536e15a7",
+    "docs/model-residency-access.md": "b106d1177e1c160761585046ea4c76aff6968d41922d7b0c6498f25eaab7f40d",
+    "docs/task-hindrances.md": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
     "ellmos-module.v2.json": "2c39648763b40b8cb0aeeb86b6f0a4904bafaa328c09595d431ed2045b0c8d9c",
     "package-lock.json": "c3cfca81eab60a0352f0249d8793b75d64f236cb14267ba08fc6f32fe6a154d1",
     "package.json": "12711d9521d95ea5294de5a99d660b837677ae09ec1e5c235e4fb063aebbce9c",
@@ -355,7 +355,7 @@
     "tests/model-sockets.test.mjs": "913d9db58885d022165cf219c5399e5038a4213b115d0f4da820d6d554ca36f6",
     "tests/page-reads.test.mjs": "323e15e0a9128a50a576e92f64b7478374efc0cffb58dab00496bddc18923f1b",
     "tests/readable-themes.test.mjs": "a3b1fb95dfe564728926c6be263a5232d85cdc18dea9c029ef5e7b73e626c3e2",
-    "tests/release-provenance.test.mjs": "185e32d65b40632616699f64d16283dfaf4b7acc3d61c6210106c29dc362282c",
+    "tests/release-provenance.test.mjs": "b8965211c05eb06a3d1f3085c7cd141cc1c7e2b1565cf716927cdae052d9c5cb",
     "tests/run-dompurify-browser.mjs": "e15b469539f5ab0913591e5ddac4c9eafa1f5ab9e072c6e443f6e6db8a9a8f47",
     "tests/settings-connections.test.mjs": "5a19b543b6912b63b17b95bf1c01ddb4ed3e0ad4469c6461c0be6dd51867566b",
     "tests/subscription-agents-client.test.mjs": "fd5fa5b1472e6e8466be9d5aacb78aa3eaf45fb54711fb124d129df6d6e7f56a",
@@ -556,7 +556,8 @@
     "README_de.md": "94ef2206917f9cfe13e743a3560d6c75218f22726a7666c7a4384216ddd8cc1d",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
-    "tests/backup-status.test.mjs": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7"
+    "tests/backup-status.test.mjs": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7",
+    "docs/GUI_031_AGENT_THUMBNAIL_PLAN.md": "193fc2d16d87b540819297ab787873a2fed90057ea56520929697cba777cfe08"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -4582,7 +4583,6 @@
     {
       "date": "2026-10-23",
       "task_id": 2011,
-      "session_id": "01a164ec-6c99-7ae0-8363-4981e58c2954",
       "purpose": "Shared model offers and per-agent access; configuration separated from unmeasured residency/admission",
       "files": {
         "src/components/ModelSockets.astro": {
@@ -13356,6 +13356,38 @@
           "path": "tests/release-provenance.test.mjs",
           "sha256": "185e32d65b40632616699f64d16283dfaf4b7acc3d61c6210106c29dc362282c",
           "previous_sha256": "15b7cc57e906331ec27975e00f1d41c11417768dc9f6027dbb2a39dc00f9fbd3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Public development notes",
+      "summary": "Remove operator session labels from four historical notes and one receipt. Keep the date, task, file hashes and change history. Guard public notes and receipts against reintroducing session identifiers.",
+      "files": [
+        {
+          "path": "docs/GUI_031_AGENT_THUMBNAIL_PLAN.md",
+          "sha256": "193fc2d16d87b540819297ab787873a2fed90057ea56520929697cba777cfe08",
+          "previous_sha256": "419762153e0fe408f76e36ad9fac2601a95418a94b267b391e929d50a611a570"
+        },
+        {
+          "path": "docs/blueprint-revisions.md",
+          "sha256": "649fdfe61ef5a0a31e6aba1652703b056da14b8ed238ea1fe71e49a0536e15a7",
+          "previous_sha256": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2"
+        },
+        {
+          "path": "docs/model-residency-access.md",
+          "sha256": "b106d1177e1c160761585046ea4c76aff6968d41922d7b0c6498f25eaab7f40d",
+          "previous_sha256": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4"
+        },
+        {
+          "path": "docs/task-hindrances.md",
+          "sha256": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
+          "previous_sha256": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78"
+        },
+        {
+          "path": "tests/release-provenance.test.mjs",
+          "sha256": "b8965211c05eb06a3d1f3085c7cd141cc1c7e2b1565cf716927cdae052d9c5cb",
+          "previous_sha256": "185e32d65b40632616699f64d16283dfaf4b7acc3d61c6210106c29dc362282c"
         }
       ]
     }

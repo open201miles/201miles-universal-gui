@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync,existsSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync,existsSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join,resolve,dirname,basename} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -113,4 +113,17 @@ test('build:release checks and pins source before invoking Astro',()=>{
   const packageJson=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
   assert.match(packageJson.scripts['build:release'],/^node scripts\/verify-navigation-routes\.mjs && node scripts\/release-manifest\.mjs --prepare-source && astro build &&/);
   assert.equal(packageJson.scripts.build,'node scripts/verify-navigation-routes.mjs && astro build');
+});
+
+test('shipping notes and source receipts omit operator session identifiers', () => {
+  const docs = join(root, 'docs');
+  const pages = readdirSync(docs, {recursive: true}).filter(path => /\.md$/i.test(path));
+  assert.ok(pages.length > 0);
+  const marker = /^(?:\*\*)?session(?:\*\*)?:(?:\*\*)?\s*\x60?[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/im;
+  const affected = pages.filter(path => marker.test(readFileSync(join(docs, path), 'utf8')));
+  const receipts = JSON.parse(readFileSync(join(root, 'SOURCE_PROVENANCE.json'), 'utf8'));
+  if (receipts.followup_changes.some(entry => Object.hasOwn(entry, 'session_id'))) {
+    affected.push('SOURCE_PROVENANCE.json');
+  }
+  assert.deepEqual(affected, []);
 });
