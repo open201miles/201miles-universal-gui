@@ -192,6 +192,9 @@ function Test-LocalTool($App, $Fixture) {
     $childId = [int](Get-Content -LiteralPath $started -Raw)
     $child = Get-Process -Id $childId
     try {
+        # Get-Process attaches by id. Retain the native handle while the child is
+        # alive or WaitForExit may succeed without an observable exit code.
+        if ($child.Handle -eq [IntPtr]::Zero) { throw 'Could not retain the tool process handle.' }
         $record = Get-CimInstance Win32_Process -Filter "ProcessId=$childId"
         if ($App.HasExited -or $child.Path -ine $program -or $record.ParentProcessId -ne $App.Id) {
             throw 'Unexpected tool process or parent.'
@@ -202,10 +205,13 @@ function Test-LocalTool($App, $Fixture) {
             if ($child.MainWindowTitle -ceq 'mile201 test tool' -and [NativeToolProof]::IsWindowVisible($child.MainWindowHandle)) { break }
             Start-Sleep -Milliseconds 100
         }
-        if ($child.MainWindowTitle -cne 'mile201 test tool' -or -not [NativeToolProof]::IsWindowVisible($child.MainWindowHandle) -or
-            -not $child.CloseMainWindow() -or -not $child.WaitForExit(5000) -or $child.ExitCode -ne 0) {
-            throw 'Local tool did not display and close its own window cleanly.'
+        if ($child.MainWindowTitle -cne 'mile201 test tool' -or -not [NativeToolProof]::IsWindowVisible($child.MainWindowHandle)) {
+            throw 'Local tool did not display its own visible window.'
         }
+        if (-not $child.CloseMainWindow()) { throw 'Could not close the local tool window.' }
+        if (-not $child.WaitForExit(5000)) { throw 'Local tool did not exit after closing its window.' }
+        $code = $child.ExitCode
+        if ($null -eq $code -or $code -ne 0) { throw "Unexpected local tool exit code [$code]." }
     } finally { $child.Dispose() }
     return [ordered]@{ test_program_sha256 = $Fixture.Hash; unsupported_arguments_rejected = $true
         missing_program_rejected = $true; visible_child_window = $true; no_arguments = $true; working_directory_verified = $true }

@@ -72,6 +72,7 @@ export async function windowsConnectionReady(page, timeout = 10000) {
 // Its title may then be absent until the bundled page has been restored.
 export async function linuxConnectionWindow({waitFor, call, evaluate, x11Window, trace = () => {}}) {
   let restored = false;
+  let readyWithoutWindow = 0;
   let previousState;
   function report(state) {
     if (previousState !== state) trace('WebKitGTK smoke: ' + state);
@@ -89,12 +90,23 @@ export async function linuxConnectionWindow({waitFor, call, evaluate, x11Window,
     }
     assert.ok(typeof url === 'string' && /^(?:tauri:\/\/localhost|https?:\/\/tauri\.localhost)\/(?:index\.html)?$/.test(url),
       'unexpected connection document');
-    report('bundled connection document loaded, checking the form');
+    if (!readyWithoutWindow) report('bundled connection document loaded, checking the form');
     if (!await evaluate(`return document.readyState !== 'loading'
         && !!document.querySelector('#connection-form #backend-url')
-        && !!document.querySelector('#connection-form #connect')`)) return null;
-    report('connection form ready, checking the native X11 window and executable');
-    return x11Window('^mile201$');
+        && !!document.querySelector('#connection-form #connect')`)) {
+      readyWithoutWindow = 0;
+      return null;
+    }
+    if (!readyWithoutWindow) report('connection form ready, checking the native X11 window and executable');
+    const window = await x11Window('^mile201$');
+    // WebKit can also restore the DOM before the native title is attached.
+    // Retry just the bundled document once, then require all checks again.
+    if (!window && !restored && ++readyWithoutWindow === 2) {
+      report('no matching native window for the bundled form, restoring the local document once');
+      restored = true;
+      await call('/url', 'POST', {url:'tauri://localhost/index.html'});
+    }
+    return window;
   }, 'the native connection window with its bundled form');
   report('native connection window visible');
   return connection;

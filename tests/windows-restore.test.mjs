@@ -93,9 +93,11 @@ function Get-CimInstance($ClassName, $Filter) {
 function Get-Process($Id) {
     if ($Id -ne 701) { throw 'Wrong child' }
     $child = [pscustomobject]@{
-        Path = $tool; HasExited = $false; MainWindowTitle = 'mile201 test tool'; MainWindowHandle = [IntPtr]9; ExitCode = 0
+        Path = $tool; HasExited = $false; MainWindowTitle = 'mile201 test tool'; MainWindowHandle = [IntPtr]9; Bound = $false
     }
     $child | Add-Member ScriptMethod Refresh { if (-not [NativeToolProof]::visible) { $this.HasExited = $true } }
+    $child | Add-Member ScriptProperty Handle { $this.Bound = $true; [IntPtr]11 }
+    $child | Add-Member ScriptProperty ExitCode { if ($this.Bound) { $fixtureExitCode } }
     $child | Add-Member ScriptMethod CloseMainWindow { $true }
     $child | Add-Member ScriptMethod WaitForExit { $true }
     $child | Add-Member ScriptMethod Dispose {}
@@ -107,7 +109,8 @@ $tool = Join-Path $base 'synthetic data.txt'
 $env:FAKE_RECEIPT = Join-Path $base 'started.txt'
 [IO.File]::WriteAllText($tool,'No executable')
 $profileDir = Join-Path $base 'fixture'
-foreach ($case in 'valid','foreign','hidden') {
+foreach ($case in 'valid','foreign','hidden','nonzero') {
+    $fixtureExitCode = if ($case -eq 'nonzero') { 4 } else { 0 }
     $parentId = if ($case -eq 'foreign') { 900 } else { 700 }
     [NativeToolProof]::visible = $case -ne 'hidden'
     [NativeToolProof]::calls = 0
@@ -121,6 +124,7 @@ foreach ($case in 'valid','foreign','hidden') {
         throw "Unexpected proof: $message"
     }
     if ($case -eq 'foreign' -and $message -notmatch 'Unexpected tool process') { throw 'Wrong parent accepted' }
+    if ($case -eq 'nonzero' -and $message -notmatch 'exit code') { throw 'Nonzero exit accepted' }
     if ($case -eq 'hidden' -and $message -notmatch 'before displaying') { throw 'Invisible child accepted' }
     Remove-Item -LiteralPath $env:FAKE_RECEIPT
 }

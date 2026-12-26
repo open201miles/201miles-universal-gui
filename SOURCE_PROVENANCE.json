@@ -540,9 +540,11 @@
     "src/scripts/agent-library.mjs": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
     "tests/agent-library.browser.test.mjs": "d29952104d16edc7530dc2d6c1223a20046108b24f1ea39af84065db9448dcdf",
-    "scripts/check-windows-installer.ps1": "a0590f82bf93d627abf928b0afb9d070ba7ac4be2151f566472d22093bb18546",
-    "tests/windows-restore.test.mjs": "83a960426f31e205d2cd176848ae0bb5d84b743420a31614a8e9a683e800b970",
-    "docs/DESKTOP-APP.md": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512"
+    "scripts/check-windows-installer.ps1": "0afb6edb952c873244aadcb071ce07653dcb010a22af4e9b221292dbbf194721",
+    "tests/windows-restore.test.mjs": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30",
+    "docs/DESKTOP-APP.md": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
+    "scripts/check-native-gui-pages.mjs": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
+    "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -12727,6 +12729,33 @@
           "path": "docs/DESKTOP-APP.md",
           "sha256": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
           "previous_sha256": "810a84636970789a7b14e2a9dc53c60e3f2149ac7181aab83566c047a74bf3ba"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Verify native window attachment",
+      "summary": "Pin the Windows child before checking its exit code. Reload a detached bundled Linux form once and still require an installed, visible window.",
+      "files": [
+        {
+          "path": "scripts/check-native-gui-pages.mjs",
+          "sha256": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
+          "previous_sha256": "f9c76e641fcbc89ea90b1bc2c6f8ad89ce3069e2433e21908690f46fa213f21c"
+        },
+        {
+          "path": "scripts/check-windows-installer.ps1",
+          "sha256": "0afb6edb952c873244aadcb071ce07653dcb010a22af4e9b221292dbbf194721",
+          "previous_sha256": "a0590f82bf93d627abf928b0afb9d070ba7ac4be2151f566472d22093bb18546"
+        },
+        {
+          "path": "tests/desktop-workspace-contract.test.mjs",
+          "sha256": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
+          "previous_sha256": "46de1d52e94e3f3d121a424e2d7ded00b1907416e888e439c7c6b0ab6d77b46a"
+        },
+        {
+          "path": "tests/windows-restore.test.mjs",
+          "sha256": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30",
+          "previous_sha256": "83a960426f31e205d2cd176848ae0bb5d84b743420a31614a8e9a683e800b970"
         }
       ]
     }
