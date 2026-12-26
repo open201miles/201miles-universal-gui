@@ -28,8 +28,8 @@ test('an agent offers the one step that makes sense now', () => {
     ? {status: changes.last_run?.state === 'running' ? 'running' : 'configured', running: null, runtime_verified: false, ...changes}
     : changes)).action;
   assert.equal(action({}), 'assign');
-  assert.equal(action({next_task: {id: 1, title: 'x'}}), 'start');
-  assert.equal(action({next_task: {id: 1, title: 'x'}, last_run: run('running')}), 'stop');
+  assert.equal(action({next_task: {id: 1, version: 7, title: 'x'}}), 'start');
+  assert.equal(action({next_task: {id: 1, version: 7, title: 'x'}, last_run: run('running')}), 'stop');
   assert.equal(action({runtime_reason_code: 'gui_chat_provider_not_configured'}), 'model');
   assert.equal(action({runtime_reason_code: 'agent_run_role_not_permitted'}), 'role');
   assert.equal(action({runtime_reason_code: 'gui_chat_library_unavailable'}), 'none');
@@ -123,7 +123,7 @@ test('only the host blueprint path range can identify a worker', async () => {
 test('an idle or finished agent only offers start with consistent readiness', async () => {
   const unavailable = {status: 'configured', running: null, runtime_verified: false};
   for (const last_run of [null, run('completed')]) {
-    const current = agent({last_run, next_task: {id: 9, title: 'Folgeauftrag'}});
+    const current = agent({last_run, next_task: {id: 9, version: 7, title: 'Folgeauftrag'}});
     const load = async changes => (await loadMile201Agents(source({...current, ...changes}))).agents[0];
     assert.equal(describeMile201Agent(await load({})).action, 'start');
     const offline = await load({...unavailable, runtime_reason_code: 'gui_chat_provider_not_configured'});
@@ -273,7 +273,7 @@ test('stop checks only core agents when the role catalog is unavailable', async 
     (url.endsWith('blueprints') ? answer({}, 503) : source(current))(url, options);
   const {agents: [item]} = await loadMile201Agents(withoutRoles(active));
   assert.equal(describeMile201Agent(item).action, 'stop');
-  const idle = agent({next_task: {id: 9, title: 'Folgeauftrag'}});
+  const idle = agent({next_task: {id: 9, version: 7, title: 'Folgeauftrag'}});
   const {agents: [pending]} = await loadMile201Agents(withoutRoles(idle));
   assert.equal(describeMile201Agent(pending).action, 'none');
   assert.match(describeMile201Agent(pending).reason, /Rolle/);
@@ -289,7 +289,7 @@ test('a stalled role request is aborted through body parsing and late roles cann
   t.mock.timers.enable({apis: ['setTimeout']});
   for (const phase of ['headers', 'body']) {
     const active = phase === 'headers';
-    const current = agent({last_run: active ? run('running') : null, next_task: {id: 9, title: 'Folgeauftrag'}});
+    const current = agent({last_run: active ? run('running') : null, next_task: {id: 9, version: 7, title: 'Folgeauftrag'}});
     let signal, finish, reading = false;
     // This adapter deliberately ignores abort and delivers a valid role too late.
     const pending = new Promise(resolve => { finish = resolve; });
@@ -322,7 +322,7 @@ test('a stalled role request is aborted through body parsing and late roles cann
 test('a late core response cannot authorize a stop and an uncertain write is never repeated', async t => {
   t.mock.timers.enable({apis: ['setTimeout']});
   const active = agent({last_run: run('running')});
-  const ready = agent({next_task: {id: 8, title: 'Notizen ordnen'}, role: {id: 3, version: 1}});
+  const ready = agent({next_task: {id: 8, version: 7, title: 'Notizen ordnen'}, role: {id: 3, version: 1}});
   for (const step of ['list', 'preflight', 'start', 'stop', 'auto']) {
     const change = ['start', 'stop', 'auto'].includes(step);
     for (const phase of ['headers', 'body']) {
@@ -332,7 +332,7 @@ test('a late core response cannot authorize a stop and an uncertain write is nev
         if (options.method === 'POST') posts++;
         if (url.endsWith('blueprints') || (change && url.endsWith('core-agents'))) return source(active)(url, options);
         signal = options.signal;
-        receipt = step === 'start' ? {execution: {worker_id: ready.id, start_request_id: JSON.parse(options.body).start_request_id}}
+        receipt = step === 'start' ? {execution: {worker_id: ready.id, task_id: ready.next_task.id, start_request_id: JSON.parse(options.body).start_request_id}}
           : step === 'auto' ? {slot_id: ready.id, auto_work: true}
           : step === 'stop' ? confirmation : {schema: 'bach.core-system-agents.v1', agents: [active], configuration_version: 'v'};
         if (phase === 'headers') return pending;
@@ -400,13 +400,15 @@ test('HTTP 200 requires a verified stop receipt with the host execution schema',
 
 test('start and stop count only when the host confirms this very run', async () => {
   const own = {...agent({last_run: run('running')}), role: {id: 3, version: 4}};
-  const ready = agent({next_task: {id: 8, title: 'Notizen ordnen'}, role: own.role});
-  const confirm = (_url, {body}) => ({execution: {worker_id: own.id, start_request_id: JSON.parse(body).start_request_id}});
+  const ready = agent({next_task: {id: 8, version: 7, title: 'Notizen ordnen'}, role: own.role});
+  const confirm = (_url, {body}) => ({execution: {worker_id: own.id, task_id: 8, start_request_id: JSON.parse(body).start_request_id}});
   await startMile201Agent(ready, 'v', answer(confirm));
   const sent = answer.calls.at(-1);
   assert.equal(sent.url, '/api/agent-studio/blueprints/3/start');
-  assert.deepEqual({...JSON.parse(sent.body), start_request_id: ''}, {expected_version: 4, configuration_version: 'v', start_request_id: ''});
-  await assert.rejects(startMile201Agent(ready, 'v', answer({execution: {worker_id: own.id, start_request_id: 'other'}})));
+  assert.deepEqual({...JSON.parse(sent.body), start_request_id: ''}, {
+    expected_version: 4, configuration_version: 'v', start_request_id: '', expected_task_id: 8, expected_task_version: 7,
+  });
+  await assert.rejects(startMile201Agent(ready, 'v', answer({execution: {worker_id: own.id, task_id: 8, start_request_id: 'other'}})));
 
   await stopMile201Agent(own, source(own));
   assert.equal(answer.calls.at(-1).url, `/api/agent-studio/blueprints/3/runs/${RUN}/stop`);
@@ -550,7 +552,7 @@ test('stalled reads clear stale controls and uncertain actions recover only from
   assert.deepEqual(writes, []);
 
   blocked = false;
-  current = agent({next_task: {id: 8, title: 'Notizen ordnen'}});
+  current = agent({next_task: {id: 8, version: 7, title: 'Notizen ordnen'}});
   await refresh.click();
   await start.waitFor();
   current = agent({last_run: run('running')});
@@ -589,19 +591,19 @@ test('an agent is started and stopped on the page and keeps the focus on its but
     endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  let current = agent({next_task: {id: 8, title: 'Notizen <b>ordnen</b>'}}), busy = true, quick = false;
+  let current = agent({next_task: {id: 8, version: 7, title: 'Notizen <b>ordnen</b>'}}), busy = true, quick = false;
   await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {schema: 'bach.core-system-agents.v1', agents: [current], configuration_version: 'v'}}));
   await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
   await page.route(origin + '/api/agent-studio/blueprints/3/**', route => {
     const url = route.request().url();
     if (url.endsWith('/stop')) {
-      current = agent({last_run: run('interrupted', {error_code: 'agent_run_stopped'}), next_task: {id: 8, title: 'Notizen'}});
+      current = agent({last_run: run('interrupted', {error_code: 'agent_run_stopped'}), next_task: {id: 8, version: 7, title: 'Notizen'}});
       return route.fulfill({json: confirmation});
     }
     if (busy) return route.fulfill({status: 409, json: {detail: 'agent_run_already_active: …'}});
     current = agent({last_run: run(quick ? 'completed' : 'running')});
     return route.fulfill({json: {execution: {worker_id: 'system-blueprint-3',
-      start_request_id: route.request().postDataJSON().start_request_id}}});
+      task_id: 8, start_request_id: route.request().postDataJSON().start_request_id}}});
   });
   await page.goto(origin + '/agenten/running');
   const view = page.locator('[data-mile201-agents]');
@@ -806,7 +808,7 @@ for (const failure of ['503', 'timeout']) test(`a failed role catalog leaves the
     assert.equal(route.request().method(), 'POST');
     posts++;
     current = agent({last_run: run('interrupted', {error_code: 'agent_run_stopped'}),
-      next_task: {id: 8, title: 'Notizen ordnen'}});
+      next_task: {id: 8, version: 7, title: 'Notizen ordnen'}});
     return route.fulfill({json: confirmation});
   });
   await page.goto(origin + '/agenten/running');
@@ -949,7 +951,7 @@ test('a blocked legacy list keeps the next task available only for manual start'
     endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
   const current = agent({
     last_run: run('blocked', {error_code: 'agent_run_legacy_task_list_ambiguous', task_status: 'blocked'}),
-    next_task: {id: 9, title: 'Folgeauftrag'},
+    next_task: {id: 9, version: 7, title: 'Folgeauftrag'},
   });
   const writes = [];
   page.on('request', request => {
@@ -968,7 +970,51 @@ test('a blocked legacy list keeps the next task available only for manual start'
   assert.deepEqual(writes, []);
   const pending = page.waitForRequest(url);
   await view.getByRole('button', {name: 'Starten'}).click();
-  assert.deepEqual(Object.keys((await pending).postDataJSON()).sort(), ['configuration_version', 'expected_version', 'start_request_id']);
+  assert.deepEqual(Object.keys((await pending).postDataJSON()).sort(), ['configuration_version', 'expected_task_id', 'expected_task_version', 'expected_version', 'start_request_id']);
   await view.getByRole('alert').getByText('Die Aufgabe wurde gerade geändert.').waitFor();
   assert.deepEqual(writes, [url]);
+});
+
+test('a manual start needs a versioned task and a receipt for that task', async () => {
+  const role = {id: 3, version: 4};
+  for (const version of [undefined, null, '', true, 0, -1, 0.1, '1', 2147483648]) {
+    const next_task = {id: 8, version, title: 'Post'};
+    const idle = agent({next_task, role});
+    assert.equal(describeMile201Agent(idle).action, 'none');
+    assert.match(describeMile201Agent(idle).reason, /Aufgabenversion/);
+    const before = answer.calls.length;
+    await assert.rejects(startMile201Agent(idle, 'v', answer({})));
+    assert.equal(answer.calls.length, before);
+    assert.equal(describeMile201Agent(agent({next_task, role, last_run: run('running')})).action, 'stop');
+  }
+  const ready = agent({next_task: {id: 8, version: 2, title: 'Post'}, role});
+  for (const task_id of [undefined, 9, '8']) {
+    await assert.rejects(startMile201Agent(ready, 'v', answer((_url, {body}) => ({
+      execution: {worker_id: ready.id, start_request_id: JSON.parse(body).start_request_id, task_id},
+    }))), error => error.outcomeUnknown === true);
+  }
+});
+
+for (const lang of ['de', 'en']) test('a queue change asks for a fresh choice, once, in ' + lang, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  await page.addInitScript(value => localStorage.setItem('bach-lang', value), lang);
+  const posts = [];
+  let next = {id: 8, version: 3, title: 'Alpha'};
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', agents: [agent({next_task: next})], configuration_version: 'v',
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/agent-studio/blueprints/3/start', route => {
+    posts.push(route.request().postDataJSON());
+    next = {id: 9, version: 1, title: 'Beta'};
+    return route.fulfill({status: 409, json: {detail: 'agent_next_task_changed'}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const view = page.locator('[data-mile201-agents]');
+  await view.getByRole('link', {name: 'Alpha'}).waitFor();
+  await view.getByRole('button', {name: lang === 'de' ? 'Starten' : 'Start', exact: true}).click();
+  await view.getByRole('alert').getByText(lang === 'de' ? /Die nächste Aufgabe hat sich geändert/ : /The next task has changed/).waitFor();
+  await view.getByRole('link', {name: 'Beta'}).waitFor();
+  assert.deepEqual(posts.map(body => [body.expected_task_id, body.expected_task_version]), [[8, 3]]);
 });
