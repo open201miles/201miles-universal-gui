@@ -1,3 +1,4 @@
+import {dispatchProblem, roleAssignment} from './role-assignment.mjs';
 import {newChatId} from './chat-client.mjs';
 
 export const MILE201_CHAT_LIMIT = 16000;
@@ -50,7 +51,8 @@ async function chatResponse(response, {write = false} = {}) {
   }
   if (!response.ok) {
     const code = typeof payload?.detail === 'string' ? payload.detail : 'invalid_response';
-    const rejectedBeforeSave = code === 'gui_chat_model_failed' || code === 'gui_chat_model_requested_tools'
+    const rejectedBeforeSave = code === 'agent_role_dispatch_unavailable'
+      || code === 'gui_chat_model_failed' || code === 'gui_chat_model_requested_tools'
       || code === 'gui_chat_provider_not_configured' || code === 'gui_chat_library_unavailable';
     throw new Mile201ChatError(code, response.status, write && response.status >= 500 && !rejectedBeforeSave);
   }
@@ -106,8 +108,34 @@ export async function sendMile201Chat(chatId, prompt, {fetchImpl = fetch, onSend
   if (result.ok !== true || result.chat_id !== chatId || typeof result.answer !== 'string' || !result.answer.trim()) {
     throw new Mile201ChatError('invalid_response', response.status, true);
   }
-  const source = result.route?.source_ref;
-  return {ready: true, answer: result.answer, ...(typeof source === 'string' && source.length <= 255 ? {source} : {})};
+  const labels = chatEvidence(chatId, readiness.role?.sources, result);
+  return {ready: true, answer: result.answer, ...labels};
+}
+
+// A copied module role has no selectable sources. Direct library slots
+// use their sole explicit source. Composed roles also need a resolved route.
+function chatEvidence(chatId, known, result) {
+  const slot = chatIdPattern.exec(chatId)?.[1];
+  if (!known || !slot || new Set(known).size !== known.length
+      || !known.every(source => /^[A-Za-z0-9._:-]{1,255}$/.test(source))) return {};
+  const direct = slot.startsWith('library-');
+  const assignment = roleAssignment(result.role_assignment);
+  if (Object.hasOwn(result, 'role_assignment') && !assignment) return {};
+  if (!Object.hasOwn(result, 'route')) {
+    if (!assignment) return {};
+    const bound = direct ? known.length === 1 && known[0] === assignment.source && assignment.reason === 'explicit'
+      : !known.length && assignment.reason === 'fixed_role';
+    return bound ? {assignment} : {};
+  }
+  const route = result.route;
+  if (route?.status !== 'resolved' || route.authority !== 'none' || !known.includes(route.source_ref)
+      || typeof route.source_revision !== 'string' || !/^[a-f0-9]{40}$/.test(route.source_revision)
+      || !['explicit', 'intent', 'fixed_role'].includes(route.reason)
+      || (direct && (known.length !== 1 || route.reason !== 'explicit'))
+      || (route.reason === 'fixed_role' && known.length !== 1)) return {};
+  if (assignment && (assignment.source !== route.source_ref || assignment.revision !== route.source_revision
+      || assignment.reason !== route.reason)) return {};
+  return {source: route.source_ref, ...(assignment ? {assignment} : {})};
 }
 
 export async function readMile201ChatHistory({chatId, slot = 'buddha_chat', offset = 0, signal} = {}, fetchImpl = fetch) {
@@ -128,7 +156,11 @@ export async function readMile201ChatHistory({chatId, slot = 'buddha_chat', offs
       && typeof turn.prompt === 'string' && typeof turn.answer === 'string')) {
       throw new Mile201ChatError('invalid_response');
     }
-    return {turns: result.turns, hasMore: result.has_more};
+    // Never let extra archive fields impersonate a fresh dispatch receipt.
+    const turns = result.turns.map(({sequence, prompt, answer, created_at}) => ({
+      sequence, prompt, answer, created_at: typeof created_at === 'string' ? created_at : null,
+    }));
+    return {turns, hasMore: result.has_more};
   }
   if (!Array.isArray(result.sessions) || !result.sessions.every(session =>
     validChatId(session?.chat_id) && (session.chat_id === 'gui-web' ? slot === 'buddha_chat'
@@ -167,6 +199,7 @@ export function mile201ChatNeedsModelChoice({ready, code}) {
 export function mile201ChatMessage(value) {
   if (value?.status === 401 || value?.code === 'device_credential_required') return 'Prüfe deine Geräteanmeldung.';
   const code = value?.code;
+  if (code === 'agent_role_dispatch_unavailable') return dispatchProblem(code);
   if (Object.hasOwn(reasonMessages, code)) return reasonMessages[code];
   if (value?.status === 403) return 'Diese Geräteanmeldung hat keinen Zugriff auf den Chat.';
   return 'Der lokale Chat konnte nicht erreicht oder geprüft werden.';

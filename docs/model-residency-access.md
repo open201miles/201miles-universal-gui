@@ -1,5 +1,5 @@
 # Lokale Modellangebote und Agentenzugriff
-Session: 01a164ec-6c99-7ae0-8363-4981e58c2954 · Task #2011 · 23.10.2026
+Stand vom 23. Oktober 2026 · Aufgabe #2011
 
 Die gemeinsame Oberfläche trennt zwei Ansichten derselben nativen Konfiguration:
 Modellangebote mit ihren Zugriffszuordnungen und Agentenprofile mit ihren lokalen Modellzugriffen.
