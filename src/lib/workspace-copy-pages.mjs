@@ -757,6 +757,7 @@ export const pages = [
     'Open an earlier conversation under “Chat history” or start a new chat. The chat page shows whether the local model is ready.'],
   ['Suche nach Titel, ID oder Zuständigkeit. Öffne eine Aufgabe für ihre Beschreibung und ihren Status.', 'Search by title, ID or assignee. Open a task to see its description and status.'],
   ['Ändere Farbschema, Dichte und die Direktziele der Seitenleiste. Die Auswahl gilt in diesem Browser.', 'Change the color theme, the density and the shortcuts in the sidebar. Your choice applies to this browser.'],
+  ['Sieh nach, welche Module der Host meldet und welchen Status er für sie kennt.', 'See which modules the host reports and their status.'],
   ['Öffne in der Modulübersicht einen Eintrag. Dort siehst du die Version und den bestätigten Git-Stand. Wenn eine Anleitung verfügbar ist, öffnet ein Klick auf die Sprache die passende Datei auf GitHub. Die Oberfläche wird als eigenes Archiv geprüft.', 'Expand a module to see its version and verified Git revision. If a guide is available, choose a language to open the matching file on GitHub. The interface is verified as a separate archive.'],
   ['Prozessdiagramm öffnen (historisches Soll-Modell)', 'Open process diagram (earlier design)'],
   ['Das Diagramm zeigt eine konzeptionelle Folge von Kontext, Autorisierungsentscheidung und LTM-Abruf. Es belegt keine aktive Laufzeitintegration oder automatisierte Konsolidierung.',

@@ -299,7 +299,7 @@
     "src/pages/governance/index.astro": "49f2db7822a70fbc42415940b1376750950a70ee0789530f4ad1e7336aafc086",
     "src/pages/governance/logs.astro": "14e359d4dcad8dc1429a40dddda2d62527ca78a98085771c51d06a68f56f85e3",
     "src/pages/governance/usecases.astro": "3abfbbf8f35da61f849676ab628b5ff204ca74cbdb4ef30249264a620229e6c5",
-    "src/pages/help.astro": "c75f7d10e8380fc6b46f971217bf1140b5b3431267df7c2a508d781d5b57bb60",
+    "src/pages/help.astro": "a001e4c43675144734d124988f0abd5475125739613ba7402da47caf41cc18ee",
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
     "src/pages/index.astro": "4f2695ef9c76c625422fe529b31a0b623fa5d0e421561942b7786f084bde0a7e",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
@@ -472,7 +472,7 @@
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "4807a27e5750e79a1852c1dafbfbd58e8f78bc87819e2f2d67a3b6b3e30e19c3",
     "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
-    "src/lib/workspace-copy-pages.mjs": "902ef29ad87e5bc0554f24ede6ed3128df4028721190d49c785d815b24413a66",
+    "src/lib/workspace-copy-pages.mjs": "a5b88f87463eb637399723ddfb7795363b96d4df2fc058cf647a62b4859e54d1",
     "src/lib/workspace-modules.mjs": "24efe476cf63b89b2abfa46994cce005f4e8ff5fd5e877168ea2f95005782fef",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "bade54bd07cf5d689761460f9cece7efda7bc5fa1bc021dade06477289e77fe8",
@@ -12740,6 +12740,23 @@
           "path": "tests/workspace-pages.browser.test.mjs",
           "sha256": "deb2511bb281566c5a79a678b0390596c6d1fc859e682424d0cedb9c27e33a09",
           "previous_sha256": "ff21556187dcc92219653510f562a386e771d1a6bed01997cddfc8cd636e547f"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Preserve translated module overview guidance",
+      "summary": "Keep existing language packs by retaining the overview sentence and separating instructions for verified guides.",
+      "files": [
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "sha256": "a5b88f87463eb637399723ddfb7795363b96d4df2fc058cf647a62b4859e54d1",
+          "previous_sha256": "902ef29ad87e5bc0554f24ede6ed3128df4028721190d49c785d815b24413a66"
+        },
+        {
+          "path": "src/pages/help.astro",
+          "sha256": "a001e4c43675144734d124988f0abd5475125739613ba7402da47caf41cc18ee",
+          "previous_sha256": "c75f7d10e8380fc6b46f971217bf1140b5b3431267df7c2a508d781d5b57bb60"
         }
       ]
     }
