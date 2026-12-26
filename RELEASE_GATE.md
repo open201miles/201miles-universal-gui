@@ -1,5 +1,17 @@
 # Release gate: ellmos-system-gui
 
+## Release preparation 0.2.48 — 2026-12-26
+
+This is a checklist. Record the observed results against the final commit and archive digest.
+
+| Gate | Required evidence |
+|---|---|
+| Source | Independent review, green source checks, matching package, module and desktop versions. Check for private identifiers, credentials and misleading live state. |
+| Build | Clean checkout, `npm ci`, `npm test`, `npm run build:release`, `npm run test:dist`, `python scripts/package_release.py`. Check the pinned version and commit, all file hashes, the license and third-party notices. Repack and compare SHA-256. |
+| Consumer | Run `scripts/consumer_smoke.py` on the extracted ZIP. Exercise a paired host with German and English controls and the Arabic calendar and history. Check an older host. |
+| Agents | Exercise role selection, assignment by stable ID, consent, limited reads, cancellation, failure, history, device changes and missing sources. Check both small and wide layouts. |
+| Delivery | Compare the tested ZIP with the downloaded asset and consumer pins. Confirm the installed version, service, web pages and rollback path. Windows installer and Store acceptance remain separate checks. |
+
 ## Release preparation 0.2.47 — 2026-12-25
 
 | Gate | Required evidence |

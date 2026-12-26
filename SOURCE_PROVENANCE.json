@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "42f1b80d8cd2048c7d9ce7cab973894ef31c87f278d71170e10836c68ecb5e75",
-    "RELEASE_GATE.md": "a297be4b97110fc9ad1a182579b6a682eba305de056b98f686f43c0b7bf12e04",
+    "README.md": "8bd57e71da16880b35f2085a2834164999fd32be1fb87f1cae6a2be77f0e1670",
+    "RELEASE_GATE.md": "1e76715b98f49ea7cee7a7bf2c99375663b8fd1a0ccd0668f94d8636967c6a65",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,15 +20,15 @@
     "docs/blueprint-revisions.md": "07960421acded75854e85fcb2845d1c4ab8285a748bd2f899208e7fa566caab2",
     "docs/model-residency-access.md": "fa66b0aad13dfd36fd7d05a2f744bc3d09d1814e6166f9662125321e678c8fb4",
     "docs/task-hindrances.md": "2efe2f7d142a83262d2b855251b6787e8044b2d0352bf5a96913af4e4200cf78",
-    "ellmos-module.v2.json": "3a1980f9b027fd2d369941d09bb4f2d2c3d985c6aae89117af27c9056bbe39e0",
-    "package-lock.json": "2b5e368072c141825bd6c9d97596d2e31716337f35c7f1215963ab7fc9841055",
-    "package.json": "1f36b30a310a318bd577b08dfbaae8ec9df29a812c4b92886d8c67b1e778ecd7",
+    "ellmos-module.v2.json": "2c39648763b40b8cb0aeeb86b6f0a4904bafaa328c09595d431ed2045b0c8d9c",
+    "package-lock.json": "c3cfca81eab60a0352f0249d8793b75d64f236cb14267ba08fc6f32fe6a154d1",
+    "package.json": "12711d9521d95ea5294de5a99d660b837677ae09ec1e5c235e4fb063aebbce9c",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "b1a8e0cd4f0da23474897f07c1b1a474204f33a6d5532d9b793bd38f37aa0436",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
-    "scripts/package_release.py": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f",
+    "scripts/package_release.py": "88ad979e2ba5026e63a6df23109498c9b8a4ebbd77abd6caafef054c653e3c9c",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
-    "scripts/release-manifest.mjs": "7dccd793be667056f137d4f44f9c7068c512bcb3160162a8549e97916bfe6b28",
+    "scripts/release-manifest.mjs": "0b4d82c33648724f0fc5cc43560537f57f73802d55c8cf3b17e66948e7f46994",
     "scripts/release-source.mjs": "f3d0f6e9d5904d0f04b43122d60e8c531dd6db90ba5ca7488988cc4b9ce9b747",
     "scripts/verify-navigation-routes.mjs": "d56d3191c946f52409e82b2335b30aa01f031409b65ef0309c5bb7db75aba621",
     "src/assets/agent-avatar-thumbnails-v1/comic-01-ati-technik-data.png": "37d97cd458b18adb58e2f277c2f09c4954908a3ad7f57820edf162aa4aa28366",
@@ -353,9 +353,9 @@
     "tests/marblerun-studio.test.mjs": "f21ec6d0b86120108e29f76c0b5f3417d7198719bf2ed480ef9b1fe30513e0f3",
     "tests/memory-facts.test.mjs": "7d3ebe2b9f5201ee8047c7db537c19b224890b50ca6ed7b39d78e8027aac9e1d",
     "tests/model-sockets.test.mjs": "913d9db58885d022165cf219c5399e5038a4213b115d0f4da820d6d554ca36f6",
-    "tests/page-reads.test.mjs": "af59c3690b761cf322cf21f57010b1782d1d201f15ad59ea43b1538756402379",
+    "tests/page-reads.test.mjs": "323e15e0a9128a50a576e92f64b7478374efc0cffb58dab00496bddc18923f1b",
     "tests/readable-themes.test.mjs": "a3b1fb95dfe564728926c6be263a5232d85cdc18dea9c029ef5e7b73e626c3e2",
-    "tests/release-provenance.test.mjs": "15b7cc57e906331ec27975e00f1d41c11417768dc9f6027dbb2a39dc00f9fbd3",
+    "tests/release-provenance.test.mjs": "185e32d65b40632616699f64d16283dfaf4b7acc3d61c6210106c29dc362282c",
     "tests/run-dompurify-browser.mjs": "e15b469539f5ab0913591e5ddac4c9eafa1f5ab9e072c6e443f6e6db8a9a8f47",
     "tests/settings-connections.test.mjs": "5a19b543b6912b63b17b95bf1c01ddb4ed3e0ad4469c6461c0be6dd51867566b",
     "tests/subscription-agents-client.test.mjs": "fd5fa5b1472e6e8466be9d5aacb78aa3eaf45fb54711fb124d129df6d6e7f56a",
@@ -509,9 +509,9 @@
     "tests/fixtures/workspace-browser.mjs": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
     "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698",
-    "src-tauri/Cargo.lock": "d4955f421aa0262b739ed2860d8c2f9824292c09f8db6354708a202e6c13abcb",
-    "src-tauri/Cargo.toml": "1d8e8666a0b113172006a8dced45798e55b44b74b6cb3740788239eb20d1a990",
-    "src-tauri/tauri.conf.json": "2390cd6f3769284f62e3a81d4a5908ef1a4f7f0c6c20febe2d701e7a387cb6c3",
+    "src-tauri/Cargo.lock": "e5d74a07c111cfc2586e4039fd56833e28bd3847c4728be94cb5123656b7a377",
+    "src-tauri/Cargo.toml": "f85436464ff2629c514d05aea73b0586e6f248f85c13b9d886ec1edb126ee8a1",
+    "src-tauri/tauri.conf.json": "7e268c6a488fe02f9200b914b261e890a3a9f9e6d5f928bfae0dc3d8d286c2f1",
     "tests/life-calendar-status.test.mjs": "8cb67e1e9c26c4c4f05c0a3546792a27d6f71008bcf44ff46e41292026b85fe9",
     "src/components/PlainGovernance.astro": "f28293055a34b9a3a3e527f03248d1f8ae4307590982b2e532dea144e0e95277",
     "src/lib/catalog-views-ui.mjs": "bb8eec5b027fff3696b054a97aac8542a5aca51faf16a306611cc841cce8845c",
@@ -544,7 +544,8 @@
     "tests/agent-profile.browser.test.mjs": "fc07fcde46c3a4f3150618b6e7c799256ebf15b0c2b0523088e8cff82dcbe3fb",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
-    "tests/backup-status.test.mjs": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7"
+    "tests/backup-status.test.mjs": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7",
+    "README_de.md": "94ef2206917f9cfe13e743a3560d6c75218f22726a7666c7a4384216ddd8cc1d"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -12829,6 +12830,77 @@
         {
           "path": "tests/backup-status.test.mjs",
           "sha256": "6ab46a1c2edeb0fc45b5199f948c3944e1b1bbfdad448f6526e44e1dc8f9fdf7"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Prepare version 0.2.48",
+      "summary": "Match the package version across the source receipt, artifact manifest and deterministic ZIP. Align the desktop and module metadata, document the German setup, and record the consumer checks for this release.",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "8bd57e71da16880b35f2085a2834164999fd32be1fb87f1cae6a2be77f0e1670",
+          "previous_sha256": "42f1b80d8cd2048c7d9ce7cab973894ef31c87f278d71170e10836c68ecb5e75"
+        },
+        {
+          "path": "README_de.md",
+          "sha256": "94ef2206917f9cfe13e743a3560d6c75218f22726a7666c7a4384216ddd8cc1d"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "sha256": "1e76715b98f49ea7cee7a7bf2c99375663b8fd1a0ccd0668f94d8636967c6a65",
+          "previous_sha256": "a297be4b97110fc9ad1a182579b6a682eba305de056b98f686f43c0b7bf12e04"
+        },
+        {
+          "path": "ellmos-module.v2.json",
+          "sha256": "2c39648763b40b8cb0aeeb86b6f0a4904bafaa328c09595d431ed2045b0c8d9c",
+          "previous_sha256": "3a1980f9b027fd2d369941d09bb4f2d2c3d985c6aae89117af27c9056bbe39e0"
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "c3cfca81eab60a0352f0249d8793b75d64f236cb14267ba08fc6f32fe6a154d1",
+          "previous_sha256": "2b5e368072c141825bd6c9d97596d2e31716337f35c7f1215963ab7fc9841055"
+        },
+        {
+          "path": "package.json",
+          "sha256": "12711d9521d95ea5294de5a99d660b837677ae09ec1e5c235e4fb063aebbce9c",
+          "previous_sha256": "1f36b30a310a318bd577b08dfbaae8ec9df29a812c4b92886d8c67b1e778ecd7"
+        },
+        {
+          "path": "scripts/package_release.py",
+          "sha256": "88ad979e2ba5026e63a6df23109498c9b8a4ebbd77abd6caafef054c653e3c9c",
+          "previous_sha256": "50af31f4a57ca4ef16723c2a2674958d00d86822449e0f4130003d356e7edf1f"
+        },
+        {
+          "path": "scripts/release-manifest.mjs",
+          "sha256": "0b4d82c33648724f0fc5cc43560537f57f73802d55c8cf3b17e66948e7f46994",
+          "previous_sha256": "7dccd793be667056f137d4f44f9c7068c512bcb3160162a8549e97916bfe6b28"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "sha256": "e5d74a07c111cfc2586e4039fd56833e28bd3847c4728be94cb5123656b7a377",
+          "previous_sha256": "d4955f421aa0262b739ed2860d8c2f9824292c09f8db6354708a202e6c13abcb"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "sha256": "f85436464ff2629c514d05aea73b0586e6f248f85c13b9d886ec1edb126ee8a1",
+          "previous_sha256": "1d8e8666a0b113172006a8dced45798e55b44b74b6cb3740788239eb20d1a990"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "sha256": "7e268c6a488fe02f9200b914b261e890a3a9f9e6d5f928bfae0dc3d8d286c2f1",
+          "previous_sha256": "2390cd6f3769284f62e3a81d4a5908ef1a4f7f0c6c20febe2d701e7a387cb6c3"
+        },
+        {
+          "path": "tests/page-reads.test.mjs",
+          "sha256": "323e15e0a9128a50a576e92f64b7478374efc0cffb58dab00496bddc18923f1b",
+          "previous_sha256": "af59c3690b761cf322cf21f57010b1782d1d201f15ad59ea43b1538756402379"
+        },
+        {
+          "path": "tests/release-provenance.test.mjs",
+          "sha256": "185e32d65b40632616699f64d16283dfaf4b7acc3d61c6210106c29dc362282c",
+          "previous_sha256": "15b7cc57e906331ec27975e00f1d41c11417768dc9f6027dbb2a39dc00f9fbd3"
         }
       ]
     }

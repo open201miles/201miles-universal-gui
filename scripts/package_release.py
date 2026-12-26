@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import subprocess
 import zipfile
@@ -53,6 +54,11 @@ def package_release(root: Path) -> Path:
     if third_party.is_file():
         entries['THIRD_PARTY_LICENSES.md'] = third_party.read_bytes()
     package = json.loads((root / 'package.json').read_text(encoding='utf-8'))
+    version = package.get('version')
+    if (not isinstance(version, str)
+            or not re.fullmatch(r'(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}', version)
+            or manifest.get('version') != version or prepared.get('version') != version):
+        raise SystemExit('Release version differs from the prepared source or build')
     if require_clean_source(root) != head:
         raise SystemExit('Source changed while reading release inputs')
     release = root / 'release'

@@ -2,6 +2,8 @@
 
 # 201miles universal gui
 
+[English](README.md) · [Deutsch](README_de.md)
+
 The shared user interface of **mile201** for web, desktop and app. mile200 (formerly BACH) and mile201 use the same versioned Astro 7 static build and supply their own API adapters and validated runtime branding through `GET /api/gui/brand`.
 
 The productive frontend at public mile200 commit `8884fcd2277f5db89e1a267a81042b33358278b8` has been imported into the shared source, including its Blueprint editor, Living & Running controls, actual skill-source editor, five capability boards, portraits and Ticket-Master symbols. No mile200 Git history, backend templates, database or device credentials were imported. [SOURCE_PROVENANCE.json](SOURCE_PROVENANCE.json) records both the pinned source hashes and final imported hashes. Shared branding and release scripts are retained. Intentional adaptations and the comparison with separate, uncommitted frontend work are described in [the import review](docs/BACH_FRONTEND_IMPORT_2026-10-08.md).
@@ -38,7 +40,9 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
-Current source metadata is **0.2.47**. On top of 0.2.46 it carries the merges #284–#286: the history of chats, agent runs and task changes on mile201 (#284), the calendar and history pages in ten languages (#285), and menu names that match the page in every language (#286).
+Current source metadata is **0.2.48**. This candidate keeps task assignments stable across changes to display names. The role library identifies the source behind a suggestion, asks the user to resolve ambiguous requests, and keeps permissions separate from role selection. The paired host controls access to names, local read offers and assignment receipts. Maintenance reports backup sources independently of restore testing. Check [the release gate](RELEASE_GATE.md) for the required evidence.
+
+Version **0.2.47** was the previous source. On top of 0.2.46 it carries the merges #284–#286: the history of chats, agent runs and task changes on mile201 (#284), the calendar and history pages in ten languages (#285), and menu names that match the page in every language (#286).
 
 Version **0.2.46** is the preceding release. On top of 0.2.45 it carries the merges #254–#278: page texts in ten languages (#267, #269, #274), of which the browser language is used first, a clear notice on pages whose data source is not connected (#272), agents shown and picked by name in tasks (#277, #278), agents that take their assigned tasks by themselves (#259), agent memory and schedule access at setup and later (#265), module install and removal with a click (#258), reporting of AI answers (#256), a data backup in the Windows package (#255) and a demo without a host (#276).
 

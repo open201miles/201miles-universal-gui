@@ -21,6 +21,7 @@ function fixture(t) {
   });
   mkdirSync(join(path,'dist'));writeFileSync(join(path,'dist','index.html'),'<p>Synthetic fixture</p>\n');
   mkdirSync(join(path,'dist','assets'));writeFileSync(join(path,'dist','assets','mock.js'),'/* synthetic asset */\n');
+  writeFileSync(join(path,'package.json'),JSON.stringify({name:'synthetic-gui',version:'0.0.0'}));
   return path;
 }
 
@@ -36,6 +37,8 @@ test('a clean prepared build retains the existing dist manifest contract',async 
   await prepareReleaseSource({root:path,git:git()});
   const record=await writeReleaseManifest({root:path,git:git()});
   assert.equal(record.schema,'ellmos-system-gui.dist.v1');assert.equal(record.source_commit,head);
+  assert.equal(record.version,'0.0.0');
+  assert.equal(JSON.parse(readFileSync(join(path,'release','.build-source.json'),'utf8')).version,record.version);
   assert.ok(record.files['assets/mock.js']);assert.ok(Object.keys(record.files).every(name=>!name.includes('\\')));
   assert.equal(record.files['index.html'],createHash('sha256').update(readFileSync(join(path,'dist','index.html'))).digest('hex'));
   assert.deepEqual(JSON.parse(readFileSync(join(path,'dist','dist-manifest.json'),'utf8')),record);
@@ -57,9 +60,21 @@ test('dirty source is rejected before release metadata is written',async t=>{
   assert.equal(existsSync(join(path,'dist','dist-manifest.json')),false);
 });
 
+test('release metadata requires a stable numeric version through build and packaging',async t=>{
+  const path=fixture(t);
+  for (const version of [null, 12, '01.2.3', '0.2.3\n', '../elsewhere', '1.2.3-dev', '0.2.1000000']) {
+    writeFileSync(join(path,'package.json'),JSON.stringify({version}));
+    await assert.rejects(prepareReleaseSource({root:path,git:git()}),/version/);
+  }
+  writeFileSync(join(path,'package.json'),JSON.stringify({version:'1.2.3'}));
+  await prepareReleaseSource({root:path,git:git()});
+  writeFileSync(join(path,'package.json'),JSON.stringify({version:'1.2.4'}));
+  await assert.rejects(writeReleaseManifest({root:path,git:git()}),/version/);
+  assert.equal(existsSync(join(path,'dist','dist-manifest.json')),false);
+});
+
 test('the Python packager rejects dirty/untracked source and preserves deterministic ZIP semantics',async t=>{
   const path=fixture(t);await prepareReleaseSource({root:path,git:git()});await writeReleaseManifest({root:path,git:git()});
-  writeFileSync(join(path,'package.json'),JSON.stringify({name:'synthetic-gui',version:'0.0.0'}));
   writeFileSync(join(path,'LICENSE'),'Synthetic license fixture\n');
   const source=`import runpy,sys,json,hashlib,zipfile
 from pathlib import Path
@@ -77,6 +92,18 @@ with zipfile.ZipFile(archive) as z:
  assert z.read('LICENSE')==b'Synthetic license fixture\\n'
  assert set(z.namelist())=={'LICENSE','dist/index.html','dist/assets/mock.js','dist/dist-manifest.json'}
  assert all(i.date_time==(1980,1,1,0,0,0) for i in z.infolist())
+for file in ('dist/dist-manifest.json','release/.build-source.json','package.json'):
+ p=root/file; raw=p.read_bytes()
+ for version in (None, '0.0.1'):
+  changed=json.loads(raw)
+  if version is not None: changed['version']=version
+  else: del changed['version']
+  p.write_text(json.dumps(changed),encoding='utf-8')
+  try:pack(root)
+  except SystemExit as error:assert 'version' in str(error)
+  else:raise AssertionError('package version disagreement accepted')
+  assert hashlib.sha256(archive.read_bytes()).hexdigest()==first
+  p.write_bytes(raw)
 print('verified')`;
   const result=spawnSync('python',['-c',source,join(root,'scripts','package_release.py'),path],{encoding:'utf8',windowsHide:true});
   assert.equal(result.status,0,result.stderr||result.error?.message);assert.match(result.stdout,/verified/);

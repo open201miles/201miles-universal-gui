@@ -1,13 +1,18 @@
 {
   "schema": "ellmos.module.v2",
   "id": "ellmos-system-gui",
-  "version": "0.2.47",
+  "version": "0.2.48",
   "display_name": "ELLMOS System GUI",
   "category": "runtime",
   "kind": "ui",
   "status": "development",
   "visibility": "public",
   "description": "Static shared operator UI distribution. Backend adapters, auth, state and actions belong to the consumer.",
+  "languages": ["de", "en"],
+  "docs": {
+    "readme": "README.md",
+    "doc_de": "README_de.md"
+  },
   "provides": [
     "gui.static.distribution",
     "gui.same-origin.client"
