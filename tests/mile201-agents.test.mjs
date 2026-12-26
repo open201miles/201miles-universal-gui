@@ -1062,3 +1062,15 @@ test('a verified source block remains visible and does not outlive the cause', a
     assert.equal(describeMile201Agent(item).action, 'none');
   }
 });
+
+test('role selection failures keep the next action available and explain the cause', async () => {
+  for (const code of ['agent_route_missing', 'agent_route_split', 'agent_route_ambiguous', 'agent_role_dispatch_unavailable']) {
+    const last_run = run('blocked', {error_code: code});
+    const {agents: [item]} = await loadMile201Agents(source(agent({last_run})));
+    assert.equal(item.unverified, false, code);
+    assert.deepEqual(item.last_run, last_run);
+    const view = describeMile201Agent(item);
+    assert.notEqual(view.action, 'none');
+    assert.doesNotMatch(JSON.stringify(view), /internen Fehler|internal error/);
+  }
+});

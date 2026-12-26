@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {dispatchProblem} from './role-assignment.mjs';
 import {permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
 import {pageDate, pageEnglish, pair, workspaceCopy} from './workspace-copy.mjs';
@@ -52,6 +53,8 @@ function agentMessage(error) {
   if (error?.outcomeUnknown) return 'Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.';
   if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
+  const issue = dispatchProblem(code);
+  if (issue) return issue;
   if (code === 'agent_schedule_active') return pair(
     'Pausiere zuerst die aktiven Zeitpläne dieses Agenten. Prüfe danach, für welche Rolle sie gelten sollen.',
     'Pause this agent’s active schedules first. Then confirm which role they should use.');
@@ -154,7 +157,7 @@ function hasRunEvidence(agent, profile) {
   if (run.state === 'running') return run.error_code === null && run.finished_at === null;
   const consistent = (run.state === 'completed' && run.error_code === null) ||
     (run.state === 'interrupted' && interruptedCodes.includes(run.error_code)) ||
-    (run.state === 'blocked' && blockedCodes.includes(run.error_code));
+    (run.state === 'blocked' && (blockedCodes.includes(run.error_code) || Boolean(dispatchProblem(run.error_code))));
   return consistent && !!when(run.finished_at) && utcKey(run.finished_at) >= utcKey(run.started_at);
 }
 // The host's blueprint PathID is a positive signed 32-bit integer.
@@ -310,6 +313,8 @@ export function when(value) {
 }
 
 export function runReason(code) {
+  const issue = dispatchProblem(code);
+  if (issue) return issue;
   if (code === 'agent_role_source_removed') return pair(
     'Die Rollenquelle war vor dem Start entfernt worden.', 'The role source was missing at the start of the run.');
   if (code === 'agent_role_source_changed') return pair(

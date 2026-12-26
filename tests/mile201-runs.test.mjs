@@ -197,3 +197,42 @@ test('a returned task leads to its run, and an imported one says where it came f
   await runs.locator('[data-runs-list] li').first().waitFor({state: 'detached'});
   assert.ok(await runs.locator('[data-runs-status]').isVisible());
 });
+
+const assignment = {
+  source_ref: 'skill:pingpong:pingpong', source_revision: 'c'.repeat(40), reason: 'intent',
+  backend: 'lmstudio', model: 'review-local', controller: 'agents-heart', selector: 'clutch',
+  id: '9250f5a1-d4b6-4593-b531-dc39c28259e8',
+};
+
+test('a run shows only complete role assignments belonging to this device', () => {
+  const view = (overrides = {}, own = true) => describeMile201Run(run(9, {own, role_assignment: {...assignment, ...overrides}}));
+  const rendered = JSON.stringify(view());
+  for (const word of ['skill:pingpong:pingpong', 'cccccccccccc', 'review-local', 'LM Studio', 'agents-heart', 'clutch']) {
+    assert.ok(rendered.includes(word), word);
+  }
+  assert.ok(!rendered.includes(assignment.id));
+  const local = JSON.stringify(view({controller: 'host', selector: 'host', backend: 'ollama', reason: 'fixed_role'}));
+  assert.match(local, /Ollama/);
+  assert.doesNotMatch(local, /agents-heart|clutch/);
+  assert.doesNotMatch(JSON.stringify(view({}, false)), /pingpong|review-local|clutch/);
+  for (const broken of [{model: null}, {model: 'wrong\nmodel'}, {model: ' '}, {id: 5}, {source_ref: '../data'},
+    {source_revision: 'a'}, {backend: 'other'}, {selector: 'host'}, {reason: 'toString'}, {more: 'private'}]) {
+    assert.doesNotMatch(JSON.stringify(view(broken)), /pingpong|review-local|clutch/);
+  }
+});
+
+test('the runs page displays a verified role as text without exposing the other device', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const data = {latest: body([
+    run(9, {own: true, role_assignment: {...assignment, model: '<b>local</b>', source_ref: 'q'.repeat(230)}}),
+    run(8, {role_assignment: {...assignment, model: 'foreign-model'}}),
+  ])};
+  const {page, runs} = await visit(t, '/agenten/running', data);
+  await page.setViewportSize({width: 360, height: 800});
+  const list = runs.locator('[data-runs-list]');
+  await list.locator('li').first().waitFor();
+  assert.match(await list.innerText(), /<b>local<\/b>/);
+  assert.equal(await list.locator('b').count(), 0);
+  assert.doesNotMatch(await list.innerText(), /foreign-model/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+});
