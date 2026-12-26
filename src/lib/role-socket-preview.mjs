@@ -120,6 +120,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
       choose.addEventListener('click', () => {
         document.dispatchEvent(new CustomEvent('ocean-module-role-select', {detail: {
           module_id: template.module_id, role_id: template.role_id,
+          ...(template.source_revision != null ? {source_revision: template.source_revision} : {}),
           label: text(template.label, template.role_id), prompt_text: template.prompt_text,
         }}));
       });

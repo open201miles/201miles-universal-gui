@@ -18,27 +18,21 @@ const isRun = row => isOwned(row) && /^[a-f0-9]{32}$/.test(row.run) && Number.is
   && (row.next_attempt_at === null || !!when(row.next_attempt_at));
 
 /** One page of runs, the newest first. `before` is the last run already read. */
-export async function loadMile201Runs({before = '', limit = 20} = {}, fetchImpl = fetch) {
+export async function loadMile201Runs({before = '', limit = 20, taskId} = {}, fetchImpl = fetch) {
   const query = new URLSearchParams({limit: String(limit), ...(before && {before})});
+  if (taskId !== undefined) {
+    if (!Number.isSafeInteger(taskId) || taskId < 1) throw new Error('invalid task id');
+    query.set('task_id', String(taskId));
+  }
   const list = await request(signal => fetchImpl('/api/agent-studio/runs?' + query, {cache: 'no-store', redirect: 'error', signal}));
   if (list?.schema !== 'mile201.agent-runs.v1' || !Array.isArray(list.agents) || !list.agents.every(isAgent)
     || !Array.isArray(list.runs) || !list.runs.every(isRun) || typeof list.has_more !== 'boolean') {
     throw new Error('invalid list of runs');
   }
-  return {agents: list.agents, runs: list.runs, hasMore: list.has_more && list.runs.length > 0};
-}
-
-/** The latest runs for one task. `hasMore` stays true if the search ended before the oldest run. */
-// ponytail: reads up to 500 runs. A task filter on the host would need one request.
-export async function loadMile201TaskRuns(taskId, fetchImpl = fetch) {
-  let list, before = '';
-  for (let page = 0; page < 10; page += 1) {
-    list = await loadMile201Runs({before, limit: 50}, fetchImpl);
-    const runs = list.runs.filter(row => row.task_id === taskId);
-    if (runs.length || !list.hasMore) return {...list, runs};
-    before = list.runs.at(-1).run;
-  }
-  return {...list, runs: []};
+  // An older host may silently ignore a filter or cursor. Never show another task's runs.
+  if (list.runs.some(row => row.run === before || (taskId !== undefined && row.task_id !== taskId))
+      || (list.has_more && !list.runs.length)) throw new Error('invalid run page');
+  return {agents: list.agents, runs: list.runs, hasMore: list.has_more};
 }
 
 /** Put a fresh first page before the older runs already shown. */

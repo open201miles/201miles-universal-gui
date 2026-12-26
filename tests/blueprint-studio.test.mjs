@@ -89,6 +89,7 @@ test("module-origin readback compares identity fields independent of JSON key or
   const selected={schema:"bach.module-role-origin.v1",source:"module_manifest_role",module_id:"mod-a",role_id:"reviewer",source_revision:null};
   const stored={role_id:"reviewer",module_id:"mod-a",source_revision:null,source:"module_manifest_role",schema:"bach.module-role-origin.v1"};
   assert.equal(sameModuleRoleOrigin(selected,stored),true);
+  assert.equal(sameModuleRoleOrigin({...selected,source_revision:'a'.repeat(40)},{...stored,source_revision:'b'.repeat(40)}),false);
   assert.equal(sameModuleRoleOrigin(selected,{...stored,role_id:"other"}),false);
   assert.equal(sameModuleRoleOrigin(null,undefined),true);
   assert.equal(sameModuleRoleOrigin(selected,null),false);

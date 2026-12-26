@@ -742,6 +742,20 @@
     "found_in": "src/pages/life.astro#runEventSiloAction"
    },
    {
+    "method": "POST",
+    "path": "/api/calendar/events/{id}/complete",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#toggleCalendarEventStatus"
+   },
+   {
+    "method": "POST",
+    "path": "/api/calendar/events/{id}/reopen",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/pages/life.astro#toggleCalendarEventStatus"
+   },
+   {
     "method": "DELETE",
     "path": "/api/calendar/events/{id}",
     "required": false,

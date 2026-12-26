@@ -1,7 +1,7 @@
 // Living shows every agent and run of the host. The task page links to them and names imported tasks.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {describeMile201Run, hostListsRuns, loadMile201Runs, loadMile201TaskRuns, mergeMile201Runs} from '../src/lib/mile201-runs.mjs';
+import {describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs} from '../src/lib/mile201-runs.mjs';
 import {mile201TaskOrigin} from '../src/lib/mile201-tasks.mjs';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
@@ -29,21 +29,26 @@ test('a list of runs that breaks the contract is refused', async () => {
   await assert.rejects(loadMile201Runs({}, answer({detail: 'x'}, 401)), {status: 401});
 });
 
-test('the runs of a task are searched page by page and the search ends', async () => {
+test('one task uses a server cursor even behind 501 unrelated runs', async () => {
   const urls = [];
-  const pages = [body([run(9, {task_id: 1}), run(8, {task_id: 2})], {has_more: true}), body([run(7), run(6, {task_id: 1})], {has_more: true})];
-  const found = await loadMile201TaskRuns(8, async url => {
+  const rows = [...Array.from({length: 501}, (_, i) => run(503-i, {task_id: 1})), run(2), run(1)];
+  const host = async url => {
     urls.push(url);
-    return new Response(JSON.stringify(pages[urls.length - 1]));
-  });
-  assert.deepEqual(found.runs.map(row => row.run), [id(7)]);
-  assert.deepEqual(urls, ['/api/agent-studio/runs?limit=50', '/api/agent-studio/runs?limit=50&before=' + id(8)]);
-  let asked = 0;
-  const none = await loadMile201TaskRuns(5, async () => {
-    asked += 1;
-    return answer(body([run(1)], {has_more: true}))();
-  });
-  assert.deepEqual([none.runs.length, none.hasMore, asked], [0, true, 10]);
+    const query = new URL(url, origin).searchParams;
+    const start = rows.findIndex(row => row.run === query.get('before')) + 1;
+    const matches = rows.slice(start).filter(row => row.task_id === Number(query.get('task_id')));
+    return answer(body(matches.slice(0, 1), {has_more: matches.length > 1}))();
+  };
+  const first = await loadMile201Runs({taskId: 8, limit: 1}, host);
+  assert.deepEqual(first.runs, [run(2)]);
+  assert.equal(first.hasMore, true);
+  const last = await loadMile201Runs({taskId: 8, limit: 1, before: first.runs[0].run}, host);
+  assert.deepEqual(last.runs, [run(1)]);
+  assert.equal(last.hasMore, false);
+  assert.equal(urls.length, 2);
+  await assert.rejects(loadMile201Runs({taskId: 8}, answer(body([run(2), run(1, {task_id: 1})]))));
+  await assert.rejects(loadMile201Runs({taskId: 8, before: id(2)}, answer(body([run(2)]))));
+  await assert.rejects(loadMile201Runs({taskId: 8}, answer(body([], {has_more: true}))));
 });
 
 test('a refresh keeps older runs only if they follow the fresh page without a gap', () => {
@@ -154,19 +159,41 @@ test('a host without the list of runs is not asked and the page says so', async 
   assert.deepEqual(data.asked, []);
 });
 
+test('an invalid task link never falls back to the unfiltered list', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const data = {};
+  const {runs} = await visit(t, '/agenten/running?task=0', data);
+  await runs.getByText('Ungültiger Aufgabenlink.').waitFor();
+  assert.deepEqual(data.asked, []);
+});
+
 test('a returned task leads to its run, and an imported one says where it came from', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const task = (number, changes) => ({id: number, version: 1, title: 'Titel ' + number, description: '', status: 'blocked',
     priority: 'normal', assignee: '', metadata: {}, ...changes});
-  const data = {latest: body([run(9, {task_id: 1}), run(8)]), tasks: [
+  const data = {latest: body([run(8, {state: 'running', ended_at: null})], {has_more: true}),
+    older: body([run(7, {task_title: 'Früher'})]), tasks: [
     task(8, {has_agent_run: true}), task(7, {has_agent_run: false, metadata: {mile200: {id: 7}}}), task(6, {})]};
   const {page, runs} = await visit(t, '/tasks', data);
   await page.locator('[data-list] .mile-task-origin').first().waitFor();
   assert.deepEqual(await page.locator('[data-list] .mile-task-origin').allTextContents(),
     ['Lauf des Agenten ansehen', 'Aus dem alten System übernommen']);
+  await page.clock.install();
   await page.getByRole('link', {name: 'Lauf des Agenten ansehen'}).click();
   await runs.getByRole('heading', {name: 'Läufe zu Aufgabe 8'}).waitFor();
   await runs.locator('[data-runs-list] li').first().waitFor();
   assert.deepEqual(await runs.locator('[data-runs-list] h3').allTextContents(), ['Notizen ordnen']);
   await page.waitForFunction(() => document.activeElement?.id === 'mile201-runs-title');
+  await runs.getByRole('button', {name: 'Ältere Läufe laden'}).click();
+  await runs.getByRole('heading', {name: 'Früher'}).waitFor();
+  assert.equal(data.asked.at(-1), id(8));
+  data.latest = body([run(9, {task_title: 'Heute'}), run(8)], {has_more: true});
+  await page.clock.fastForward(10_001);
+  await runs.getByRole('heading', {name: 'Heute'}).waitFor();
+  assert.deepEqual(await runs.locator('[data-runs-list] h3').allTextContents(), ['Heute', 'Notizen ordnen', 'Früher']);
+  assert.equal(await runs.locator('[data-runs-more]').isVisible(), false);
+  data.latest = body([run(10, {task_id: 1})]);
+  await page.evaluate(() => window.dispatchEvent(new Event('mile201-agents-changed')));
+  await runs.locator('[data-runs-list] li').first().waitFor({state: 'detached'});
+  assert.ok(await runs.locator('[data-runs-status]').isVisible());
 });
