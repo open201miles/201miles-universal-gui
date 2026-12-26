@@ -18,6 +18,7 @@ const EXAMPLES = [
   ['3 Termine', '3 events'], ['4 Nachrichten', '4 messages'], ['Nächste Fälligkeit: 2026-12-24', 'Next due: 2026-12-24'], ['Kalender-Export (PDF) erstellt.', 'Calendar export (PDF) created.'],
   ['Kalender-Export fehlgeschlagen (HTTP 503).', 'The calendar export failed (HTTP 503).'], ['Termine konnten nicht geladen werden (HTTP 503).', 'Could not load events (HTTP 503).'],
   ['Termin konnte nicht gespeichert werden (HTTP 422).', 'Could not save the event (HTTP 422).'], ['Termin konnte nicht gelöscht werden (HTTP 404).', 'Could not delete the event (HTTP 404).'],
+  ['Status konnte nicht geändert werden (HTTP 404).', 'Could not update the status (HTTP 404).'],
   ['Das hat nicht geklappt (HTTP 422).', 'That did not work (HTTP 422).'],
   ['Seite 2', 'Page 2'], ['Aufgabe #7', 'Task #7'], ['Läufe zu Aufgabe 7', 'Runs for task 7'], ['Versuch 2', 'Attempt 2'],
   ['3 Antworten', '3 replies'], ['5 Aufgaben geladen.', '5 tasks loaded.'], ['2 von 5 Aufgaben auf dieser Seite', '2 of 5 tasks on this page'],
