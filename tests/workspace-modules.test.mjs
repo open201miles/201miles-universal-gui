@@ -145,3 +145,42 @@ test("empty lists are accepted while malformed and failed lists raise errors", (
   assert.throws(() => parseStackBindings({ modules: [] }));
   assert.throws(() => parseTransferContracts({ contracts: [{}] }));
 });
+
+test("installed guides use only the public module and revision, never host URLs or catalog pins", () => {
+  const sha = "a".repeat(40);
+  const base = {profile: "marker", source_commit: sha, installation_kind: "git", readme_languages: ["en", "de"]};
+  const source = changes => parseNativeModules({ok: true, modules: [{id: "mile201", ...base, ...changes}]})[0].source;
+  const repositories = {
+    "mile201": "open201miles/mile201",
+    "201miles-chat": "open201miles/201miles-chat",
+    "ellmos-scheduler": "open201miles/201miles-scheduler",
+    "assistant-core": "open201miles/assistant-core",
+    "task-master": "open201miles/task-master",
+    "USMC": "open201miles/usmc",
+    "GARDENER": "open201miles/gardener",
+    "policy-registry": "open201miles/policy-registry",
+    "lock-master": "open201miles/lock-master",
+    "connectors": "open201miles/connectors",
+    "ocean-resources": "open201miles/201miles-resources",
+    "201miles-agent-bridge": "open201miles/201miles-agent-bridge",
+    "ellmos-talk": "open201miles/201miles-talk",
+    "llm-note": "13upto200/llm-note",
+  };
+  for (const [id, repo] of Object.entries(repositories)) {
+    const row = source({id, detail: {repo_url: "https://invalid.example/path"}, docs: {readme: "../file"}});
+    assert.equal(row.revision, sha);
+    assert.deepEqual(row.guides.map(item => item.href), ["README_de.md", "README.md"].map(file =>
+      "https://github.com/" + repo + "/blob/" + sha + "/" + file));
+  }
+  for (const invalid of [{installation_kind: null}, {installation_kind: "gui_archive"}, {profile: "other"},
+    {id: "__proto__"}, {id: "mile201 "}, {id: "private"}, {module_kind: "web_bundle"},
+    ...["main", "0".repeat(40), sha + "?x=y", sha + "/README.md", sha.toUpperCase()].map(source_commit => ({source_commit}))]) {
+    assert.equal(source(invalid).revision, "");
+    assert.deepEqual(source(invalid).guides, []);
+  }
+  assert.deepEqual(source({readme_languages: ["../../readme", "javascript:alert(1)", "de", "de"]}).guides.map(g => g.lang), ["de"]);
+  assert.deepEqual(source({readme_languages: null}).guides, []);
+  const archive = {id: "ellmos-system-gui", module_kind: "web_bundle", status: "available", available: true, installation_kind: "gui_archive"};
+  assert.deepEqual(source(archive), {archive: true, revision: sha, guides: []});
+  assert.equal(source({...archive, available: false}).revision, "");
+});

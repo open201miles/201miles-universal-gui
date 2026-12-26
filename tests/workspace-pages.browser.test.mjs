@@ -784,3 +784,48 @@ test('typed task assignment preserves free text and binds two equal names by sta
   assert.equal(await select.inputValue(), 'system-blueprint-8');
   assert.equal(await field.isVisible(), false);
 });
+
+for (const lang of ['de', 'en']) test('verified module help in ' + lang + ' opens only after a click', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t, {width: 350, height: 720});
+  await page.addInitScript(locale => localStorage.setItem('bach-lang', locale), lang);
+  const revision = 'f'.repeat(40);
+  const external = [];
+  await page.context().route('https://github.com/**', route => {
+    external.push([route.request().url(), route.request().headers().referer]);
+    return route.fulfill({contentType: 'text/plain', body: 'Synthetic guide'});
+  });
+  const base = {profile: 'marker', status: 'available', available: true, version: '1.2.3', source_commit: revision,
+    installation_kind: 'git', readme_languages: ['de', 'en']};
+  await page.route(origin + '/api/modules', route => route.fulfill({json: {ok: true, modules: [
+    {...base, id: 'USMC', detail: {repo_url: 'https://other.invalid/private'}},
+    {...base, id: 'mile201', installation_kind: null},
+    {...base, id: 'ellmos-system-gui', module_kind: 'web_bundle', installation_kind: 'gui_archive'},
+    {...base, id: 'connectors', readme_languages: []},
+  ]}}));
+  await page.goto(origin + '/help');
+  await page.locator('#workspace-help').getByText(lang === 'en' ? /Expand a module/ : /Öffne in der Modulübersicht/).waitFor();
+  await page.locator('#workspace-help a[href="/modules"]').click();
+  const rows = page.locator('#module-list > li');
+  await rows.nth(3).waitFor();
+  for (const row of await rows.all()) await row.locator('summary').click();
+  assert.match(await rows.first().innerText(), /1\.2\.3/);
+  assert.ok((await rows.first().innerText()).includes(revision));
+  assert.ok((await rows.first().innerText()).includes(lang === 'en' ? 'Installed Git revision' : 'Installierter Git-Stand'));
+  assert.ok(!(await rows.nth(1).innerText()).includes(revision));
+  assert.ok((await rows.nth(2).innerText()).includes(lang === 'en' ? 'Archive verified' : 'Archiv geprüft'));
+  assert.ok((await rows.nth(3).innerText()).includes(lang === 'en' ? 'No guide' : 'keine Hilfe'));
+  assert.equal(await rows.locator('a').count(), 2);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(external, []);
+  const link = rows.first().locator('a[hreflang="' + lang + '"]');
+  assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+  const popup = page.context().waitForEvent('page');
+  await link.click();
+  const guide = await popup;
+  await guide.waitForLoadState();
+  assert.deepEqual(external, [['https://github.com/open201miles/usmc/blob/' + revision +
+    (lang === 'de' ? '/README_de.md' : '/README.md'), undefined]]);
+  assert.equal(await guide.evaluate(() => window.opener), null);
+  await guide.close();
+});

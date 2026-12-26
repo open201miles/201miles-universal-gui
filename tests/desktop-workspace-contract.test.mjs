@@ -52,7 +52,7 @@ test('missing or duplicate transport probes and missing page reads fail independ
   assert.throws(() => noPage.verify(), /No workspace capability/);
 });
 
-function webKitFixture(url, {windowVisible = true} = {}) {
+function webKitFixture(url, {windowVisible = true, needsRestore = false} = {}) {
   const events = [];
   let restored = false;
   const call = async (path, method, body) => {
@@ -73,7 +73,7 @@ function webKitFixture(url, {windowVisible = true} = {}) {
   const x11Window = async pattern => {
     assert.equal(pattern, '^mile201$');
     events.push('visible');
-    return windowVisible && (restored || url === 'tauri://localhost/index.html')
+    return windowVisible && (restored || (!needsRestore && url === 'tauri://localhost/index.html'))
       ? {pid: 52, id: '4711'} : null;
   };
   const waitFor = async (probe, label) => {
@@ -98,9 +98,17 @@ test('Linux automation restores a blank connection document before looking for i
   assert.equal(loaded.events.includes('restore'), false);
 });
 
+test('a loaded form with no attached X11 window gets one local reload and full verification', async () => {
+  const probe = webKitFixture('tauri://localhost/index.html', {needsRestore: true});
+  assert.deepEqual(await probe.run(), {pid: 52, id: '4711'});
+  assert.equal(probe.events.filter(event => event === 'restore').length, 1);
+  assert.deepEqual(probe.events.slice(-4), ['restore', 'url', 'form', 'visible']);
+});
+
 test('Linux automation still requires the installed visible window and the trusted connection URL', async () => {
   const hidden = webKitFixture('tauri://localhost/index.html', {windowVisible: false});
   await assert.rejects(hidden.run(), /native connection window/);
+  assert.equal(hidden.events.filter(event => event === 'restore').length, 1);
   const external = webKitFixture('https://outside.example.test/index.html');
   await assert.rejects(external.run(), /unexpected connection document/);
   assert.deepEqual(external.events, ['url']);

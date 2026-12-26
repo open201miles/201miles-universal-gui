@@ -197,6 +197,35 @@ import "../styles/workspace-modules.css";
     return { item, facts };
   }
 
+  function appendSource(facts: HTMLDListElement, source: ReturnType<typeof parseNativeModules>[number]["source"]) {
+    if (source.archive) {
+      appendDetail(facts, "GUI-Archiv", source.revision ? "Archiv geprüft" : "Archiv nicht bestätigt");
+      if (source.revision) appendDetail(facts, "Quellstand des Archivs", source.revision);
+      return;
+    }
+    appendDetail(facts, "Installierter Git-Stand", source.revision || "Nicht bestätigt");
+    if (!source.guides.length) {
+      appendDetail(facts, "Modulhilfe", "Für diesen Stand ist keine Hilfe bestätigt.");
+      return;
+    }
+    const field = document.createElement("div");
+    const detail = document.createElement("dd");
+    for (const {lang, href} of source.guides) {
+      if (detail.childElementCount) detail.append(" · ");
+      const link = document.createElement("a");
+      link.href = href;
+      link.hreflang = lang;
+      link.lang = lang;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.referrerPolicy = "no-referrer";
+      link.textContent = lang === "de" ? "Deutsch" : "English";
+      detail.append(link);
+    }
+    field.append(element("dt", "Modulhilfe auf GitHub"), detail);
+    facts.append(field);
+  }
+
   function renderModules() {
     if (!modules) return;
     const matching = filterModules(modules, moduleSearch.value);
@@ -205,6 +234,7 @@ import "../styles/workspace-modules.css";
       const { item, facts } = overviewRow(module.name, module.id === module.name ? "" : module.id,
         module.status, module.version || "Unbekannt");
       appendDetail(facts, "Modul-ID", module.id);
+      if (host === "mile201" && "source" in module) appendSource(facts, module.source);
       if ("group" in module) appendDetail(facts, "Typ", module.group);
       if ("role" in module) appendDetail(facts, "Rolle", module.role);
       if (module.packageName) appendDetail(facts, "Paket", module.packageName);
