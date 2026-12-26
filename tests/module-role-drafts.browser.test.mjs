@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
 const template = {
+  source_revision: 'a'.repeat(40),
   source: 'module_manifest_role', module_id: 'task-master', role_id: 'TASKSOLVER', label: 'TASKSOLVER',
   prompt: 'roles/TASKSOLVER.md', prompt_text: 'Synthetische Aufgabe', socket_id: 'domain_specialist',
 };
@@ -19,6 +20,9 @@ async function workshop(t, width, drafts, writes, role = template, height = 900,
     if (route.request().method() === 'GET') return route.fulfill({json: {templates: [], blueprints: drafts}});
     const data = route.request().postDataJSON();
     writes.push(data);
+    if (data.module_role_origin && data.module_role_origin.source_revision !== role.source_revision) {
+      return route.fulfill({status: 404, json: {detail: 'module_role_not_bound'}});
+    }
     if (drafts.some(bp => bp.name === data.name)) {
       return route.fulfill({status: 409, json: {detail: 'blueprint_name_conflict'}});
     }
@@ -57,12 +61,31 @@ test('two module drafts have independent ids, no agent settings and the same ver
   for (const payload of writes) {
     assert.equal(payload.expected_version, 0);
     assert.deepEqual(payload.module_role_origin, {schema: 'bach.module-role-origin.v1', source: template.source,
-      module_id: template.module_id, role_id: template.role_id, source_revision: null});
+      module_id: template.module_id, role_id: template.role_id, source_revision: template.source_revision});
     for (const field of ['derived_from', 'instance', 'memory_mode', 'allow_task_context', 'auto_work']) {
       assert.equal(Object.hasOwn(payload, field), false);
       assert.equal(Object.hasOwn(payload.contractus.execution, field), false);
     }
   }
+});
+
+for (const lang of ['de', 'en'])
+test(`a changed module revision requires a new selection and keeps edits visible (${lang})`, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const drafts = [], writes = [], role = {...template};
+  const page = await workshop(t, 390, drafts, writes, role, 884, lang);
+  await choose(page, 'Linde');
+  role.source_revision = 'b'.repeat(40);
+  await page.locator('#bp-save').click();
+  await page.locator('#editor-status').filter({hasText: /wähle die Rolle erneut|select the role again/}).waitFor();
+  assert.equal(await page.locator('#bp-persona').inputValue(), 'Entwurf Linde');
+  assert.ok(await page.locator('#bp-save').isDisabled());
+  assert.equal(drafts.length, 0);
+  assert.deepEqual(writes.map(item => item.module_role_origin.source_revision), [template.source_revision]);
+  await page.reload();
+  await choose(page, 'Linde');
+  await save(page);
+  assert.equal(drafts[0].module_role_origin.source_revision, role.source_revision);
 });
 
 for (const [width, height] of [[320, 568], [390, 884]]) for (const lang of ['de', 'en'])
