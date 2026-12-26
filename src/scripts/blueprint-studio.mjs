@@ -301,8 +301,12 @@ function initializeStudio() {
       return;
     }
     const policy = permissionPolicy(core);
-    if (policy?.invalid || (!policy && core.agents?.some(agent => agent?.memory_mode !== undefined))) {
-      throw new Error(local('Berechtigungen nicht bestätigt. Bitte aktualisieren.', 'Permissions not confirmed. Please refresh.'));
+    const libraryRole = Object.hasOwn(bp, 'role_bindings') || bp.module_role_origin?.source === 'skill_frontmatter_role';
+    if (policy?.invalid || !Array.isArray(core?.agents)
+        || (!policy && (libraryRole || core.agents.some(agent => agent?.memory_mode !== undefined)))) {
+      const error = new Error(local('Berechtigungen nicht bestätigt. Bitte aktualisieren.', 'Permissions not confirmed. Please refresh.'));
+      error.code = 'agent_permissions_unconfirmed';
+      throw error;
     }
     if (policy) {
       // A template or a new role revision must never carry a previous grant.

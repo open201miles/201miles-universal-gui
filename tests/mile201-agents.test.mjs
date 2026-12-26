@@ -1036,3 +1036,29 @@ test('a later host model choice and a pending response are distinct from a runni
     assert.notEqual(mile201AgentMessage({code}), mile201AgentMessage({code: 'unknown'}));
   }
 });
+
+test('a verified source block remains visible and does not outlive the cause', async () => {
+  const next_task = {id: 8, version: 3, title: 'Notizen ordnen'};
+  for (const [error_code, reason] of [
+    ['agent_role_source_removed', 'entfernt'],
+    ['agent_role_source_changed', 'geändert'],
+    ['agent_role_source_unavailable', 'prüfen'],
+  ]) {
+    const last_run = run('blocked', {error_code, task_status: 'open'});
+    for (const restored of [false, true]) {
+      const current = agent({last_run, next_task, ...(!restored && {
+        runtime_reason_code: error_code, running: null, status: 'configured', runtime_verified: false,
+      })});
+      const {agents: [item]} = await loadMile201Agents(source(current));
+      assert.equal(item.unverified, false);
+      const view = describeMile201Agent(item);
+      assert.equal(view.action, restored ? 'start' : 'role');
+      assert.ok(view.rows[0].note.includes(reason), view.rows[0].note);
+    }
+  }
+  for (const [state, error_code] of [['blocked', 'agent_role_source_unknown'], ['interrupted', 'agent_role_source_removed']]) {
+    const {agents: [item]} = await loadMile201Agents(source(agent({last_run: run(state, {error_code}), next_task})));
+    assert.equal(item.unverified, true);
+    assert.equal(describeMile201Agent(item).action, 'none');
+  }
+});

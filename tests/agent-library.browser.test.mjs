@@ -37,7 +37,7 @@ async function studio(t, lang, width = 1280) {
   await page.route(origin + path, route => {
     const data = route.request().postDataJSON();
     requests.push(data);
-    const item = data.role_bindings[0];
+    const item = data.role_bindings.find(row => row.id === data.selected) || data.role_bindings[0];
     return route.fulfill({json: {schema: 'mile201.route-preview.v1', authority: 'none', status: 'resolved',
       parts: [{status: 'resolved', authority: 'none', source_ref: item.id, source_revision: item.source_revision,
         style: item.style, reason: 'intent', skill_id: 'pingpong', skill_state: 'installed', chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
@@ -152,4 +152,78 @@ test('direct skill draft retains source type and exact pin', async t => {
   assert.equal(writes.length, 1);
   assert.equal(writes[0].module_role_origin.source, 'skill_frontmatter_role');
   assert.equal(writes[0].module_role_origin.source_revision, 'b'.repeat(40));
+});
+
+for (const [lang, action, invalid] of [
+  ['de', 'preview', false], ['en', 'preview', true], ['de', 'save', false], ['en', 'save', false],
+]) test('discard the previous chat while checking a ' + action + ' in ' + lang, async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page} = await studio(t, lang);
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  await scope.locator('[data-role-choice]').nth(0).check();
+  await scope.locator('[data-role-choice]').nth(1).check();
+  await scope.locator('[data-role-title]').fill('River');
+  await scope.locator('[data-role-task]').fill('PingPong');
+  await scope.locator('[data-role-selection]').selectOption(sources[1].id);
+  await scope.locator('[data-role-preview]').click();
+  const link = scope.locator('[data-role-chat]');
+  await link.waitFor();
+  const target = origin + (action === 'save' ? '/api/agent-studio/blueprints' : path);
+  const gate = Promise.withResolvers();
+  await page.route(target, async route => {
+    await gate.promise;
+    if (!invalid) return route.fulfill({status: 409, json: {detail: 'agent_role_source_changed'}});
+    return route.fulfill({json: {schema: 'mile201.route-preview.v1', authority: 'none', status: 'resolved',
+      parts: [{status: 'resolved', authority: 'none', source_ref: sources[1].id, source_revision: 'f'.repeat(40),
+        style: 'neutral', reason: 'explicit', skill_id: 'pingpong', skill_state: 'installed',
+        chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
+  });
+  const requested = page.waitForRequest(target);
+  await scope.locator('[data-role-' + action + ']').click();
+  await requested;
+  const pending = await link.count();
+  gate.resolve();
+  await scope.locator('[data-role-notice]').waitFor();
+  assert.ok((await scope.locator('[data-role-notice]').innerText()).trim());
+  assert.equal(await link.count(), 0, 'a stale source must not open another chat');
+  assert.equal(pending, 0, 'hide the previous decision before contacting the host');
+});
+
+for (const entry of ['activate', 'card']) test('require a permission dialog for a library role via ' + entry, async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page} = await studio(t, entry === 'card' ? 'en' : 'de');
+  const core = {schema: 'bach.core-system-agents.v1', agents: [], configuration_version: 'a'};
+  let attempts = 0;
+  await page.route(origin + '/api/system/core-agents', r => r.fulfill({json: core}));
+  await page.route(origin + '/api/chat-provider', r => r.fulfill({json: {
+    schema: 'mile201.chat-provider.v1', editable: true, available: true, reason_code: null,
+    selected: {backend: 'lmstudio', model: 'test'}, backends: [],
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints/17/materialize', r => {
+    attempts++;
+    return r.fulfill({status: 409, json: {detail: 'unexpected_materialization'}});
+  });
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  await scope.locator('[data-role-choice]').nth(0).check();
+  await scope.locator('[data-role-choice]').nth(1).check();
+  await scope.locator('[data-role-title]').fill('River');
+  await scope.locator('[data-role-save]').click();
+  await scope.locator('[data-role-activate]').waitFor();
+  const card = page.locator('[data-instance="17"]');
+  if (entry === 'activate') {
+    await scope.locator('[data-role-activate]').click();
+    await scope.locator('[data-role-notice]').waitFor();
+  } else {
+    await card.click();
+    await page.locator('#studio-status[data-error="true"]').waitFor();
+  }
+  assert.equal(attempts, 0, 'a host with no permission choices must receive no setup request');
+  Object.assign(core, {memory_modes: ['none', 'private'], memory_unavailable_reason: null, task_context_supported: true});
+  await card.click();
+  await page.locator('dialog.agent-panel[open]').waitFor();
+  assert.equal(await page.locator('[data-memory-mode]').inputValue(), 'none');
+  assert.equal(await page.locator('[data-allow-task-context]').isChecked(), false);
+  assert.equal(attempts, 0);
 });

@@ -1,3 +1,5 @@
+import {mountPersonalPage} from "../lib/personal-views.mjs";
+
 // Client-Logik für /kontakte (liest und schreibt über /api/contacts; nur textContent)
 const byId = (id) => document.getElementById(id);
 
@@ -150,3 +152,6 @@ byId('knt-create-form')?.addEventListener('submit', async (event) => {
 });
 
 document.addEventListener('bach:page-connected', () => loadContacts(), {once: true});
+
+void mountPersonalPage("contacts", (offset, signal) =>
+  fetch(`/api/personal/contacts?limit=25&offset=${offset}`, {cache: "no-store", redirect: "error", signal}));

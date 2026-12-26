@@ -40,7 +40,7 @@ test('every German text on the pages of 201miles has an English translation', as
 const SCRIPTS = ['components/Mile201Agents.astro', 'components/Mile201Schedules.astro', 'components/NativeAgentSlots.astro',
   'components/WorkspaceModules.astro', 'components/Mile201Tasks.astro', 'components/Mile201Runs.astro', 'lib/mile201-agents.mjs', 'lib/mile201-runs.mjs', 'lib/unconnected-pages.mjs', 'lib/mile201-schedules.mjs',
   'lib/mile201-tasks.mjs', 'lib/mile201-chat.mjs', 'lib/workspace-modules.mjs', 'lib/agent-triggers.mjs',
-  'scripts/blueprint-studio.mjs', 'lib/agent-memory.mjs', 'lib/agent-permission-dialogs.mjs', 'lib/personal-counts.mjs',
+  'scripts/blueprint-studio.mjs', 'lib/agent-memory.mjs', 'lib/agent-permission-dialogs.mjs', 'lib/personal-counts.mjs', 'lib/personal-views.mjs',
   'lib/blueprint-revisions.mjs', 'lib/role-socket-preview.mjs', 'scripts/notizen-page.mjs', 'lib/notes-client.mjs'];
 
 // Texts these scripts hold for other hosts, or next to their own English version.

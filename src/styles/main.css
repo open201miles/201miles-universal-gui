@@ -1368,7 +1368,7 @@ a:not(.nav-item):not(.dropdown-item):not([class*="btn"]):hover {
 }
 
 /* The notice of UnconnectedNotice.astro stands in for the whole page. */
-html[data-page-unconnected] #main-content > :not([data-unconnected], #workspace-notices, .context-back) {
+html[data-page-unconnected] #main-content > :not([data-unconnected], #workspace-notices, #bach-device-login-needed, .context-back) {
   display: none !important;
 }
 
