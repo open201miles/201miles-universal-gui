@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // One editor for the former factory and the real blueprint/controller contracts.
+import {mountAgentLibrary, previewPath} from './agent-library.mjs';
 import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
 import {permissionPolicy} from '../lib/agent-permissions.mjs';
@@ -40,7 +41,7 @@ export function sameModuleRoleOrigin(left, right) {
     && left.source_revision === right.source_revision;
 }
 export function rolePromptMaxLength(origin) {
-  return origin?.schema === "bach.module-role-origin.v1" && origin.source === "module_manifest_role"
+  return origin?.schema === "bach.module-role-origin.v1" && ["module_manifest_role","skill_frontmatter_role"].includes(origin.source)
     && typeof origin.module_id === "string" && !!origin.module_id.trim()
     && typeof origin.role_id === "string" && !!origin.role_id.trim()
     && (origin.source_revision === null || typeof origin.source_revision === "string")
@@ -132,10 +133,19 @@ function initializeStudio() {
   // Library events can arrive before shell capabilities. Resolve the host once per document.
   const credential=()=>consumerApiHeaders().get("Authorization");
   const originalDevice=credential();
-  let legacyBootstrap;
-  const hostReady=getWorkspace().then(async ({host,routeMissing})=>{
+  let legacyBootstrap, composeRoles;
+  const hostReady=getWorkspace().then(async ({host,routeMissing,capabilities})=>{
     if(credential()!==originalDevice)return false;
     state.mile201=host==="mile201";
+    if(state.mile201 && $("agent-library") && capabilities?.endpoints?.some(e=>
+        e?.path===previewPath && e.method==="POST" && e.available===true)){
+      composeRoles=mountAgentLibrary($("agent-library"),{
+        loadLibrary:()=>api("/api/agenten/library",{cache:"no-store",redirect:"error"}),
+        plan:payload=>post("/api/agent-studio/route-preview",payload),
+        saveDraft:payload=>post("/api/agent-studio/blueprints",payload),
+        current:()=>credential()===originalDevice,
+        refresh:async id=>await loadData()?byId(id):null,setUp:setUpMile201Agent});
+    }
     if(state.mile201 || host==="shared")return true;
     if(host!=="unknown" || routeMissing!==true)return false;
     // A missing capability route alone does not distinguish an old shared host.
@@ -266,12 +276,18 @@ function initializeStudio() {
     return '<article class="studio-card" data-color-blueprint="'+id+'"><div class="studio-card-top"><span data-portrait-blueprint="'+id+'"></span>'+
       (slot?'<span class="studio-state">'+workspaceCopy('Als Agent eingerichtet')+'</span>':"")+'</div>'+
       '<div><h3>'+escapeHtml(bp.title||bp.name)+'</h3>'+(bp.description?'<p>'+escapeHtml(bp.description)+'</p>':"")+
-      (bp.module_role_origin?'<p class="studio-note">'+escapeHtml(local("Aus dem Modul {0}","From the module {0}",undefined,bp.module_role_origin.module_id))+'</p>':"")+
+      (bp.module_role_origin?'<p class="studio-note">'+escapeHtml(bp.module_role_origin.source==="skill_frontmatter_role"
+        ? "Skill · "+bp.module_role_origin.module_id.slice(6)
+        : local("Aus dem Modul {0}","From the module {0}",undefined,bp.module_role_origin.module_id))+'</p>':"")+
+      (Array.isArray(bp.role_bindings)?'<p class="studio-note">'+escapeHtml(bp.role_bindings.map(item=>'@'+item.id).join(" · "))+'</p>':"")+
       (outdated?'<p class="studio-note">'+escapeHtml(local("Der Agent arbeitet noch mit Version {0} dieser Rolle.","The agent still uses version {0} of this role.",undefined,slot.blueprint_version))+'</p>':"")+'</div>'+
       '<div class="studio-card-details"><span>'+escapeHtml(workspaceCopy('Version '+bp.version))+'</span></div>'+
       '<div class="studio-card-actions">'+
       (!slot||outdated?'<button class="btn btn-primary" data-instance="'+id+'">'+(slot?local("Agent aktualisieren","Update agent"):local("Als Agent einrichten","Set up as agent"))+'</button>':"")+
       (slot?'<a class="btn" href="/agenten/running">'+workspaceCopy('Zum Agenten')+'</a>':"")+
+      (composeRoles&&Array.isArray(bp.role_bindings)?'<button class="btn" data-compose="'+id+'">'+local("Fachrollen ändern","Change roles")+'</button>':"")+
+      (composeRoles&&/^module-role-[1-9][0-9]*-v[1-9][0-9]*$/.test(bp.chat_slot_id)?
+        '<a class="btn" href="/chat?role='+bp.chat_slot_id+'">'+local("Rollenchat","Role chat")+'</a>':"")+
       '<button class="btn" data-edit="'+id+'">'+workspaceCopy('Bearbeiten')+'</button><button class="btn" data-copy="'+id+'">'+workspaceCopy('Duplizieren')+'</button>'+
       '<button class="btn" data-revisions="'+id+'">'+workspaceCopy('Versionen')+'</button>'+
       (deletable(slot)?'<button class="btn" data-delete="'+id+'">'+workspaceCopy('Entfernen')+'</button>':"")+'</div></article>';
@@ -285,8 +301,12 @@ function initializeStudio() {
       return;
     }
     const policy = permissionPolicy(core);
-    if (policy?.invalid || (!policy && core.agents?.some(agent => agent?.memory_mode !== undefined))) {
-      throw new Error(local('Berechtigungen nicht bestätigt. Bitte aktualisieren.', 'Permissions not confirmed. Please refresh.'));
+    const libraryRole = Object.hasOwn(bp, 'role_bindings') || bp.module_role_origin?.source === 'skill_frontmatter_role';
+    if (policy?.invalid || !Array.isArray(core?.agents)
+        || (!policy && (libraryRole || core.agents.some(agent => agent?.memory_mode !== undefined)))) {
+      const error = new Error(local('Berechtigungen nicht bestätigt. Bitte aktualisieren.', 'Permissions not confirmed. Please refresh.'));
+      error.code = 'agent_permissions_unconfirmed';
+      throw error;
     }
     if (policy) {
       // A template or a new role revision must never carry a previous grant.
@@ -545,7 +565,8 @@ function initializeStudio() {
     if(editor.open&&!confirm(local("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?","Discard the open editor and start a new role draft?")))return;
     if(editor.open)editor.close();
     openEditor();
-    state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",source:"module_manifest_role",
+    state.pendingModuleRoleOrigin={schema:"bach.module-role-origin.v1",
+      source:role.source==="skill_frontmatter_role"?"skill_frontmatter_role":"module_manifest_role",
       module_id:role.module_id,role_id:role.role_id,source_revision:role.source_revision ?? null};
     $("bp-persona").maxLength=rolePromptMaxLength(state.pendingModuleRoleOrigin);
     $("bp-name").value=moduleName(role);
@@ -558,8 +579,12 @@ function initializeStudio() {
   });
   handle("studio-search","input",render);handle("studio-kind","change",render);
   const handleBlueprintGridClick=async event=>{
-    const button=event.target.closest("[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions]");if(!button)return;
-    const attr=Object.keys(button.dataset).find(key=>["edit","copy","instance","start","delete","revisions"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
+    const button=event.target.closest("[data-compose],[data-edit],[data-copy],[data-instance],[data-start],[data-delete],[data-revisions]");if(!button)return;
+    const attr=Object.keys(button.dataset).find(key=>["compose","edit","copy","instance","start","delete","revisions"].includes(key)),bp=byId(button.dataset[attr]);if(!bp)return;
+    if(attr==="compose"){
+      if(composeRoles){await composeRoles(bp);$("agent-library").scrollIntoView({block:"start"});}
+      return;
+    }
     if(attr==="revisions")await revisions.open(bp,state.revisionContract);else if(attr==="edit")openEditor(bp);else if(attr==="copy")openEditor(bp,true);else if(attr==="instance")await openInstance(bp);else if(attr==="start")await runBlueprint(bp,button);
     else if(confirm(!bp.instance?local("{2} „{0}“ entfernen?","Remove the role “{0}”?",workspaceEnglish(),bp.title||bp.name,"",noun())
       :local("{2} „{0}“ und den eingerichteten Agenten „{1}“ entfernen?","Remove the role “{0}” and its agent “{1}”?",workspaceEnglish(),

@@ -1,8 +1,8 @@
-import {writeCopy} from '../lib/workspace-copy.mjs';
+import {pair, writeCopy} from '../lib/workspace-copy.mjs';
 import {mountAiReport} from '../lib/ai-report.mjs';
 import {
   checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatNeedsModelChoice, mile201ChatTitle,
-  newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
+  mile201RoleSlot, newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
 } from '../lib/mile201-chat.mjs';
 
 // Support headings, dividers, simple emphasis and inline code in model replies. Never
@@ -52,6 +52,20 @@ function showAnswer(target, text) {
 }
 
 export function mountMile201Chat(root, capabilities) {
+  const slot = mile201RoleSlot(window.location.search);
+  if (!slot) {
+    const message = document.createElement('p');
+    message.setAttribute('role', 'alert');
+    message.dataset.roleError = '';
+    message.textContent = pair('Rollenverknüpfung ungültig oder nicht verfügbar. Öffne die Rolle erneut in der Bibliothek.',
+      'This role link is invalid or unavailable. Open the role from your library again.');
+    const back = document.createElement('a');
+    back.href = '/agenten/blueprints?tab=roles';
+    back.textContent = pair('Zur Bibliothek', 'Back to the library');
+    root.replaceChildren(message, back);
+    root.hidden = false;
+    return;
+  }
   const hasArchive = mile201ChatHasHistory(capabilities);
   const el = (name) => root.querySelector('[data-' + name + ']');
   const historyPanel = el('history');
@@ -60,6 +74,14 @@ export function mountMile201Chat(root, capabilities) {
   const scroll = el('scroll');
   const log = el('log');
   const current = el('current');
+  const roleTitle = document.createElement('p');
+  roleTitle.className = 'mile-chat-feedback';
+  roleTitle.style.overflowWrap = 'anywhere';
+  roleTitle.dataset.roleContext = '';
+  if (slot !== 'buddha_chat') {
+    roleTitle.textContent = pair('Rollenchat', 'Role chat');
+    current.after(roleTitle);
+  }
   const form = el('composer');
   const input = el('input');
   const send = el('send');
@@ -211,7 +233,7 @@ export function mountMile201Chat(root, capabilities) {
     writeCopy(message, 'Verläufe werden geladen …');
     syncControls();
     try {
-      const result = await readMile201ChatHistory({offset: reset ? 0 : archiveOffset, signal: request.signal});
+      const result = await readMile201ChatHistory({slot, offset: reset ? 0 : archiveOffset, signal: request.signal});
       if (historyRequest !== request) return;
       archiveRows = reset ? result.sessions : [...archiveRows, ...result.sessions];
       archiveOffset = (reset ? 0 : archiveOffset) + result.sessions.length;
@@ -285,6 +307,10 @@ export function mountMile201Chat(root, capabilities) {
       const result = await checkMile201Chat(chat.id, {signal: request.signal});
       if (readinessRequest !== request || active !== chat) return;
       ready = result.ready;
+      if (ready && result.role) {
+        roleTitle.textContent = pair('Rollenchat · ', 'Role chat · ') + result.role.title
+          + result.role.sources.map(source => ' · @' + source).join('');
+      }
       el('choose-model').hidden = !mile201ChatNeedsModelChoice(result);
       if (ready && chat.uncertain) status('Die letzte Antwort ist unbestätigt. Prüfe den Verlauf erneut.', true);
       else if (ready) status(chat.needsTranscript ? 'Lade den Gesprächsverlauf vor dem Senden.' : '');
@@ -379,7 +405,7 @@ export function mountMile201Chat(root, capabilities) {
       input.value = '';
       chat.draft = '';
       chat.uncertain = false;
-      status('Antwort empfangen.');
+      status(result.source ? pair('Antwort von ', 'Reply from ') + result.source : 'Antwort empfangen.');
       void fetchArchive();
     } catch (error) {
       chat.uncertain = error?.uncertain || error?.code === 'gui_chat_concurrent_turn';
@@ -398,7 +424,7 @@ export function mountMile201Chat(root, capabilities) {
 
   historyPanel.open = !firstView.matches;
   firstView.addEventListener('change', event => { historyPanel.open = !event.matches; });
-  el('new').addEventListener('click', () => chooseChat(newMile201ChatId(), {focusInput: true}));
+  el('new').addEventListener('click', () => chooseChat(newMile201ChatId(slot), {focusInput: true}));
   el('retry').addEventListener('click', () => void retryChat());
   el('history-more').addEventListener('click', () => void fetchArchive(archiveFailed));
   older.addEventListener('click', () => void loadTranscript(active, {appendOlder: true}));
@@ -417,6 +443,6 @@ export function mountMile201Chat(root, capabilities) {
   });
   form.addEventListener('submit', event => void submit(event));
   root.hidden = false;
-  chooseChat(newMile201ChatId());
+  chooseChat(newMile201ChatId(slot));
   void fetchArchive();
 }

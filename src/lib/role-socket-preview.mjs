@@ -2,7 +2,9 @@
 import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
 
 const PAGE_SIZE = 12;
-const isModuleRole = (template) => template?.source === 'module_manifest_role';
+const isSkillRole = t => t?.source === 'skill_frontmatter_role' && typeof t.skill_id === 'string'
+  && t.module_id === 'skill:' + t.skill_id && /^[a-f0-9]{40}$/.test(t.source_revision);
+const isModuleRole = (template) => template?.source === 'module_manifest_role' || isSkillRole(template);
 const text = (value, fallback = '') => typeof value === 'string' && value ? value : fallback;
 
 function own(object, key) {
@@ -27,7 +29,7 @@ function detail(document, sharedOnly = false) {
 export function countModuleRoles(catalogue) {
   const templates = catalogue?.templates;
   if (!Array.isArray(templates)) return null;
-  return templates.filter(isModuleRole).length;
+  return templates.filter(template => template?.source === 'module_manifest_role').length;
 }
 
 function identityKey(template) {
@@ -80,7 +82,8 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     Object.assign(heading.style, {display: 'flex', justifyContent: 'space-between', gap: '0.4rem'});
     const title = element(document, 'strong', text(template.label, text(template.role_id, 'Rolle')));
     const moduleId = text(template.module_id);
-    const source = isModuleRole(template)
+    const source = isSkillRole(template) ? 'Skill · ' + template.skill_id
+      : isModuleRole(template)
       ? workspaceCopy('Modulrolle') + (moduleId ? ': ' + moduleId : '')
       : template.source === 'ocean_role_socket_catalog'
         ? workspaceCopy('mile201-Rollenkatalog')
@@ -120,6 +123,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
       choose.addEventListener('click', () => {
         document.dispatchEvent(new CustomEvent('ocean-module-role-select', {detail: {
           module_id: template.module_id, role_id: template.role_id,
+          ...(isSkillRole(template) ? {source: template.source} : {}),
           ...(template.source_revision != null ? {source_revision: template.source_revision} : {}),
           label: text(template.label, template.role_id), prompt_text: template.prompt_text,
         }}));
