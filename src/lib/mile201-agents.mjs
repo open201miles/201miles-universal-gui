@@ -51,6 +51,10 @@ function agentMessage(error) {
   if (error?.outcomeUnknown) return 'Ob die Aktion ausgeführt wurde, ist unklar. Prüfe den aktuellen Laufstatus, bevor du es erneut versuchst.';
   if (error?.timedOut) return 'Der Laufstatus konnte nicht rechtzeitig geprüft werden. Aktualisiere die Ansicht.';
   const code = errorCode(error?.code);
+  if (code === 'agent_next_task_changed') {
+    return pair('Die nächste Aufgabe hat sich geändert. Prüfe die Liste, bevor du den Agenten startest.',
+      'The next task has changed. Check the list before starting the agent.');
+  }
   if (memoryReasons.includes(code)) {
     return code === 'agent_memory_module_unavailable'
       ? pair('Das Gedächtnismodul ist nicht verfügbar. Unter Berechtigungen kannst du das Gedächtnis ausschalten.',
@@ -99,6 +103,8 @@ export async function request(send, {timeout = 4000, change = false} = {}) {
   }
 }
 
+const positiveId = value => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+const hasTaskPreview = task => positiveId(task?.id) && positiveId(task.version);
 const isTask = task => task === null || (Number.isSafeInteger(task?.id) && typeof task.title === 'string');
 // The UTC dates are validated by when(). Date.parse alone discards host microseconds.
 function utcKey(value) {
@@ -212,16 +218,21 @@ export async function loadMile201Agents(fetchImpl = fetch) {
 }
 
 export async function startMile201Agent(agent, configurationVersion, fetchImpl = fetch) {
-  if (!isAgent(agent) || !matchesRuntime(agent) || agent.status !== 'ready' || agent.unverified || agent.roleUnavailable) {
+  if (!isAgent(agent) || !matchesRuntime(agent) || agent.status !== 'ready' || agent.unverified || agent.roleUnavailable ||
+      !hasTaskPreview(agent.next_task)) {
     throw new Error('agent start unavailable');
   }
+  const {id: taskId, version: taskVersion} = agent.next_task;
   const requestId = crypto.randomUUID().replaceAll('-', '');
   const {execution} = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
     method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
       expected_version: agent.role?.version, configuration_version: configurationVersion, start_request_id: requestId,
+      expected_task_id: taskId, expected_task_version: taskVersion,
     }),
   }), {change: true}) ?? {};
-  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId) throw unconfirmed('agent start not confirmed');
+  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId || execution.task_id !== taskId) {
+    throw unconfirmed('agent start not confirmed');
+  }
 }
 
 /** Let an agent take its assigned tasks by itself, or stop that. The host saves it with the current version of the role. */
@@ -324,6 +335,11 @@ export function describeMile201Agent(agent) {
     rows, reason: 'Der letzte Lauf lässt sich nicht prüfen. Aktualisiere die Ansicht.', action: 'none',
   };
   const roleWarning = agent.roleUnavailable ? 'Die Rolle lässt sich nicht prüfen. Aktualisiere die Ansicht.' : '';
+  if (!running && !reason && !roleWarning && next && !hasTaskPreview(next)) return {
+    state: {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'},
+    rows, reason: pair('Die Aufgabenversion fehlt oder ist ungültig. Aktualisiere die Ansicht und bei Bedarf den Host.',
+      'The task version is missing or invalid. Refresh this page and update the host if needed.'), action: 'none',
+  };
   if (!running && !reason && roleWarning) return {
     state: {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'},
     rows, reason: roleWarning, action: 'none',

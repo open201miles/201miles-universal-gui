@@ -440,8 +440,8 @@
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
     "src/components/Mile201Agents.astro": "870393e4b2c4a8aadb2a6801406a7c7b084577d9ff090a005ca45ff8b5695276",
-    "src/lib/mile201-agents.mjs": "718b012b1369a6596fc85c89f8e455ddba744f18507f8fb1535ced11f5565149",
-    "tests/mile201-agents.test.mjs": "5239c68f3bb00b89f858980e04d8e75d4b5ad29cfcccea7d08877683c4ade6e7",
+    "src/lib/mile201-agents.mjs": "78625d12bace3af734e0fad112e018fb484fc917e5a5114a57d80e94fdb9dc2a",
+    "tests/mile201-agents.test.mjs": "a326c5a03a22d420362d1af63bd429d0cb320b94dbbc8249550330788159ce58",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -493,7 +493,7 @@
     "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
     "tests/mile201-schedules.test.mjs": "f1d2aed06709607239ed7f8a8727567526ddf76d15dbb9f30d999dabb9ff817c",
     "tests/page-copy.test.mjs": "7eb428b642980e788c607b0efb8c33337c8e39ca0882598c13717676c63e243f",
-    "tests/page-states.browser.test.mjs": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6",
+    "tests/page-states.browser.test.mjs": "371f1d37781e5b8cff8ac3d855a0e85a6a42f081794a5adfcd3e380c6bc6ee01",
     "src/i18n/pages/ar.json": "927e3738692f93cf21f504a9a5c70336936e4dd70a56ac27669f599224cb713d",
     "src/i18n/pages/es.json": "9e8b0cee3f25be11d9f2b2eab61f823eab35814bafc74d66f51d1c3dab8a0a5b",
     "src/i18n/pages/fr.json": "aecd45f72d7486738b2cb008d6e09039d490836f641f01c585c89080269cd7b9",
@@ -12081,6 +12081,28 @@
           "path": "src/i18n/pages/zh.json",
           "previous_sha256": "cb3621138f43f776849ceec3b319ac38eaa9fd2250f8da504b8f486cb26b78f3",
           "sha256": "3c0be7a988223bb951cb562e4a5bc26eb09ede84e425392e71eb29aa7e9cfb77"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Confirm the displayed task when starting a mile201 agent",
+      "summary": "Include the task ID and version in manual starts, validate the receipt and refresh without retrying when the queue changes. Keep stop available on earlier hosts.",
+      "files": [
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "718b012b1369a6596fc85c89f8e455ddba744f18507f8fb1535ced11f5565149",
+          "sha256": "78625d12bace3af734e0fad112e018fb484fc917e5a5114a57d80e94fdb9dc2a"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "5239c68f3bb00b89f858980e04d8e75d4b5ad29cfcccea7d08877683c4ade6e7",
+          "sha256": "a326c5a03a22d420362d1af63bd429d0cb320b94dbbc8249550330788159ce58"
+        },
+        {
+          "path": "tests/page-states.browser.test.mjs",
+          "previous_sha256": "1ffcec82991083bf3505f43bbbc905635bfa6291cc4d7165a19103559c2d3fd6",
+          "sha256": "371f1d37781e5b8cff8ac3d855a0e85a6a42f081794a5adfcd3e380c6bc6ee01"
         }
       ]
     }
