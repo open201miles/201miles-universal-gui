@@ -537,9 +537,9 @@
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "tests/mile201-tasks.test.mjs": "830ca90f769141257d153b3c254c4bb4d5fff241c64fdefa9a60346220e75196",
     "src/lib/mile201-chat.mjs": "5cafbe62b873cdadfc7122de9b9e415171f976477cc344b4fe2f7997284bedbb",
-    "src/scripts/agent-library.mjs": "48156fd41b54db1d837223c4195c50985dc8ea92e07e3d702a1d2fd48df108a0",
+    "src/scripts/agent-library.mjs": "fe7412d6b1252b83dd580c3961916f1722f97b575e857ad075af55ae48089dea",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
-    "tests/agent-library.browser.test.mjs": "c37ede762a502adca9bff8a53a772b26dde056abc21cd707cbe5bbb7c387adbd"
+    "tests/agent-library.browser.test.mjs": "04ca379350810cb456fec409b8d88c82f93de2b563898d7f184ea2e791dad503"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -12663,6 +12663,23 @@
           "path": "tests/route-contract.test.mjs",
           "sha256": "c76e510f09369de30763c8fbaebd845b0f368b8b7c5030e2cc968ab3169655e5",
           "previous_sha256": "0a0fde0f81b6255a326c2bb02879da1a4421f40c28b186a5907326cfbbe84809"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "Discard superseded role previews",
+      "summary": "Remove the previous chat link before starting a new check or save. Cover a pending response, changed source and inconsistent revision in both languages.",
+      "files": [
+        {
+          "path": "src/scripts/agent-library.mjs",
+          "sha256": "fe7412d6b1252b83dd580c3961916f1722f97b575e857ad075af55ae48089dea",
+          "previous_sha256": "48156fd41b54db1d837223c4195c50985dc8ea92e07e3d702a1d2fd48df108a0"
+        },
+        {
+          "path": "tests/agent-library.browser.test.mjs",
+          "sha256": "04ca379350810cb456fec409b8d88c82f93de2b563898d7f184ea2e791dad503",
+          "previous_sha256": "c37ede762a502adca9bff8a53a772b26dde056abc21cd707cbe5bbb7c387adbd"
         }
       ]
     }

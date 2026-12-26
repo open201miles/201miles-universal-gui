@@ -37,7 +37,7 @@ async function studio(t, lang, width = 1280) {
   await page.route(origin + path, route => {
     const data = route.request().postDataJSON();
     requests.push(data);
-    const item = data.role_bindings[0];
+    const item = data.role_bindings.find(row => row.id === data.selected) || data.role_bindings[0];
     return route.fulfill({json: {schema: 'mile201.route-preview.v1', authority: 'none', status: 'resolved',
       parts: [{status: 'resolved', authority: 'none', source_ref: item.id, source_revision: item.source_revision,
         style: item.style, reason: 'intent', skill_id: 'pingpong', skill_state: 'installed', chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
@@ -152,4 +152,40 @@ test('direct skill draft retains source type and exact pin', async t => {
   assert.equal(writes.length, 1);
   assert.equal(writes[0].module_role_origin.source, 'skill_frontmatter_role');
   assert.equal(writes[0].module_role_origin.source_revision, 'b'.repeat(40));
+});
+
+for (const [lang, action, invalid] of [
+  ['de', 'preview', false], ['en', 'preview', true], ['de', 'save', false], ['en', 'save', false],
+]) test('discard the previous chat while checking a ' + action + ' in ' + lang, async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page} = await studio(t, lang);
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  await scope.locator('[data-role-choice]').nth(0).check();
+  await scope.locator('[data-role-choice]').nth(1).check();
+  await scope.locator('[data-role-title]').fill('River');
+  await scope.locator('[data-role-task]').fill('PingPong');
+  await scope.locator('[data-role-selection]').selectOption(sources[1].id);
+  await scope.locator('[data-role-preview]').click();
+  const link = scope.locator('[data-role-chat]');
+  await link.waitFor();
+  const target = origin + (action === 'save' ? '/api/agent-studio/blueprints' : path);
+  const gate = Promise.withResolvers();
+  await page.route(target, async route => {
+    await gate.promise;
+    if (!invalid) return route.fulfill({status: 409, json: {detail: 'agent_role_source_changed'}});
+    return route.fulfill({json: {schema: 'mile201.route-preview.v1', authority: 'none', status: 'resolved',
+      parts: [{status: 'resolved', authority: 'none', source_ref: sources[1].id, source_revision: 'f'.repeat(40),
+        style: 'neutral', reason: 'explicit', skill_id: 'pingpong', skill_state: 'installed',
+        chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
+  });
+  const requested = page.waitForRequest(target);
+  await scope.locator('[data-role-' + action + ']').click();
+  await requested;
+  const pending = await link.count();
+  gate.resolve();
+  await scope.locator('[data-role-notice]').waitFor();
+  assert.ok((await scope.locator('[data-role-notice]').innerText()).trim());
+  assert.equal(await link.count(), 0, 'a stale source must not open another chat');
+  assert.equal(pending, 0, 'hide the previous decision before contacting the host');
 });

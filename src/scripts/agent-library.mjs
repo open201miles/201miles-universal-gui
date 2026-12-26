@@ -231,6 +231,8 @@ export function mountAgentLibrary(root, {loadLibrary, plan, saveDraft, current, 
     const run = async action => {
       if (pending || !live(token)) return;
       pending = box.disabled = true;
+      // A new check or save invalidates the last source decision, including its chat link.
+      preview.replaceChildren();
       notice.replaceChildren();
       try { await action(); }
       catch (error) { if (live(token)) failure(error); }
