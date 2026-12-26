@@ -647,6 +647,11 @@
    },
    {
     "method": "GET",
+    "path": "/api/routines/export",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/tasks",
     "required": true,
     "query": "assigned_to=user",
