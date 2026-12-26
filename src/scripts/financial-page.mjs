@@ -1,3 +1,5 @@
+import {mountPersonalPage} from "../lib/personal-views.mjs";
+
 // Client-Logik für /financial — liest reale BACH-Finanz-APIs via DOM-Textknoten
 const byId = (id) => document.getElementById(id);
 
@@ -201,3 +203,6 @@ byId('fin-refresh')?.addEventListener('click', () => loadAll());
 
 selectTab('contracts');
 document.addEventListener('bach:page-connected', () => loadAll(), {once: true});
+
+void mountPersonalPage("subscriptions", (offset, signal) =>
+  fetch(`/api/personal/subscriptions?limit=25&offset=${offset}`, {cache: "no-store", redirect: "error", signal}));
