@@ -1,16 +1,32 @@
 // SPDX-License-Identifier: MIT
 import {createTriggerClient} from './agent-triggers.mjs';
+import {validProfile} from './agent-permissions.mjs';
 import {formatWhen} from './routines.mjs';
 import {pair, plain, workspaceCopy} from './workspace-copy.mjs';
 
 export const WEEKDAYS = Object.freeze([['1', 'Mo'], ['2', 'Di'], ['3', 'Mi'], ['4', 'Do'], ['5', 'Fr'], ['6', 'Sa'], ['0', 'So']]);
 export const morningBriefing = () => ({
-  title: plain(pair('Morgenbriefing', 'Morning briefing')), include_tasks: true,
+  title: plain(pair('Morgenbriefing', 'Morning briefing')), include_tasks: false,
   text: plain(pair('Schreibe mir einen kurzen Überblick für den Tag, höchstens zehn Zeilen. Nenne zuerst, was dringend ist, '
     + 'danach die nächsten sinnvollen Schritte. Erfinde nichts, was nicht in der Liste steht.',
   'Write me a short overview of the day, at most ten lines. Start with what is urgent, '
-    + 'then name the next sensible steps. Do not invent anything that is not in the list.')),
+    + 'then name the next sensible steps. Do not invent anything that is not in the list.') + ' ' + pair(
+    'Fehlt die Liste der offenen Aufgaben, sage ausdrücklich, dass du keinen Zugriff darauf hast.',
+    'If the open task list is missing, explicitly say you have no access to it.')),
 });
+
+export function taskSharingHint(selected, agent, policy, en) {
+  if (!selected) return pair('Die Liste ist abgewählt. Der Agent erhält keine offenen Aufgaben.',
+    'The list is off. The agent will not receive open tasks.', en);
+  if (!policy?.tasks || !validProfile(agent, policy)) return pair(
+    'Die Freigabe ist unbekannt. Ob der Agent die Liste erhält, ist unklar. Prüfe seine Berechtigungen.',
+    'The permission is unknown. The agent may not receive the list. Check its permissions.', en);
+  if (!agent.allow_task_context) return pair(
+    'Die Freigabe fehlt. Ohne sie erhält dieser Agent die Liste nicht. Du kannst sie beim Agenten erteilen.',
+    'The permission is missing. This agent cannot receive the list until you grant access in its settings.', en);
+  return pair('Dieser Agent kann die Liste erhalten. Die Freigabe wird bei jeder Ausführung geprüft.',
+    'This agent can receive the list. Permission is checked on each run.', en);
+}
 const WEEKLY = /^(\d{1,2}) (\d{1,2}) \* \* ([0-6](?:,[0-6])*)$/;
 const outcomes = Object.freeze({
   open: 'Die Aufgabe ist noch offen:', in_progress: 'Der Agent arbeitet daran:', review: 'Fertig, wartet auf deine Prüfung:',

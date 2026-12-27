@@ -468,10 +468,10 @@
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
-    "src/components/Mile201Schedules.astro": "6b692e4bf9e35fae25e61b80853aaaed786cc6de5fe0f7c6747bded69265ef02",
+    "src/components/Mile201Schedules.astro": "884babeac5ee2d6c0325788cdb47b100acd876bf3e9dd91f3504339f0e9577d1",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "4807a27e5750e79a1852c1dafbfbd58e8f78bc87819e2f2d67a3b6b3e30e19c3",
-    "src/lib/mile201-schedules.mjs": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
+    "src/lib/mile201-schedules.mjs": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716",
     "src/lib/workspace-copy-pages.mjs": "3241b43939c851cde0e9bcf556ecd4d8caaf10a5e71c72fdfeb7e82c3a80b178",
     "src/lib/workspace-modules.mjs": "24efe476cf63b89b2abfa46994cce005f4e8ff5fd5e877168ea2f95005782fef",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
@@ -491,7 +491,7 @@
     "tests/personal-counts.browser.test.mjs": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109",
     "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
     "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
-    "tests/mile201-schedules.test.mjs": "1c272909923341f2bafa21e55fc66aefc029d8063c8a2761dc3503eb2b901e47",
+    "tests/mile201-schedules.test.mjs": "f4420aa3b7f377c83afaf87f10962f3ebaa6e240bde649d86976ed67a954c4c1",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
     "src/i18n/pages/ar.json": "861cd11565c8fc525ec734b5ce773c22b7e861f9c25f5a175b8acc737be21df5",
@@ -13577,6 +13577,28 @@
           "path": "tests/mile201-agents.test.mjs",
           "sha256": "c44567057f0e4fbc4a9fc35b022353c8a485e052b63ad39635f96f75dc543e23",
           "previous_sha256": "fcb5566fe032997372bfd0b0327d2703a522b098109c3d51a92dbab45f342903"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "Schedule task sharing and activation",
+      "summary": "Preview task sharing for the selected agent, require an explicit list choice for morning briefings and preserve paused schedules when editing. Cover both languages at narrow width.",
+      "files": [
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "6b692e4bf9e35fae25e61b80853aaaed786cc6de5fe0f7c6747bded69265ef02",
+          "sha256": "884babeac5ee2d6c0325788cdb47b100acd876bf3e9dd91f3504339f0e9577d1"
+        },
+        {
+          "path": "src/lib/mile201-schedules.mjs",
+          "previous_sha256": "00b8da4156f9dba30a8632a031e481f91e9d609abe7bcf178c61144d417e7e8c",
+          "sha256": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716"
+        },
+        {
+          "path": "tests/mile201-schedules.test.mjs",
+          "previous_sha256": "1c272909923341f2bafa21e55fc66aefc029d8063c8a2761dc3503eb2b901e47",
+          "sha256": "f4420aa3b7f377c83afaf87f10962f3ebaa6e240bde649d86976ed67a954c4c1"
         }
       ]
     }
