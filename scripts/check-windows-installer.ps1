@@ -71,8 +71,37 @@ public static class NativeToolProof {
         return text.StartsWith(Failure, StringComparison.Ordinal) &&
                text.EndsWith(" (os error 193)", StringComparison.Ordinal); // ERROR_BAD_EXE_FORMAT
     }
+    public static void CheckDialogSet(IntPtr expected, IntPtr[] visible) {
+        if (expected == IntPtr.Zero || visible.Length != 1 || visible[0] != expected)
+            throw new Exception("Expected a single failure dialog with the original handle.");
+    }
+    static void RequireOnlyDialog(uint pid, IntPtr dialog) {
+        var visible = new System.Collections.Generic.List<IntPtr>();
+        if (!EnumWindows((window, _) => {
+            if (!Owned(window, pid) || !IsWindowVisible(window)) return true;
+            var text = new StringBuilder(512);
+            GetClassName(window, text, text.Capacity);
+            if (text.ToString() != "#32770") return true;
+            GetWindowText(window, text, text.Capacity);
+            if (text.ToString() == "mile201") visible.Add(window);
+            return true;
+        }, IntPtr.Zero)) throw new Exception("Could not count native failure dialogs.");
+        CheckDialogSet(dialog, visible.ToArray());
+    }
     public static void ExpectSpawnError(uint pid) { ExpectError(pid, null); }
-    public static void ExpectError(uint pid, string reason) {
+    public static void ExpectError(uint pid, string reason) { CloseError(pid, WaitError(pid, reason)); }
+    public static IntPtr ExpectSingleError(uint pid, string reason) {
+        var dialog = WaitError(pid, reason);
+        Invoke(pid);
+        Invoke(pid);
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        do {
+            Thread.Sleep(50);
+            RequireOnlyDialog(pid, dialog);
+        } while (timer.ElapsedMilliseconds < 1000);
+        return dialog;
+    }
+    static IntPtr WaitError(uint pid, string reason) {
         var timer = System.Diagnostics.Stopwatch.StartNew();
         var expected = Failure + reason;
         IntPtr dialog = IntPtr.Zero;
@@ -99,8 +128,15 @@ public static class NativeToolProof {
             }, IntPtr.Zero);
             Thread.Sleep(50);
         }
-        if (dialog == IntPtr.Zero || !Owned(dialog, pid) || !PostMessage(dialog, 0x10, UIntPtr.Zero, IntPtr.Zero))
+        if (dialog == IntPtr.Zero || !Owned(dialog, pid))
             throw new Exception("Expected a visible native failure dialog: " + (reason ?? "ERROR_BAD_EXE_FORMAT"));
+        return dialog;
+    }
+    public static void CloseError(uint pid, IntPtr dialog) {
+        RequireOnlyDialog(pid, dialog);
+        if (!Owned(dialog, pid) || !PostMessage(dialog, 0x10, UIntPtr.Zero, IntPtr.Zero))
+            throw new Exception("Could not close the owned failure dialog.");
+        var timer = System.Diagnostics.Stopwatch.StartNew();
         while (Owned(dialog, pid) && timer.ElapsedMilliseconds < 12000) Thread.Sleep(50);
         if (Owned(dialog, pid)) throw new Exception("Native failure dialog stayed open.");
     }
@@ -187,7 +223,13 @@ function Test-LocalTool($App, $Fixture) {
         Set-ToolConfiguration $Fixture $case.Config
         if ($App.HasExited) { throw 'The desktop closed before the tool probe.' }
         [NativeToolProof]::Invoke($App.Id)
-        [NativeToolProof]::ExpectError($App.Id, $case.Reason)
+        if ($case.Config.program -eq $missing) {
+            # Keep the one refusal visible while starting a valid tool. The later
+            # malformed executable must then produce a fresh, distinct error.
+            $dialog = [NativeToolProof]::ExpectSingleError($App.Id, $case.Reason)
+        } else {
+            [NativeToolProof]::ExpectError($App.Id, $case.Reason)
+        }
         if (Test-Path -LiteralPath $started) { throw 'A rejected tool configuration launched a program.' }
     }
     Set-ToolConfiguration $Fixture @{ program = $program }
@@ -221,6 +263,8 @@ function Test-LocalTool($App, $Fixture) {
         $code = $child.ExitCode
         if ($null -eq $code -or $code -ne 0) { throw "Unexpected local tool exit code [$code]." }
     } finally { $child.Dispose() }
+    if ($App.HasExited) { throw 'The desktop closed while a tool error was open.' }
+    [NativeToolProof]::CloseError($App.Id, $dialog)
     # Keep both synthetic inputs in the disposable tool folder. Only the marker
     # written relative to the child's working directory counts as batch evidence.
     $folder = Split-Path -Parent $program
@@ -266,7 +310,7 @@ function Test-LocalTool($App, $Fixture) {
         } finally { $guard.Dispose() }
     }
     return [ordered]@{ test_program_sha256 = $Fixture.Hash; unsupported_arguments_rejected = $true
-        batch_marker_verified = $true; spawn_failure_dialog = $true
+        batch_marker_verified = $true; spawn_failure_dialog = $true; single_failure_dialog = $true
         missing_program_rejected = $true; visible_child_window = $true; no_arguments = $true; working_directory_verified = $true }
 }
 
@@ -764,7 +808,8 @@ if ($null -ne $legacy) {
 if ($null -eq $legacy -and $toolProof.visible_child_window -ne $true) {
     throw 'Missing local tool window evidence.'
 }
-if ($null -eq $legacy -and ($toolProof.batch_marker_verified -ne $true -or $toolProof.spawn_failure_dialog -ne $true)) {
+if ($null -eq $legacy -and ($toolProof.batch_marker_verified -ne $true -or $toolProof.spawn_failure_dialog -ne $true -or
+    $toolProof.single_failure_dialog -ne $true)) {
     throw 'Missing batch launch or native failure evidence.'
 }
 $evidence = [ordered]@{
