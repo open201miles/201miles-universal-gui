@@ -1050,6 +1050,7 @@
     "Verbindung & Gerät": "Conexão e dispositivo",
     "Eine andere Instanz verwaltet die Läufe.": "Outra instância gerencia as execuções.",
     "Der Laufplatz ist gerade belegt.": "A vaga de execução está ocupada.",
+    "Lauf-ID": "ID da execução",
     "Laufendes Modell": "Modelo em execução",
     "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "O servidor do modelo pode continuar processando. Respostas atrasadas são descartadas.",
     "Dieses Gerät darf den Laufstatus nicht lesen.": "Este dispositivo não tem permissão para consultar o estado da execução."

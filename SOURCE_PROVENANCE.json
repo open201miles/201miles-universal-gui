@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "8d75680edba91a132ba17609b427f1da1c9fdb4335c5d99190508f710d1f14aa",
-    "RELEASE_GATE.md": "b62bea1919bf92fee05263a087970929ed638ed1715bf6a79e63895c9020fa96",
+    "README.md": "cf9010ee499d8a2d7bcf962cbbaceaaabc867e28bc916532c00c7e1c97f5c98c",
+    "RELEASE_GATE.md": "32292522d2376957e53e4e4952ee917fb5fda1fd1a2e838034a3d05cd5cc81c1",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,9 +20,9 @@
     "docs/blueprint-revisions.md": "649fdfe61ef5a0a31e6aba1652703b056da14b8ed238ea1fe71e49a0536e15a7",
     "docs/model-residency-access.md": "b106d1177e1c160761585046ea4c76aff6968d41922d7b0c6498f25eaab7f40d",
     "docs/task-hindrances.md": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
-    "ellmos-module.v2.json": "a21acc5e679375c0376a89e5d70c27e9ce6f5df96eab7715583407ff0a6cf002",
-    "package-lock.json": "b61c67d3d58088eb4277f53a5da35086883b74ff7a916e069d18e8c909c917a1",
-    "package.json": "6b1c959036489a8f91bb2b468acf458599cc1899ac26cbf519cd88d84da34f2f",
+    "ellmos-module.v2.json": "9f71743570f0a3507e843bafd639c7e6d5b838348bb34fd0e87f6bd6c1aed968",
+    "package-lock.json": "b4e32e8ff2ceebd564190018c77a7d49557483c0fafc78a54c278c7f9d7bc8b7",
+    "package.json": "fd2cc3ddef90a56a60f9f3e2c6cf7f9d50c5d0d3407408597bd3c75c3e3194c7",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "f2fb642c0a73a0a8d274eb98efe8174cc918857ecb8eb1d9eee342b491edeace",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -301,7 +301,7 @@
     "src/pages/governance/usecases.astro": "3abfbbf8f35da61f849676ab628b5ff204ca74cbdb4ef30249264a620229e6c5",
     "src/pages/help.astro": "a001e4c43675144734d124988f0abd5475125739613ba7402da47caf41cc18ee",
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
-    "src/pages/index.astro": "4ff5f3ab8ae7fc21c5bc88da938b9472d3c7549e326d671822673094395ef6f1",
+    "src/pages/index.astro": "841ffcd6e08c49164d728b91baef1751efbad867e674a77f445d00ea0a67330f",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
     "src/pages/life.astro": "434ad4e65914318cfe05ca98afe4119a5e377893ddff7258139a63a61daa5d36",
     "src/pages/maintenance.astro": "32ca48a8c9a58d8b73796ea0573aa336974f33f7e9bbecd0cf19196022435cd6",
@@ -331,7 +331,7 @@
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "97bb5befd55d4527c0b050d140084a528b0f25be5c1bb2cc47eaaf2d8d73e91d",
     "src/styles/agent-avatars.css": "e4cb1dd96926bb0a4eba1db43b8ff8c74b907a6c5223e4b461a8b419206d1cf3",
-    "src/styles/main.css": "221a4722a22d2771ea8cc50b1e8afa2ffc5e554540e0bdab9e8089884660c1a7",
+    "src/styles/main.css": "2006987d03937f26a2c8e3e37fa4c960181be09b3def6f9c03b2ca653e19367f",
     "src/styles/ticket-symbols.css": "773491f17a215df6f1fbfb339f663e99ee86618cb553277d3b35d97434f2544c",
     "tests/agent-avatar.test.mjs": "5001f4e17a5c4df5ee56a1cb04053ab5377abc49dad7a1198ec3b4a9e0b6d4c5",
     "tests/agent-color.test.mjs": "687555a79f53e6aed10743845895016b2706c13c67dba2ff44a690b99585ac65",
@@ -439,9 +439,9 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "2cf408c7b16f8932c4f76e20aa073933c9a5743705de21310879ad1a798044d4",
-    "src/lib/mile201-agents.mjs": "0748df00d9329704f4911d805197d84b4e08b2fe6bf185cbb40760015a3ab53d",
-    "tests/mile201-agents.test.mjs": "d91cc611e3571190c6fb045793892b3ccd5a3728c5d8dd154d20c49052b0e208",
+    "src/components/Mile201Agents.astro": "29c4df6e88df3d99770279b7d6425e25dd5ba824b6b5af8908e4c0d28f33336f",
+    "src/lib/mile201-agents.mjs": "715a064b601fcc170d312e28e8794f344233e7ce00b8f069db19ed8e7d0caa4f",
+    "tests/mile201-agents.test.mjs": "42af27b4d2e3b634aa54647ce112182ed95a956aacf42132df8d80c0d5a51908",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -494,14 +494,14 @@
     "tests/mile201-schedules.test.mjs": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
-    "src/i18n/pages/ar.json": "cde64be50bf1aa434cba8d3e8b0f1323e494728ec83131564b078965671884af",
-    "src/i18n/pages/es.json": "173d26df87948cd5781d55742e7be8da4c92207a774324db3aa280765a122690",
-    "src/i18n/pages/fr.json": "23ebe717f9d1c6ef919f4544a1e4bda8b0da9da2124e0c7573c1b62815d8eda1",
-    "src/i18n/pages/hi.json": "0290b33b5143609814e493c9855a73c17a2609e9513315e0a0c2022ef7cecf2f",
-    "src/i18n/pages/ja.json": "ebc3bbe4d14b9a9019eaba72e7f9ab5782ea9aed497cfc77b2cd0cd179d8e93a",
-    "src/i18n/pages/pt.json": "3bc8ef997446b77e9d7208d6b34cab8d7bfb06103c83aab93859ecb6331c6d93",
-    "src/i18n/pages/ru.json": "8d2fae4259fa8763e980f6fb800c28d1fde296eddcc6a835f4481c636bdde1c0",
-    "src/i18n/pages/zh.json": "5bca34bc1c7b908ca45fab7f6fac71c87bcc92b91977fc8b63b8189a33f72f3e",
+    "src/i18n/pages/ar.json": "010ffb8d3dc48860ab6dddf9b37f6e4aa5c75c4c40cc846fb5b2e267880f6120",
+    "src/i18n/pages/es.json": "1aac09c13dcd615eb231bf8a78264d410d0204e3008c13bbbb855fb63cd117c9",
+    "src/i18n/pages/fr.json": "31bcd6509b0b7aefd0fd0401582f4c14140582cf4941f5055ce3d2e026bcc44d",
+    "src/i18n/pages/hi.json": "e23394564a483ecaada8b94aaf723cf484fbd0bf85bfc33f383007d0d019686a",
+    "src/i18n/pages/ja.json": "36fc7a1dfb22f54bb9420128ab41ad718d2a33e474a5decbff9d937e41b6a95d",
+    "src/i18n/pages/pt.json": "3365aa1243b8626f88d2a9593d1ebf7e8d5e2648998f162ae62ff9daccead87b",
+    "src/i18n/pages/ru.json": "4f00833443877a13fd467bcbfd8af6a4fa050bf588ca6915390aebf15fb29606",
+    "src/i18n/pages/zh.json": "68482b1046a845cc3e2df66d0b973cbce415ab7fe33c85e37b4e5802285a85b3",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
@@ -509,9 +509,9 @@
     "tests/fixtures/workspace-browser.mjs": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
     "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698",
-    "src-tauri/Cargo.lock": "5f80c811a3f86103e33201c778cfe0682674c60820a37a7b2d3aa65c1f0554f0",
-    "src-tauri/Cargo.toml": "6bb75257c05f2bba036747e2b4bad0947d63319befa2168ce1a43813b4be1436",
-    "src-tauri/tauri.conf.json": "bd9cd7a456f3a640898d65f71371a0a33675ea645fbbea409edff3222cf1c5be",
+    "src-tauri/Cargo.lock": "d98185dbd7867909cc9a4344ee3ac51bc48808efff6fab2de8b38e96cba971f3",
+    "src-tauri/Cargo.toml": "029f685b6cfd6565bb7621b63d61201d551d71bc020d519c84e6760d6ba3abe4",
+    "src-tauri/tauri.conf.json": "ab5af5deffd0d6655c90b68fd7cf547eff2f0b02e3aae0abc9587705fc6a25a7",
     "tests/life-calendar-status.test.mjs": "8cb67e1e9c26c4c4f05c0a3546792a27d6f71008bcf44ff46e41292026b85fe9",
     "src/components/PlainGovernance.astro": "f28293055a34b9a3a3e527f03248d1f8ae4307590982b2e532dea144e0e95277",
     "src/lib/catalog-views-ui.mjs": "bb8eec5b027fff3696b054a97aac8542a5aca51faf16a306611cc841cce8845c",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "c0016b5980ec2790c5a45b4d259dacc476ffedc0805eee4e1237f28d078dbfdb",
+    "README_de.md": "0358ed0ee619e9253b4b9dce9049ecb32d202acf93d566cefc731170c57848bd",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -13795,6 +13795,123 @@
           "path": "tests/mile201-agents.test.mjs",
           "previous_sha256": "c44567057f0e4fbc4a9fc35b022353c8a485e052b63ad39635f96f75dc543e23",
           "sha256": "d91cc611e3571190c6fb045793892b3ccd5a3728c5d8dd154d20c49052b0e208"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "Prepare version 0.2.50 for the mile201 start page",
+      "summary": "Match the live run, task and provider in both views. Refresh in-flight work, keep focus, and retry failed host discovery without guessing the API. Align web and desktop versions and record the 0.2.49 archive checks.",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "cf9010ee499d8a2d7bcf962cbbaceaaabc867e28bc916532c00c7e1c97f5c98c",
+          "previous_sha256": "8d75680edba91a132ba17609b427f1da1c9fdb4335c5d99190508f710d1f14aa"
+        },
+        {
+          "path": "README_de.md",
+          "sha256": "0358ed0ee619e9253b4b9dce9049ecb32d202acf93d566cefc731170c57848bd",
+          "previous_sha256": "c0016b5980ec2790c5a45b4d259dacc476ffedc0805eee4e1237f28d078dbfdb"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "sha256": "32292522d2376957e53e4e4952ee917fb5fda1fd1a2e838034a3d05cd5cc81c1",
+          "previous_sha256": "b62bea1919bf92fee05263a087970929ed638ed1715bf6a79e63895c9020fa96"
+        },
+        {
+          "path": "ellmos-module.v2.json",
+          "sha256": "9f71743570f0a3507e843bafd639c7e6d5b838348bb34fd0e87f6bd6c1aed968",
+          "previous_sha256": "a21acc5e679375c0376a89e5d70c27e9ce6f5df96eab7715583407ff0a6cf002"
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "b4e32e8ff2ceebd564190018c77a7d49557483c0fafc78a54c278c7f9d7bc8b7",
+          "previous_sha256": "b61c67d3d58088eb4277f53a5da35086883b74ff7a916e069d18e8c909c917a1"
+        },
+        {
+          "path": "package.json",
+          "sha256": "fd2cc3ddef90a56a60f9f3e2c6cf7f9d50c5d0d3407408597bd3c75c3e3194c7",
+          "previous_sha256": "6b1c959036489a8f91bb2b468acf458599cc1899ac26cbf519cd88d84da34f2f"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "sha256": "d98185dbd7867909cc9a4344ee3ac51bc48808efff6fab2de8b38e96cba971f3",
+          "previous_sha256": "5f80c811a3f86103e33201c778cfe0682674c60820a37a7b2d3aa65c1f0554f0"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "sha256": "029f685b6cfd6565bb7621b63d61201d551d71bc020d519c84e6760d6ba3abe4",
+          "previous_sha256": "6bb75257c05f2bba036747e2b4bad0947d63319befa2168ce1a43813b4be1436"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "sha256": "ab5af5deffd0d6655c90b68fd7cf547eff2f0b02e3aae0abc9587705fc6a25a7",
+          "previous_sha256": "bd9cd7a456f3a640898d65f71371a0a33675ea645fbbea409edff3222cf1c5be"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "sha256": "29c4df6e88df3d99770279b7d6425e25dd5ba824b6b5af8908e4c0d28f33336f",
+          "previous_sha256": "2cf408c7b16f8932c4f76e20aa073933c9a5743705de21310879ad1a798044d4"
+        },
+        {
+          "path": "src/i18n/pages/ar.json",
+          "sha256": "010ffb8d3dc48860ab6dddf9b37f6e4aa5c75c4c40cc846fb5b2e267880f6120",
+          "previous_sha256": "cde64be50bf1aa434cba8d3e8b0f1323e494728ec83131564b078965671884af"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "sha256": "1aac09c13dcd615eb231bf8a78264d410d0204e3008c13bbbb855fb63cd117c9",
+          "previous_sha256": "173d26df87948cd5781d55742e7be8da4c92207a774324db3aa280765a122690"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "sha256": "31bcd6509b0b7aefd0fd0401582f4c14140582cf4941f5055ce3d2e026bcc44d",
+          "previous_sha256": "23ebe717f9d1c6ef919f4544a1e4bda8b0da9da2124e0c7573c1b62815d8eda1"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "sha256": "e23394564a483ecaada8b94aaf723cf484fbd0bf85bfc33f383007d0d019686a",
+          "previous_sha256": "0290b33b5143609814e493c9855a73c17a2609e9513315e0a0c2022ef7cecf2f"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "sha256": "36fc7a1dfb22f54bb9420128ab41ad718d2a33e474a5decbff9d937e41b6a95d",
+          "previous_sha256": "ebc3bbe4d14b9a9019eaba72e7f9ab5782ea9aed497cfc77b2cd0cd179d8e93a"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "sha256": "3365aa1243b8626f88d2a9593d1ebf7e8d5e2648998f162ae62ff9daccead87b",
+          "previous_sha256": "3bc8ef997446b77e9d7208d6b34cab8d7bfb06103c83aab93859ecb6331c6d93"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "sha256": "4f00833443877a13fd467bcbfd8af6a4fa050bf588ca6915390aebf15fb29606",
+          "previous_sha256": "8d2fae4259fa8763e980f6fb800c28d1fde296eddcc6a835f4481c636bdde1c0"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "sha256": "68482b1046a845cc3e2df66d0b973cbce415ab7fe33c85e37b4e5802285a85b3",
+          "previous_sha256": "5bca34bc1c7b908ca45fab7f6fac71c87bcc92b91977fc8b63b8189a33f72f3e"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "sha256": "715a064b601fcc170d312e28e8794f344233e7ce00b8f069db19ed8e7d0caa4f",
+          "previous_sha256": "0748df00d9329704f4911d805197d84b4e08b2fe6bf185cbb40760015a3ab53d"
+        },
+        {
+          "path": "src/pages/index.astro",
+          "sha256": "841ffcd6e08c49164d728b91baef1751efbad867e674a77f445d00ea0a67330f",
+          "previous_sha256": "4ff5f3ab8ae7fc21c5bc88da938b9472d3c7549e326d671822673094395ef6f1"
+        },
+        {
+          "path": "src/styles/main.css",
+          "sha256": "2006987d03937f26a2c8e3e37fa4c960181be09b3def6f9c03b2ca653e19367f",
+          "previous_sha256": "221a4722a22d2771ea8cc50b1e8afa2ffc5e554540e0bdab9e8089884660c1a7"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "sha256": "42af27b4d2e3b634aa54647ce112182ed95a956aacf42132df8d80c0d5a51908",
+          "previous_sha256": "d91cc611e3571190c6fb045793892b3ccd5a3728c5d8dd154d20c49052b0e208"
         }
       ]
     }

@@ -37,7 +37,7 @@ Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss 
 
 ## Ein Webpaket vorbereiten
 
-In **0.2.49** steht die feste Agentennummer neben dem frei gewählten Namen. So kannst du gleichnamige Agenten in der Übersicht, in Zeitplänen und im Verlauf unterscheiden. Bei gleicher Modellbezeichnung siehst du, ob das Modell über Ollama oder LM Studio läuft.
+Ab **0.2.50** siehst du auf der Startseite, woran die Agenten deines Geräts arbeiten. Ein belegter Laufplatz kann auch zu einem anderen Gerät gehören. Unter **Agenten** kannst du den Verlauf ansehen und einen Lauf steuern. Die feste Agentennummer steht neben dem frei gewählten Namen. So kannst du gleichnamige Agenten in der Übersicht, in Zeitplänen und im Verlauf unterscheiden. Bei gleicher Modellbezeichnung siehst du, ob das Modell über Ollama oder LM Studio läuft.
 
 Prüfe den Quellstand mit einem sauberen Git-Arbeitsbaum. Jeder Schritt muss zum selben Commit gehören.
 

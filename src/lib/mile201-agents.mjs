@@ -2,7 +2,7 @@
 import {dispatchProblem} from './role-assignment.mjs';
 import {permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
-import {pageDate, pageEnglish, pair, workspaceCopy} from './workspace-copy.mjs';
+import {pageDate, pageEnglish, pair, workspaceCopy, writeCopy} from './workspace-copy.mjs';
 
 const errorMessages = Object.freeze({
   agent_run_already_active: 'Gerade arbeitet schon ein Agent auf diesem Host. Starte diesen, sobald der andere fertig ist.',
@@ -188,6 +188,24 @@ async function loadCoreAgents(fetchImpl, requireDeviceSchema = false) {
   };
 }
 
+const executionModel = info => typeof info?.model === 'string' && info.model.trim() && typeof info.backend === 'string' && info.backend.trim()
+  ? info.model : '';
+const executionBackend = info => info?.backend === 'ollama' ? 'Ollama'
+  : info?.backend === 'lmstudio' ? 'LM Studio' : '';
+
+// Run numbers remain available on demand, without replacing the agent's chosen name.
+export function createRunIdentifier(doc, generation) {
+  const details = doc.createElement('details');
+  details.className = 'mile-run-identifier';
+  const label = doc.createElement('summary');
+  writeCopy(label, en => pair('Lauf-ID', 'Run ID', en));
+  const code = doc.createElement('code');
+  code.dir = 'ltr';
+  code.textContent = generation;
+  details.append(label, code);
+  return details;
+}
+
 // One device-scoped snapshot supplies both the task labels and the read-only dashboard.
 export async function loadDashboardAgents(capabilities, fetchImpl = fetch) {
   const unknown = 'Laufstatus unbestätigt';
@@ -208,16 +226,26 @@ export async function loadDashboardAgents(capabilities, fetchImpl = fetch) {
   const {agents, runSlot} = snapshot;
   const names = new Map(agents.map(agent => [agent.id, agent.name]));
   const pending = agents.some(agent => agent.deviceProfile && Number.isSafeInteger(agent.pending_replies) && agent.pending_replies > 0);
-  const base = {names, pending};
+  // Match the refresh cadence of the agent page while work is in flight.
+  // Never poll an unavailable or unauthorized endpoint.
+  const interval = agents.some(agent => agent.last_run?.state === 'running') ? 4000 :
+    runSlot === 'running' || runSlot === 'standby' || pending ||
+    agents.some(agent => agent.deviceProfile && agent.auto_work === true) ? 10000 : 0;
+  const revision = JSON.stringify([runSlot, snapshot.configurationVersion, agents.map(agent => [
+    agent.id, agent.name, agent.unverified, agent.last_run?.generation, agent.last_run?.state,
+    agent.last_run?.task_id, agent.last_run?.task_title, agent.pending_replies, agent.model_source,
+    agent.active_execution?.model, agent.active_execution?.backend, agent.auto_work,
+  ])]);
+  const base = {names, pending, interval, revision};
   const running = agents.filter(agent => agent.last_run?.state === 'running');
   if (running.length > 1 || (running.length && runSlot !== 'running')) return {...base, message: unknown};
   if (running.length) {
     const [agent] = running;
     const label = agentDisplayLabel(agent.id, agent.name);
     const execution = agent.model_source === 'host' && agent.active_execution;
-    const model = typeof execution?.model === 'string' && typeof execution.backend === 'string' && execution.backend.trim()
-      ? execution.model.trim() : '';
-    return {...base, generation: agent.last_run.generation, model,
+    const run = agent.last_run;
+    return {...base, generation: run.generation, model: executionModel(execution), backend: executionBackend(execution),
+      taskId: run.task_id, taskTitle: typeof run.task_title === 'string' ? run.task_title.trim() : '',
       message: en => pair('{0} arbeitet gerade.', '{0} is working right now.', en, label)};
   }
   if (agents.some(agent => agent.unverified)) return {...base, message: unknown};
@@ -413,18 +441,14 @@ export function describeMile201Agent(agent) {
     rows.push({label: 'Rolle', text: 'Die Rolle wurde geändert. Der Agent arbeitet bis zur Aktualisierung mit der vorigen Fassung.', task: null, note: ''});
   }
   if (!unverified && agent.model_source === 'host') {
-    const model = info => typeof info?.model === 'string' && info.model.trim() && typeof info.backend === 'string' && info.backend.trim()
-      ? info.model : '';
-    const backend = info => info?.backend === 'ollama' ? 'Ollama'
-      : info?.backend === 'lmstudio' ? 'LM Studio' : '';
-    if (running && model(agent.active_execution)) {
-      rows.push({label: pair('Laufendes Modell', 'Current model'), text: model(agent.active_execution), task: null,
-        note: backend(agent.active_execution), name: model(agent.active_execution)});
+    if (running && executionModel(agent.active_execution)) {
+      rows.push({label: pair('Laufendes Modell', 'Current model'), text: executionModel(agent.active_execution), task: null,
+        note: executionBackend(agent.active_execution), name: executionModel(agent.active_execution)});
     }
-    const selected = model(agent.next_execution);
+    const selected = executionModel(agent.next_execution);
     rows.push({label: pair('Nächstes Hostmodell', 'Next host model'),
       text: selected || pair('Kein Modell gewählt', 'No model selected'), task: null,
-      note: selected ? backend(agent.next_execution) : '', name: selected || undefined});
+      note: selected ? executionBackend(agent.next_execution) : '', name: selected || undefined});
     if (Number.isSafeInteger(agent.pending_replies) && agent.pending_replies > 0) rows.push({
       label: pair('Nach dem Anhalten', 'After stopping'),
       text: pair('Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.',

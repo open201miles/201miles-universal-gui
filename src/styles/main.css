@@ -2200,3 +2200,24 @@ body > footer {
 }
 
 .context-back[hidden] { display: none; }
+
+/* The matching host run can be identified on the dashboard and the agent page. */
+.mile-run-identifier {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-size: .875rem;
+}
+
+.mile-run-identifier summary {
+  width: fit-content;
+  max-width: 100%;
+  padding-block: .5rem;
+  color: var(--accent-blue-text);
+  cursor: pointer;
+}
+
+.mile-run-identifier code {
+  white-space: normal;
+  user-select: all;
+}

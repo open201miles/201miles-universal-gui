@@ -1050,6 +1050,7 @@
     "Verbindung & Gerät": "الاتصال والجهاز",
     "Eine andere Instanz verwaltet die Läufe.": "تتولى نسخة أخرى إدارة عمليات التشغيل.",
     "Der Laufplatz ist gerade belegt.": "خانة التشغيل مشغولة حاليًا.",
+    "Lauf-ID": "معرّف التشغيل",
     "Laufendes Modell": "النموذج قيد التشغيل",
     "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "قد يظل خادم النموذج يعمل. تُهمَل الردود المتأخرة.",
     "Dieses Gerät darf den Laufstatus nicht lesen.": "لا يُسمح لهذا الجهاز بالاطّلاع على حالة التشغيل."

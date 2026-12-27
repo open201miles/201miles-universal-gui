@@ -621,6 +621,12 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   await stop.waitFor();
   assert.equal(await stop.evaluate(button => button === document.activeElement), true);
   assert.equal(await view.locator('[data-agents-error]').textContent(), '');
+  const identifier = view.locator('.mile-run-identifier');
+  assert.equal(await identifier.count(), 1);
+  assert.equal(await identifier.locator('summary').innerText(), 'Lauf-ID');
+  await identifier.locator('summary').click();
+  assert.equal(await identifier.locator('code').innerText(), RUN);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await stop.click();
   await view.getByText('Der Lauf wurde angehalten.').waitFor();
   quick = true;  // The button goes away, the focus stays with the agent.
@@ -1168,11 +1174,17 @@ test('one dashboard read resolves names and the active run alongside a late repl
   assert.equal(reads, 1);
   assert.match(await panel.innerText(), /Protokollhilfe \(Agent 3\).*arbeitet/);
   assert.match(await panel.innerText(), /offline-1/);
+  assert.match(await panel.innerText(), /Ollama/);
+  const reference = panel.locator('.mile-run-identifier');
+  await reference.locator('summary').click();
+  assert.equal(await reference.locator('code').innerText(), RUN);
+  const activeTask = panel.getByRole('link', {name: 'Notizen ordnen'});
+  assert.equal(await activeTask.getAttribute('href'), '/tasks?task=8');
   assert.doesNotMatch(await panel.innerText(), /future-2/);
   assert.match(await panel.innerText(), /Späte Antworten/);
   assert.equal(await panel.locator('[data-generation]').getAttribute('data-generation'), RUN);
   assert.match(await page.locator('#workspace-task-list').innerText(), /Protokollhilfe \(Agent 4\)/);
-  assert.equal(await panel.locator('a').getAttribute('href'), '/agenten/running');
+  assert.equal(await panel.getByRole('link', {name: 'Deine Agenten'}).getAttribute('href'), '/agenten/running');
   assert.equal(calls.some(path => /workers|blueprints|roles/.test(path)), false);
   assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   status = 403;
@@ -1181,7 +1193,8 @@ test('one dashboard read resolves names and the active run alongside a late repl
   await page.waitForSelector('#tasks-container[aria-busy=false]');
   assert.equal(reads, 2);
   assert.equal(await panel.locator('[data-generation]').count(), 0);
-  assert.doesNotMatch(await page.locator('body').innerText(), /Protokollhilfe|offline-1/);
+  assert.doesNotMatch(await page.locator('body').innerText(), /Protokollhilfe|offline-1|Notizen ordnen/);
+  assert.equal(await reference.count(), 0);
 });
 
 test('dashboard agent snapshots stay localized in a narrow layout even when tasks fail', async t => {
@@ -1196,9 +1209,9 @@ test('dashboard agent snapshots stay localized in a narrow layout even when task
   for (const code of ['de', 'en', 'ar', 'es', 'fr', 'hi', 'ja', 'pt', 'ru', 'zh']) {
     await page.evaluate(lang => localStorage.setItem('bach-lang', lang), code);
     await page.goto(origin + '/');
-    const words = code === 'de' ? ['Laufendes Modell', 'Späte Antworten'] :
-      code === 'en' ? ['Current model', 'Late replies'] :
-      ['Laufendes Modell', 'Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.'].map(key =>
+    const words = code === 'de' ? ['Laufendes Modell', 'Späte Antworten', 'Lauf-ID'] :
+      code === 'en' ? ['Current model', 'Late replies', 'Run ID'] :
+      ['Laufendes Modell', 'Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.', 'Lauf-ID'].map(key =>
         JSON.parse(readFileSync(new URL('../src/i18n/pages/' + code + '.json', import.meta.url))).texts[key]);
     const panel = page.locator('#workspace-agent-unavailable');
     for (const word of words) {
@@ -1219,4 +1232,65 @@ test('dashboard skips both agent APIs on sign-out or without an advertised read'
     assert.equal(await page.locator('#workspace-agent-unavailable').isVisible(), host === 'mile201');
     assert.equal(calls.some(path => path === corePath || path === '/api/system/workers'), false);
   }
+});
+
+test('the dashboard follows the same run through completion without duplicating requests or moving focus', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', width: 390, endpoints: [coreRead], calls});
+  await page.clock.install();
+  let active = true;
+  let reads = 0, summaries = 0;
+  await page.route(origin + corePath, route => {
+    reads++;
+    const current = agent({last_run: run(active ? 'running' : 'completed')});
+    return route.fulfill({json: snapshot([current], active ? 'running' : 'free')});
+  });
+  await page.route(origin + '/api/tasks?**', route => {
+    summaries++;
+    return route.fulfill({json: {ok: true, tasks: []}});
+  });
+  await page.goto(origin + '/');
+  const panel = page.locator('#workspace-run-state');
+  const key = panel.locator('.mile-run-identifier');
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  await key.locator('summary').click();
+  assert.equal(reads, 1);
+  const initial = summaries;
+  const refresh = page.waitForResponse(r => r.url() === origin + corePath, {timeout: 2000});
+  await page.clock.fastForward(4100);
+  await refresh;
+  await page.waitForFunction(() => document.getElementById('tasks-container').getAttribute('aria-busy') === 'false');
+  assert.equal(reads, 2);
+  assert.equal(summaries, initial);
+  assert.equal(await key.evaluate(e => e.open && e.contains(document.activeElement)), true);
+  active = false;
+  await page.clock.fastForward(4100);
+  await panel.getByText('Gerade arbeitet kein Agent.').waitFor();
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  assert.equal(reads, 3);
+  assert.equal(summaries, initial * 2);
+  assert.equal(await key.count(), 0);
+  await page.clock.fastForward(30000);
+  assert.equal(reads, 3);
+  assert.equal(calls.some(path => /workers|blueprints|roles/.test(path)), false);
+});
+
+test('unavailable host discovery must not send requests to a guessed dashboard API', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [coreRead], calls});
+  const failed = async route => route.fulfill({status: 503, json: {}});
+  await page.route(origin + '/api/gui/capabilities', failed);
+  calls.length = 0;
+  await page.goto(origin + '/');
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  await page.locator('#workspace-agent-retry').waitFor();
+  assert.deepEqual(calls.filter(path => ['/api/tasks', '/api/system/workers', corePath].includes(path)), []);
+  await page.unroute(origin + '/api/gui/capabilities', failed);
+  await page.route(origin + corePath, route => route.fulfill({json: snapshot([agent()], 'free')}));
+  await page.route(origin + '/api/tasks?**', route => route.fulfill({json: {ok: true, tasks: []}}));
+  await page.locator('#workspace-agent-retry').click();
+  await page.locator('#workspace-run-state').getByText('Gerade arbeitet kein Agent.').waitFor();
+  assert.equal(calls.includes('/api/system/workers'), false);
 });

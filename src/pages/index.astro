@@ -80,13 +80,13 @@ import "../styles/workspace-start.css";
       </div>
       <div id="dashboard-running-agents" class="dashboard-running-agents agent-overview-list" data-agent-overview-lane="running"></div>
     </section>
-    <p id="workspace-agent-unavailable" class="workspace-agent-unavailable" hidden>
+    <div id="workspace-agent-unavailable" class="workspace-agent-unavailable" hidden>
       <a data-workspace-copy href="/agenten/running">Deine Agenten</a>
-      <span id="workspace-run-state" role="status"></span>
+      <div id="workspace-run-state" role="status"></div>
       <button type="button" class="workspace-start-action" id="workspace-run-refresh">
         <Icon name="refresh" /> <span data-workspace-copy>Aktualisieren</span>
       </button>
-    </p>
+    </div>
     <nav id="personal-links" hidden></nav>
     <section id="personal-counts" aria-labelledby="personal-title" hidden>
       <h2 id="personal-title"></h2>
@@ -100,8 +100,8 @@ import "../styles/workspace-start.css";
   import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
   import { mountPersonalLinks } from "../lib/personal-views.mjs";
   import { mountPersonalCounts } from "../lib/personal-counts.mjs";
-  import { getWorkspace, getWorkspaceHost } from "../lib/workspace-host.mjs";
-  import { agentAssigneeLabel, loadDashboardAgents } from "../lib/mile201-agents.mjs";
+  import { getWorkspace } from "../lib/workspace-host.mjs";
+  import { agentAssigneeLabel, createRunIdentifier, loadDashboardAgents } from "../lib/mile201-agents.mjs";
   import { createIconElement } from "../lib/icons.mjs";
   import "../lib/agent-avatar-browser.mjs";
   import "../lib/ticket-symbol.mjs";
@@ -185,21 +185,51 @@ import "../styles/workspace-start.css";
   const runState = document.getElementById("workspace-run-state");
   const refreshRuns = document.getElementById("workspace-run-refresh");
 
-  async function dashboardNames() {
+  async function dashboardHost() {
+    const workspace = await getWorkspace();
+    // Only the explicit 404 compatibility path identifies an older installation.
+    if (workspace.host === "unknown" && !workspace.routeMissing) throw new Error("Host unavailable");
+    return workspace.host;
+  }
+
+  type AgentSnapshot = Awaited<ReturnType<typeof loadDashboardAgents>>;
+  let runTimer: number | undefined;
+  let runInterval = 0;
+  let runRevision: string | undefined;
+
+  function scheduleRunCheck() {
+    window.clearTimeout(runTimer);
+    if (!document.hidden && runInterval) {
+      runTimer = window.setTimeout(() => loadDashboardTasks(true), runInterval);
+    }
+  }
+
+  async function dashboardNames(snapshot?: AgentSnapshot) {
     taskList?.replaceChildren();
-    if (runState) writeCopy(runState, "Agenten werden geladen …");
-    const result = await loadDashboardAgents((await getWorkspace()).capabilities);
+    if (runState && !snapshot) writeCopy(runState, "Agenten werden geladen …");
+    const result = snapshot ?? await loadDashboardAgents((await getWorkspace()).capabilities);
+    runInterval = result.interval ?? 0;
+    runRevision = result.revision;
     if (runState) {
       const status = document.createElement("span");
       writeCopy(status, result.message);
       runState.replaceChildren(status);
-      if (result.generation) status.dataset.generation = result.generation;
+      if (result.generation) {
+        status.dataset.generation = result.generation;
+        const task = document.createElement("a");
+        task.href = taskDetailsHref(result.taskId)!;
+        task.dir = "auto";
+        if (result.taskTitle) task.textContent = result.taskTitle;
+        else writeCopy(task, "Aufgabe " + result.taskId);
+        runState.append(" ", task);
+      }
       if (result.model) {
         const label = document.createElement("span");
         writeCopy(label, (en: boolean) => pair("Laufendes Modell", "Current model", en));
         const name = document.createElement("bdi");
         name.textContent = result.model;
         runState.append(" ", label, " ", name);
+        if (result.backend) runState.append(" · ", result.backend);
       }
       if (result.pending) {
         const note = document.createElement("span");
@@ -207,22 +237,34 @@ import "../styles/workspace-start.css";
           "The model server may still be working. Late replies are discarded.", en));
         runState.append(" ", note);
       }
+      if (result.generation) runState.append(createRunIdentifier(document, result.generation));
     }
     return result.names;
   }
 
-  async function loadDashboardTasks() {
+  async function loadDashboardTasks(checkRun = false) {
     if (!taskContainer || !taskList || !taskTotal || !taskTotalLabel || !taskRetry || !taskRetryLabel ||
         !taskColumns || taskRequestPending) return;
 
     taskRequestPending = true;
+    window.clearTimeout(runTimer);
     refreshRuns?.setAttribute("aria-disabled", "true");
     taskRetry.setAttribute("aria-disabled", "true");
     taskContainer.setAttribute("aria-busy", "true");
-    setStatus(taskStatus, "clock", "Aufgaben werden geladen …");
     try {
-      const host = await getWorkspaceHost();
+      const host = await dashboardHost();
+      let snapshot: AgentSnapshot | undefined;
+      if (checkRun && host === "mile201") {
+        if (document.hidden) return;
+        snapshot = await loadDashboardAgents((await getWorkspace()).capabilities);
+        // Keep focus and the expanded run ID while the same work is running.
+        if (snapshot.revision && snapshot.revision === runRevision) return;
+      }
+      setStatus(taskStatus, "clock", "Aufgaben werden geladen …");
       if (host === "signed-out") {
+        runInterval = 0;
+        runRevision = undefined;
+        runState?.replaceChildren();
         taskList.replaceChildren();
         taskColumns.hidden = true;
         taskTotalLabel.hidden = true;
@@ -234,7 +276,7 @@ import "../styles/workspace-start.css";
       taskRetry.hidden = false;
       const [summary, agentNames] = await Promise.all([
         loadTaskSummary(undefined, host).catch(() => null),
-        host === "mile201" ? dashboardNames() : new Map<string, string>(),
+        host === "mile201" ? dashboardNames(snapshot) : new Map<string, string>(),
       ]);
       if (!summary) throw new Error("Task summary unavailable");
       const {tasks, total} = summary;
@@ -261,6 +303,7 @@ import "../styles/workspace-start.css";
       setStatus(taskStatus, "alert-circle", "Aufgaben konnten nicht geladen werden.", "warning");
     } finally {
       taskRequestPending = false;
+      scheduleRunCheck();
       refreshRuns?.removeAttribute("aria-disabled");
       taskRetry.removeAttribute("aria-disabled");
       taskContainer.setAttribute("aria-busy", "false");
@@ -327,7 +370,7 @@ import "../styles/workspace-start.css";
     setStatus(agentStatus, "clock", "Laufstatus wird geladen …");
 
     try {
-      const host = await getWorkspaceHost();
+      const host = await dashboardHost();
       if (host === "mile201" || host === "signed-out") {
         dashboardOverviewController.beginContainer(agentContainer);
         agentContainer.replaceChildren();
@@ -377,9 +420,19 @@ import "../styles/workspace-start.css";
     }
   }
 
-  refreshRuns?.addEventListener("click", loadDashboardTasks);
-  taskRetry?.addEventListener("click", loadDashboardTasks);
-  agentRetry?.addEventListener("click", loadDashboardRunningOverview);
+  document.addEventListener("visibilitychange", () => {
+    window.clearTimeout(runTimer);
+    if (!document.hidden && runRevision) loadDashboardTasks(true);
+  });
+  refreshRuns?.addEventListener("click", () => loadDashboardTasks());
+  async function retrySection(reload: () => Promise<void>) {
+    const workspace = await getWorkspace();
+    // Host identification is shared for the lifetime of a page, including its navigation.
+    if (workspace.host === "unknown" && !workspace.routeMissing) window.location.reload();
+    else await reload();
+  }
+  taskRetry?.addEventListener("click", () => retrySection(loadDashboardTasks));
+  agentRetry?.addEventListener("click", () => retrySection(loadDashboardRunningOverview));
   loadDashboardTasks();
   loadDashboardRunningOverview();
 </script>
