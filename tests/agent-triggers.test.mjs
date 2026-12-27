@@ -153,3 +153,29 @@ test('a confirmed CSRF channel cannot silently downgrade during independent read
   });
   await assert.rejects(client.update(trigger(), {enabled: true}), error => error.state === 'unavailable');
 });
+
+test('editing a trigger must preserve untouched fields and its activation status', async () => {
+  for (const extra of [{enabled: true}, {deleted: true}, {agent_id: 'changed'}, {executor: 'agent'}, {authorities: ['wrong']},
+                       {payload: {include_tasks: true}}, {schedule: {...trigger().schedule, time: '02:00'}}]) {
+    const original = trigger({executor: 'noop', authorities: [], payload: {include_tasks: false}});
+    const saved = {...original, ...extra, version: 2, revision: 2};
+    const client = createTriggerClient(async (url, options) => {
+      if (url === '/api/agent-triggers') return reply(envelope({triggers: [original]}));
+      return reply(envelope(options.method === 'GET' ? {trigger: saved} : {trigger: saved, ack}));
+    });
+    await assert.rejects(client.update(original, {schedule: original.schedule}), JSON.stringify(extra));
+  }
+});
+
+test('a saved plan cannot also be deleted, or reverse its requested active state', async () => {
+  for (const mode of ['create', 'update']) for (const field of ['deleted', 'enabled']) {
+    const original = trigger({enabled: true});
+    const {deleted, version, revision, ...draft} = original;
+    const saved = trigger({enabled: true, version: mode === 'update' ? 2 : 1, [field]: field === 'deleted'});
+    const client = createTriggerClient(async (url, options) => {
+      if (url === '/api/agent-triggers' && options.method === 'GET') return reply(envelope({triggers: []}));
+      return reply(envelope(options.method === 'GET' ? {trigger: saved} : {trigger: saved, ack}));
+    });
+    await assert.rejects(mode === 'create' ? client.create(draft) : client.update(original, {schedule: draft.schedule}));
+  }
+});

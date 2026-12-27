@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {agentDisplayLabel} from './mile201-agents.mjs';
 import {agentPanel} from './agent-permission-dialogs.mjs';
 import {pair} from './workspace-copy.mjs';
 
@@ -100,7 +101,7 @@ function statusText(row) {
 
 export function editProfile({agent, features, version, afterSave, onUnconfirmed}) {
   const {box, content, actions, dispose, active, bounded} =
-    agentPanel(pair('Agentenprofil', 'Agent profile') + ' · ' + agent.name);
+    agentPanel(pair('Agentenprofil', 'Agent profile') + ' · ' + agentDisplayLabel(agent.id, agent.name));
   box.dataset.profilePanel = '';
   content.append(make('code', agent.id));
   const notice = make('p');

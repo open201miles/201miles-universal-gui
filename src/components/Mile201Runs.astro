@@ -20,7 +20,7 @@ import Icon from './Icon.astro';
 </section>
 </div>
 <script>
-  import {mile201AgentMessage} from '../lib/mile201-agents.mjs';
+  import {agentNumber, mile201AgentMessage} from '../lib/mile201-agents.mjs';
   import {describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs} from '../lib/mile201-runs.mjs';
   import {badge, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {readMile201TaskLink} from '../lib/mile201-tasks.mjs';
@@ -30,9 +30,11 @@ import Icon from './Icon.astro';
   const states = {running: ['running', 'Arbeitet gerade', 'activity'], ready: ['ready', 'Bereit', 'circle-check'],
     configured: ['unavailable', 'Nicht startbar', 'alert-circle']};
 
-  function entry(title, state, facts, key) {
+  function entry(title, state, facts, key, number = '') {
     const item = node('li'), body = node('div', 'mile-agent-body'), head = node('div', 'mile-agent-head');
-    head.append(title, badge(state.id, state.label, state.icon));
+    head.append(title);
+    if (number) head.append(node('bdi', 'mile-agent-number', number));
+    head.append(badge(state.id, state.label, state.icon));
     body.append(head);
     if (facts.length) {
       const lines = node('dl');
@@ -45,7 +47,7 @@ import Icon from './Icon.astro';
 
   function agentRow(agent) {
     const [id, label, icon] = states[agent.status];
-    return entry(node('h3', '', agent.agent_name), {id, label, icon}, [], agent.agent_id);
+    return entry(node('h3', '', agent.agent_name), {id, label, icon}, [], agent.agent_id, agentNumber(agent.agent_id));
   }
 
   function runRow(run) {

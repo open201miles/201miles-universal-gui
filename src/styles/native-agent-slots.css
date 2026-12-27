@@ -189,6 +189,13 @@
   font-weight: 600;
 }
 
+.mile-agent-number {
+  color: var(--text-muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 .mile-agent-state {
   --state-tone: var(--text-muted);
   display: inline-flex;

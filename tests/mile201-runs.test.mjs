@@ -236,3 +236,25 @@ test('the runs page displays a verified role as text without exposing the other 
   assert.doesNotMatch(await list.innerText(), /foreign-model/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
 });
+
+test('equal names keep the stable number in the host list and in the history after removal', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const same = {agent_name: 'Elif', own: false};
+  const fresh = {...same, agent_id: 'system-blueprint-41'};
+  const data = {latest: body([run(5, fresh), run(4, same)], {agents: [agent(fresh)]})};
+  const {runs} = await visit(t, '/agenten/running', data);
+  const items = runs.locator('[data-runs-list] li');
+  await items.first().waitFor();
+  assert.equal(await items.count(), 2);
+  assert.match(await runs.locator('[data-runs-agents]').innerText(), /Elif[\s\S]*Agent 41\b/);
+  assert.match(await items.nth(0).innerText(), /Elif[\s\S]*Agent 41\b/);
+  assert.match(await items.nth(1).innerText(), /Elif[\s\S]*Agent 3\b/);
+  assert.doesNotMatch(await items.nth(1).innerText(), /Agent 41\b/);
+  assert.equal(await items.getByRole('button').count(), 0);
+});
+
+test('same name and minute cannot collapse two agent identities', () => {
+  const who = n => describeMile201Run(run(n, {agent_id: 'system-blueprint-' + n, agent_name: 'Elif'})).rows[0];
+  assert.equal(who(3).name, 'Elif (Agent 3)');
+  assert.equal(who(41).name, 'Elif (Agent 41)');
+});

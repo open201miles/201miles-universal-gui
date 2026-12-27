@@ -40,7 +40,7 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
-Current source metadata is **0.2.48**. This candidate keeps task assignments stable across changes to display names. The role library identifies the source behind a suggestion, asks the user to resolve ambiguous requests, and keeps permissions separate from role selection. The paired host controls access to names, local read offers and assignment receipts. Maintenance reports backup sources independently of restore testing. Check [the release gate](RELEASE_GATE.md) for the required evidence.
+Current source metadata is **0.2.49**. Agent cards, schedules and run history show a stable agent number alongside the display name. The model details distinguish Ollama from LM Studio when both serve a model with the same name. The role library identifies the source behind a suggestion, asks the user to resolve ambiguous requests, and keeps permissions separate from role selection. The paired host controls access to names, local read offers and assignment receipts. Maintenance reports backup sources independently of restore testing. Check [the release gate](RELEASE_GATE.md) for the required evidence.
 
 Version **0.2.47** was the previous source. On top of 0.2.46 it carries the merges #284–#286: the history of chats, agent runs and task changes on mile201 (#284), the calendar and history pages in ten languages (#285), and menu names that match the page in every language (#286).
 

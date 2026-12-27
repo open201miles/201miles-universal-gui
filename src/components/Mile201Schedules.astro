@@ -46,7 +46,8 @@ import '../styles/mile201-tasks.css';
         <label class="mile-task-wide">Was soll der Agent tun?
           <textarea name="text" rows="5" maxlength="4000" required></textarea>
         </label>
-        <label class="mile-task-wide mile-schedule-check"><input name="include_tasks" type="checkbox" /> Liste der offenen Aufgaben mitgeben</label>
+        <label class="mile-task-wide mile-schedule-check"><input name="include_tasks" type="checkbox" aria-describedby="schedule-sharing" /> Liste der offenen Aufgaben mitgeben</label>
+        <p class="mile-task-wide" id="schedule-sharing" data-schedules-sharing role="status"></p>
         <label>Wann
           <select name="kind">
             <option value="daily">Jeden Tag</option>
@@ -72,17 +73,17 @@ import '../styles/mile201-tasks.css';
       </fieldset>
       <p class="mile-task-error" role="alert" data-schedules-form-error hidden></p>
       <footer class="mile-task-dialog-actions">
-        <button class="btn btn-primary" type="submit"><Icon name="device-floppy" /> Speichern</button>
+        <button class="btn btn-primary" type="submit"><Icon name="device-floppy" /> <span data-schedules-save>Speichern</span></button>
       </footer>
     </form>
   </dialog>
 </section>
 
 <script>
-  import {loadMile201Agents, mile201AgentMessage} from '../lib/mile201-agents.mjs';
+  import {agentDisplayLabel, loadMile201Agents, mile201AgentMessage} from '../lib/mile201-agents.mjs';
   import {badge, button, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {
-    createSchedules, describeTrigger, formFromSchedule, loadScheduleStatus, morningBriefing, scheduleFromForm,
+    createSchedules, describeTrigger, formFromSchedule, loadScheduleStatus, morningBriefing, scheduleFromForm, taskSharingHint,
   } from '../lib/mile201-schedules.mjs';
   import {pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
   import {placeWorkspaceHeading} from '../lib/workspace-host.mjs';
@@ -98,6 +99,7 @@ import '../styles/mile201-tasks.css';
   const zone = () => edited?.schedule.timezone ?? timezone;
   const schedules = createSchedules();
   let agents: any[] = [], edited: any = null, busy = false, timer = 0;
+  let permissions: any = null;
 
   const own = (trigger: any) => agents.find(agent => agent.id === trigger.agent_id);
 
@@ -114,7 +116,7 @@ import '../styles/mile201-tasks.css';
       body.append(node('p', 'mile-agent-reason', mile201AgentMessage({code: agent.runtime_reason_code})));
     }
     const facts = node('dl');
-    if (agent) facts.append(...fact({label: 'Agent', name: agent.name}, trigger.id));
+    if (agent) facts.append(...fact({label: 'Agent', name: agentDisplayLabel(agent.id, agent.name)}, trigger.id));
     for (const line of rows) facts.append(...fact(line, trigger.id));
     const actions = node('div', 'mile-agent-actions');
     if (agent || trigger.executor !== 'agent') {
@@ -147,6 +149,8 @@ import '../styles/mile201-tasks.css';
       const [triggers, now, mine] = await Promise.all([schedules.list(), loadScheduleStatus(), loadMile201Agents()]);
       if (!now) throw new Error('no schedule status');
       agents = mine.agents;
+      permissions = mine.permissions;
+      if (dialog.open) showSharing();
       drawn = {triggers, now};
       show();
       el('new').hidden = agents.length === 0;
@@ -158,6 +162,8 @@ import '../styles/mile201-tasks.css';
       timer = window.setTimeout(() => { if (!busy && !dialog.open) void load(); }, waiting ? 5000 : 60000);
       return true;
     } catch {
+      permissions = null;
+      if (dialog.open) showSharing();
       drawn = null;
       list.replaceChildren();
       status.textContent = '';
@@ -189,16 +195,26 @@ import '../styles/mile201-tasks.css';
     }
   }
 
+  function showSharing() {
+    const agent = agents.find(item => item.id === field('agent').value);
+    const selected = field('include_tasks').checked;
+    writeCopy(el('sharing'), (en: boolean) => taskSharingHint(selected, agent, permissions, en));
+  }
+
   function open(trigger: any, template: any = {title: '', text: '', include_tasks: false}) {
     edited = trigger;
     const order = trigger?.executor === 'agent' ? trigger.payload : template;
     const when: any = trigger ? formFromSchedule(trigger.schedule) : {kind: 'daily'};
     form.reset();
-    field('agent').replaceChildren(...agents.map(agent => new Option(agent.name, agent.id)));
+    field('agent').replaceChildren(...agents.map(agent => new Option(agentDisplayLabel(agent.id, agent.name), agent.id)));
     if (trigger && own(trigger)) field('agent').value = trigger.agent_id;
     field('title').value = order.title;
     field('text').value = order.text;
     field('include_tasks').checked = order.include_tasks === true;
+    showSharing();
+    writeCopy(el('save'), (en: boolean) => !trigger || (trigger.executor !== 'agent' && trigger.enabled)
+      ? pair('Speichern und aktivieren', 'Save and activate', en)
+      : trigger.enabled ? pair('Speichern', 'Save', en) : pair('Speichern – bleibt pausiert', 'Save – stays paused', en));
     for (const [name, value] of Object.entries({time: '07:00', amount: 1, unit: 'hours', at: '', expression: '', ...when})) {
       if (name !== 'days') field(name).value = String(value);
     }
@@ -219,7 +235,7 @@ import '../styles/mile201-tasks.css';
     }, zone());
     const config = {agent_id: value('agent'), executor: 'agent', schedule, authorities: [],
       payload: {title: value('title').trim(), text: value('text').trim(), include_tasks: field('include_tasks').checked}};
-    if (edited) await schedules.update(edited, edited.executor === 'agent' ? config : {...config, enabled: true});
+    if (edited) await schedules.update(edited, {...config, enabled: edited.enabled});
     else await schedules.create({id: crypto.randomUUID(), ...config, enabled: true});
   }
 
@@ -236,7 +252,11 @@ import '../styles/mile201-tasks.css';
       dialog.close('saved');
       if (await load()) writeCopy(status, 'Der Zeitplan ist gespeichert.');
     } catch (caught) {
-      writeCopy(formError, (caught as Error).message);
+      if ((caught as {state?: string}).state === 'schedule-status') {
+        writeCopy(formError, (en: boolean) => pair(
+          'Der gemeldete Status weicht ab. Prüfe, ob der Zeitplan aktiv, pausiert oder gelöscht ist. Dein Entwurf bleibt hier.',
+          'The reported status differs. Check whether the schedule is active, paused or deleted. Your draft stays here.', en));
+      } else writeCopy(formError, (caught as Error).message);
       formError.hidden = false;
     } finally {
       fields.disabled = false;
@@ -244,6 +264,8 @@ import '../styles/mile201-tasks.css';
     }
   });
   field('kind').addEventListener('change', showWhen);
+  field('agent').addEventListener('change', showSharing);
+  field('include_tasks').addEventListener('change', showSharing);
   el('close').addEventListener('click', () => dialog.close());
   // Saving loads the list itself. This event comes a frame later, so only the dialog can tell why it closed.
   dialog.addEventListener('close', () => { if (dialog.returnValue !== 'saved') void load(); });

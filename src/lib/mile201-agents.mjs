@@ -196,10 +196,20 @@ export async function loadMile201AgentNames(fetchImpl = fetch) {
 }
 
 // The number tells agents of the same name apart, and an agent from a person of that name.
+export function agentNumber(id) {
+  const match = typeof id === 'string' && /^system-blueprint-([1-9]\d*)$/.exec(id);
+  return match ? 'Agent ' + match[1] : '';
+}
+
+export function agentDisplayLabel(id, name) {
+  const number = agentNumber(id);
+  return number ? name + ' (' + number + ')' : name;
+}
+
 /** How tasks show an assignee. */
 export function agentAssigneeLabel(names, id, kind) {
   if (kind && kind !== 'agent') return id;
-  return names.has(id) ? `${names.get(id)} (Agent ${id.slice('system-blueprint-'.length)})` : id;
+  return names.has(id) ? agentDisplayLabel(id, names.get(id)) : id;
 }
 
 /** The id behind such a label. Any other text stays what the person typed. */
@@ -361,12 +371,16 @@ export function describeMile201Agent(agent) {
   if (!unverified && agent.model_source === 'host') {
     const model = info => typeof info?.model === 'string' && info.model.trim() && typeof info.backend === 'string' && info.backend.trim()
       ? info.model : '';
+    const backend = info => info?.backend === 'ollama' ? 'Ollama'
+      : info?.backend === 'lmstudio' ? 'LM Studio' : '';
     if (running && model(agent.active_execution)) {
-      rows.push({label: pair('Laufendes Modell', 'Current model'), text: model(agent.active_execution), task: null, note: '', name: model(agent.active_execution)});
+      rows.push({label: pair('Laufendes Modell', 'Current model'), text: model(agent.active_execution), task: null,
+        note: backend(agent.active_execution), name: model(agent.active_execution)});
     }
     const selected = model(agent.next_execution);
     rows.push({label: pair('Nächstes Hostmodell', 'Next host model'),
-      text: selected || pair('Kein Modell gewählt', 'No model selected'), task: null, note: '', name: selected || undefined});
+      text: selected || pair('Kein Modell gewählt', 'No model selected'), task: null,
+      note: selected ? backend(agent.next_execution) : '', name: selected || undefined});
     if (Number.isSafeInteger(agent.pending_replies) && agent.pending_replies > 0) rows.push({
       label: pair('Nach dem Anhalten', 'After stopping'),
       text: pair('Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.',

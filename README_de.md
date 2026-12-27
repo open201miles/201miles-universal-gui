@@ -37,7 +37,9 @@ Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss 
 
 ## Ein Webpaket vorbereiten
 
-Der Quellstand für **0.2.48** wird mit einem sauberen Git-Arbeitsbaum geprüft. Jeder Schritt muss zum selben Commit gehören.
+In **0.2.49** steht die feste Agentennummer neben dem frei gewählten Namen. So kannst du gleichnamige Agenten in der Übersicht, in Zeitplänen und im Verlauf unterscheiden. Bei gleicher Modellbezeichnung siehst du, ob das Modell über Ollama oder LM Studio läuft.
+
+Prüfe den Quellstand mit einem sauberen Git-Arbeitsbaum. Jeder Schritt muss zum selben Commit gehören.
 
 ```sh
 npm ci

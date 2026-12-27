@@ -45,6 +45,10 @@ test('the disposable Windows launch check requires the native tool evidence befo
   assert.ok(hashCheck >= 0 && hashCheck < prepare && prepare < start && start < probe && probe < webview);
   assert.match(script, /if \(\$null -eq \$legacy -and \$toolProof\.visible_child_window -ne \$true\)/);
   assert.match(script, /native_local_tool = \$toolProof/);
+  assert.match(script, /\$toolProof\.batch_marker_verified -ne \$true/);
+  assert.match(script, /\$toolProof\.spawn_failure_dialog -ne \$true/);
+  assert.match(script, /\[NativeToolProof\]::ExpectSpawnError\(\$App\.Id\)/);
+  assert.match(script, /if not "%~1"=="" exit \/b 2/);
   assert.match(script, /Label\(sub, 0\) != "Lokales Werkzeug öffnen"/);
   assert.match(script, /!Owned\(found, pid\)[\s\S]*!PostMessage\(found, 0x111,/);
   assert.match(script, /'CreateNew', 'ReadWrite', 'Read'/);
@@ -72,13 +76,41 @@ foreach ($name in 'New-ToolConfiguration','Set-ToolConfiguration','Remove-ToolCo
     }, $false)
     . ([ScriptBlock]::Create($def.Extent.Text))
 }
+$prefix = "Das lokale Werkzeug konnte nicht gestartet werden." + [char]10 + [char]10 + 'Grund: '
+if (-not [CompiledProof]::IsSpawnError($prefix + 'Test (os error 193)')) { throw 'Localized OS failure not recognized' }
+foreach ($wrong in 'program is not an existing file','Test (os error 2)','Test (os error 216)','(os error 193) extra') {
+    if ([CompiledProof]::IsSpawnError($prefix + $wrong)) { throw 'Unrelated error accepted' }
+}
+if ([CompiledProof]::IsSpawnError('Other (os error 193)')) { throw 'Unrelated dialog accepted' }
 class NativeToolProof {
+    static [string]$scenario
+    static [void] ExpectSpawnError([int]$id) {
+        if ($id -ne 700 -or [NativeToolProof]::calls -ne 4) { throw 'Wrong spawn probe' }
+        if ([NativeToolProof]::scenario -eq 'no-dialog') { throw 'No native error' }
+    }
     static [int]$calls
     static [bool]$visible
     static [void] Invoke([int]$id) {
         if ($id -ne 700) { throw 'Wrong process' }
         [NativeToolProof]::calls++
         if ([NativeToolProof]::calls -eq 3) { [IO.File]::WriteAllText($env:FAKE_RECEIPT,'701') }
+        if ([NativeToolProof]::calls -ge 4) {
+            $dir = [IO.Path]::GetDirectoryName($env:FAKE_RECEIPT)
+            $config = $null
+            $reader = [IO.File]::Open((Join-Path $dir 'fixture/local-tool.json'),'Open','Read','ReadWrite')
+            try { $config = [IO.StreamReader]::new($reader).ReadToEnd() | ConvertFrom-Json }
+            finally { $reader.Dispose() }
+            if (-not [IO.File]::Exists($config.program)) { throw 'Missing synthetic file' }
+            if ([NativeToolProof]::calls -eq 4) {
+                if ($config.program -notlike '*.exe' -or [IO.FileInfo]::new($config.program).Length -ne 0) { throw 'Expected malformed executable' }
+                return
+            }
+            if ([IO.Path]::GetFileName($config.program) -cnotmatch '^([a-f0-9]{32})\.bat$') { throw 'Expected unique batch' }
+            $nonce = $Matches[1]
+            $marker = Join-Path $dir ($nonce + '.ok')
+            $value = if ([NativeToolProof]::scenario -eq 'wrong-marker') { 'wrong' } else { $nonce }
+            [IO.File]::WriteAllText($marker,$value + [char]13 + [char]10)
+        }
     }
     static [void] ExpectError([int]$id, [string]$reason) {
         $messages = @('not an object with exactly one key','program is not an existing file')
@@ -109,7 +141,8 @@ $tool = Join-Path $base 'synthetic data.txt'
 $env:FAKE_RECEIPT = Join-Path $base 'started.txt'
 [IO.File]::WriteAllText($tool,'No executable')
 $profileDir = Join-Path $base 'fixture'
-foreach ($case in 'valid','foreign','hidden','nonzero') {
+foreach ($case in 'valid','foreign','hidden','nonzero','wrong-marker','no-dialog') {
+    [NativeToolProof]::scenario = $case
     $fixtureExitCode = if ($case -eq 'nonzero') { 4 } else { 0 }
     $parentId = if ($case -eq 'foreign') { 900 } else { 700 }
     [NativeToolProof]::visible = $case -ne 'hidden'
@@ -120,12 +153,18 @@ foreach ($case in 'valid','foreign','hidden','nonzero') {
         $proof = Test-LocalTool ([pscustomobject]@{HasExited=$false; Id=700}) $fixture
     } catch { $message = $_.Exception.Message }
     finally { Remove-ToolConfiguration $fixture }
-    if ($case -eq 'valid' -and ($message -or -not $proof.visible_child_window -or [NativeToolProof]::calls -ne 3)) {
+    if ($case -eq 'valid' -and ($message -or -not $proof.visible_child_window -or
+        -not $proof.batch_marker_verified -or -not $proof.spawn_failure_dialog -or [NativeToolProof]::calls -ne 5)) {
         throw "Unexpected proof: $message"
     }
     if ($case -eq 'foreign' -and $message -notmatch 'Unexpected tool process') { throw 'Wrong parent accepted' }
     if ($case -eq 'nonzero' -and $message -notmatch 'exit code') { throw 'Nonzero exit accepted' }
     if ($case -eq 'hidden' -and $message -notmatch 'before displaying') { throw 'Invisible child accepted' }
+    if ($case -eq 'wrong-marker' -and $message -notmatch 'Unexpected batch marker') { throw 'Wrong marker accepted' }
+    if ($case -eq 'no-dialog' -and $message -notmatch 'No native error') { throw 'Missing dialog accepted' }
+    foreach ($f in [IO.Directory]::GetFiles($base)) {
+        if ([IO.Path]::GetFileName($f) -cmatch '^[a-f0-9]{32}\.(bat|exe|ok)$') { [IO.File]::Delete($f) }
+    }
     Remove-Item -LiteralPath $env:FAKE_RECEIPT
 }
 $file = Join-Path $profileDir 'local-tool.json'

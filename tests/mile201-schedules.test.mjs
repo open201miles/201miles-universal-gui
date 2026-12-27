@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  createSchedules, describeSchedule, describeTrigger, formFromSchedule, loadScheduleStatus, scheduleFromForm,
+  createSchedules, describeSchedule, describeTrigger, formFromSchedule, loadScheduleStatus, morningBriefing, scheduleFromForm,
 } from '../src/lib/mile201-schedules.mjs';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
 
@@ -72,10 +72,60 @@ test('only a host that starts agents gets the schedule page, and deleted schedul
   assert.deepEqual((await createSchedules(async () => Response.json(body)).list()).map(item => item.id), ['plan-1']);
 });
 
+test('the briefing asks for an explicit disclosure when it lacks the list and never selects it', () => {
+  assert.match(morningBriefing().text, /keinen Zugriff/);
+  assert.equal(morningBriefing().include_tasks, false);
+});
+
+for (const en of [false, true]) test('task sharing follows the selected agent and the checkbox at 320px ' + (en ? 'EN' : 'DE'), async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 320, height: 640});
+  if (en) await page.addInitScript(() => localStorage.setItem('bach-lang', 'en'));
+  const writes = [];
+  page.on('request', request => { if (request.method() !== 'GET') writes.push(request.method()); });
+  await page.route(origin + '/api/agent-triggers**', route => route.fulfill({json: {
+    schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available', triggers: []}}));
+  await page.route(origin + '/api/scheduler/status', route => route.fulfill({json: status()}));
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v', memory_modes: ['none'], task_context_supported: true,
+    agents: [true, false, undefined].map((allow_task_context, i) => ({
+      id: 'system-blueprint-' + (i + 1), blueprint_id: i + 1, name: 'Team', next_task: null, last_run: null,
+      profile_version: 1, blueprint_version: 1, memory_mode: 'none', allow_task_context,
+    })),
+  }}));
+  await page.route(origin + '/api/agent-studio/**', route => route.fulfill({json: {blueprints: [], templates: [], tools: [], presets: []}}));
+  await page.goto(origin + '/routinen');
+  await page.locator('[data-schedules-briefing]').click();
+  const form = page.locator('[data-schedules-form]'), input = form.locator('[name=text]');
+  const share = form.locator('[name=include_tasks]'), agent = form.locator('[name=agent]');
+  assert.equal(await share.isChecked(), false);
+  assert.match(await input.inputValue(), en ? /no access/ : /keinen Zugriff/);
+  assert.match(await form.locator('[type=submit]').innerText(), en ? /Save and activate/ : /Speichern und aktivieren/);
+  const hint = form.locator('[data-schedules-sharing]');
+  assert.equal(await hint.getAttribute('id'), await share.getAttribute('aria-describedby'));
+  const off = en ? /list is off/ : /Liste ist abgewählt/;
+  assert.match(await hint.innerText(), off);
+  await input.fill('My own text');
+  await share.check();
+  assert.match(await hint.innerText(), en ? /can receive/ : /kann die Liste erhalten/);
+  await agent.selectOption('system-blueprint-2');
+  assert.match(await hint.innerText(), en ? /permission is missing/ : /Freigabe fehlt/);
+  await agent.selectOption('system-blueprint-3');
+  assert.match(await hint.innerText(), en ? /permission is unknown/ : /Freigabe ist unbekannt/);
+  await share.uncheck();
+  await agent.selectOption('system-blueprint-1');
+  assert.match(await hint.innerText(), off);
+  assert.equal(await input.inputValue(), 'My own text');
+  assert.equal(await share.isChecked(), false);
+  assert.ok(await page.locator('[data-schedules-dialog]').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  assert.deepEqual(writes, []);
+});
+
 test('the schedule form saves an order for an agent and shows it', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201'});
   const saved = [], posted = [];
+  let wrongState = false;
   const answer = (route, triggers, extra = {}) => route.fulfill({json: {
     schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available', triggers, ...extra}});
   await page.route(origin + '/api/agent-triggers**', route => {
@@ -85,6 +135,7 @@ test('the schedule form saves an order for an agent and shows it', async t => {
       const version = posted.length;
       saved[0] = request.method() === 'POST' ? {deleted: false, version, revision: version, ...posted[0]}
         : {...saved[0], ...posted.at(-1).changes, version, revision: version};
+      if (wrongState) saved[0].enabled = true;
       return answer(route, [], {trigger: saved[0], ack: {configuration_saved: true, readback_verified: true, worker_started: false}});
     }
     const id = decodeURIComponent(new URL(request.url()).pathname.split('/')[3] ?? '');
@@ -93,7 +144,8 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   await page.route(origin + '/api/scheduler/status', route => route.fulfill({json: status(
     Object.fromEntries(saved.map(item => [item.id, {next_due_at: '2026-12-21T06:00:00+00:00', last: null}])))}));
   await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {configuration_version: 'v', agents: [{
-    id: 'system-blueprint-3', blueprint_id: 3, name: 'Protokollhilfe', runtime_reason_code: null, last_run: null, next_task: null}]}}));
+    id: 'system-blueprint-3', blueprint_id: 3, name: 'Protokollhilfe', runtime_reason_code: null, last_run: null, next_task: null},
+    {id: 'system-blueprint-9', blueprint_id: 9, name: 'Protokollhilfe', runtime_reason_code: null, last_run: null, next_task: null}]}}));
   await page.route(origin + '/api/agent-studio/**', route => route.fulfill({json: {blueprints: [], templates: [], tools: [], presets: []}}));
   await page.goto(origin + '/routinen');
   const view = page.locator('[data-mile201-schedules]');
@@ -102,13 +154,20 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   assert.equal(await page.locator('[data-agent-triggers]').isVisible(), false);
   assert.equal(await page.locator('h1:visible').count(), 1);
   const form = view.locator('[data-schedules-form]');
+  assert.deepEqual(await form.locator('[name=agent] option').allTextContents(),
+    ['Protokollhilfe (Agent 3)', 'Protokollhilfe (Agent 9)']);
+  await form.locator('[name=agent]').selectOption('system-blueprint-3');
+  await form.locator('[name=include_tasks]').check();
+  assert.match(await form.innerText(), /Freigabe ist unbekannt/);
   await form.locator('[name=kind]').selectOption('weekly');
   for (const day of ['2', '3', '4', '5']) await form.locator(`[name=days][value="${day}"]`).uncheck();
   await form.getByRole('button', {name: 'Speichern'}).click();
   await view.getByText('Mo um 07:00 Uhr').waitFor();
   assert.equal(posted.length, 1);
   assert.equal(posted[0].agent_id, 'system-blueprint-3');
+  assert.match(await view.innerText(), /Protokollhilfe \(Agent 3\)/);
   assert.equal(posted[0].executor, 'agent');
+  assert.equal(posted[0].enabled, true);
   assert.equal(posted[0].payload.include_tasks, true);
   assert.equal(posted[0].schedule.expression, '0 7 * * 1');
   // The close event waits for the next frame and can arrive after everything else. It must not replace the message.
@@ -121,10 +180,39 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   await view.getByText('Täglich um 07:00 Uhr (America/New_York)').waitFor();
   await view.getByRole('button', {name: 'Bearbeiten'}).click();
   await form.getByText('Zeitzone: America/New_York').waitFor();
+  assert.equal((await form.locator('[type=submit]').innerText()).trim(), 'Speichern');
   await form.locator('[name=title]').fill('Neuer Name');
   await form.getByRole('button', {name: 'Speichern'}).click();
   await view.getByRole('heading', {name: 'Neuer Name'}).waitFor();
   assert.equal(posted[1].changes.schedule.timezone, 'America/New_York');
   await page.setViewportSize({width: 320, height: 640});
+  for (const executor of ['agent', 'noop']) {
+    saved[0] = {...saved[0], enabled: false, executor};
+    await view.getByRole('button', {name: 'Aktualisieren'}).click();
+    await view.getByText(executor === 'agent' ? 'Pausiert' : 'Startet nichts', {exact: true}).first().waitFor();
+    await view.getByRole('button', {name: 'Bearbeiten'}).click();
+    assert.match(await form.locator('[type=submit]').innerText(), /bleibt pausiert/);
+    assert.ok(await view.locator('dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    if (executor === 'agent') assert.equal(await form.locator('[name=include_tasks]').isChecked(), true);
+    await form.locator('[name=title]').fill('Pause ' + executor);
+    await form.locator('[name=text]').fill('Mein Text');
+    await form.locator('[name=include_tasks]').uncheck();
+    await form.locator('[type=submit]').click();
+    await view.getByRole('heading', {name: 'Pause ' + executor}).waitFor();
+    assert.equal(saved[0].enabled, false);
+    assert.equal(saved[0].payload.include_tasks, false);
+    assert.equal(saved[0].payload.text, 'Mein Text');
+  }
+  wrongState = true;
+  await view.getByRole('button', {name: 'Bearbeiten'}).click();
+  await form.locator('[name=text]').fill('Eigene Anweisung');
+  await form.locator('[type=submit]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-schedules-form-error]').hidden ||
+    !document.querySelector('[data-mile201-schedules] dialog').open);
+  assert.ok(await form.isVisible());
+  assert.match(await form.locator('[data-schedules-form-error]').innerText(), /Status/);
+  assert.equal(await form.locator('[name=text]').inputValue(), 'Eigene Anweisung');
+  assert.equal(posted.length, 5);
+  assert.equal(posted.at(-1).changes.enabled, false);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });

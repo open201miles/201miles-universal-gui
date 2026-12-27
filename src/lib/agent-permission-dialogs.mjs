@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {agentDisplayLabel} from './mile201-agents.mjs';
 import {permissionFields, readRunResult, savePermissions} from './agent-permissions.mjs';
 import {pair as local, writeCopy} from './workspace-copy.mjs';
 
@@ -173,7 +174,7 @@ export function editPermissions({name, policy, agent, previous, afterSave, onUnc
 }
 
 export function showRunResult(agent, version) {
-  return showResult(agent.name, signal => readRunResult(agent, version, undefined, signal));
+  return showResult(agentDisplayLabel(agent.id, agent.name), signal => readRunResult(agent, version, undefined, signal));
 }
 
 export function showResult(name, resolveResult) {

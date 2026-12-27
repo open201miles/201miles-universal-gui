@@ -843,7 +843,7 @@ test('a stop confirmation cannot overwrite a newer generation', async t => {
   const view = page.locator('[data-mile201-agents]');
   await view.getByRole('button', {name: 'Anhalten'}).click();
   await view.getByText('Folgeauftrag').waitFor();
-  assert.match(await view.innerText(), /Protokollhilfe arbeitet gerade/);
+  assert.match(await view.innerText(), /Protokollhilfe \(Agent 3\) arbeitet gerade/);
   assert.doesNotMatch(await view.innerText(), /angehalten|wieder offen/);
 });
 
@@ -1073,4 +1073,37 @@ test('role selection failures keep the next action available and explain the cau
     assert.notEqual(view.action, 'none');
     assert.doesNotMatch(JSON.stringify(view), /internen Fehler|internal error/);
   }
+});
+
+test('switches between local model servers remain visible when the model name stays the same', () => {
+  const current = agent({model_source: 'host', active_execution: {backend: 'ollama', model: 'swift'},
+    next_execution: {backend: 'lmstudio', model: 'swift'}, last_run: run('running')});
+  const rows = describeMile201Agent(current).rows.filter(row => row.text === 'swift');
+  assert.deepEqual(rows.map(row => row.note), ['Ollama', 'LM Studio']);
+  assert.ok(!JSON.stringify(describeMile201Agent({...current, unverified: true})).includes('LM Studio'));
+});
+
+test('the live status identifies which of two equally named agents owns the run slot', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 320, height: 800,
+    endpoints: [{method: 'GET', path: '/api/system/core-agents'}]});
+  let active = 3;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', configuration_version: 'v',
+    agents: [3, 41].map(n => agent({id: 'system-blueprint-' + n, blueprint_id: n, name: 'Nora',
+      last_run: active === n ? run('running', {blueprint_id: n, generation: (n === 3 ? 'a' : 'b').repeat(32)}) : null})),
+  }}));
+  await page.route(origin + '/api/agent-studio/blueprints', r => r.fulfill({json: {blueprints: []}}));
+  await page.goto(origin + '/agenten/running');
+  const status = page.locator('[data-agents-status]');
+  await status.filter({hasText: 'Nora'}).waitFor();
+  assert.equal(await status.innerText(), 'Nora (Agent 3) arbeitet gerade.');
+  active = 41;
+  await page.locator('[data-agents-refresh]').click();
+  await status.filter({hasText: 'Agent 41'}).waitFor();
+  assert.equal(await status.innerText(), 'Nora (Agent 41) arbeitet gerade.');
+  await page.evaluate(() => localStorage.setItem('bach-lang', 'en'));
+  await page.reload();
+  await status.filter({hasText: 'Agent 41'}).waitFor();
+  assert.equal(await status.innerText(), 'Nora (Agent 41) is working right now.');
 });
