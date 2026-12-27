@@ -1047,7 +1047,12 @@
     "Das konnte nicht geladen werden. Versuche es erneut.": "Impossible de charger. Réessayez.",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "Impossible de charger l'historique. Réessayez.",
     "Fehlgeschlagen": "Échec",
-    "Verbindung & Gerät": "Connexion et appareil"
+    "Verbindung & Gerät": "Connexion et appareil",
+    "Eine andere Instanz verwaltet die Läufe.": "Une autre instance gère les exécutions.",
+    "Der Laufplatz ist gerade belegt.": "Le créneau d’exécution est occupé.",
+    "Laufendes Modell": "Modèle en cours d’exécution",
+    "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "Le serveur du modèle travaille peut-être encore. Les réponses tardives sont ignorées.",
+    "Dieses Gerät darf den Laufstatus nicht lesen.": "Cet appareil n’a pas accès à l’état de l’exécution."
   },
   "patterns": {
     "^Seite (\\d+)$": "Page $1",

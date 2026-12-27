@@ -1047,7 +1047,12 @@
     "Das konnte nicht geladen werden. Versuche es erneut.": "无法加载，请重试。",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "无法加载历史，请重试。",
     "Fehlgeschlagen": "失败",
-    "Verbindung & Gerät": "连接与设备"
+    "Verbindung & Gerät": "连接与设备",
+    "Eine andere Instanz verwaltet die Läufe.": "另一个实例正在管理运行任务。",
+    "Der Laufplatz ist gerade belegt.": "运行槽位正被占用。",
+    "Laufendes Modell": "正在运行的模型",
+    "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "模型服务器可能仍在处理。迟到的回复将被丢弃。",
+    "Dieses Gerät darf den Laufstatus nicht lesen.": "此设备无权查看运行状态。"
   },
   "patterns": {
     "^Seite (\\d+)$": "第 $1 页",

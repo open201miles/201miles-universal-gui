@@ -1047,7 +1047,12 @@
     "Das konnte nicht geladen werden. Versuche es erneut.": "読み込めませんでした。再試行してください。",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "履歴を読み込めませんでした。再試行してください。",
     "Fehlgeschlagen": "失敗",
-    "Verbindung & Gerät": "接続とデバイス"
+    "Verbindung & Gerät": "接続とデバイス",
+    "Eine andere Instanz verwaltet die Läufe.": "別のインスタンスが実行を管理しています。",
+    "Der Laufplatz ist gerade belegt.": "実行枠は現在使用中です。",
+    "Laufendes Modell": "実行中のモデル",
+    "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "モデルサーバーはまだ処理中の可能性があります。遅れて届いた応答は破棄されます。",
+    "Dieses Gerät darf den Laufstatus nicht lesen.": "このデバイスには実行状況を確認する権限がありません。"
   },
   "patterns": {
     "^Seite (\\d+)$": "$1 ページ",

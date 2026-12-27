@@ -165,8 +165,11 @@ const isAgent = agent => Number.isInteger(agent?.blueprint_id) && agent.blueprin
   && agent.id === 'system-blueprint-' + agent.blueprint_id
   && typeof agent.name === 'string' && isTask(agent.next_task);
 
-async function loadCoreAgents(fetchImpl) {
+async function loadCoreAgents(fetchImpl, requireDeviceSchema = false) {
   const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
+  if (requireDeviceSchema && (core?.schema !== 'bach.core-system-agents.v1' || core.ok === false)) {
+    throw new Error('invalid device snapshot');
+  }
   if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
     || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
   return {
@@ -183,6 +186,47 @@ async function loadCoreAgents(fetchImpl) {
       };
     }),
   };
+}
+
+// One device-scoped snapshot supplies both the task labels and the read-only dashboard.
+export async function loadDashboardAgents(capabilities, fetchImpl = fetch) {
+  const unknown = 'Laufstatus unbestätigt';
+  const empty = {names: new Map(), message: unknown};
+  if (!Array.isArray(capabilities?.endpoints) || !capabilities.endpoints.some(entry =>
+    entry?.method === 'GET' && entry.path === '/api/system/core-agents' && entry.available === true)) {
+    return {...empty, message: 'Der aktuelle Laufstatus ist hier nicht verfügbar.'};
+  }
+  let snapshot;
+  try {
+    snapshot = await loadCoreAgents(fetchImpl, true);
+  } catch (error) {
+    if (error?.status === 401) return {...empty, message: 'Melde dieses Gerät an, um den Agentenbereich zu sehen.'};
+    if (error?.status === 403) return {...empty, message: en => pair(
+      'Dieses Gerät darf den Laufstatus nicht lesen.', 'This device cannot access run status.', en)};
+    return empty;
+  }
+  const {agents, runSlot} = snapshot;
+  const names = new Map(agents.map(agent => [agent.id, agent.name]));
+  const pending = agents.some(agent => agent.deviceProfile && Number.isSafeInteger(agent.pending_replies) && agent.pending_replies > 0);
+  const base = {names, pending};
+  const running = agents.filter(agent => agent.last_run?.state === 'running');
+  if (running.length > 1 || (running.length && runSlot !== 'running')) return {...base, message: unknown};
+  if (running.length) {
+    const [agent] = running;
+    const label = agentDisplayLabel(agent.id, agent.name);
+    const execution = agent.model_source === 'host' && agent.active_execution;
+    const model = typeof execution?.model === 'string' && typeof execution.backend === 'string' && execution.backend.trim()
+      ? execution.model.trim() : '';
+    return {...base, generation: agent.last_run.generation, model,
+      message: en => pair('{0} arbeitet gerade.', '{0} is working right now.', en, label)};
+  }
+  if (agents.some(agent => agent.unverified)) return {...base, message: unknown};
+  if (runSlot === 'standby') return {...base, message: en => pair(
+    'Eine andere Instanz verwaltet die Läufe.', 'Another instance manages runs.', en)};
+  if (runSlot === 'running') return {...base, message: en => pair(
+    'Der Laufplatz ist gerade belegt.', 'The run slot is in use.', en)};
+  if (runSlot !== 'free') return {...base, message: unknown};
+  return {...base, message: agents.length ? 'Gerade arbeitet kein Agent.' : 'Du hast noch keinen Agenten.'};
 }
 
 /** Names of this device's agents by id. Empty if the host cannot say: a task then shows the id as before. */

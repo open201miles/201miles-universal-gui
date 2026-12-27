@@ -81,8 +81,11 @@ import "../styles/workspace-start.css";
       <div id="dashboard-running-agents" class="dashboard-running-agents agent-overview-list" data-agent-overview-lane="running"></div>
     </section>
     <p id="workspace-agent-unavailable" class="workspace-agent-unavailable" hidden>
-      <a data-workspace-copy href="/agenten/running">Agentenplätze ansehen</a>
-      <span data-workspace-copy>Der aktuelle Laufstatus ist hier nicht verfügbar.</span>
+      <a data-workspace-copy href="/agenten/running">Deine Agenten</a>
+      <span id="workspace-run-state" role="status"></span>
+      <button type="button" class="workspace-start-action" id="workspace-run-refresh">
+        <Icon name="refresh" /> <span data-workspace-copy>Aktualisieren</span>
+      </button>
     </p>
     <nav id="personal-links" hidden></nav>
     <section id="personal-counts" aria-labelledby="personal-title" hidden>
@@ -93,12 +96,12 @@ import "../styles/workspace-start.css";
 </BachLayout>
 
 <script>
-  import {writeCopy, taskPriorityLabel} from "../lib/workspace-copy.mjs";
+  import {pair, writeCopy, taskPriorityLabel} from "../lib/workspace-copy.mjs";
   import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
   import { mountPersonalLinks } from "../lib/personal-views.mjs";
   import { mountPersonalCounts } from "../lib/personal-counts.mjs";
-  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
-  import { agentAssigneeLabel, loadMile201AgentNames } from "../lib/mile201-agents.mjs";
+  import { getWorkspace, getWorkspaceHost } from "../lib/workspace-host.mjs";
+  import { agentAssigneeLabel, loadDashboardAgents } from "../lib/mile201-agents.mjs";
   import { createIconElement } from "../lib/icons.mjs";
   import "../lib/agent-avatar-browser.mjs";
   import "../lib/ticket-symbol.mjs";
@@ -179,11 +182,41 @@ import "../styles/workspace-start.css";
     return item;
   }
 
+  const runState = document.getElementById("workspace-run-state");
+  const refreshRuns = document.getElementById("workspace-run-refresh");
+
+  async function dashboardNames() {
+    taskList?.replaceChildren();
+    if (runState) writeCopy(runState, "Agenten werden geladen …");
+    const result = await loadDashboardAgents((await getWorkspace()).capabilities);
+    if (runState) {
+      const status = document.createElement("span");
+      writeCopy(status, result.message);
+      runState.replaceChildren(status);
+      if (result.generation) status.dataset.generation = result.generation;
+      if (result.model) {
+        const label = document.createElement("span");
+        writeCopy(label, (en: boolean) => pair("Laufendes Modell", "Current model", en));
+        const name = document.createElement("bdi");
+        name.textContent = result.model;
+        runState.append(" ", label, " ", name);
+      }
+      if (result.pending) {
+        const note = document.createElement("span");
+        writeCopy(note, (en: boolean) => pair("Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.",
+          "The model server may still be working. Late replies are discarded.", en));
+        runState.append(" ", note);
+      }
+    }
+    return result.names;
+  }
+
   async function loadDashboardTasks() {
     if (!taskContainer || !taskList || !taskTotal || !taskTotalLabel || !taskRetry || !taskRetryLabel ||
         !taskColumns || taskRequestPending) return;
 
     taskRequestPending = true;
+    refreshRuns?.setAttribute("aria-disabled", "true");
     taskRetry.setAttribute("aria-disabled", "true");
     taskContainer.setAttribute("aria-busy", "true");
     setStatus(taskStatus, "clock", "Aufgaben werden geladen …");
@@ -199,10 +232,12 @@ import "../styles/workspace-start.css";
       }
 
       taskRetry.hidden = false;
-      const [{ tasks, total }, agentNames] = await Promise.all([
-        loadTaskSummary(undefined, host),
-        host === "mile201" ? loadMile201AgentNames() : new Map<string, string>(),
+      const [summary, agentNames] = await Promise.all([
+        loadTaskSummary(undefined, host).catch(() => null),
+        host === "mile201" ? dashboardNames() : new Map<string, string>(),
       ]);
+      if (!summary) throw new Error("Task summary unavailable");
+      const {tasks, total} = summary;
       taskList.replaceChildren(...tasks.map((task: Parameters<typeof taskPresentation>[0]) => renderTask(task, agentNames)));
       taskColumns.hidden = tasks.length === 0;
       taskTotal.textContent = total === null ? "" : String(total);
@@ -226,6 +261,7 @@ import "../styles/workspace-start.css";
       setStatus(taskStatus, "alert-circle", "Aufgaben konnten nicht geladen werden.", "warning");
     } finally {
       taskRequestPending = false;
+      refreshRuns?.removeAttribute("aria-disabled");
       taskRetry.removeAttribute("aria-disabled");
       taskContainer.setAttribute("aria-busy", "false");
     }
@@ -341,6 +377,7 @@ import "../styles/workspace-start.css";
     }
   }
 
+  refreshRuns?.addEventListener("click", loadDashboardTasks);
   taskRetry?.addEventListener("click", loadDashboardTasks);
   agentRetry?.addEventListener("click", loadDashboardRunningOverview);
   loadDashboardTasks();
