@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {agentDisplayLabel} from './mile201-agents.mjs';
+import {confirmedAgentReply} from './agent-permissions.mjs';
 import {agentPanel} from './agent-permission-dialogs.mjs';
 import {pair} from './workspace-copy.mjs';
 
@@ -19,7 +20,9 @@ export function profileFeatures(caps) {
 
 async function checked(response) {
   if (!response.ok) throw Object.assign(new Error('profile request failed'), {status: response.status});
-  return response.json();
+  const payload = await response.json();
+  if (!confirmedAgentReply(payload)) throw new Error('unconfirmed');
+  return payload;
 }
 
 function validName(value) {

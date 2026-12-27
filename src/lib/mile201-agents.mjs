@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {dispatchProblem} from './role-assignment.mjs';
-import {permissionPolicy} from './agent-permissions.mjs';
+import {confirmedAgentReply, permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
 import {pageDate, pageEnglish, pair, workspaceCopy, writeCopy} from './workspace-copy.mjs';
 
@@ -167,11 +167,12 @@ const isAgent = agent => Number.isInteger(agent?.blueprint_id) && agent.blueprin
 
 async function loadCoreAgents(fetchImpl, requireDeviceSchema = false) {
   const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
-  if (requireDeviceSchema && (core?.schema !== 'bach.core-system-agents.v1' || core.ok === false)) {
+  if (!confirmedAgentReply(core) || (requireDeviceSchema && core.schema !== 'bach.core-system-agents.v1')) {
     throw new Error('invalid device snapshot');
   }
   if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
-    || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
+    || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length ||
+       typeof core.configuration_version !== 'string' || !core.configuration_version.trim()) throw new Error('invalid agent list');
   // A legacy host can omit the slot. An explicit, contradictory slot cannot
   // confirm a run, its model, or a stop action. Only one agent can own it.
   const active = core.agents.filter(agent => agent.last_run?.state === 'running');
@@ -216,14 +217,15 @@ export function createProfileGuard() {
 // Rebuild controls with fresh permissions, but keep a disclosure open only
 // when the agent, task and generation still match. No prior text is reused.
 export function preserveRunDisclosure(container) {
-  const open = container.querySelector('details.mile-run-identifier[open]');
-  if (!open) return () => {};
-  const focused = open.contains(container.ownerDocument.activeElement);
-  const key = open.dataset.run;
+  const previous = container.querySelector('details.mile-run-identifier');
+  if (!previous) return () => {};
+  const focused = previous.contains(container.ownerDocument.activeElement);
+  const expanded = previous.open;
+  const key = previous.dataset.run;
   return () => {
     const current = container.querySelector('details.mile-run-identifier');
     if (!key || current?.dataset.run !== key) return;
-    current.open = true;
+    current.open = expanded;
     if (focused) current.querySelector('summary')?.focus({preventScroll: true});
   };
 }
@@ -300,6 +302,7 @@ export async function loadDashboardAgents(capabilities, fetchImpl = fetch, curre
 export async function loadMile201AgentNames(fetchImpl = fetch) {
   try {
     const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
+    if (!confirmedAgentReply(core)) return new Map();
     return new Map(core.agents.filter(isAgent).map(agent => [agent.id, agent.name]));
   } catch {
     return new Map();
@@ -333,7 +336,7 @@ async function loadRoles(fetchImpl) {
     const studio = await request(signal => fetchImpl('/api/agent-studio/blueprints', {
       cache: 'no-store', redirect: 'error', signal,
     }), {timeout: 2000});
-    return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
+    return confirmedAgentReply(studio) && Array.isArray(studio?.blueprints) ? studio.blueprints : null;
   } catch (error) {
     if (denied(error)) throw error;
     return null;
@@ -367,13 +370,15 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
   }
   const {id: taskId, version: taskVersion} = agent.next_task;
   const requestId = crypto.randomUUID().replaceAll('-', '');
-  const {execution} = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
+  const receipt = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
     method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
       expected_version: agent.role?.version, configuration_version: configurationVersion, start_request_id: requestId,
       expected_task_id: taskId, expected_task_version: taskVersion,
     }),
   }), {change: true}) ?? {};
-  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId || execution.task_id !== taskId) {
+  const {execution} = receipt;
+  if (!confirmedAgentReply(receipt) || execution?.worker_id !== agent.id ||
+      execution.start_request_id !== requestId || execution.task_id !== taskId) {
     throw unconfirmed('agent start not confirmed');
   }
 }
@@ -391,9 +396,9 @@ export async function setMile201AutoWork(agent, configurationVersion, autoWork, 
       execution: {backend: agent.backend, model: agent.model, mode: 'safe', auto_work: autoWork},
     }),
   }), {change: true});
-  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork || saved.worker_started !== false ||
+  if (!confirmedAgentReply(saved) || saved.slot_id !== agent.id || saved.auto_work !== autoWork || saved.worker_started !== false ||
       saved.profile_version !== agent.profile_version + 1 || typeof saved.configuration_version !== 'string' ||
-      !saved.configuration_version || saved.configuration_version === configurationVersion ||
+      !saved.configuration_version.trim() || saved.configuration_version === configurationVersion ||
       ['memory_mode', 'allow_task_context'].some(key => Object.hasOwn(agent, key) && saved[key] !== agent[key])) {
     throw unconfirmed('agent setting not confirmed');
   }
@@ -413,7 +418,7 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
     method: 'POST', redirect: 'error', signal,
   }), {change: true});
   const {success, runtime_verified, execution, started_at, finished_at} = receipt ?? {};
-  if (success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
+  if (!confirmedAgentReply(receipt) || success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
       execution.generation !== generation || execution.worker_id !== agent.id ||
       execution.worker_thread_started !== true ||
       typeof execution.service_instance !== 'string' || !/^[a-f0-9]{32}$/.test(execution.service_instance) ||

@@ -325,8 +325,8 @@
     "src/pages/user-inbox.astro": "99c784240b99d1793b5d3c956128e8742290cbfe07ae71f90425e57f8f67cada",
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "c413ed71583606998880b1331725057e8a3eabc7362334be024b37f4b8b5318a",
-    "src/scripts/agent-template-picker.mjs": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1",
-    "src/scripts/blueprint-studio.mjs": "5df189dd8b813293a1c375a55b3b873dbf8fcee8ddf3a80fce3e3aad58913ffd",
+    "src/scripts/agent-template-picker.mjs": "29e50d4126fb27f085a98d179b8f555f1aea16494a3f55d4e37ce4948af77e63",
+    "src/scripts/blueprint-studio.mjs": "1f3fc8d838f828ece6fab0584e0af166a7197a12b4dd3c12c886496dde982acc",
     "src/scripts/domain-studio.mjs": "7a93d37e73c1b97e7ad2724b8553839b9934ec84c782285e40266e693851f000",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "97bb5befd55d4527c0b050d140084a528b0f25be5c1bb2cc47eaaf2d8d73e91d",
@@ -440,8 +440,8 @@
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
     "src/components/Mile201Agents.astro": "a2dcd37336c53889f6f24aabee5f1f7a55a531daa4dda755aa5a237f7f939932",
-    "src/lib/mile201-agents.mjs": "72451efbd9c5ab9483ab6fc0876025134e95e62f4ef3a1a38cc169ea21ccacc5",
-    "tests/mile201-agents.test.mjs": "ce4bf27fec860847a0e6bd58a9f6d8f930b9f8b2fbd1a8ec182a83fbc3af7e9d",
+    "src/lib/mile201-agents.mjs": "77acb9af7f08c00ad7df4e169da794213abadb4c52591f3c70deca5a427cb2bc",
+    "tests/mile201-agents.test.mjs": "e07dd7f6ed6cdf7747478a25b77b85f52b2d21ac9d712d71a9fa3dcf5a649c5f",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -452,10 +452,10 @@
     "tests/workspace-pages.browser.test.mjs": "deb2511bb281566c5a79a678b0390596c6d1fc859e682424d0cedb9c27e33a09",
     "src/components/Mile201Tasks.astro": "fc0c55c0c0fe1069d590780d14e780db65909f3438d8b26aeab499a1ea0261dd",
     "src/lib/agent-permission-dialogs.mjs": "daf6b4ed0b91755201f936d2ff32d8843f18840546bc7d25b942fd2e4ee2013d",
-    "src/lib/agent-permissions.mjs": "65acba3227e318a3d6f95ee3c7fe131cff661d426ed988cfefa015828bc2fa13",
+    "src/lib/agent-permissions.mjs": "e6a540e96ac241f6021da87ca215d30bc02404a683e64aa28e3a65d362cf32d5",
     "src/styles/mile201-tasks.css": "2dcf74c478301d43d181a040e64b90ec623758d40275cce00d95899a731afa51",
     "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
-    "tests/agent-permissions.test.mjs": "8121c1564cdcc611b817f6e4d57a51e3ae26e432a532be0f8a3de86d57859dd8",
+    "tests/agent-permissions.test.mjs": "c9f43fc7cc010cc0233450bf4eb6e25abe44cc0e0a18015afb6964618269492c",
     "tests/fixtures/mile201-routes.v1.json": "d43b8ff970b2b41cf431a9c841696dea5825ed81b27d1a3e7f52ff47a918af9e",
     "tests/module-role-drafts.browser.test.mjs": "33a447a6311e44cdc9c8a660d131a0b3588c3017a0270773b1cf8bc61896706c",
     "src/components/AiReportDialog.astro": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f",
@@ -540,7 +540,7 @@
     "src/scripts/agent-library.mjs": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
     "tests/agent-library.browser.test.mjs": "b65fb4daaa5300b438f3e1cb9ad2048c9d2a009d0a0f0a005bc601b30764a451",
-    "src/lib/agent-profile.mjs": "d9dc83458efe3b3b49b76a8b71197cf007b79648a78dee46a83c0e75971f2854",
+    "src/lib/agent-profile.mjs": "ce5d17bbaf9b1117be6057441070935cddcc336f0f5e134c24b9b3471a420e18",
     "tests/agent-profile.browser.test.mjs": "6b6f0aefb574012fe0a47c8dc11e3f8e5c36237551521df19810b3cdd441b900",
     "src/lib/connection-check.mjs": "1b8dbcfbd7872de43b08980f03965c8ed7f3b4bd659cc2fddd00a758cfad0a76",
     "tests/connection-check.browser.test.mjs": "0eee7bd7694801e4546dff0f63888e711d37db29e53719e9fb7d8fc502b450a3",
@@ -13954,6 +13954,48 @@
           "path": "tests/task-summary.test.mjs",
           "sha256": "abcda5cd3cdf93aa8615dc21e53e4973464d111039735a9bb7c6ce51fb13d1a4",
           "previous_sha256": "ca1ce956b29e345dff99b3138d150cd21788642b3cac88c92ddb9138829229d2"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "Check explicit agent response flags across views",
+      "summary": "Do not show a rejected snapshot, confirm a failed profile update, or stop a run when the current device read refuses confirmation. Preserve keyboard focus on a closed run ID.",
+      "files": [
+        {
+          "path": "src/lib/agent-permissions.mjs",
+          "sha256": "e6a540e96ac241f6021da87ca215d30bc02404a683e64aa28e3a65d362cf32d5",
+          "previous_sha256": "65acba3227e318a3d6f95ee3c7fe131cff661d426ed988cfefa015828bc2fa13"
+        },
+        {
+          "path": "src/lib/agent-profile.mjs",
+          "sha256": "ce5d17bbaf9b1117be6057441070935cddcc336f0f5e134c24b9b3471a420e18",
+          "previous_sha256": "d9dc83458efe3b3b49b76a8b71197cf007b79648a78dee46a83c0e75971f2854"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "sha256": "77acb9af7f08c00ad7df4e169da794213abadb4c52591f3c70deca5a427cb2bc",
+          "previous_sha256": "72451efbd9c5ab9483ab6fc0876025134e95e62f4ef3a1a38cc169ea21ccacc5"
+        },
+        {
+          "path": "src/scripts/agent-template-picker.mjs",
+          "sha256": "29e50d4126fb27f085a98d179b8f555f1aea16494a3f55d4e37ce4948af77e63",
+          "previous_sha256": "c2811fcf595dce2b40561a8874165ba583447147e9006ac40919de6eb629f9c1"
+        },
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "sha256": "1f3fc8d838f828ece6fab0584e0af166a7197a12b4dd3c12c886496dde982acc",
+          "previous_sha256": "5df189dd8b813293a1c375a55b3b873dbf8fcee8ddf3a80fce3e3aad58913ffd"
+        },
+        {
+          "path": "tests/agent-permissions.test.mjs",
+          "sha256": "c9f43fc7cc010cc0233450bf4eb6e25abe44cc0e0a18015afb6964618269492c",
+          "previous_sha256": "8121c1564cdcc611b817f6e4d57a51e3ae26e432a532be0f8a3de86d57859dd8"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "sha256": "e07dd7f6ed6cdf7747478a25b77b85f52b2d21ac9d712d71a9fa3dcf5a649c5f",
+          "previous_sha256": "ce4bf27fec860847a0e6bd58a9f6d8f930b9f8b2fbd1a8ec182a83fbc3af7e9d"
         }
       ]
     }

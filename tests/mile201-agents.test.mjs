@@ -1476,3 +1476,88 @@ test('live cards leave legacy controls available after explicit missing-route co
     assert.ok(calls.includes(path), path);
   }
 });
+
+const conflictingReplies = [{ok: false}, {ok: null}, {ok: 1}, {ok: 'true'}, {success: false}, {success: 'false'}, {ok: true, success: 0}];
+
+test('device reply flags cannot authorize a stop, even with a matching row and HTTP 200', async () => {
+  const active = agent({last_run: run('running'), profile_version: 3});
+  for (const flags of [...conflictingReplies, {configuration_version: '  '}]) {
+    const calls = [];
+    await assert.rejects(stopMile201Agent(active, async (path, opts) => {
+      calls.push([path, opts.method || 'GET']);
+      if (path !== corePath) throw new Error('unexpected write');
+      return Response.json({...snapshot([active], 'running'), ...flags});
+    }));
+    assert.deepEqual(calls, [[corePath, 'GET']]);
+  }
+});
+
+test('device reply flags agree across both views and the task name lookup', async () => {
+  const {loadDashboardAgents, loadMile201AgentNames} = await import('../src/lib/mile201-agents.mjs');
+  const current = agent({last_run: run('running')});
+  for (const flags of conflictingReplies) {
+    const payload = {...snapshot([current], 'running'), ...flags};
+    const row = await loadDashboardAgents({endpoints: [coreRead]}, answer(payload));
+    assert.equal(row.generation, undefined);
+    assert.equal(row.names.size, 0);
+    assert.equal((await loadMile201AgentNames(answer(payload))).size, 0);
+    await assert.rejects(loadMile201Agents(answer(url => url === corePath ? payload : {blueprints: []})));
+  }
+  for (const flags of [{ok: undefined}, {ok: true}, {ok: true, success: true}]) {
+    const payload = {...snapshot([current], 'running'), ...flags};
+    const row = await loadDashboardAgents({endpoints: [coreRead]}, answer(payload));
+    assert.equal(row.generation, RUN);
+    assert.equal((await loadMile201AgentNames(answer(payload))).get(current.id), current.name);
+    const list = await loadMile201Agents(answer(url => url === corePath ? payload : {blueprints: []}));
+    assert.equal(list.agents[0].last_run.generation, RUN);
+  }
+});
+
+test('device reply flags cannot confirm roles, a start or automatic work', async () => {
+  const ready = agent({next_task: {id: 5, title: 'Todo', version: 1}, role: {id: 3, version: 1}, auto_work: false});
+  for (const flags of conflictingReplies) {
+    const list = await loadMile201Agents(answer(url => url === corePath ? snapshot([ready]) : {...flags, blueprints: [ready.role]}));
+    assert.equal(list.agents[0].roleUnavailable, true);
+    await assert.rejects(startMile201Agent(ready, 'v1', async (_, options) => Response.json({...flags, execution: {
+      worker_id: ready.id, task_id: ready.next_task.id, start_request_id: JSON.parse(options.body).start_request_id,
+    }})), error => error.outcomeUnknown === true);
+    await assert.rejects(setMile201AutoWork(ready, 'v1', true, answer({
+      ...flags, slot_id: ready.id, profile_version: 2, configuration_version: 'v2', worker_started: false, auto_work: true,
+    })), error => error.outcomeUnknown === true);
+  }
+});
+
+for (const path of ['/', '/agenten/running']) {
+  test('live keyboard focus persists on a closed run ID on ' + path, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page, active, id, section, next} = await liveCard(t, path);
+    await page.goto(origin + path);
+    await id.locator('summary').focus();
+    active.pending_replies = 1;
+    await next();
+    await section.getByText(/Späte Antworten/).first().waitFor({timeout: 2500});
+    assert.equal(await id.evaluate(e => !e.open && e.contains(document.activeElement)), true);
+  });
+}
+
+test('device reply flags do not trigger a write from an existing Stop button', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, state, id, section} = await liveCard(t, '/agenten/running');
+  const writes = [];
+  await page.route(origin + '/api/agent-studio/blueprints/3/runs/**', route => {
+    writes.push(route.request().method());
+    return route.fulfill({status: 409, json: {}});
+  });
+  const stop = section.getByRole('button', {name: 'Anhalten'});
+  for (const flags of conflictingReplies) {
+    state.body = snapshot(state.body.agents, 'running');
+    await page.goto(origin + '/agenten/running');
+    await stop.waitFor({timeout: 2500});
+    state.body = {...state.body, ...flags};
+    await stop.click();
+    await stop.waitFor({state: 'detached', timeout: 2500});
+    await page.waitForFunction(() => !document.querySelector('[data-agents-list]').hasAttribute('aria-busy'));
+    assert.equal(await id.count(), 0);
+    assert.deepEqual(writes, []);
+  }
+});
