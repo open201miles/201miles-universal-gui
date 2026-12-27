@@ -439,9 +439,9 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "d3aef73e396ad1d4829f3f00fb75459d82ac0b796d1c07aa3bb146216f56e165",
+    "src/components/Mile201Agents.astro": "2cf408c7b16f8932c4f76e20aa073933c9a5743705de21310879ad1a798044d4",
     "src/lib/mile201-agents.mjs": "6ecfd7a0497156ad9694300e80876bed301362963fe72ab407cfcf0df90ec346",
-    "tests/mile201-agents.test.mjs": "fcb5566fe032997372bfd0b0327d2703a522b098109c3d51a92dbab45f342903",
+    "tests/mile201-agents.test.mjs": "c44567057f0e4fbc4a9fc35b022353c8a485e052b63ad39635f96f75dc543e23",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -548,7 +548,7 @@
     "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22",
     "tests/personal-summaries.browser.test.mjs": "041a2bcaaee90279d847759df5ee9f00114ee35b9357b7799f6241e2344f890a",
     "tests/workspace-modules.test.mjs": "43c5d07d7ea73faf790aae485095840394b1d754bc7f9d445f678afbfc9211ec",
-    "docs/DESKTOP-APP.md": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
+    "docs/DESKTOP-APP.md": "bd0530308cbc00e15c0c5791ec9566ae07ac90e8f82065b8fb01b2e3bf40e216",
     "scripts/check-native-gui-pages.mjs": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
     "scripts/check-windows-installer.ps1": "fcbd43b94afc989b55f1eaf783a64d937099e23f7bf6005a0b8416da226fd5fa",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
@@ -13555,6 +13555,28 @@
           "path": "tests/windows-restore.test.mjs",
           "previous_sha256": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30",
           "sha256": "26431f7bc0221da3bb4452f00819d1cd9aeeeee4d9bb8f0461f76c4ac914989f"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "Identify the active agent in live status and document native test receipts",
+      "summary": "Announce the stable number when equally named agents exchange the run slot. Explain the Windows batch marker and launch failure checks.",
+      "files": [
+        {
+          "path": "docs/DESKTOP-APP.md",
+          "sha256": "bd0530308cbc00e15c0c5791ec9566ae07ac90e8f82065b8fb01b2e3bf40e216",
+          "previous_sha256": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "sha256": "2cf408c7b16f8932c4f76e20aa073933c9a5743705de21310879ad1a798044d4",
+          "previous_sha256": "d3aef73e396ad1d4829f3f00fb75459d82ac0b796d1c07aa3bb146216f56e165"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "sha256": "c44567057f0e4fbc4a9fc35b022353c8a485e052b63ad39635f96f75dc543e23",
+          "previous_sha256": "fcb5566fe032997372bfd0b0327d2703a522b098109c3d51a92dbab45f342903"
         }
       ]
     }

@@ -257,7 +257,7 @@ import '../styles/mile201-tasks.css';
       : !next.stale && next.runSlot === 'running' && !running.length
       ? (en: boolean) => pair('Der Laufplatz ist gerade belegt.', 'The run slot is in use.', en)
       : agents.length === 0 ? next.stale ? 'Laufstatus unbestätigt' : 'Du hast noch keinen Agenten.'
-      : running.length ? (en: boolean) => pair('{0} arbeitet gerade.', '{0} is working right now.', en, running[0].name)
+      : running.length ? (en: boolean) => pair('{0} arbeitet gerade.', '{0} is working right now.', en, agentDisplayLabel(running[0].id, running[0].name))
       : agents.some(agent => agent.unverified) ? 'Der Laufstatus ist nicht vollständig bestätigt.'
       : 'Gerade arbeitet kein Agent.';
     announce(text);

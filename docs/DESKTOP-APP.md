@@ -151,7 +151,16 @@ einer `.bat`- oder `.cmd`-Datei kein Konsolenfenster aufblitzt. Rusts
 Dateipfad mit `%NAME%` kann dabei von `cmd.exe` als Umgebungsvariable expandiert
 werden, und die Rust-Dokumentation weist darauf hin, dass dieses Verhalten
 künftig entfallen kann. Eine `.exe` ohne `%NAME%` im Pfad ist daher die
-robustere Wahl. Der Start einer `.bat` unter Windows ist in der CI nicht belegt.
+robustere Wahl.
+
+Für einen bestätigten Batch-Start muss die vom Windows-Test angelegte Datei
+ohne zusätzliche Argumente eine eindeutige Markierung in ihrem Arbeitsordner
+schreiben. Der Test verwendet außerdem eine vorhandene, leere EXE. Windows
+weist ihren Start mit Fehler 193 ab und die App muss den Fehler in einem
+sichtbaren nativen Dialog anzeigen. Prüfe für den jeweiligen Stand die Felder
+`native_local_tool.batch_marker_verified` und `native_local_tool.spawn_failure_dialog`.
+Beide müssen im regulären Windows-Installationsbeleg auf `true` stehen.
+Ältere Belege oder eine Altversionsmigration decken diese Fälle nicht ab.
 
 Wer die Datei `local-tool.json` schreiben kann, kann als dieser Nutzer ohnehin
 beliebige Programme starten. Der Menüpunkt erweitert dessen Rechte nicht; er
