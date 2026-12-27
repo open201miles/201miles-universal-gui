@@ -1074,3 +1074,11 @@ test('role selection failures keep the next action available and explain the cau
     assert.doesNotMatch(JSON.stringify(view), /internen Fehler|internal error/);
   }
 });
+
+test('switches between local model servers remain visible when the model name stays the same', () => {
+  const current = agent({model_source: 'host', active_execution: {backend: 'ollama', model: 'swift'},
+    next_execution: {backend: 'lmstudio', model: 'swift'}, last_run: run('running')});
+  const rows = describeMile201Agent(current).rows.filter(row => row.text === 'swift');
+  assert.deepEqual(rows.map(row => row.note), ['Ollama', 'LM Studio']);
+  assert.ok(!JSON.stringify(describeMile201Agent({...current, unverified: true})).includes('LM Studio'));
+});

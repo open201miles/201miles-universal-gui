@@ -79,7 +79,7 @@ import '../styles/mile201-tasks.css';
 </section>
 
 <script>
-  import {loadMile201Agents, mile201AgentMessage} from '../lib/mile201-agents.mjs';
+  import {agentDisplayLabel, loadMile201Agents, mile201AgentMessage} from '../lib/mile201-agents.mjs';
   import {badge, button, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {
     createSchedules, describeTrigger, formFromSchedule, loadScheduleStatus, morningBriefing, scheduleFromForm,
@@ -114,7 +114,7 @@ import '../styles/mile201-tasks.css';
       body.append(node('p', 'mile-agent-reason', mile201AgentMessage({code: agent.runtime_reason_code})));
     }
     const facts = node('dl');
-    if (agent) facts.append(...fact({label: 'Agent', name: agent.name}, trigger.id));
+    if (agent) facts.append(...fact({label: 'Agent', name: agentDisplayLabel(agent.id, agent.name)}, trigger.id));
     for (const line of rows) facts.append(...fact(line, trigger.id));
     const actions = node('div', 'mile-agent-actions');
     if (agent || trigger.executor !== 'agent') {
@@ -194,7 +194,7 @@ import '../styles/mile201-tasks.css';
     const order = trigger?.executor === 'agent' ? trigger.payload : template;
     const when: any = trigger ? formFromSchedule(trigger.schedule) : {kind: 'daily'};
     form.reset();
-    field('agent').replaceChildren(...agents.map(agent => new Option(agent.name, agent.id)));
+    field('agent').replaceChildren(...agents.map(agent => new Option(agentDisplayLabel(agent.id, agent.name), agent.id)));
     if (trigger && own(trigger)) field('agent').value = trigger.agent_id;
     field('title').value = order.title;
     field('text').value = order.text;

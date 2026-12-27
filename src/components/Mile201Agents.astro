@@ -69,7 +69,7 @@ import '../styles/mile201-tasks.css';
   import {createAvatar} from '../lib/agent-avatar.mjs';
   import {createMemoryDialog, hostKeepsAgentMemory, memoryUnavailableReason} from '../lib/agent-memory.mjs';
   import {
-    autoWorkHint, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
+    agentDisplayLabel, agentNumber, autoWorkHint, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
     stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
   import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
@@ -139,7 +139,10 @@ import '../styles/mile201-tasks.css';
 
     const body = node('div', 'mile-agent-body');
     const head = node('div', 'mile-agent-head');
-    head.append(node('h3', '', agent.name), badge(now.id, now.label, now.icon));
+    const number = agentNumber(agent.id);
+    head.append(node('h3', '', agent.name));
+    if (number) head.append(node('bdi', 'mile-agent-number', number));
+    head.append(badge(now.id, now.label, now.icon));
     body.append(head);
     if (agent.description) body.append(node('p', 'mile-agent-description', agent.description));
     if (reason) body.append(node('p', 'mile-agent-reason', workspaceCopy(reason)));
@@ -160,8 +163,8 @@ import '../styles/mile201-tasks.css';
           agents: current.agents.map(item => item.id === agent.id
             ? {...item, auto_work: wish, profile_version: receipt.profile_version} : item)});
         return {wish, message: (en: boolean) => wish
-          ? pair('{0} darf zugewiesene Aufgaben jetzt selbst beginnen.', '{0} may now start assigned tasks by itself.', en, agent.name)
-          : pair('{0} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.', '{0} no longer takes tasks by itself. Schedules keep running.', en, agent.name)};
+          ? pair('{0} darf zugewiesene Aufgaben jetzt selbst beginnen.', '{0} may now start assigned tasks by itself.', en, agentDisplayLabel(agent.id, agent.name))
+          : pair('{0} nimmt sich keine Aufgaben mehr selbst. Zeitpläne laufen weiter.', '{0} no longer takes tasks by itself. Schedules keep running.', en, agentDisplayLabel(agent.id, agent.name))};
       })));
     }
 
@@ -196,7 +199,7 @@ import '../styles/mile201-tasks.css';
     }
     if (supported) {
       const settings = button('permissions' + agent.id, permissionTitle(), 'settings', () =>
-        watch(agent, editPermissions({onUnconfirmed: unconfirmed, id: agent.blueprint_id, name: agent.name, version, policy, agent,
+        watch(agent, editPermissions({onUnconfirmed: unconfirmed, id: agent.blueprint_id, name: agentDisplayLabel(agent.id, agent.name), version, policy, agent,
           blueprintVersion: agent.blueprint_version, afterSave: (version: number) => {
             remember(agent.id, version);
             return load();
@@ -213,7 +216,7 @@ import '../styles/mile201-tasks.css';
     if (keepsMemory && (legacy || (supported && policy.modes.includes(agent.memory_mode) && scopes(agent.memory_mode).length))) {
       actions.append(button('memory' + agent.id, 'Merksätze', 'notes', () => {
         opener = 'memory' + agent.id;
-        memory.open({id: agent.id, name: agent.name, mode: legacy ? undefined : agent.memory_mode});
+        memory.open({id: agent.id, name: agentDisplayLabel(agent.id, agent.name), mode: legacy ? undefined : agent.memory_mode});
         watch(agent, memory.invalidate);
       }));
     }
@@ -334,7 +337,7 @@ import '../styles/mile201-tasks.css';
       const active = document.activeElement;
       const key = active instanceof HTMLElement && list.contains(active) ? active.dataset.key : undefined;
       clearList();
-      const notice = () => `${agent.name}: ${mile201AgentMessage(caught)}`;
+      const notice = () => `${agentDisplayLabel(agent.id, agent.name)} · ${mile201AgentMessage(caught)}`;
       tell(notice);
       const next = await load(notice);
       if (next && key && document.activeElement === document.body) {

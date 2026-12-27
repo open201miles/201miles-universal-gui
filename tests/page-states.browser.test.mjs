@@ -76,7 +76,7 @@ test('a message about a failed action outlives the change of language', async t 
   await page.route(origin + '/api/agent-triggers/**', refuse('trigger_version_conflict'));
 
   for (const [path, control, message, german, english] of [
-    ['/agenten/running', '[data-key="mainsystem-blueprint-3"]', '[data-agents-error]', /^Planung: Gerade arbeitet schon ein Agent/, /^Planung: (?!Gerade)[A-Z].*agent/],
+    ['/agenten/running', '[data-key="mainsystem-blueprint-3"]', '[data-agents-error]', /^Planung \(Agent 3\) · Gerade arbeitet schon ein Agent/, /^Planung \(Agent 3\) · (?!Gerade)[A-Z].*agent/],
     ['/routinen', '[data-key="pauset1"]', '[data-schedules-error]', /^Definition geändert/, /^The schedule has changed/],
   ]) {
     await page.goto(origin + path);

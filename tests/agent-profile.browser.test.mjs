@@ -59,6 +59,8 @@ for (const en of [false, true]) test('owner edits the name and confirms one read
   await panel.getByText('<b>Fixture</b>', {exact: true}).waitFor();
   assert.equal(await panel.locator('b').count(), 0);
   assert.match(await panel.innerText(), en ? /Display name/ : /Anzeigename/);
+  assert.match(await page.locator('[data-agents-list]').innerText(), /Nora[\s\S]*Agent 3\b/);
+  assert.match(await panel.innerText(), /Nora \(Agent 3\)/);
   assert.match(await panel.innerText(), /skill:demo:review/);
   assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
   assert.ok(await panel.evaluate(el => [...el.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44)));
@@ -75,6 +77,7 @@ for (const en of [false, true]) test('owner edits the name and confirms one read
   await input.fill('Elif');
   await panel.locator('[data-name-save]').click();
   await page.locator('[data-agents-list] h3').filter({hasText: 'Elif'}).waitFor();
+  assert.match(await page.locator('[data-agents-list]').innerText(), /Elif[\s\S]*Agent 3\b/);
   assert.deepEqual(writes[1], {configuration_version: 'v2', display_name: 'Elif'});
   assert.equal(await panel.count(), 0);
   assert.deepEqual(errors, []);

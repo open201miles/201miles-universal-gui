@@ -93,7 +93,8 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   await page.route(origin + '/api/scheduler/status', route => route.fulfill({json: status(
     Object.fromEntries(saved.map(item => [item.id, {next_due_at: '2026-12-21T06:00:00+00:00', last: null}])))}));
   await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {configuration_version: 'v', agents: [{
-    id: 'system-blueprint-3', blueprint_id: 3, name: 'Protokollhilfe', runtime_reason_code: null, last_run: null, next_task: null}]}}));
+    id: 'system-blueprint-3', blueprint_id: 3, name: 'Protokollhilfe', runtime_reason_code: null, last_run: null, next_task: null},
+    {id: 'system-blueprint-9', blueprint_id: 9, name: 'Protokollhilfe', runtime_reason_code: null, last_run: null, next_task: null}]}}));
   await page.route(origin + '/api/agent-studio/**', route => route.fulfill({json: {blueprints: [], templates: [], tools: [], presets: []}}));
   await page.goto(origin + '/routinen');
   const view = page.locator('[data-mile201-schedules]');
@@ -102,12 +103,16 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   assert.equal(await page.locator('[data-agent-triggers]').isVisible(), false);
   assert.equal(await page.locator('h1:visible').count(), 1);
   const form = view.locator('[data-schedules-form]');
+  assert.deepEqual(await form.locator('[name=agent] option').allTextContents(),
+    ['Protokollhilfe (Agent 3)', 'Protokollhilfe (Agent 9)']);
+  await form.locator('[name=agent]').selectOption('system-blueprint-3');
   await form.locator('[name=kind]').selectOption('weekly');
   for (const day of ['2', '3', '4', '5']) await form.locator(`[name=days][value="${day}"]`).uncheck();
   await form.getByRole('button', {name: 'Speichern'}).click();
   await view.getByText('Mo um 07:00 Uhr').waitFor();
   assert.equal(posted.length, 1);
   assert.equal(posted[0].agent_id, 'system-blueprint-3');
+  assert.match(await view.innerText(), /Protokollhilfe \(Agent 3\)/);
   assert.equal(posted[0].executor, 'agent');
   assert.equal(posted[0].payload.include_tasks, true);
   assert.equal(posted[0].schedule.expression, '0 7 * * 1');

@@ -1,8 +1,14 @@
 # Release gate: ellmos-system-gui
 
-## Release preparation 0.2.48 — 2026-12-26
+## Release preparation 0.2.49 — 2026-12-27
 
-This is a checklist. Record the observed results against the final commit and archive digest.
+Repeat the source, build, consumer and delivery checks below for the new commit and ZIP. Verify duplicate names in the agent list, schedule selection, consent dialogs and run history, including a removed agent. Confirm that the current and next model server remain distinguishable for identical model names. Check older hosts that omit these fields.
+
+## Release 0.2.48 — 2026-12-27
+
+[Tag and ZIP](https://github.com/open201miles/201miles-universal-gui/releases/tag/v0.2.48) from `9c94f4097e930c25d38322180b703910a45bb591` passed independent review in #300, 1,628 source tests, six distribution tests and consumer checks on all 52 pages. Two packaging runs and the public download produced SHA-256 `949c8b7fb912e7e0b6e587e442a3a3e4422dcf78a2d7f6aa7e5cb108c42ca001`. The distribution manifest digest is `58d48b56966f3e241dd78824dad8aed291ac82e0c5124d37f3125d2c5b5fdb11`. The isolated paired host passed 1,255 requests across German, English and Arabic in two viewport sizes. Product deployment and Store acceptance are separate.
+
+Apply this checklist to each candidate and record the results against the final commit and archive digest.
 
 | Gate | Required evidence |
 |---|---|
