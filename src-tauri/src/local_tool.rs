@@ -7,6 +7,8 @@ use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+#[cfg(any(windows, test))]
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{AppHandle, Manager};
 
@@ -55,6 +57,31 @@ pub fn configured(app: &AppHandle) -> bool {
     config_dir(app).is_some_and(|dir| program(&dir).is_ok())
 }
 
+// Reserve before spawning. The closure owns the permit until the blocking dialog
+// returns, or drops it immediately if the thread could not be created.
+#[cfg(any(windows, test))]
+static DIALOG_OPEN: AtomicBool = AtomicBool::new(false);
+
+#[cfg(any(windows, test))]
+struct FailureDialog;
+
+#[cfg(any(windows, test))]
+impl FailureDialog {
+    fn acquire() -> Option<Self> {
+        DIALOG_OPEN
+            .compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed)
+            .ok()
+            .map(|_| Self)
+    }
+}
+
+#[cfg(any(windows, test))]
+impl Drop for FailureDialog {
+    fn drop(&mut self) {
+        DIALOG_OPEN.store(false, Ordering::Release);
+    }
+}
+
 /// Re-reads and re-checks the file, then starts the program without arguments. Failure prints
 /// one line to stderr and, on Windows, shows a native error dialog on a background thread without
 /// binding to or notifying any webview window.
@@ -62,7 +89,12 @@ pub fn open(app: &AppHandle) {
     if let Err(reason) = launch(app) {
         eprintln!("local tool not started: {reason}");
         #[cfg(windows)]
-        std::thread::spawn(move || notify_failure(&reason));
+        if let Some(permit) = FailureDialog::acquire() {
+            let _ = std::thread::Builder::new().spawn(move || {
+                let _permit = permit;
+                notify_failure(&reason);
+            });
+        }
     }
 }
 
@@ -218,6 +250,21 @@ mod tests {
         std::fs::write(dir.join(FILE_NAME), " ".repeat(MAX_BYTES as usize + 1)).unwrap();
         assert_eq!(program(&dir), Err("file too large"));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn failure_dialog_reserves_before_spawn_and_reopens_after_close() {
+        let permit = FailureDialog::acquire().expect("first error");
+        assert!(FailureDialog::acquire().is_none());
+        std::thread::spawn(move || {
+            assert!(FailureDialog::acquire().is_none());
+            drop(permit);
+        })
+        .join()
+        .unwrap();
+        let next = FailureDialog::acquire().expect("new error after closing");
+        assert!(FailureDialog::acquire().is_none());
+        drop(next);
     }
 
     #[test]

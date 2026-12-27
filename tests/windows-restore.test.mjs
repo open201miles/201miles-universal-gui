@@ -47,6 +47,9 @@ test('the disposable Windows launch check requires the native tool evidence befo
   assert.match(script, /native_local_tool = \$toolProof/);
   assert.match(script, /\$toolProof\.batch_marker_verified -ne \$true/);
   assert.match(script, /\$toolProof\.spawn_failure_dialog -ne \$true/);
+  assert.match(script, /\$toolProof\.single_failure_dialog -ne \$true/);
+  assert.match(script, /ExpectSingleError\(\$App\.Id, \$case\.Reason\)/);
+  assert.match(script, /Invoke\(pid\);\s*Invoke\(pid\);[\s\S]*?RequireOnlyDialog\(pid, dialog\)/);
   assert.match(script, /\[NativeToolProof\]::ExpectSpawnError\(\$App\.Id\)/);
   assert.match(script, /if not "%~1"=="" exit \/b 2/);
   assert.match(script, /Label\(sub, 0\) != "Lokales Werkzeug öffnen"/);
@@ -82,10 +85,30 @@ foreach ($wrong in 'program is not an existing file','Test (os error 2)','Test (
     if ([CompiledProof]::IsSpawnError($prefix + $wrong)) { throw 'Unrelated error accepted' }
 }
 if ([CompiledProof]::IsSpawnError('Other (os error 193)')) { throw 'Unrelated dialog accepted' }
+foreach ($handles in @(@(12,13),@(13),@(12,12))) {
+    $rejected = $false
+    try { [CompiledProof]::CheckDialogSet([IntPtr]12, [IntPtr[]]$handles) } catch {
+        $rejected = $_.Exception.Message -like '*single failure dialog*'
+    }
+    if (-not $rejected) { throw 'Changed or stacked dialogs accepted' }
+}
+[CompiledProof]::CheckDialogSet([IntPtr]12, [IntPtr[]]@([IntPtr]12))
 class NativeToolProof {
+    static [bool]$held
+    static [IntPtr] ExpectSingleError([int]$id, [string]$reason) {
+        [NativeToolProof]::ExpectError($id, $reason)
+        if ([NativeToolProof]::calls -ne 2) { throw 'Wrong repeated failure' }
+        [NativeToolProof]::held = $true
+        return [IntPtr]12
+    }
+    static [void] CloseError([int]$id, [IntPtr]$dialog) {
+        if ($id -ne 700 -or $dialog -ne [IntPtr]12 -or -not [NativeToolProof]::held -or
+            [NativeToolProof]::calls -ne 3) { throw 'Wrong dialog or premature close' }
+        [NativeToolProof]::held = $false
+    }
     static [string]$scenario
     static [void] ExpectSpawnError([int]$id) {
-        if ($id -ne 700 -or [NativeToolProof]::calls -ne 4) { throw 'Wrong spawn probe' }
+        if ($id -ne 700 -or [NativeToolProof]::calls -ne 4 -or [NativeToolProof]::held) { throw 'Wrong spawn probe' }
         if ([NativeToolProof]::scenario -eq 'no-dialog') { throw 'No native error' }
     }
     static [int]$calls
@@ -93,7 +116,10 @@ class NativeToolProof {
     static [void] Invoke([int]$id) {
         if ($id -ne 700) { throw 'Wrong process' }
         [NativeToolProof]::calls++
-        if ([NativeToolProof]::calls -eq 3) { [IO.File]::WriteAllText($env:FAKE_RECEIPT,'701') }
+        if ([NativeToolProof]::calls -eq 3) {
+            if (-not [NativeToolProof]::held) { throw 'Success must run with the dialog open' }
+            [IO.File]::WriteAllText($env:FAKE_RECEIPT,'701')
+        }
         if ([NativeToolProof]::calls -ge 4) {
             $dir = [IO.Path]::GetDirectoryName($env:FAKE_RECEIPT)
             $config = $null
@@ -147,6 +173,7 @@ foreach ($case in 'valid','foreign','hidden','nonzero','wrong-marker','no-dialog
     $parentId = if ($case -eq 'foreign') { 900 } else { 700 }
     [NativeToolProof]::visible = $case -ne 'hidden'
     [NativeToolProof]::calls = 0
+    [NativeToolProof]::held = $false
     $fixture = New-ToolConfiguration $profileDir $tool
     $message = ''
     try {
@@ -154,7 +181,8 @@ foreach ($case in 'valid','foreign','hidden','nonzero','wrong-marker','no-dialog
     } catch { $message = $_.Exception.Message }
     finally { Remove-ToolConfiguration $fixture }
     if ($case -eq 'valid' -and ($message -or -not $proof.visible_child_window -or
-        -not $proof.batch_marker_verified -or -not $proof.spawn_failure_dialog -or [NativeToolProof]::calls -ne 5)) {
+        -not $proof.batch_marker_verified -or -not $proof.spawn_failure_dialog -or
+        -not $proof.single_failure_dialog -or [NativeToolProof]::calls -ne 5)) {
         throw "Unexpected proof: $message"
     }
     if ($case -eq 'foreign' -and $message -notmatch 'Unexpected tool process') { throw 'Wrong parent accepted' }

@@ -120,8 +120,10 @@ Was die Shell zusagt:
 - Schlägt Lesen, Prüfen oder Start fehl, schreibt die Shell eine Zeile auf die
   Fehlerausgabe. Unter Windows zeigt sie zusätzlich einen nativen Fehlerdialog
   (`MessageBoxW`, ohne Fensterbindung `hwnd = null`, im eigenen Hintergrund-Thread),
-  der von keiner Webview erreichbar ist. Auf macOS und Linux gibt es weiterhin keinen
-  Dialog. Die Anzeige dieses Dialogs am echten Windows-Gerät ist separat zu prüfen.
+  der von keiner Webview erreichbar ist. Solange er offen ist, erzeugen weitere
+  Fehler keinen zweiten Dialog. Ein gültiges Werkzeug kannst du trotzdem starten.
+  Nach dem Schließen öffnet der nächste Fehler wieder einen Dialog. Auf macOS und
+  Linux gibt es weiterhin keinen Dialog.
 - Der Start ist nur über das native Menü möglich. Es gibt dafür kein
   `#[tauri::command]`, keine Capability und kein Ereignis an ein Fenster; weder der
   Pfad noch der Erfolg des Starts erreichen eine Webview. Weder die gebündelte
@@ -158,8 +160,12 @@ ohne zusätzliche Argumente eine eindeutige Markierung in ihrem Arbeitsordner
 schreiben. Der Test verwendet außerdem eine vorhandene, leere EXE. Windows
 weist ihren Start mit Fehler 193 ab und die App muss den Fehler in einem
 sichtbaren nativen Dialog anzeigen. Prüfe für den jeweiligen Stand die Felder
-`native_local_tool.batch_marker_verified` und `native_local_tool.spawn_failure_dialog`.
-Beide müssen im regulären Windows-Installationsbeleg auf `true` stehen.
+`native_local_tool.batch_marker_verified`, `native_local_tool.spawn_failure_dialog`
+und `native_local_tool.single_failure_dialog`. Das letzte Feld bestätigt, dass nach
+zwei weiteren Fehlklicks nur der ursprüngliche Dialog sichtbar bleibt, ein gültiges
+Testprogramm bei offenem Dialog startet und der nächste Startfehler nach dem
+Schließen wieder sichtbar wird. Alle drei Felder müssen im regulären
+Windows-Installationsbeleg auf `true` stehen.
 Ältere Belege oder eine Altversionsmigration decken diese Fälle nicht ab.
 
 Wer die Datei `local-tool.json` schreiben kann, kann als dieser Nutzer ohnehin

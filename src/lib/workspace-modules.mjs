@@ -23,7 +23,8 @@ const REASONS = new Map([
   ["removal-pending", "Eine Entfernung ist noch nicht abgeschlossen."],
   ["invalid-receipt", "Der Installationsbeleg ist ungültig oder gehört zu einem anderen Modul."],
   ["placement-verification-failed", "Das Modul wurde seit der Installation verändert."],
-  ["no-installation-receipt", "Nicht über den Installer installiert."],
+  ["no-installation-receipt", "Für dieses Modul liegt kein Beleg einer Einzelinstallation vor."],
+  ["required-by-installation", "Änderungen an diesem Modul erfolgen über die Systemaktualisierung."],
 ]);
 
 const NATIVE_STATES = new Map([
@@ -49,7 +50,7 @@ export const MODULE_ACTION_ROUTES = {
   remove: { preview: "/api/modules/remove/preview", apply: "/api/modules/remove/apply" },
 };
 
-export function parseModuleCatalog(payload) {
+export function parseModuleCatalog(payload, inventory = []) {
   if (payload?.ok !== true || !Array.isArray(payload.modules)) {
     throw new Error("Unbekannter Modulkatalog");
   }
@@ -60,14 +61,30 @@ export function parseModuleCatalog(payload) {
     const id = module?.catalog_id;
     if (!string(id) || ids.has(id)) throw new Error("Ungültige Katalog-ID");
     ids.add(id);
+    // The catalog controls individual installs. A matching launch receipt is
+    // evidence of profile membership only. Keep actions and raw state intact.
+    let status = CATALOG_STATES.get(module.state) || UNKNOWN;
+    let reason = reasonText(module.reason);
+    if (module.state === "blocked" && module.reason === "required-by-installation") {
+      status = {label: "Pflichtmodul", tone: "muted", icon: "lock"};
+    } else if (module.state === "unmanaged" && module.reason === "no-installation-receipt"
+      && Array.isArray(module.actions) && !module.actions.length && Array.isArray(inventory)
+      && module.pin?.kind === "git-commit" && typeof module.pin.value === "string"
+      && /^[a-f0-9]{40}$/.test(module.pin.value) && module.pin.value !== "0".repeat(40)) {
+      const matches = inventory.filter(item => item?.id === id);
+      if (matches.length === 1 && matches[0].source?.revision === module.pin.value) {
+        status = {label: "Im Systemprofil", tone: "muted", icon: "package"};
+        reason = reasonText("required-by-installation");
+      }
+    }
     return {
       id,
       name: moduleName(id, module.name),
       state: string(module.state),
-      status: CATALOG_STATES.get(module.state) || UNKNOWN,
+      status,
       pin: { kind: string(module.pin?.kind), value: string(module.pin?.value) },
       actions: Array.isArray(module.actions) ? module.actions : [],
-      reason: reasonText(module.reason),
+      reason,
       capabilities: [],
     };
   });
@@ -140,6 +157,9 @@ const README_REPOS = new Map([
   ["201miles-agent-bridge", "open201miles/201miles-agent-bridge"],
   ["ellmos-talk", "open201miles/201miles-talk"],
   ["llm-note", "13upto200/llm-note"],
+  ["ellmos-tray", "open201miles/201miles-tray"],
+  ["agents-heart", "open201miles/agents-heart"],
+  ["clutch", "open201miles/clutch"],
 ]);
 
 function installedSource(module) {

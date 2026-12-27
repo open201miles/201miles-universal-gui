@@ -145,7 +145,7 @@ function assertLocalToolPolicy(toolSource) {
     assert.doesNotMatch(tool.slice(0, start) + tool.slice(end), /MessageBoxW/, 'MessageBoxW must stay inside #[cfg(windows)] notify_failure');
     const owners = [...tool.slice(start, end).matchAll(/(?<!fn\s)MessageBoxW\s*\(\s*([^,]*),/g)].map(call => call[1].trim());
     assert.ok(owners.length > 0 && owners.every(owner => owner === 'std::ptr::null_mut()'), 'MessageBoxW must pass a null hwnd');
-    assert.match(tool, /#\[cfg\(windows\)\]\s*std::thread::spawn\(move \|\| notify_failure\(&reason\)\)/, 'Windows error dialog must run on a background thread');
+    assert.match(tool, /#\[cfg\(windows\)\]\s*if let Some\(permit\) = FailureDialog::acquire\(\) \{\s*let _ = std::thread::Builder::new\(\).spawn\(move \|\| \{\s*let _permit = permit;\s*notify_failure\(&reason\);\s*\}\);/, 'Windows error dialog must run on a background thread with exclusive ownership');
   }
 }
 
@@ -153,6 +153,8 @@ test('Local tool menu branch starts a program natively and never talks to a wind
   assertMainLocalToolPolicy(readText('src-tauri/src/main.rs'));
   const localTool = readText('src-tauri/src/local_tool.rs');
   assertLocalToolPolicy(localTool);
+  const [start, end] = functionSpan(localTool, 'open');
+  assert.match(localTool.slice(start, end), /if let Err\(reason\) = launch\(app\) \{[\s\S]*FailureDialog::acquire\(\)/);
   assert.match(withoutComments(localTool), /MessageBoxW\(/, 'Windows failure dialog must be present');
 
   for (const [name, text] of rustSources().filter(([name]) => !['local_tool.rs', 'packaged_runtime.rs'].includes(name))) {
@@ -177,9 +179,12 @@ test('Local tool static guard rejects raw_arg, env_remove, emits inside main.rs 
     () => assertLocalToolPolicy(`${validTool}\n#[cfg(windows)]\nfn notify_failure(reason: &str) {\n  MessageBoxW(std::ptr::null_mut(), a, b, 0);\n}`),
     /background thread/,
   );
-  const validDialog = `${validTool}\n#[cfg(windows)]\nstd::thread::spawn(move || notify_failure(&reason));\n`
+  const validDialog = `${validTool}\n#[cfg(windows)]\nif let Some(permit) = FailureDialog::acquire() {\n`
+    + '  let _ = std::thread::Builder::new().spawn(move || { let _permit = permit; notify_failure(&reason); });\n}\n'
     + '#[cfg(windows)]\nfn notify_failure(reason: &str) {\n  unsafe { MessageBoxW(std::ptr::null_mut(), a, b, 0); }\n}';
   assert.doesNotThrow(() => assertLocalToolPolicy(validDialog));
+  assert.throws(() => assertLocalToolPolicy(validDialog.replace('let _permit = permit;', '')), /exclusive ownership/);
+  assert.throws(() => assertLocalToolPolicy(validDialog.replace('FailureDialog::acquire()', 'Some(())')), /exclusive ownership/);
   assert.throws(
     () => assertLocalToolPolicy(`${validDialog}\nfn other() {\n  MessageBoxW(std::ptr::null_mut(), a, b, 0);\n}`),
     /stay inside/,

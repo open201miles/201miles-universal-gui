@@ -165,6 +165,9 @@ test("installed guides use only the public module and revision, never host URLs 
     "201miles-agent-bridge": "open201miles/201miles-agent-bridge",
     "ellmos-talk": "open201miles/201miles-talk",
     "llm-note": "13upto200/llm-note",
+    "ellmos-tray": "open201miles/201miles-tray",
+    "agents-heart": "open201miles/agents-heart",
+    "clutch": "open201miles/clutch",
   };
   for (const [id, repo] of Object.entries(repositories)) {
     const row = source({id, detail: {repo_url: "https://invalid.example/path"}, docs: {readme: "../file"}});
@@ -183,4 +186,43 @@ test("installed guides use only the public module and revision, never host URLs 
   const archive = {id: "ellmos-system-gui", module_kind: "web_bundle", status: "available", available: true, installation_kind: "gui_archive"};
   assert.deepEqual(source(archive), {archive: true, revision: sha, guides: []});
   assert.equal(source({...archive, available: false}).revision, "");
+});
+
+
+test("only a matching host receipt identifies an optional profile component", async () => {
+  const {workspaceCopy} = await import("../src/lib/workspace-copy.mjs");
+  const sha = "a".repeat(40);
+  const pin = {kind: "git-commit", value: sha};
+  const item = {catalog_id: "clutch", state: "unmanaged", pin, actions: [], reason: "no-installation-receipt"};
+  const inventory = parseNativeModules({ok: true, modules: [
+    {id: "clutch", profile: "marker", source_commit: sha, installation_kind: "git", status: "unavailable"},
+  ]});
+  const read = (items, overrides = {}) =>
+    parseModuleCatalog({ok: true, modules: [{...item, ...overrides}]}, items).modules[0];
+  const row = read(inventory);
+  assert.equal(row.status.label, "Im Systemprofil");
+  assert.equal(workspaceCopy(row.status.label, true), "In system profile");
+  assert.equal(workspaceCopy(row.reason, true), "Manage this module through the system update.");
+  assert.equal(row.state, "unmanaged");
+  assert.deepEqual(row.actions, []);
+  assert.equal(decideModuleAction(row, {host: "mile201"}).action, null);
+  for (const other of [null, [], [...inventory, ...inventory], [{...inventory[0], id: "another"}],
+    [{...inventory[0], source: {revision: ""}}], [{...inventory[0], source: {revision: "b".repeat(40)}}]]) {
+    assert.equal(read(other).reason, "Für dieses Modul liegt kein Beleg einer Einzelinstallation vor.");
+  }
+  for (const override of [{pin: {kind: "unknown", value: sha}}, {reason: "other"}, {state: "modified"},
+    {actions: ["remove"]}, {state: "installed", actions: ["remove"]}]) {
+    assert.notEqual(read(inventory, override).status.label, row.status.label);
+  }
+  assert.equal(workspaceCopy(read([]).reason, true), "There is no individual installation receipt for this module.");
+});
+
+test("required modules explain the update path without exposing a reason code", async () => {
+  const {workspaceCopy} = await import("../src/lib/workspace-copy.mjs");
+  const receipt = {catalog_id: "mile201", state: "blocked", actions: [], reason: "required-by-installation"};
+  const [row] = parseModuleCatalog({ok: true, modules: [receipt]}).modules;
+  assert.equal(row.status.label, "Pflichtmodul");
+  assert.equal(workspaceCopy(row.status.label, true), "Required module");
+  assert.equal(row.reason, "Änderungen an diesem Modul erfolgen über die Systemaktualisierung.");
+  assert.equal(decideModuleAction(row, {host: "mile201"}).action, null);
 });
