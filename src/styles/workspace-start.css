@@ -539,6 +539,7 @@
 }
 
 .workspace-agent-unavailable {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

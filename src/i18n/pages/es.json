@@ -1047,7 +1047,13 @@
     "Das konnte nicht geladen werden. Versuche es erneut.": "No se pudo cargar. Inténtalo de nuevo.",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "No se pudo cargar el historial. Inténtalo de nuevo.",
     "Fehlgeschlagen": "Error",
-    "Verbindung & Gerät": "Conexión y dispositivo"
+    "Verbindung & Gerät": "Conexión y dispositivo",
+    "Eine andere Instanz verwaltet die Läufe.": "Otra instancia gestiona las ejecuciones.",
+    "Der Laufplatz ist gerade belegt.": "El espacio de ejecución está ocupado.",
+    "Lauf-ID": "ID de ejecución",
+    "Laufendes Modell": "Modelo en ejecución",
+    "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "Es posible que el servidor del modelo siga trabajando. Las respuestas tardías se descartan.",
+    "Dieses Gerät darf den Laufstatus nicht lesen.": "Este dispositivo no tiene permiso para consultar el estado de ejecución."
   },
   "patterns": {
     "^Seite (\\d+)$": "Página $1",

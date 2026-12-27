@@ -3,7 +3,7 @@
 import {mountAgentLibrary, previewPath} from './agent-library.mjs';
 import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
-import {permissionPolicy} from '../lib/agent-permissions.mjs';
+import {confirmedAgentReply, permissionPolicy} from '../lib/agent-permissions.mjs';
 import {editPermissions} from '../lib/agent-permission-dialogs.mjs';
 import {consumerApiHeaders} from '../lib/consumer-api-auth.mjs';
 import {getWorkspace} from '../lib/workspace-host.mjs';
@@ -185,7 +185,8 @@ function initializeStudio() {
     const response = await fetch(path, {...options,headers:{"Content-Type":"application/json",...options.headers}});
     let data; try { data = await response.json(); } catch { throw new Error("Antwort nicht lesbar (HTTP "+response.status+")"); }
     if (credential()!==originalDevice) throw new Error("device_session_changed");
-    if (!response.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "HTTP "+response.status), {status: response.status});
+    if (!response.ok) throw Object.assign(new Error(typeof data?.detail === "string" ? data.detail : "HTTP "+response.status), {status: response.status});
+    if (path === "/api/system/core-agents" && !confirmedAgentReply(data)) throw new Error(local("Host nicht bestätigt. Bitte neu laden.","Host not verified. Please reload."));
     return data;
   }
   const post = (path,payload) => api(path,{method:"POST",body:JSON.stringify(payload)});

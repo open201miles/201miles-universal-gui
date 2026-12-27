@@ -1,11 +1,13 @@
 // Template assembly belongs to Living & Running; never starts a provider implicitly.
+import {confirmedAgentReply} from '../lib/agent-permissions.mjs';
 const $ = id => document.getElementById(id);
 let state = null, modelRevision = 0, mutationPending = false;
 const allowed = ["backend","model","mode","think","avatar","symbol","include_system_prompt","custom_system_prompt","pause_after","pause_minutes","pause_basis"];
 async function api(path, options = {}) {
  const response = await fetch(path, options);
  const data = await response.json().catch(() => ({}));
- if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Anfrage fehlgeschlagen (HTTP " + response.status + ").");
+ if (!response.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Anfrage fehlgeschlagen (HTTP " + response.status + ").");
+ if (!confirmedAgentReply(data)) throw new Error("Aktuelle Agentenkonfiguration nicht bestätigt.");
  return data;
 }
 function notify(text) { $("template-agent-status").textContent = text; }

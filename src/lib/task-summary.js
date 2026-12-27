@@ -44,9 +44,9 @@ function taskUpdateTime(task) {
   return Number.isFinite(updateTime) ? updateTime : -Infinity;
 }
 
-async function loadMile201TaskTotal(fetchImpl) {
+async function loadMile201TaskTotal(fetchImpl, signal) {
   try {
-    const status = await taskPayload(await fetchImpl("/api/status"));
+    const status = await taskPayload(await fetchImpl("/api/status", {signal}));
     const total = status?.counts?.tasks_open;
     return status?.ok === true && status.service === "mile201" &&
       Number.isSafeInteger(total) && total >= 0 ? total : null;
@@ -55,13 +55,13 @@ async function loadMile201TaskTotal(fetchImpl) {
   }
 }
 
-export async function loadTaskSummary(fetchImpl = fetch, host = "shared") {
-  if (host !== "mile201") return parseTaskSummary(await taskPayload(await fetchImpl(TASK_SUMMARY_URL)));
+export async function loadTaskSummary(fetchImpl = fetch, host = "shared", signal = undefined) {
+  if (host !== "mile201") return parseTaskSummary(await taskPayload(await fetchImpl(TASK_SUMMARY_URL, {signal})));
 
   const [open, inProgress, total] = await Promise.all([
-    fetchImpl(MILE201_OPEN_TASKS_URL).then(taskPayload),
-    fetchImpl(MILE201_ACTIVE_TASKS_URL).then(taskPayload),
-    loadMile201TaskTotal(fetchImpl),
+    fetchImpl(MILE201_OPEN_TASKS_URL, {signal}).then(taskPayload),
+    fetchImpl(MILE201_ACTIVE_TASKS_URL, {signal}).then(taskPayload),
+    loadMile201TaskTotal(fetchImpl, signal),
   ]);
   const ordered = [
     ...mile201TaskPage(open, "open"),

@@ -1,8 +1,12 @@
 # Release gate: ellmos-system-gui
 
-## Release preparation 0.2.49 — 2026-12-27
+## Release preparation 0.2.50 — 2026-12-27
 
-Repeat the source, build, consumer and delivery checks below for the new commit and ZIP. Verify duplicate names in the agent list, schedule selection, consent dialogs and run history, including a removed agent. Confirm that the current and next model server remain distinguishable for identical model names. Check older hosts that omit these fields.
+Compare the start page with the paired agent view during a run, after a stop and when another agent holds the shared slot. Verify names and confirmed run identities, current and next models, empty and unavailable states, and sign-out. The start page must not start work or query a legacy worker endpoint on mile201. Repeat every gate below on the final source and archive.
+
+## Release 0.2.49 — 2026-12-27
+
+[Tag and ZIP](https://github.com/open201miles/201miles-universal-gui/releases/tag/v0.2.49) from `201e5b2d9a32abeee1ad7cee2b5bdc59ffe6bd05` passed independent review in #301 and #302, 1,639 source tests and six distribution tests. The paired test installation covered all 52 pages in German, English and Arabic at two widths with 1,230 successful API requests. Two packaging runs and the public download produced SHA-256 `0693a4ee052e176907e9de9ceafeb118fc8195eb74ea209384674eef8fea22d5`. The distribution manifest digest is `5eba92471c234a3bb29329020a217ac40e2dd1085e573c2d445187a4d72292d4`. The start page still reported run status as unavailable on mile201. This is the reason for the next correction.
 
 ## Release 0.2.48 — 2026-12-27
 

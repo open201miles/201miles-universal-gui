@@ -9,10 +9,17 @@ function requireEvidence(ok) {
   if (!ok) throw new Error('unconfirmed agent evidence');
 }
 
+// Some host versions omit these flags. If supplied, both must confirm the
+// reply before we use any agent data, including an otherwise plausible receipt.
+export function confirmedAgentReply(payload) {
+  return payload != null && typeof payload === 'object' && !Array.isArray(payload) &&
+    ['ok', 'success'].every(key => !Object.hasOwn(payload, key) || payload[key] === true);
+}
+
 export function permissionPolicy(core) {
   if (!core || !['memory_modes', 'memory_unavailable_reason', 'task_context_supported'].some(k => Object.hasOwn(core, k))) return null;
   const modes = core.memory_modes;
-  if (core.schema !== 'bach.core-system-agents.v1' || !validVersion(core.configuration_version)
+  if (!confirmedAgentReply(core) || core.schema !== 'bach.core-system-agents.v1' || !validVersion(core.configuration_version)
       || (Object.hasOwn(core, 'task_context_supported') && typeof core.task_context_supported !== 'boolean')
       || !Array.isArray(modes) || !modes.includes('none') || new Set(modes).size !== modes.length
       || !modes.every(mode => choices.includes(mode))) return {invalid: true};
@@ -40,7 +47,9 @@ async function confirmedResponse(response) {
     const code = [409, 503].includes(response.status) ? (await response.json().catch(() => null))?.detail : undefined;
     throw Object.assign(new Error('agent request failed'), {status: response.status, code});
   }
-  return response.json();
+  const payload = await response.json();
+  requireEvidence(confirmedAgentReply(payload));
+  return payload;
 }
 
 async function readProfile(id, fetchImpl, signal) {

@@ -1047,7 +1047,13 @@
     "Das konnte nicht geladen werden. Versuche es erneut.": "Не удалось загрузить. Попробуйте снова.",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "Не удалось загрузить историю. Попробуйте снова.",
     "Fehlgeschlagen": "Ошибка",
-    "Verbindung & Gerät": "Подключение и устройство"
+    "Verbindung & Gerät": "Подключение и устройство",
+    "Eine andere Instanz verwaltet die Läufe.": "Выполнением управляет другой экземпляр приложения.",
+    "Der Laufplatz ist gerade belegt.": "Слот выполнения сейчас занят.",
+    "Lauf-ID": "Идентификатор запуска",
+    "Laufendes Modell": "Активная модель",
+    "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "Сервер модели может ещё работать. Запоздалые ответы отбрасываются.",
+    "Dieses Gerät darf den Laufstatus nicht lesen.": "У этого устройства нет прав на просмотр состояния выполнения."
   },
   "patterns": {
     "^Seite (\\d+)$": "Страница $1",

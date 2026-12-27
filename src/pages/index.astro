@@ -80,10 +80,13 @@ import "../styles/workspace-start.css";
       </div>
       <div id="dashboard-running-agents" class="dashboard-running-agents agent-overview-list" data-agent-overview-lane="running"></div>
     </section>
-    <p id="workspace-agent-unavailable" class="workspace-agent-unavailable" hidden>
-      <a data-workspace-copy href="/agenten/running">Agentenplätze ansehen</a>
-      <span data-workspace-copy>Der aktuelle Laufstatus ist hier nicht verfügbar.</span>
-    </p>
+    <div id="workspace-agent-unavailable" class="workspace-agent-unavailable" hidden>
+      <a data-workspace-copy href="/agenten/running">Deine Agenten</a>
+      <div id="workspace-run-state" role="status"></div>
+      <button type="button" class="workspace-start-action" id="workspace-run-refresh">
+        <Icon name="refresh" /> <span data-workspace-copy>Aktualisieren</span>
+      </button>
+    </div>
     <nav id="personal-links" hidden></nav>
     <section id="personal-counts" aria-labelledby="personal-title" hidden>
       <h2 id="personal-title"></h2>
@@ -93,12 +96,12 @@ import "../styles/workspace-start.css";
 </BachLayout>
 
 <script>
-  import {writeCopy, taskPriorityLabel} from "../lib/workspace-copy.mjs";
+  import {pair, writeCopy, taskPriorityLabel} from "../lib/workspace-copy.mjs";
   import { loadTaskSummary, taskPresentation, taskDetailsHref } from "../lib/task-summary.js";
   import { mountPersonalLinks } from "../lib/personal-views.mjs";
   import { mountPersonalCounts } from "../lib/personal-counts.mjs";
-  import { getWorkspaceHost } from "../lib/workspace-host.mjs";
-  import { agentAssigneeLabel, loadMile201AgentNames } from "../lib/mile201-agents.mjs";
+  import { getWorkspace } from "../lib/workspace-host.mjs";
+  import { agentAssigneeLabel, createProfileGuard, createRunIdentifier, preserveRunDisclosure, loadDashboardAgents } from "../lib/mile201-agents.mjs";
   import { createIconElement } from "../lib/icons.mjs";
   import "../lib/agent-avatar-browser.mjs";
   import "../lib/ticket-symbol.mjs";
@@ -114,7 +117,9 @@ import "../styles/workspace-start.css";
   const taskList = document.getElementById("workspace-task-list");
   const taskRetry = document.querySelector<HTMLButtonElement>("#tasks-retry");
   const taskRetryLabel = taskRetry?.querySelector("span");
-  let taskRequestPending = false;
+  const {currentProfile} = createProfileGuard();
+  let runRequestPending = false;
+  let taskRead: AbortController | null = null;
 
   function setStatus(element: HTMLElement | null, icon: string, message: string, tone = "") {
     if (!element) return;
@@ -179,30 +184,147 @@ import "../styles/workspace-start.css";
     return item;
   }
 
-  async function loadDashboardTasks() {
-    if (!taskContainer || !taskList || !taskTotal || !taskTotalLabel || !taskRetry || !taskRetryLabel ||
-        !taskColumns || taskRequestPending) return;
+  const runState = document.getElementById("workspace-run-state");
+  const refreshRuns = document.getElementById("workspace-run-refresh");
 
-    taskRequestPending = true;
-    taskRetry.setAttribute("aria-disabled", "true");
-    taskContainer.setAttribute("aria-busy", "true");
-    setStatus(taskStatus, "clock", "Aufgaben werden geladen …");
+  async function dashboardHost() {
+    const workspace = await getWorkspace();
+    // Only the explicit 404 compatibility path identifies an older installation.
+    if (workspace.host === "unknown" && !workspace.routeMissing) throw new Error("Host unavailable");
+    return workspace.host;
+  }
+
+  type AgentSnapshot = Awaited<ReturnType<typeof loadDashboardAgents>>;
+  let runTimer: number | undefined;
+  let runInterval = 0;
+  let runRevision: string | undefined;
+
+  function scheduleRunCheck() {
+    window.clearTimeout(runTimer);
+    if (!document.hidden && runInterval) {
+      runTimer = window.setTimeout(() => loadDashboardTasks(true), runInterval);
+    }
+  }
+
+  function dashboardNames(result: AgentSnapshot) {
+    taskList?.replaceChildren();
+    runInterval = result.interval ?? 0;
+    runRevision = result.revision;
+    if (runState) {
+      const restore = preserveRunDisclosure(runState);
+      const focusedLink = runState.querySelector("a:focus")?.getAttribute("href");
+      const status = document.createElement("span");
+      writeCopy(status, result.message);
+      runState.replaceChildren(status);
+      if (result.generation) {
+        status.dataset.generation = result.generation;
+        const task = document.createElement("a");
+        task.href = taskDetailsHref(result.taskId)!;
+        task.dir = "auto";
+        if (result.taskTitle) task.textContent = result.taskTitle;
+        else writeCopy(task, "Aufgabe " + result.taskId);
+        runState.append(" ", task);
+      }
+      if (result.model) {
+        const label = document.createElement("span");
+        writeCopy(label, (en: boolean) => pair("Laufendes Modell", "Current model", en));
+        const name = document.createElement("bdi");
+        name.textContent = result.model;
+        runState.append(" ", label, " ", name);
+        if (result.backend) runState.append(" · ", result.backend);
+      }
+      if (result.pending) {
+        const note = document.createElement("span");
+        writeCopy(note, (en: boolean) => pair("Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.",
+          "The model server may still be working. Late replies are discarded.", en));
+        runState.append(" ", note);
+      }
+      if (result.generation) {
+        runState.append(createRunIdentifier(document, result.generation, result.agentId, result.taskId));
+        const link = runState.querySelector("a");
+        if (link && focusedLink === link.getAttribute("href")) link.focus({preventScroll: true});
+        restore();
+      }
+    }
+    return result.names;
+  }
+
+  function finishTaskRead() {
+    taskRetry?.removeAttribute("aria-disabled");
+    taskContainer?.setAttribute("aria-busy", "false");
+  }
+
+  function taskReadFailed() {
+    taskList?.replaceChildren();
+    if (taskColumns) taskColumns.hidden = true;
+    if (taskTotalLabel) taskTotalLabel.hidden = true;
+    if (taskRetry) taskRetry.hidden = false;
+    if (taskRetryLabel) writeCopy(taskRetryLabel, "Erneut laden");
+    setStatus(taskStatus, "alert-circle", "Aufgaben konnten nicht geladen werden.", "warning");
+  }
+
+  async function loadDashboardTasks(checkRun = false) {
+    if (!taskContainer || !taskList || !taskTotal || !taskTotalLabel || !taskRetry || !taskRetryLabel ||
+        !taskColumns || runRequestPending) return;
+
+    runRequestPending = true;
+    window.clearTimeout(runTimer);
+    refreshRuns?.setAttribute("aria-disabled", "true");
+    if (!checkRun) {
+      taskRead?.abort();
+      taskRead = null;
+      taskRetry.setAttribute("aria-disabled", "true");
+      taskContainer.setAttribute("aria-busy", "true");
+    }
+    let host: string;
+    let agentNames = new Map<string, string>();
     try {
-      const host = await getWorkspaceHost();
-      if (host === "signed-out") {
+      host = await dashboardHost();
+      if (host === "mile201") {
+        if (checkRun && document.hidden) return;
+        if (runState && !runState.childNodes.length) writeCopy(runState, "Agenten werden geladen …");
+        const snapshot = await loadDashboardAgents((await getWorkspace()).capabilities, undefined, currentProfile);
+        if (checkRun && snapshot.revision && snapshot.revision === runRevision) return;
+        agentNames = dashboardNames(snapshot);
+      } else if (host === "signed-out") {
+        runInterval = 0;
+        runRevision = undefined;
+        runState?.replaceChildren();
+        taskRead?.abort();
+        taskRead = null;
         taskList.replaceChildren();
         taskColumns.hidden = true;
         taskTotalLabel.hidden = true;
         taskRetry.hidden = true;
         setStatus(taskStatus, "lock", "Melde dieses Gerät an, um Aufgaben zu sehen.");
+        finishTaskRead();
         return;
       }
+    } catch {
+      taskRead?.abort();
+      taskRead = null;
+      taskReadFailed();
+      finishTaskRead();
+      return;
+    } finally {
+      // Task counts and task pages cannot block the next device check.
+      runRequestPending = false;
+      refreshRuns?.removeAttribute("aria-disabled");
+      scheduleRunCheck();
+    }
 
-      taskRetry.hidden = false;
-      const [{ tasks, total }, agentNames] = await Promise.all([
-        loadTaskSummary(undefined, host),
-        host === "mile201" ? loadMile201AgentNames() : new Map<string, string>(),
-      ]);
+    // Only the most recent request may render names or clear the busy state.
+    taskRead?.abort();
+    const request = taskRead = new AbortController();
+    const timeout = window.setTimeout(() => request.abort(), 12000);
+    taskRetry.setAttribute("aria-disabled", "true");
+    taskContainer.setAttribute("aria-busy", "true");
+    taskRetry.hidden = false;
+    setStatus(taskStatus, "clock", "Aufgaben werden geladen …");
+    try {
+      const summary = await loadTaskSummary(undefined, host, request.signal);
+      if (taskRead !== request) return;
+      const {tasks, total} = summary;
       taskList.replaceChildren(...tasks.map((task: Parameters<typeof taskPresentation>[0]) => renderTask(task, agentNames)));
       taskColumns.hidden = tasks.length === 0;
       taskTotal.textContent = total === null ? "" : String(total);
@@ -218,16 +340,14 @@ import "../styles/workspace-start.css";
         setStatus(taskStatus, "checklist", message);
       }
     } catch {
-      taskList.replaceChildren();
-      taskColumns.hidden = true;
-      taskTotalLabel.hidden = true;
-      taskRetry.hidden = false;
-      writeCopy(taskRetryLabel, "Erneut laden");
-      setStatus(taskStatus, "alert-circle", "Aufgaben konnten nicht geladen werden.", "warning");
+      if (taskRead === request) taskReadFailed();
     } finally {
-      taskRequestPending = false;
-      taskRetry.removeAttribute("aria-disabled");
-      taskContainer.setAttribute("aria-busy", "false");
+      window.clearTimeout(timeout);
+      request.abort();
+      if (taskRead === request) {
+        taskRead = null;
+        finishTaskRead();
+      }
     }
   }
 
@@ -291,7 +411,7 @@ import "../styles/workspace-start.css";
     setStatus(agentStatus, "clock", "Laufstatus wird geladen …");
 
     try {
-      const host = await getWorkspaceHost();
+      const host = await dashboardHost();
       if (host === "mile201" || host === "signed-out") {
         dashboardOverviewController.beginContainer(agentContainer);
         agentContainer.replaceChildren();
@@ -341,8 +461,19 @@ import "../styles/workspace-start.css";
     }
   }
 
-  taskRetry?.addEventListener("click", loadDashboardTasks);
-  agentRetry?.addEventListener("click", loadDashboardRunningOverview);
+  document.addEventListener("visibilitychange", () => {
+    window.clearTimeout(runTimer);
+    if (!document.hidden && runRevision) loadDashboardTasks(true);
+  });
+  refreshRuns?.addEventListener("click", () => loadDashboardTasks());
+  async function retrySection(reload: () => Promise<void>) {
+    const workspace = await getWorkspace();
+    // Host identification is shared for the lifetime of a page, including its navigation.
+    if (workspace.host === "unknown" && !workspace.routeMissing) window.location.reload();
+    else await reload();
+  }
+  taskRetry?.addEventListener("click", () => retrySection(loadDashboardTasks));
+  agentRetry?.addEventListener("click", () => retrySection(loadDashboardRunningOverview));
   loadDashboardTasks();
   loadDashboardRunningOverview();
 </script>

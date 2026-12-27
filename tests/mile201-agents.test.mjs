@@ -621,6 +621,12 @@ test('an agent is started and stopped on the page and keeps the focus on its but
   await stop.waitFor();
   assert.equal(await stop.evaluate(button => button === document.activeElement), true);
   assert.equal(await view.locator('[data-agents-error]').textContent(), '');
+  const identifier = view.locator('.mile-run-identifier');
+  assert.equal(await identifier.count(), 1);
+  assert.equal(await identifier.locator('summary').innerText(), 'Lauf-ID');
+  await identifier.locator('summary').click();
+  assert.equal(await identifier.locator('code').innerText(), RUN);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await stop.click();
   await view.getByText('Der Lauf wurde angehalten.').waitFor();
   quick = true;  // The button goes away, the focus stays with the agent.
@@ -1106,4 +1112,452 @@ test('the live status identifies which of two equally named agents owns the run 
   await page.reload();
   await status.filter({hasText: 'Agent 41'}).waitFor();
   assert.equal(await status.innerText(), 'Nora (Agent 41) is working right now.');
+});
+
+const corePath = '/api/system/core-agents';
+const coreRead = {method: 'GET', path: corePath, available: true};
+function snapshot(agents, run_slot = 'free') {
+  return {ok: true, schema: 'bach.core-system-agents.v1', agents, run_slot, configuration_version: 'v1'};
+}
+
+test('the dashboard uses device run evidence, never the configured model or an assumed idle slot', async () => {
+  const {loadDashboardAgents} = await import('../src/lib/mile201-agents.mjs');
+  const read = (body, status) => loadDashboardAgents({endpoints: [coreRead]}, answer(body, status));
+  for (const endpoints of [[], [{...coreRead, available: false}], [{...coreRead, method: 'POST'}]]) {
+    const before = answer.calls.length;
+    const result = await loadDashboardAgents({endpoints}, answer({}));
+    assert.equal(result.names.size, 0);
+    assert.equal(answer.calls.length, before);
+  }
+  for (const status of [401, 403]) {
+    const denied = await read(snapshot([agent()]), status);
+    assert.equal(denied.names.size, 0);
+    assert.equal(denied.generation, undefined);
+    assert.match(status === 403 ? denied.message(false) : denied.message, /Gerät/);
+  }
+  const active = agent({last_run: run('running'), pending_replies: 1});
+  for (const data of [
+    snapshot([active], 'free'), snapshot([agent({last_run: run('running', {generation: ''})})], 'running'),
+    snapshot([agent({running: true})]), snapshot([], 'unavailable'), {...snapshot([]), schema: 'unknown'},
+  ]) {
+    const result = await read(data);
+    assert.equal(result.generation, undefined);
+    assert.equal(result.message, 'Laufstatus unbestätigt');
+  }
+  assert.equal((await read(snapshot([]))).message, 'Du hast noch keinen Agenten.');
+  assert.equal((await read(snapshot([agent()]))).message, 'Gerade arbeitet kein Agent.');
+  assert.match((await read(snapshot([], 'standby'))).message(false), /Instanz/);
+  assert.match((await read(snapshot([], 'running'))).message(false), /belegt/);
+  const own = await read(snapshot([active], 'running'));
+  assert.equal(own.generation, RUN);
+  assert.equal(own.pending, true);
+});
+
+test('one dashboard read resolves names and the active run alongside a late reply, then clears on denial', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', width: 390, endpoints: [coreRead], calls});
+  let reads = 0;
+  let status = 200;
+  const active = agent({last_run: run('running'), model_source: 'host',
+    active_execution: {backend: 'ollama', model: 'offline-1'}, next_execution: {backend: 'ollama', model: 'future-2'}});
+  const waiting = agent({blueprint_id: 4, id: 'system-blueprint-4', pending_replies: 1});
+  await page.route(origin + corePath, route => {
+    reads++;
+    return route.fulfill({status, json: snapshot([active, waiting], 'running')});
+  });
+  await page.route(origin + '/api/tasks?**', route => route.fulfill({json: {ok: true,
+    tasks: route.request().url().includes('status=open') ? [{id: 7, title: 'Test', status: 'open', assignee: waiting.id}] : []}}));
+  await page.goto(origin + '/');
+  const panel = page.locator('#workspace-agent-unavailable');
+  await page.waitForSelector('#tasks-container[aria-busy=false]');
+  assert.equal(reads, 1);
+  assert.match(await panel.innerText(), /Protokollhilfe \(Agent 3\).*arbeitet/);
+  assert.match(await panel.innerText(), /offline-1/);
+  assert.match(await panel.innerText(), /Ollama/);
+  const reference = panel.locator('.mile-run-identifier');
+  await reference.locator('summary').click();
+  assert.equal(await reference.locator('code').innerText(), RUN);
+  const activeTask = panel.getByRole('link', {name: 'Notizen ordnen'});
+  assert.equal(await activeTask.getAttribute('href'), '/tasks?task=8');
+  assert.doesNotMatch(await panel.innerText(), /future-2/);
+  assert.match(await panel.innerText(), /Späte Antworten/);
+  assert.equal(await panel.locator('[data-generation]').getAttribute('data-generation'), RUN);
+  assert.match(await page.locator('#workspace-task-list').innerText(), /Protokollhilfe \(Agent 4\)/);
+  assert.equal(await panel.getByRole('link', {name: 'Deine Agenten'}).getAttribute('href'), '/agenten/running');
+  assert.equal(calls.some(path => /workers|blueprints|roles/.test(path)), false);
+  assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  status = 403;
+  await panel.locator('button').click();
+  await panel.getByText(/Gerät/).waitFor();
+  await page.waitForSelector('#tasks-container[aria-busy=false]');
+  assert.equal(reads, 2);
+  assert.equal(await panel.locator('[data-generation]').count(), 0);
+  assert.doesNotMatch(await page.locator('body').innerText(), /Protokollhilfe|offline-1|Notizen ordnen/);
+  assert.equal(await reference.count(), 0);
+});
+
+test('dashboard agent snapshots stay localized in a narrow layout even when tasks fail', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {readFileSync} = await import('node:fs');
+  const page = await open(t, '/help', {host: 'mile201', width: 390, endpoints: [coreRead]});
+  const name = 'x'.repeat(60);
+  const active = agent({name, last_run: run('running'), pending_replies: 1, model_source: 'host',
+    active_execution: {backend: 'ollama', model: 'offline'}});
+  await page.route(origin + corePath, route => route.fulfill({json: snapshot([active], 'running')}));
+  await page.route(origin + '/api/tasks?**', route => route.fulfill({status: 503, json: {}}));
+  for (const code of ['de', 'en', 'ar', 'es', 'fr', 'hi', 'ja', 'pt', 'ru', 'zh']) {
+    await page.evaluate(lang => localStorage.setItem('bach-lang', lang), code);
+    await page.goto(origin + '/');
+    const words = code === 'de' ? ['Laufendes Modell', 'Späte Antworten', 'Lauf-ID'] :
+      code === 'en' ? ['Current model', 'Late replies', 'Run ID'] :
+      ['Laufendes Modell', 'Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.', 'Lauf-ID'].map(key =>
+        JSON.parse(readFileSync(new URL('../src/i18n/pages/' + code + '.json', import.meta.url))).texts[key]);
+    const panel = page.locator('#workspace-agent-unavailable');
+    for (const word of words) {
+      assert.ok(word, code);
+      await panel.getByText(word, {exact: false}).first().waitFor({timeout: 5000});
+    }
+    assert.ok((await panel.innerText()).includes(name), code);
+    assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth), code);
+  }
+});
+
+test('dashboard skips both agent APIs on sign-out or without an advertised read', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  for (const host of ['signed-out', 'mile201']) {
+    const calls = [];
+    const page = await open(t, '/', {host, calls});
+    await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+    assert.equal(await page.locator('#workspace-agent-unavailable').isVisible(), host === 'mile201');
+    assert.equal(calls.some(path => path === corePath || path === '/api/system/workers'), false);
+  }
+});
+
+test('the dashboard follows the same run through completion without duplicating requests or moving focus', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', width: 390, endpoints: [coreRead], calls});
+  await page.clock.install();
+  let active = true;
+  let reads = 0, summaries = 0;
+  await page.route(origin + corePath, route => {
+    reads++;
+    const current = agent({last_run: run(active ? 'running' : 'completed')});
+    return route.fulfill({json: snapshot([current], active ? 'running' : 'free')});
+  });
+  await page.route(origin + '/api/tasks?**', route => {
+    summaries++;
+    return route.fulfill({json: {ok: true, tasks: []}});
+  });
+  await page.goto(origin + '/');
+  const panel = page.locator('#workspace-run-state');
+  const key = panel.locator('.mile-run-identifier');
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  await key.locator('summary').click();
+  assert.equal(reads, 1);
+  const initial = summaries;
+  const refresh = page.waitForResponse(r => r.url() === origin + corePath, {timeout: 2000});
+  await page.clock.fastForward(4100);
+  await refresh;
+  await page.waitForFunction(() => document.getElementById('tasks-container').getAttribute('aria-busy') === 'false');
+  assert.equal(reads, 2);
+  assert.equal(summaries, initial);
+  assert.equal(await key.evaluate(e => e.open && e.contains(document.activeElement)), true);
+  active = false;
+  await page.clock.fastForward(4100);
+  await panel.getByText('Gerade arbeitet kein Agent.').waitFor();
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  assert.equal(reads, 3);
+  assert.equal(summaries, initial * 2);
+  assert.equal(await key.count(), 0);
+  await page.clock.fastForward(30000);
+  assert.equal(reads, 3);
+  assert.equal(calls.some(path => /workers|blueprints|roles/.test(path)), false);
+});
+
+test('unavailable host discovery must not send requests to a guessed dashboard API', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [coreRead], calls});
+  const failed = async route => route.fulfill({status: 503, json: {}});
+  await page.route(origin + '/api/gui/capabilities', failed);
+  calls.length = 0;
+  await page.goto(origin + '/');
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  await page.locator('#workspace-agent-retry').waitFor();
+  assert.deepEqual(calls.filter(path => ['/api/tasks', '/api/system/workers', corePath, '/api/system/cluster-cockpit', '/api/talk/config'].includes(path)), []);
+  await page.unroute(origin + '/api/gui/capabilities', failed);
+  await page.route(origin + corePath, route => route.fulfill({json: snapshot([agent()], 'free')}));
+  await page.route(origin + '/api/tasks?**', route => route.fulfill({json: {ok: true, tasks: []}}));
+  await page.locator('#workspace-agent-retry').click();
+  await page.locator('#workspace-run-state').getByText('Gerade arbeitet kein Agent.').waitFor();
+  assert.equal(calls.includes('/api/system/workers'), false);
+});
+
+async function liveCard(t, path = '/') {
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', width: 320, endpoints: [coreRead], calls});
+  await page.clock.install();
+  const active = agent({name: 'Mira', profile_version: 9, last_run: run('running'), pending_replies: 0,
+    model_source: 'host', active_execution: {model: 'local-9', backend: 'lmstudio'}});
+  const state = {body: snapshot([active], 'running'), status: 200, reads: 0};
+  await page.route(origin + corePath, route => {
+    state.reads++;
+    return route.fulfill({status: state.status, json: state.body});
+  });
+  await page.route(origin + '/api/agent-studio/blueprints', route => route.fulfill({json: {blueprints: [{id: 3, version: 1}]}}));
+  await page.route(origin + '/api/tasks?**', route => route.fulfill({json: {ok: true,
+    tasks: route.request().url().includes('status=open') ? [{id: 8, title: 'Test', status: 'open', assignee: active.id, assignee_kind: 'agent'}] : []}}));
+  const section = page.locator(path === '/' ? '#workspace-run-state' : '[data-mile201-agents]');
+  const id = section.locator('.mile-run-identifier');
+  const next = async (ms = 4100) => {
+    const response = page.waitForResponse(r => r.url() === origin + corePath, {timeout: 2000});
+    await page.clock.fastForward(ms);
+    await response;
+    await page.waitForFunction(() => document.getElementById('workspace-run-refresh')?.getAttribute('aria-disabled') !== 'true');
+  };
+  return {page, state, active, id, section, next, calls};
+}
+
+test('live cards hide a stale name, model, task and generation even after a missing row', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, state, active, id, section, next} = await liveCard(t);
+  await page.goto(origin + '/');
+  const list = page.locator('#workspace-task-list');
+  const reload = async () => {
+    await page.locator('#workspace-run-refresh').click();
+    await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  };
+  await list.getByText(/Mira/).waitFor();
+  active.profile_version = 10; // Version-only changes also advance the minimum accepted profile.
+  await next();
+  for (const version of [9, 8, undefined]) {
+    const stale = {...active, name: 'Old choice', profile_version: version,
+      last_run: run('running', {task_id: 72, generation: 'c'.repeat(32), task_title: 'Wrong task'}),
+      active_execution: {backend: 'ollama', model: 'old-model'}};
+    state.body = snapshot([stale], 'running');
+    await reload();
+    assert.equal(await id.count(), 0);
+    assert.doesNotMatch(await section.innerText(), /Old choice|old-model|Wrong task|arbeitet|kein Agent/);
+    assert.doesNotMatch(await list.innerText(), /Old choice|Mira/);
+    assert.equal(await section.locator('a[href="/tasks?task=72"]').count(), 0);
+    state.body = snapshot([]);
+    await reload();
+  }
+  state.body = snapshot([active], 'running');
+  await reload();
+  assert.equal(await id.locator('code').textContent(), RUN);
+  assert.match(await list.innerText(), /Mira/);
+});
+
+for (const path of ['/', '/agenten/running']) {
+  test('live cards retain the open ID and focus only for the same run on ' + path, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page, state, active, id, section, next} = await liveCard(t, path);
+    await page.goto(origin + path);
+    await id.locator('summary').click();
+    active.pending_replies = 1;
+    await next();
+    await section.getByText(/Späte Antworten/).first().waitFor({timeout: 2500});
+    assert.equal(await id.evaluate(e => e.open && e.contains(document.activeElement)), true);
+    state.body.configuration_version = 'different';
+    await next();
+    assert.equal(await id.evaluate(e => e.open && e.contains(document.activeElement)), true);
+    active.last_run.generation = 'e'.repeat(32);
+    await next();
+    await page.waitForFunction(() => document.querySelector('.mile-run-identifier code')?.textContent === 'e'.repeat(32), null, {timeout: 2500});
+    assert.equal(await id.evaluate(e => e.open), false);
+  });
+}
+
+for (const blocked of ['/api/status', '/api/tasks?status=open&limit=5', '/api/tasks?status=in_progress&limit=5']) {
+  test('live cards keep polling and allow manual checks during a blocked ' + blocked, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page, state, id, section, next, calls} = await liveCard(t);
+    const stalled = [];
+    await page.route(origin + '/api/**', route => {
+      if (route.request().url() !== origin + blocked) return route.fallback();
+      stalled.push(route);
+    });
+    try {
+      await page.goto(origin + '/');
+      await id.waitFor();
+      await page.waitForTimeout(30);
+      assert.ok(stalled.length);
+      await next();
+      assert.equal(state.reads, 2);
+      assert.equal(await section.locator('code').textContent(), RUN);
+      state.status = 403;
+      await page.locator('#workspace-run-refresh').click();
+      await section.getByText(/darf den Laufstatus nicht lesen/).waitFor({timeout: 2000});
+      assert.equal(await id.count(), 0);
+      assert.equal(state.reads, 3);
+      await page.clock.fastForward(20000);
+      assert.equal(state.reads, 3);
+      assert.doesNotMatch(await page.locator('#workspace-task-list').innerText(), /Mira/);
+      assert.equal(calls.some(p => /workers/.test(p)), false);
+    } finally {
+      await Promise.all(stalled.map(route => route.abort().catch(() => {})));
+    }
+  });
+}
+
+test('live cards do not advertise a running task or stop action on a conflicting slot', async () => {
+  const active = agent({last_run: run('running'), model_source: 'host', active_execution: {backend: 'ollama', model: 'live-only'}});
+  const more = agent({id: 'system-blueprint-4', blueprint_id: 4, last_run: run('running', {blueprint_id: 4, generation: 'b'.repeat(32)})});
+  for (const data of [snapshot([active], 'free'), snapshot([active], 'standby'), snapshot([active], 'unknown'),
+      snapshot([active, more], 'running')]) {
+    const result = await loadMile201Agents(answer(url => url === corePath ? data : {blueprints: []}));
+    for (const row of result.agents) {
+      assert.equal(row.unverified, true);
+      assert.equal(row.last_run, null);
+      const view = describeMile201Agent(row);
+      assert.notEqual(view.action, 'stop');
+      assert.doesNotMatch(JSON.stringify(view), /live-only|Notizen ordnen/);
+    }
+  }
+});
+
+test('live cards never send a stop when the confirming snapshot predates the visible profile', async () => {
+  const active = agent({last_run: run('running'), profile_version: 12});
+  for (const body of [snapshot([{...active, profile_version: 11}], 'running'), snapshot([active], 'standby')]) {
+    const calls = [];
+    await assert.rejects(stopMile201Agent(active, async (url, opts) => {
+      calls.push([url, opts.method || 'GET']);
+      if (url !== corePath) throw new Error('unexpected write');
+      return Response.json(body);
+    }), /agent run changed/);
+    assert.deepEqual(calls, [[corePath, 'GET']]);
+  }
+});
+
+test('live cards ignore an old task reply even if the request adapter ignores cancellation', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, state, id} = await liveCard(t);
+  await page.addInitScript(() => {
+    const read = window.fetch.bind(window);
+    window.fetch = (...args) => {
+      if (String(args[0]).includes('/api/tasks?status=open') && !window.finishOldTask) {
+        return new Promise(resolve => {
+          window.finishOldTask = () => resolve(Response.json({ok: true,
+            tasks: [{id: 54, title: 'Stale content', status: 'open', assignee_kind: 'agent', assignee: 'system-blueprint-3'}]}));
+        });
+      }
+      return read(...args);
+    };
+  });
+  await page.goto(origin + '/');
+  await id.waitFor();
+  await page.waitForFunction(() => !!window.finishOldTask);
+  state.status = 401;
+  await page.locator('#workspace-run-refresh').click();
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  await page.evaluate(() => window.finishOldTask());
+  await page.clock.fastForward(14000);
+  const list = page.locator('#workspace-task-list');
+  assert.match(await list.innerText(), /Test/);
+  assert.doesNotMatch(await list.innerText(), /Mira|Stale content/);
+  assert.equal(await id.count(), 0);
+});
+
+test('live cards leave legacy controls available after explicit missing-route compatibility', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const calls = [];
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [coreRead], calls});
+  await page.route(origin + '/api/gui/capabilities', route => route.fulfill({status: 404, json: {}}));
+  calls.length = 0;
+  await page.goto(origin + '/');
+  await page.waitForSelector('#tasks-container[aria-busy=false]', {state: 'attached'});
+  await page.locator('#header-resource-status-action').waitFor({state: 'attached'});
+  // The legacy overview itself loads the worker and core feeds in parallel.
+  assert.equal(calls.filter(path => path === corePath).length, 1);
+  for (const path of ['/api/system/cluster-cockpit', '/api/talk/config', '/api/system/workers']) {
+    assert.ok(calls.includes(path), path);
+  }
+});
+
+const conflictingReplies = [{ok: false}, {ok: null}, {ok: 1}, {ok: 'true'}, {success: false}, {success: 'false'}, {ok: true, success: 0}];
+
+test('device reply flags cannot authorize a stop, even with a matching row and HTTP 200', async () => {
+  const active = agent({last_run: run('running'), profile_version: 3});
+  for (const flags of [...conflictingReplies, {configuration_version: '  '}]) {
+    const calls = [];
+    await assert.rejects(stopMile201Agent(active, async (path, opts) => {
+      calls.push([path, opts.method || 'GET']);
+      if (path !== corePath) throw new Error('unexpected write');
+      return Response.json({...snapshot([active], 'running'), ...flags});
+    }));
+    assert.deepEqual(calls, [[corePath, 'GET']]);
+  }
+});
+
+test('device reply flags agree across both views and the task name lookup', async () => {
+  const {loadDashboardAgents, loadMile201AgentNames} = await import('../src/lib/mile201-agents.mjs');
+  const current = agent({last_run: run('running')});
+  for (const flags of conflictingReplies) {
+    const payload = {...snapshot([current], 'running'), ...flags};
+    const row = await loadDashboardAgents({endpoints: [coreRead]}, answer(payload));
+    assert.equal(row.generation, undefined);
+    assert.equal(row.names.size, 0);
+    assert.equal((await loadMile201AgentNames(answer(payload))).size, 0);
+    await assert.rejects(loadMile201Agents(answer(url => url === corePath ? payload : {blueprints: []})));
+  }
+  for (const flags of [{ok: undefined}, {ok: true}, {ok: true, success: true}]) {
+    const payload = {...snapshot([current], 'running'), ...flags};
+    const row = await loadDashboardAgents({endpoints: [coreRead]}, answer(payload));
+    assert.equal(row.generation, RUN);
+    assert.equal((await loadMile201AgentNames(answer(payload))).get(current.id), current.name);
+    const list = await loadMile201Agents(answer(url => url === corePath ? payload : {blueprints: []}));
+    assert.equal(list.agents[0].last_run.generation, RUN);
+  }
+});
+
+test('device reply flags cannot confirm roles, a start or automatic work', async () => {
+  const ready = agent({next_task: {id: 5, title: 'Todo', version: 1}, role: {id: 3, version: 1}, auto_work: false});
+  for (const flags of conflictingReplies) {
+    const list = await loadMile201Agents(answer(url => url === corePath ? snapshot([ready]) : {...flags, blueprints: [ready.role]}));
+    assert.equal(list.agents[0].roleUnavailable, true);
+    await assert.rejects(startMile201Agent(ready, 'v1', async (_, options) => Response.json({...flags, execution: {
+      worker_id: ready.id, task_id: ready.next_task.id, start_request_id: JSON.parse(options.body).start_request_id,
+    }})), error => error.outcomeUnknown === true);
+    await assert.rejects(setMile201AutoWork(ready, 'v1', true, answer({
+      ...flags, slot_id: ready.id, profile_version: 2, configuration_version: 'v2', worker_started: false, auto_work: true,
+    })), error => error.outcomeUnknown === true);
+  }
+});
+
+for (const path of ['/', '/agenten/running']) {
+  test('live keyboard focus persists on a closed run ID on ' + path, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page, active, id, section, next} = await liveCard(t, path);
+    await page.goto(origin + path);
+    await id.locator('summary').focus();
+    active.pending_replies = 1;
+    await next();
+    await section.getByText(/Späte Antworten/).first().waitFor({timeout: 2500});
+    assert.equal(await id.evaluate(e => !e.open && e.contains(document.activeElement)), true);
+  });
+}
+
+test('device reply flags do not trigger a write from an existing Stop button', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, state, id, section} = await liveCard(t, '/agenten/running');
+  const writes = [];
+  await page.route(origin + '/api/agent-studio/blueprints/3/runs/**', route => {
+    writes.push(route.request().method());
+    return route.fulfill({status: 409, json: {}});
+  });
+  const stop = section.getByRole('button', {name: 'Anhalten'});
+  for (const flags of conflictingReplies) {
+    state.body = snapshot(state.body.agents, 'running');
+    await page.goto(origin + '/agenten/running');
+    await stop.waitFor({timeout: 2500});
+    state.body = {...state.body, ...flags};
+    await stop.click();
+    await stop.waitFor({state: 'detached', timeout: 2500});
+    await page.waitForFunction(() => !document.querySelector('[data-agents-list]').hasAttribute('aria-busy'));
+    assert.equal(await id.count(), 0);
+    assert.deepEqual(writes, []);
+  }
 });

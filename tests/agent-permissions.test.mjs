@@ -152,3 +152,12 @@ test('only an explicit role change resets existing automatic work and needs both
     }
   }
 });
+
+test('device reply flags cannot confirm an otherwise matching permission update', async () => {
+  const input = {...request, profile: {...agent, profile_version: 1, memory_mode: 'none', allow_task_context: true}};
+  for (const conflict of [{ok: false}, {success: false}, {ok: 'yes'}]) {
+    assert.equal(permissionPolicy({...core, ...conflict}).invalid, true);
+    await assert.rejects(savePermissions(input, async (_, options) => reply(options.body ? {...receipt, ...conflict} : core)));
+    await assert.rejects(savePermissions(input, async (_, options) => reply(options.body ? receipt : {...core, ...conflict})));
+  }
+});

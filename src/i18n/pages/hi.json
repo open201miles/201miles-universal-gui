@@ -1047,7 +1047,13 @@
     "Das konnte nicht geladen werden. Versuche es erneut.": "यह लोड नहीं हो सका। पुनः प्रयास करें।",
     "Der Verlauf konnte nicht geladen werden. Versuche es erneut.": "इतिहास लोड नहीं हो सका। पुनः प्रयास करें।",
     "Fehlgeschlagen": "विफल",
-    "Verbindung & Gerät": "कनेक्शन और डिवाइस"
+    "Verbindung & Gerät": "कनेक्शन और डिवाइस",
+    "Eine andere Instanz verwaltet die Läufe.": "कोई अन्य इंस्टेंस कार्यों का संचालन कर रहा है।",
+    "Der Laufplatz ist gerade belegt.": "अभी निष्पादन स्लॉट व्यस्त है।",
+    "Lauf-ID": "रन आईडी",
+    "Laufendes Modell": "चल रहा मॉडल",
+    "Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.": "मॉडल का सर्वर अभी भी काम कर रहा हो सकता है। देर से आने वाले जवाब हटा दिए जाते हैं।",
+    "Dieses Gerät darf den Laufstatus nicht lesen.": "इस डिवाइस को निष्पादन की स्थिति देखने की अनुमति नहीं है।"
   },
   "patterns": {
     "^Seite (\\d+)$": "पेज $1",

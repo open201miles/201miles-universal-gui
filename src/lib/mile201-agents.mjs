@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import {dispatchProblem} from './role-assignment.mjs';
-import {permissionPolicy} from './agent-permissions.mjs';
+import {confirmedAgentReply, permissionPolicy} from './agent-permissions.mjs';
 import {mile201ChatMessage, mile201ChatNeedsModelChoice} from './mile201-chat.mjs';
-import {pageDate, pageEnglish, pair, workspaceCopy} from './workspace-copy.mjs';
+import {pageDate, pageEnglish, pair, workspaceCopy, writeCopy} from './workspace-copy.mjs';
 
 const errorMessages = Object.freeze({
   agent_run_already_active: 'Gerade arbeitet schon ein Agent auf diesem Host. Starte diesen, sobald der andere fertig ist.',
@@ -165,10 +165,18 @@ const isAgent = agent => Number.isInteger(agent?.blueprint_id) && agent.blueprin
   && agent.id === 'system-blueprint-' + agent.blueprint_id
   && typeof agent.name === 'string' && isTask(agent.next_task);
 
-async function loadCoreAgents(fetchImpl) {
+async function loadCoreAgents(fetchImpl, requireDeviceSchema = false) {
   const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
+  if (!confirmedAgentReply(core) || (requireDeviceSchema && core.schema !== 'bach.core-system-agents.v1')) {
+    throw new Error('invalid device snapshot');
+  }
   if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
-    || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length || typeof core.configuration_version !== 'string') throw new Error('invalid agent list');
+    || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length ||
+       typeof core.configuration_version !== 'string' || !core.configuration_version.trim()) throw new Error('invalid agent list');
+  // A legacy host can omit the slot. An explicit, contradictory slot cannot
+  // confirm a run, its model, or a stop action. Only one agent can own it.
+  const active = core.agents.filter(agent => agent.last_run?.state === 'running');
+  const conflict = active.length > 1 || (Object.hasOwn(core, 'run_slot') && core.run_slot !== 'running');
   return {
     permissions: permissionPolicy(core),
     ...(typeof core.run_slot === 'string' ? {runSlot: core.run_slot} : {}),
@@ -176,7 +184,7 @@ async function loadCoreAgents(fetchImpl) {
     agents: core.agents.map(agent => {
       const deviceProfile = core.schema === 'bach.core-system-agents.v1'
         && Number.isSafeInteger(agent.profile_version) && agent.profile_version > 0;
-      const unverified = !hasRunEvidence(agent, deviceProfile);
+      const unverified = !hasRunEvidence(agent, deviceProfile) || (conflict && agent.last_run?.state === 'running');
       return {
         ...agent, deviceProfile, unverified, last_run: unverified ? null : agent.last_run,
         ...(typeof core.run_slot === 'string' ? {run_slot: core.run_slot} : {}),
@@ -185,10 +193,116 @@ async function loadCoreAgents(fetchImpl) {
   };
 }
 
+const executionModel = info => typeof info?.model === 'string' && info.model.trim() && typeof info.backend === 'string' && info.backend.trim()
+  ? info.model : '';
+const executionBackend = info => info?.backend === 'ollama' ? 'Ollama'
+  : info?.backend === 'lmstudio' ? 'LM Studio' : '';
+
+// Remember only the device profile versions confirmed in this document.
+// A missing row never restores a name or lowers the version required later.
+export function createProfileGuard() {
+  const versions = new Map();
+  function remember(id, version) {
+    versions.set(id, Math.max(version, versions.get(id) ?? 0));
+  }
+  function currentProfile(agent) {
+    const floor = versions.get(agent.id);
+    if (floor && (!agent.deviceProfile || agent.profile_version < floor)) return false;
+    if (agent.deviceProfile) remember(agent.id, agent.profile_version);
+    return true;
+  }
+  return {currentProfile, remember};
+}
+
+// Rebuild controls with fresh permissions, but keep a disclosure open only
+// when the agent, task and generation still match. No prior text is reused.
+export function preserveRunDisclosure(container) {
+  const previous = container.querySelector('details.mile-run-identifier');
+  if (!previous) return () => {};
+  const focused = previous.contains(container.ownerDocument.activeElement);
+  const expanded = previous.open;
+  const key = previous.dataset.run;
+  return () => {
+    const current = container.querySelector('details.mile-run-identifier');
+    if (!key || current?.dataset.run !== key) return;
+    current.open = expanded;
+    if (focused) current.querySelector('summary')?.focus({preventScroll: true});
+  };
+}
+
+// Run numbers remain available on demand, without replacing the agent's chosen name.
+export function createRunIdentifier(doc, generation, agentId, taskId) {
+  const details = doc.createElement('details');
+  details.className = 'mile-run-identifier';
+  details.dataset.run = JSON.stringify([agentId, taskId, generation]);
+  const label = doc.createElement('summary');
+  label.dataset.key = 'run-' + details.dataset.run;
+  writeCopy(label, en => pair('Lauf-ID', 'Run ID', en));
+  const code = doc.createElement('code');
+  code.dir = 'ltr';
+  code.textContent = generation;
+  details.append(label, code);
+  return details;
+}
+
+// One device-scoped snapshot supplies both the task labels and the read-only dashboard.
+export async function loadDashboardAgents(capabilities, fetchImpl = fetch, currentProfile = () => true) {
+  const unknown = 'Laufstatus unbestätigt';
+  const empty = {names: new Map(), message: unknown};
+  if (!Array.isArray(capabilities?.endpoints) || !capabilities.endpoints.some(entry =>
+    entry?.method === 'GET' && entry.path === '/api/system/core-agents' && entry.available === true)) {
+    return {...empty, message: 'Der aktuelle Laufstatus ist hier nicht verfügbar.'};
+  }
+  let snapshot;
+  try {
+    snapshot = await loadCoreAgents(fetchImpl, true);
+  } catch (error) {
+    if (error?.status === 401) return {...empty, message: 'Melde dieses Gerät an, um den Agentenbereich zu sehen.'};
+    if (error?.status === 403) return {...empty, message: en => pair(
+      'Dieses Gerät darf den Laufstatus nicht lesen.', 'This device cannot access run status.', en)};
+    return empty;
+  }
+  const {runSlot} = snapshot;
+  const agents = snapshot.agents.filter(currentProfile);
+  const stale = agents.length !== snapshot.agents.length;
+  const names = new Map(agents.map(agent => [agent.id, agent.name]));
+  const pending = agents.some(agent => agent.deviceProfile && Number.isSafeInteger(agent.pending_replies) && agent.pending_replies > 0);
+  // Match the refresh cadence of the agent page while work is in flight.
+  // Never poll an unavailable or unauthorized endpoint.
+  const interval = agents.some(agent => agent.last_run?.state === 'running') ? 4000 :
+    runSlot === 'running' || runSlot === 'standby' || pending ||
+    agents.some(agent => agent.deviceProfile && agent.auto_work === true) ? 10000 : 0;
+  const revision = JSON.stringify([runSlot, stale, snapshot.configurationVersion, agents.map(agent => [
+    agent.id, agent.name, agent.unverified, agent.last_run?.generation, agent.last_run?.state,
+    agent.last_run?.task_id, agent.last_run?.task_title, agent.pending_replies, agent.model_source,
+    agent.active_execution?.model, agent.active_execution?.backend, agent.auto_work,
+  ])]);
+  const base = {names, pending, interval, revision};
+  const running = agents.filter(agent => agent.last_run?.state === 'running');
+  if (running.length > 1 || (running.length && runSlot !== 'running')) return {...base, message: unknown};
+  if (running.length) {
+    const [agent] = running;
+    const label = agentDisplayLabel(agent.id, agent.name);
+    const execution = agent.model_source === 'host' && agent.active_execution;
+    const run = agent.last_run;
+    return {...base, agentId: agent.id, generation: run.generation, model: executionModel(execution), backend: executionBackend(execution),
+      taskId: run.task_id, taskTitle: typeof run.task_title === 'string' ? run.task_title.trim() : '',
+      message: en => pair('{0} arbeitet gerade.', '{0} is working right now.', en, label)};
+  }
+  if (stale || agents.some(agent => agent.unverified)) return {...base, message: unknown};
+  if (runSlot === 'standby') return {...base, message: en => pair(
+    'Eine andere Instanz verwaltet die Läufe.', 'Another instance manages runs.', en)};
+  if (runSlot === 'running') return {...base, message: en => pair(
+    'Der Laufplatz ist gerade belegt.', 'The run slot is in use.', en)};
+  if (runSlot !== 'free') return {...base, message: unknown};
+  return {...base, message: agents.length ? 'Gerade arbeitet kein Agent.' : 'Du hast noch keinen Agenten.'};
+}
+
 /** Names of this device's agents by id. Empty if the host cannot say: a task then shows the id as before. */
 export async function loadMile201AgentNames(fetchImpl = fetch) {
   try {
     const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
+    if (!confirmedAgentReply(core)) return new Map();
     return new Map(core.agents.filter(isAgent).map(agent => [agent.id, agent.name]));
   } catch {
     return new Map();
@@ -222,7 +336,7 @@ async function loadRoles(fetchImpl) {
     const studio = await request(signal => fetchImpl('/api/agent-studio/blueprints', {
       cache: 'no-store', redirect: 'error', signal,
     }), {timeout: 2000});
-    return Array.isArray(studio?.blueprints) ? studio.blueprints : null;
+    return confirmedAgentReply(studio) && Array.isArray(studio?.blueprints) ? studio.blueprints : null;
   } catch (error) {
     if (denied(error)) throw error;
     return null;
@@ -256,13 +370,15 @@ export async function startMile201Agent(agent, configurationVersion, fetchImpl =
   }
   const {id: taskId, version: taskVersion} = agent.next_task;
   const requestId = crypto.randomUUID().replaceAll('-', '');
-  const {execution} = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
+  const receipt = await request(signal => fetchImpl(`/api/agent-studio/blueprints/${agent.blueprint_id}/start`, {
     method: 'POST', redirect: 'error', signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
       expected_version: agent.role?.version, configuration_version: configurationVersion, start_request_id: requestId,
       expected_task_id: taskId, expected_task_version: taskVersion,
     }),
   }), {change: true}) ?? {};
-  if (execution?.worker_id !== agent.id || execution.start_request_id !== requestId || execution.task_id !== taskId) {
+  const {execution} = receipt;
+  if (!confirmedAgentReply(receipt) || execution?.worker_id !== agent.id ||
+      execution.start_request_id !== requestId || execution.task_id !== taskId) {
     throw unconfirmed('agent start not confirmed');
   }
 }
@@ -280,9 +396,9 @@ export async function setMile201AutoWork(agent, configurationVersion, autoWork, 
       execution: {backend: agent.backend, model: agent.model, mode: 'safe', auto_work: autoWork},
     }),
   }), {change: true});
-  if (saved?.slot_id !== agent.id || saved.auto_work !== autoWork || saved.worker_started !== false ||
+  if (!confirmedAgentReply(saved) || saved.slot_id !== agent.id || saved.auto_work !== autoWork || saved.worker_started !== false ||
       saved.profile_version !== agent.profile_version + 1 || typeof saved.configuration_version !== 'string' ||
-      !saved.configuration_version || saved.configuration_version === configurationVersion ||
+      !saved.configuration_version.trim() || saved.configuration_version === configurationVersion ||
       ['memory_mode', 'allow_task_context'].some(key => Object.hasOwn(agent, key) && saved[key] !== agent[key])) {
     throw unconfirmed('agent setting not confirmed');
   }
@@ -293,6 +409,7 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
   const {generation, task_id} = agent.last_run;
   const latest = (await loadCoreAgents(fetchImpl)).agents.find(item => item.id === agent.id);
   if (latest?.last_run?.state !== 'running' || latest.blueprint_id !== agent.blueprint_id ||
+      latest.profile_version < agent.profile_version ||
       latest.last_run.generation !== generation || latest.last_run.task_id !== task_id ||
       !when(agent.last_run.started_at) || utcKey(latest.last_run.started_at) !== utcKey(agent.last_run.started_at)) {
     throw new Error('agent run changed');
@@ -301,7 +418,7 @@ export async function stopMile201Agent(agent, fetchImpl = fetch) {
     method: 'POST', redirect: 'error', signal,
   }), {change: true});
   const {success, runtime_verified, execution, started_at, finished_at} = receipt ?? {};
-  if (success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
+  if (!confirmedAgentReply(receipt) || success !== true || runtime_verified !== true || execution?.schema !== 'bach.worker-execution.v1' ||
       execution.generation !== generation || execution.worker_id !== agent.id ||
       execution.worker_thread_started !== true ||
       typeof execution.service_instance !== 'string' || !/^[a-f0-9]{32}$/.test(execution.service_instance) ||
@@ -369,18 +486,14 @@ export function describeMile201Agent(agent) {
     rows.push({label: 'Rolle', text: 'Die Rolle wurde geändert. Der Agent arbeitet bis zur Aktualisierung mit der vorigen Fassung.', task: null, note: ''});
   }
   if (!unverified && agent.model_source === 'host') {
-    const model = info => typeof info?.model === 'string' && info.model.trim() && typeof info.backend === 'string' && info.backend.trim()
-      ? info.model : '';
-    const backend = info => info?.backend === 'ollama' ? 'Ollama'
-      : info?.backend === 'lmstudio' ? 'LM Studio' : '';
-    if (running && model(agent.active_execution)) {
-      rows.push({label: pair('Laufendes Modell', 'Current model'), text: model(agent.active_execution), task: null,
-        note: backend(agent.active_execution), name: model(agent.active_execution)});
+    if (running && executionModel(agent.active_execution)) {
+      rows.push({label: pair('Laufendes Modell', 'Current model'), text: executionModel(agent.active_execution), task: null,
+        note: executionBackend(agent.active_execution), name: executionModel(agent.active_execution)});
     }
-    const selected = model(agent.next_execution);
+    const selected = executionModel(agent.next_execution);
     rows.push({label: pair('Nächstes Hostmodell', 'Next host model'),
       text: selected || pair('Kein Modell gewählt', 'No model selected'), task: null,
-      note: selected ? backend(agent.next_execution) : '', name: selected || undefined});
+      note: selected ? executionBackend(agent.next_execution) : '', name: selected || undefined});
     if (Number.isSafeInteger(agent.pending_replies) && agent.pending_replies > 0) rows.push({
       label: pair('Nach dem Anhalten', 'After stopping'),
       text: pair('Der Modellserver kann noch rechnen. Späte Antworten werden verworfen.',
