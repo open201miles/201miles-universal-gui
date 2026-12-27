@@ -7,7 +7,7 @@ import {dirname, join, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {scan} from '../scripts/page-reads-scan.mjs';
 import {checkManifest, checkRoot, duplicatePages, loadManifest} from '../scripts/page-reads-check.mjs';
-import {writeReleaseManifest} from '../scripts/release-manifest.mjs';
+import {prepareReleaseSource, writeReleaseManifest} from '../scripts/release-manifest.mjs';
 import {INVENTORIES} from '../src/lib/capability-board-client.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -301,10 +301,11 @@ test('fixture: dist copy and release receipt carry the manifest byte for byte', 
   const dir = tree({'dist/index.html': '<p>fixture</p>\n'});
   const bytes = readFileSync(resolve(root, 'public', 'page-reads.v1.json'));
   writeFileSync(join(dir, 'dist', 'page-reads.v1.json'), bytes);
-  mkdirSync(join(dir, 'release'), {recursive: true});
-  const head = 'a'.repeat(40);
-  writeFileSync(join(dir, 'release', '.build-source.json'), JSON.stringify({schema: 'ellmos-system-gui.build-source.v1', source_commit: head}));
-  const record = await writeReleaseManifest({root: dir, git: (_command, args) => args[0] === 'status' ? '' : head + '\n'});
+  const git = (_command, args) => args[0] === 'status' ? '' : 'a'.repeat(40) + '\n';
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({version: '1.0.0'}));
+  await prepareReleaseSource({root: dir, git});
+  const record = await writeReleaseManifest({root: dir, git});
+  assert.equal(record.version, '1.0.0');
   assert.equal(record.files['page-reads.v1.json'], createHash('sha256').update(bytes).digest('hex'));
   assert.equal(JSON.parse(readFileSync(join(dir, 'dist', 'page-reads.v1.json'), 'utf8')).schema, 'ellmos.gui.page-reads.v1');
 });

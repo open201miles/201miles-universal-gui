@@ -116,3 +116,63 @@ test('archive requires an advertised GET and reads the native response and order
   await assert.rejects(readMile201ChatHistory({chatId: chatA}, async () =>
     reply({ok: true, chat_id: chatA, turns: [{...turn, sequence: 2}, turn], has_more: false})));
 });
+
+const source = 'skill:pingpong:pingpong';
+const direct = 'library-' + 'e'.repeat(64), moduleSlot = 'module-role-2-v1';
+const revision = 'b'.repeat(40);
+const receipt = {id: '26f51332-614c-4738-9498-2b55fb942407', source_ref: source, source_revision: revision,
+  reason: 'explicit', backend: 'ollama', model: 'Local', controller: 'agents-heart', selector: 'clutch'};
+const routed = {status: 'resolved', authority: 'none', reason: 'explicit', source_ref: source, source_revision: revision};
+
+async function deliver({slot = moduleSlot, sources = [source], route, assignment = receipt}) {
+  const id = 'slot:' + slot + ':' + 'c'.repeat(32);
+  return sendMile201Chat(id, 'Check', {fetchImpl: async path => path.includes('readiness')
+    ? reply({ok: true, chat_id: id, load_required: false, readiness_state: 'ready',
+        role_context: {title: 'Test', sources}})
+    : reply({ok: true, chat_id: id, answer: 'Confirmed text', route, role_assignment: assignment})});
+}
+
+test('direct library, copied fixed roles and composed roles have different evidence', async () => {
+  for (const [options, expected] of [
+    [{slot: direct}, 'explicit'],
+    [{sources: [], assignment: {...receipt, reason: 'fixed_role'}}, 'fixed_role'],
+    [{route: routed}, 'explicit'],
+    [{route: {...routed, reason: 'intent'}, assignment: {...receipt, reason: 'intent'}}, 'intent'],
+    [{route: {...routed, reason: 'fixed_role'}, assignment: {...receipt, reason: 'fixed_role'}}, 'fixed_role'],
+  ]) {
+    const result = await deliver(options);
+    assert.equal(result.assignment.reason, expected);
+    assert.equal(result.assignment.coordinated, true);
+    assert.equal(result.assignment.source, source);
+  }
+});
+
+for (const [label, options] of [
+  ['no sources in direct slot', {slot: direct, sources: []}],
+  ['intent with no binding', {slot: direct, sources: [], assignment: {...receipt, reason: 'intent'}}],
+  ['fixed role in direct slot', {slot: direct, sources: [], assignment: {...receipt, reason: 'fixed_role'}}],
+  ['explicit with no binding', {sources: []}],
+  ['no route for a composed role', {}],
+  ['incomplete route', {route: {source_ref: source}}],
+  ['null route', {route: null, slot: direct}],
+  ['route not resolved', {route: {...routed, status: 'missing'}}],
+  ['route claims authority', {route: {...routed, authority: 'inconsistent'}}],
+  ['different reasons', {route: {...routed, reason: 'intent'}}],
+  ['different revisions', {route: {...routed, source_revision: 'c'.repeat(40)}}],
+  ['wrong source', {route: {...routed, source_ref: 'other:other'}}],
+  ['contradictory receipt', {route: routed, assignment: {...receipt, source_ref: 'other:other'}}],
+  ['malformed receipt', {route: routed, assignment: {model: 'Partial'}}],
+  ['route on the general chat', {slot: 'buddha_chat', route: routed}],
+]) test('unconfirmed routing does not label the message for ' + label, async () => {
+  assert.deepEqual(await deliver(options), {ready: true, answer: 'Confirmed text'});
+});
+
+test('history only admits recorded fields, never transient source or coordination labels', async () => {
+  const view = {model: 'Unconfirmed', reason: 'explicit', coordinated: true, source, revision, backend: 'ollama'};
+  const turn = {sequence: 1, prompt: 'Question', answer: 'Answer', created_at: null};
+  for (const assignment of [{model: 'Partial'}, view, receipt]) {
+    const history = await readMile201ChatHistory({chatId: chatA}, async () =>
+      reply({ok: true, chat_id: chatA, turns: [{...turn, assignment, role_assignment: receipt, route: routed}], has_more: false}));
+    assert.deepEqual(history.turns, [turn]);
+  }
+});

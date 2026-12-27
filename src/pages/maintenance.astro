@@ -7,40 +7,40 @@ import { legacyFallbackRoutes } from '../lib/navigation-route-inventory.mjs';
 const route = legacyFallbackRoutes.find((entry) => entry.path === '/maintenance');
 if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
 ---
-<BachLayout title="Betrieb › Wartung & Integrität" currentPath={route.path}>
+<BachLayout title="Wartung und Integrität" currentPath={route.path}>
   <div class="page-head" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
     <div>
-      <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Betrieb › Wartung (#2485, #2488)</p>
-      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="tool" size={24} /> Wartung, System-Health &amp; Datenbankpflege</h1>
+      <p class="eyebrow" style="margin:0 0 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-text);">Betrieb › Wartung</p>
+      <h1 style="margin:0 0 0.35rem 0;font-size:1.65rem;"><Icon name="tool" size={24} /> Wartung und Sicherungen</h1>
       <p style="margin:0;opacity:0.85;font-size:0.9rem;">
-        Live-Status für das System, Datenbankbestände, Backups, Sperren und Qualitätsprüfungen.
+        Prüfe Dienste, Gedächtnis, Sicherungen und aktive Sperren.
       </p>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-      <button type="button" id="maint-refresh-btn" class="btn btn-primary btn-sm"><Icon name="refresh" size={15} /> Live-Status prüfen</button>
-      <a href="/daemon?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="settings" size={15} /> Dienste &amp; Daemon</a>
-      <a href="/routinen?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="clock" size={15} /> Routinen &amp; Jobs</a>
-      <a href="/governance/logs?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="file-certificate" size={15} /> Logs &amp; Audit</a>
+      <button type="button" id="maint-refresh-btn" class="btn btn-primary btn-sm"><Icon name="refresh" size={15} /> Status aktualisieren</button>
+      <a href="/daemon?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="settings" size={15} /> Dienste</a>
+      <a href="/routinen?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="clock" size={15} /> Routinen und Aufträge</a>
+      <a href="/governance/logs?from=betrieb" class="btn btn-secondary btn-sm"><Icon name="file-certificate" size={15} /> Protokolle</a>
     </div>
   </div>
 
-  <p id="maint-live-status" role="status" aria-live="polite" style="margin:0 0 1rem;font-size:0.84rem;color:var(--text-muted);">Live-Status wird geprüft…</p>
+  <p id="maint-live-status" role="status" aria-live="polite" style="margin:0 0 1rem;font-size:0.84rem;color:var(--text-muted);">Status wird geprüft…</p>
 
   <section aria-label="Wartungs-Kennzahlen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;margin-bottom:1.25rem;">
     <div class="card" style="padding:0.85rem 1rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
-      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">mile201-Daemon</div>
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Hintergrunddienst</div>
       <strong id="maint-kpi-daemon" style="font-size:1.05rem;">Wird geprüft…</strong>
     </div>
     <div class="card" style="padding:0.85rem 1rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
-      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">DB-Backups</div>
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Sicherungsbelege</div>
       <strong id="maint-kpi-backup" style="font-size:1.05rem;">Wird geprüft…</strong>
     </div>
     <div class="card" style="padding:0.85rem 1rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
-      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Aktive Locks</div>
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Aktive Sperren</div>
       <strong id="maint-kpi-locks" style="font-size:1.05rem;">Wird geprüft…</strong>
     </div>
     <div class="card" style="padding:0.85rem 1rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);">
-      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Live-Quellen</div>
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Bestätigte Quellen</div>
       <strong id="maint-kpi-sources" style="font-size:1.05rem;">– / 4</strong>
     </div>
   </section>
@@ -48,41 +48,41 @@ if (!route) throw new Error('Fallback-Konfiguration für /maintenance fehlt.');
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.25rem;">
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;"><Icon name="stethoscope" size={17} /> 1. System-Health &amp; Daemon</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="stethoscope" size={17} /> 1. Dienste und Aufträge</h2>
         <span class="badge" id="maint-health-badge">Wird geprüft…</span>
       </div>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Prüft Erreichbarkeit des mile201-Backends, verifizierten Scheduler-Daemon und aktive Jobs.</p>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Hier siehst du, ob die Zeitplanung läuft und wie viele Aufträge aktiv sind.</p>
       <p id="maint-health-detail" style="margin:0;font-size:0.8rem;color:var(--text);">Live-Abfrage läuft…</p>
-      <a href="/daemon?from=betrieb" class="btn btn-secondary btn-sm" style="justify-self:start;">Dienste &amp; Daemon öffnen →</a>
+      <a href="/daemon?from=betrieb" class="btn btn-secondary btn-sm" style="justify-self:start;">Dienste öffnen →</a>
     </article>
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;"><Icon name="database" size={17} /> 2. Datenbankpflege &amp; Backups</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="database" size={17} /> 2. Gedächtnis und Sicherungen</h2>
         <span class="badge" id="maint-db-badge">Wird geprüft…</span>
       </div>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Tabellenbestände (<code>memory_facts</code>, <code>memory_lessons</code>, <code>memory_working</code>) und Backup-Stand.</p>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Der Gedächtnisspeicher und die Sicherungen werden getrennt geprüft.</p>
       <p id="maint-db-detail" style="margin:0;font-size:0.8rem;color:var(--text);">Live-Abfrage läuft…</p>
-      <p id="maint-backup-detail" style="margin:0;font-size:0.78rem;color:var(--text-muted);">Backup-Stand wird geprüft…</p>
-      <a href="/memory?from=betrieb" class="btn btn-secondary btn-sm" style="justify-self:start;">Datenbank-Inspektor öffnen →</a>
+      <p id="maint-backup-detail" style="margin:0;font-size:0.78rem;color:var(--text-muted);">Sicherungsbelege werden geprüft…</p>
+      <a href="/memory?from=betrieb" class="btn btn-secondary btn-sm" style="justify-self:start;">Gedächtnis öffnen →</a>
     </article>
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;"><Icon name="lock" size={17} /> 3. Lock-Hygiene &amp; Sperren</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="lock" size={17} /> 3. Arbeitsbereiche und Sperren</h2>
         <span class="badge" id="maint-locks-badge">Wird geprüft…</span>
       </div>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Prüfung abgelaufener Arbeits-Locks (<code>prune_stale_locks.py</code>) bei striktem Schutz aller <code>LOCK.user.*</code>-Sperren.</p>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Der letzte Prüfstand zeigt, ob Arbeitsbereiche gesperrt sind.</p>
       <p id="maint-locks-detail" style="margin:0;font-size:0.8rem;color:var(--text);">Live-Abfrage läuft…</p>
-      <a href="/governance/sperren?from=betrieb" class="btn btn-secondary btn-sm" style="justify-self:start;">Lock-Monitor öffnen →</a>
+      <a href="/governance/sperren?from=betrieb" class="btn btn-secondary btn-sm" style="justify-self:start;">Sperren anzeigen →</a>
     </article>
 
     <article class="card" style="padding:1.15rem;border:1px solid var(--border);background:var(--bg-card);border-radius:var(--radius-md);display:grid;gap:0.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.05rem;"><Icon name="circle-check" size={17} /> 4. Qualität, Tests &amp; Use Cases</h2>
+        <h2 style="margin:0;font-size:1.05rem;"><Icon name="circle-check" size={17} /> 4. Qualität und Tests</h2>
       </div>
-      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Vertrags- und Oberflächentests sowie Use-Case-Prüfungen unter Betrieb › Qualität &amp; Tests.</p>
-      <a href="/governance/usecases" class="btn btn-secondary btn-sm" style="justify-self:start;">Qualität &amp; Tests öffnen →</a>
+      <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Hier findest du Prüfungen der Oberfläche, der Schnittstellen und einzelner Abläufe.</p>
+      <a href="/governance/usecases" class="btn btn-secondary btn-sm" style="justify-self:start;">Prüfungen öffnen →</a>
     </article>
   </div>
 

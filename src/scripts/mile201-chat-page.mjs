@@ -1,4 +1,5 @@
 import {pair, writeCopy} from '../lib/workspace-copy.mjs';
+import {assignmentFacts} from '../lib/role-assignment.mjs';
 import {mountAiReport} from '../lib/ai-report.mjs';
 import {
   checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatNeedsModelChoice, mile201ChatTitle,
@@ -168,7 +169,7 @@ export function mountMile201Chat(root, capabilities) {
     }
   }
 
-  function appendMessage(target, role, content) {
+  function appendMessage(target, role, content, assignment) {
     const item = el('message-template').content.firstElementChild.cloneNode(true);
     item.dataset.role = role;
     writeCopy(item.querySelector('[data-report]'), 'Antwort melden');
@@ -177,6 +178,19 @@ export function mountMile201Chat(root, capabilities) {
     const report = item.querySelector('[data-report]');
     if (role === 'assistant') {
       showAnswer(message, content);
+      if (assignment) {
+        const panel = document.createElement('details'), title = document.createElement('summary');
+        panel.dataset.roleAssignment = '';
+        title.textContent = pair('Fachrolle und Modell', 'Role and model');
+        panel.append(title);
+        for (const {label, name, note} of assignmentFacts(assignment)) {
+          const line = document.createElement('div'), key = document.createElement('strong');
+          key.textContent = label;
+          line.append(key, document.createTextNode([name, note].filter(Boolean).join(' · ')));
+          panel.append(line);
+        }
+        message.after(panel);
+      }
       report.addEventListener('click', () => openReport(content));
     } else {
       message.textContent = content;
@@ -211,7 +225,7 @@ export function mountMile201Chat(root, capabilities) {
     const rows = document.createDocumentFragment();
     for (const turn of active.turns) {
       appendMessage(rows, 'user', turn.prompt);
-      appendMessage(rows, 'assistant', turn.answer);
+      appendMessage(rows, 'assistant', turn.answer, turn.assignment);
     }
     if (pendingPrompt) appendMessage(rows, 'user', pendingPrompt);
     log.replaceChildren(rows);
@@ -399,7 +413,7 @@ export function mountMile201Chat(root, capabilities) {
         status(mile201ChatMessage(result), true);
         return;
       }
-      chat.turns.push({prompt, answer: result.answer});
+      chat.turns.push({prompt, answer: result.answer, assignment: result.assignment});
       if (chat.historyOffset) chat.historyOffset += 1;
       if (!chat.title) chat.title = mile201ChatTitle(prompt);
       input.value = '';

@@ -227,3 +227,85 @@ for (const entry of ['activate', 'card']) test('require a permission dialog for 
   assert.equal(await page.locator('[data-allow-task-context]').isChecked(), false);
   assert.equal(attempts, 0);
 });
+
+for (const language of ['de', 'en']) test('a fresh role chat explains its assignment without changing history or the prompt in ' + language, async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: 360, endpoints: [{path, method: 'POST', available: true}]});
+  if (language === 'en') await page.addInitScript(() => localStorage.setItem('bach-lang', 'en'));
+  const slot = 'library-' + 'e'.repeat(64), source = 'skill:pingpong:pingpong', sent = [];
+  let wrong = false;
+  await page.route(origin + '/api/chat-control/readiness?**', r => r.fulfill({json: {
+    ok: true, chat_id: new URL(r.request().url()).searchParams.get('chat_id'), load_required: false, readiness_state: 'ready',
+    role_context: {title: 'PingPong', sources: [source]},
+  }}));
+  await page.route(origin + '/api/chat-control/chat', r => {
+    const body = r.request().postDataJSON();
+    sent.push(body);
+    if (sent.length === 3) return r.fulfill({status: 503, json: {detail: 'agent_role_dispatch_unavailable'}});
+    return r.fulfill({json: {ok: true, chat_id: body.chat_id, answer: 'Reply ' + sent.length,
+      route: {source_ref: source, source_revision: 'b'.repeat(40), status: 'resolved', reason: 'explicit', authority: 'none'},
+      role_assignment: {source_ref: wrong ? 'skill:other:other' : source, source_revision: 'b'.repeat(40), reason: 'explicit',
+        backend: 'ollama', model: '<em>demo</em>', controller: 'agents-heart', selector: 'clutch',
+        id: '26f51332-614c-4738-9498-2b55fb942407'}}});
+  });
+  await page.goto(origin + '/chat?role=' + slot);
+  const view = page.locator('[data-mile201-chat]'), detail = view.locator('[data-role-assignment]');
+  await view.locator('[data-role-context]').filter({hasText: 'PingPong'}).waitFor();
+  for (let i = 1; i <= 3; i++) {
+    await view.locator('[data-input]').fill('Question ' + i);
+    await view.locator('[data-send]').click();
+    if (i === 3) break;
+    await view.getByText('Reply ' + i, {exact: true}).first().waitFor();
+    assert.equal(await detail.count(), 1);
+    await detail.first().locator('summary').click();
+    assert.match(await detail.innerText(), language === 'de' ? /Fachrolle/ : /Role/);
+    assert.match(await detail.innerText(), /<em>demo<\/em>/);
+    assert.match(await detail.innerText(), /agents-heart/);
+    assert.match(await detail.innerText(), /clutch/);
+    assert.equal(await detail.locator('em').count(), 0);
+    assert.doesNotMatch(await view.innerText(), /skill:other:other/);
+    wrong = true;
+  }
+  await view.locator('[data-status][data-error="true"]').waitFor({timeout: 5000});
+  assert.match(await view.locator('[data-status]').innerText(), language === 'de' ? /Rollensteuerung/ : /role controller/i);
+  assert.equal(await view.locator('[data-input]').inputValue(), 'Question 3');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  assert.equal(sent.length, 3);
+  assert.ok(sent.every((row, i) => row.prompt === 'Question ' + (i + 1) && Object.keys(row).length === 2));
+  await view.locator('[data-new]').click();
+  assert.equal(await detail.count(), 0);
+});
+
+test('a chat reopened from history ignores transient assignment fields and retains both replies', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const chat = 'slot:buddha_chat:' + '7'.repeat(32);
+  const page = await open(t, '/help', {host: 'mile201', width: 380, endpoints: [
+    {path: '/api/chat-control/history', method: 'GET', available: true},
+  ]});
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  await page.route(origin + '/api/chat-control/readiness?**', r => r.fulfill({json: {
+    ok: true, chat_id: new URL(r.request().url()).searchParams.get('chat_id'), load_required: false, readiness_state: 'ready',
+  }}));
+  await page.route(origin + '/api/chat-control/history?**', r => {
+    const id = new URL(r.request().url()).searchParams.get('chat_id');
+    const data = id ? {chat_id: chat, turns: [
+      {sequence: 1, prompt: 'First question', answer: 'First reply', created_at: null, assignment: {model: 'Partial'}},
+      {sequence: 2, prompt: 'Second question', answer: 'Second reply', created_at: null, assignment: {
+        source: 'Unconfirmed', revision: 'a'.repeat(40), model: 'Unconfirmed', coordinated: true,
+        reason: 'explicit', backend: 'ollama',
+      }},
+    ]} : {sessions: [{chat_id: chat, title: 'Archived chat', turn_count: 2, updated_at: null}]};
+    return r.fulfill({json: {ok: true, has_more: false, ...data}});
+  });
+  await page.goto(origin + '/chat');
+  const view = page.locator('[data-mile201-chat]');
+  const history = view.locator('details[data-history]');
+  if (!await history.evaluate(el => el.open)) await history.locator('summary').click();
+  await history.getByText('Archived chat', {exact: true}).click();
+  for (const text of ['First reply', 'Second reply']) await view.getByText(text, {exact: true}).first().waitFor();
+  assert.equal(await view.locator('[data-role-assignment]').count(), 0);
+  assert.doesNotMatch(await view.innerText(), /Unconfirmed|Partial|agents-heart|clutch/);
+  assert.deepEqual(errors, []);
+});
