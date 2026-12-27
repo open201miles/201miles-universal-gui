@@ -235,7 +235,7 @@ import '../styles/mile201-tasks.css';
     }, zone());
     const config = {agent_id: value('agent'), executor: 'agent', schedule, authorities: [],
       payload: {title: value('title').trim(), text: value('text').trim(), include_tasks: field('include_tasks').checked}};
-    if (edited) await schedules.update(edited, config);
+    if (edited) await schedules.update(edited, {...config, enabled: edited.enabled});
     else await schedules.create({id: crypto.randomUUID(), ...config, enabled: true});
   }
 
@@ -252,7 +252,11 @@ import '../styles/mile201-tasks.css';
       dialog.close('saved');
       if (await load()) writeCopy(status, 'Der Zeitplan ist gespeichert.');
     } catch (caught) {
-      writeCopy(formError, (caught as Error).message);
+      if ((caught as {state?: string}).state === 'schedule-status') {
+        writeCopy(formError, (en: boolean) => pair(
+          'Der gemeldete Status weicht ab. Prüfe, ob der Zeitplan aktiv, pausiert oder gelöscht ist. Dein Entwurf bleibt hier.',
+          'The reported status differs. Check whether the schedule is active, paused or deleted. Your draft stays here.', en));
+      } else writeCopy(formError, (caught as Error).message);
       formError.hidden = false;
     } finally {
       fields.disabled = false;

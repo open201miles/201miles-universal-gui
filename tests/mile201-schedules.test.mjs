@@ -125,6 +125,7 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const page = await open(t, '/help', {host: 'mile201'});
   const saved = [], posted = [];
+  let wrongState = false;
   const answer = (route, triggers, extra = {}) => route.fulfill({json: {
     schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler', source: 'external_scheduler', state: 'available', triggers, ...extra}});
   await page.route(origin + '/api/agent-triggers**', route => {
@@ -134,6 +135,7 @@ test('the schedule form saves an order for an agent and shows it', async t => {
       const version = posted.length;
       saved[0] = request.method() === 'POST' ? {deleted: false, version, revision: version, ...posted[0]}
         : {...saved[0], ...posted.at(-1).changes, version, revision: version};
+      if (wrongState) saved[0].enabled = true;
       return answer(route, [], {trigger: saved[0], ack: {configuration_saved: true, readback_verified: true, worker_started: false}});
     }
     const id = decodeURIComponent(new URL(request.url()).pathname.split('/')[3] ?? '');
@@ -201,5 +203,16 @@ test('the schedule form saves an order for an agent and shows it', async t => {
     assert.equal(saved[0].payload.include_tasks, false);
     assert.equal(saved[0].payload.text, 'Mein Text');
   }
+  wrongState = true;
+  await view.getByRole('button', {name: 'Bearbeiten'}).click();
+  await form.locator('[name=text]').fill('Eigene Anweisung');
+  await form.locator('[type=submit]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-schedules-form-error]').hidden ||
+    !document.querySelector('[data-mile201-schedules] dialog').open);
+  assert.ok(await form.isVisible());
+  assert.match(await form.locator('[data-schedules-form-error]').innerText(), /Status/);
+  assert.equal(await form.locator('[name=text]').inputValue(), 'Eigene Anweisung');
+  assert.equal(posted.length, 5);
+  assert.equal(posted.at(-1).changes.enabled, false);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });

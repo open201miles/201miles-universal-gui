@@ -378,9 +378,9 @@
     "src/lib/voice-and-talk-contract.mjs": "1437d741d3b013711b5d7d39bbf66e5337c584b5cda27429a4a00495c3d36df6",
     "tests/voice-and-talk-contract.test.mjs": "4029b20acea02ea7ddd4e03b89acfff77f878b66c087771b9a8064311e3eaf09",
     "src/components/AgentTriggers.astro": "d96683b461c1bca4cbbb09cdd08757ea8c4f9bde311280d1df2a877eaad905fd",
-    "src/lib/agent-triggers.mjs": "6717bcaf68c71701db9a80137fe5a01c4f2426893c7954d92fbf25995ffbb866",
+    "src/lib/agent-triggers.mjs": "6c643493380a78913f2b9cd00c05943b340f95dc2d9ccca42f72e2b4eb69bf9b",
     "src/lib/agent-triggers-ui.mjs": "b17a9efaff33f9c791592a4ce5448250c04771a62da83608d073f729b0730595",
-    "tests/agent-triggers.test.mjs": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e",
+    "tests/agent-triggers.test.mjs": "d5fcdcbe01b2fee44f70f8ea678780062e10dbd48091b7c8be9fda4566a85d1c",
     "scripts/page-reads-helpers.mjs": "ab304cb24a2d8e89ead3129fa726c80019ad14b6c46f5189ca77bb9ba91b9802",
     "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
     "src/lib/role-socket-preview.mjs": "cd51b822d91d80781c5d2441976e2a27d64e56499669b0bd15fb8d10a640408e",
@@ -468,7 +468,7 @@
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
-    "src/components/Mile201Schedules.astro": "884babeac5ee2d6c0325788cdb47b100acd876bf3e9dd91f3504339f0e9577d1",
+    "src/components/Mile201Schedules.astro": "b46da548251574b47baf621b749c1be3716e157faac011272755b75ead65f575",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "4807a27e5750e79a1852c1dafbfbd58e8f78bc87819e2f2d67a3b6b3e30e19c3",
     "src/lib/mile201-schedules.mjs": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716",
@@ -491,7 +491,7 @@
     "tests/personal-counts.browser.test.mjs": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109",
     "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
     "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
-    "tests/mile201-schedules.test.mjs": "f4420aa3b7f377c83afaf87f10962f3ebaa6e240bde649d86976ed67a954c4c1",
+    "tests/mile201-schedules.test.mjs": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
     "src/i18n/pages/ar.json": "861cd11565c8fc525ec734b5ce773c22b7e861f9c25f5a175b8acc737be21df5",
@@ -13599,6 +13599,33 @@
           "path": "tests/mile201-schedules.test.mjs",
           "previous_sha256": "1c272909923341f2bafa21e55fc66aefc029d8063c8a2761dc3503eb2b901e47",
           "sha256": "f4420aa3b7f377c83afaf87f10962f3ebaa6e240bde649d86976ed67a954c4c1"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "mile201 schedule confirmation",
+      "summary": "Keep the selected pause state and edited fields, reject changes to other settings and warn on a contradictory status.",
+      "files": [
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "sha256": "b46da548251574b47baf621b749c1be3716e157faac011272755b75ead65f575",
+          "previous_sha256": "884babeac5ee2d6c0325788cdb47b100acd876bf3e9dd91f3504339f0e9577d1"
+        },
+        {
+          "path": "src/lib/agent-triggers.mjs",
+          "sha256": "6c643493380a78913f2b9cd00c05943b340f95dc2d9ccca42f72e2b4eb69bf9b",
+          "previous_sha256": "6717bcaf68c71701db9a80137fe5a01c4f2426893c7954d92fbf25995ffbb866"
+        },
+        {
+          "path": "tests/agent-triggers.test.mjs",
+          "sha256": "d5fcdcbe01b2fee44f70f8ea678780062e10dbd48091b7c8be9fda4566a85d1c",
+          "previous_sha256": "8eebdaebe3a851264c1d8890b8acc4d251402639dae3a552cb1c9c43b454db6e"
+        },
+        {
+          "path": "tests/mile201-schedules.test.mjs",
+          "sha256": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
+          "previous_sha256": "f4420aa3b7f377c83afaf87f10962f3ebaa6e240bde649d86976ed67a954c4c1"
         }
       ]
     }

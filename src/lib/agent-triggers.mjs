@@ -77,16 +77,27 @@ export function createTriggerClient(fetcher = globalThis.fetch) {
     confirmTransport(result.hints);
     return values;
   }
-  async function write(id, method, body) {
+  async function write(id, method, body, original) {
     if (!transportKnown) await list();
     const {data} = await request(method === 'POST' ? BASE : path(id), method, body);
     const saved = parseTrigger(data.trigger);
     if (saved.id !== id || data.ack?.configuration_saved !== true
         || data.ack?.readback_verified !== true || data.ack?.worker_started !== false) invalid();
-    const wanted = method === 'POST' ? body : method === 'PUT' ? body.changes : {deleted: true, enabled: false};
+    // A matching PUT and GET can both describe a different plan. Retain the
+    // editable fields that were not changed, also when the user only pauses it.
+    const retained = method === 'PUT' ? Object.fromEntries(
+      ['enabled', 'agent_id', 'executor', 'authorities', 'payload', 'schedule']
+        .filter(key => Object.hasOwn(original, key)).map(key => [key, original[key]])) : {};
+    const wanted = method === 'POST' ? body : method === 'PUT' ? {...retained, ...body.changes} : {enabled: false};
+    const checkState = value => {
+      if (value.deleted !== (method === 'DELETE') || (Object.hasOwn(wanted, 'enabled') && value.enabled !== wanted.enabled))
+        throw new TriggerError('schedule-status', 'Speicherung ist nicht unabhängig bestätigt. Entwurf bleibt erhalten.');
+    };
+    checkState(saved);
     if (saved.version !== body.expected_version + 1
         || Object.entries(wanted).some(([key, value]) => key !== 'expected_version' && canonical(saved[key]) !== canonical(value))) invalid();
     const readback = await get(id);
+    checkState(readback);
     if (readback.version !== saved.version || canonical(readback) !== canonical(saved))
       throw new TriggerError('conflict', 'Speicherung ist nicht unabhängig bestätigt. Entwurf bleibt erhalten.');
     return readback;
@@ -95,7 +106,7 @@ export function createTriggerClient(fetcher = globalThis.fetch) {
     get,
     list,
     create(draft) { identifier(draft.id); return write(draft.id, 'POST', {...draft, expected_version: 0}); },
-    update(snapshot, changes) { const v = parseTrigger(snapshot); return write(v.id, 'PUT', {expected_version: v.version, changes}); },
+    update(snapshot, changes) { const v = parseTrigger(snapshot); return write(v.id, 'PUT', {expected_version: v.version, changes}, v); },
     remove(snapshot) { const v = parseTrigger(snapshot); return write(v.id, 'DELETE', {expected_version: v.version}); },
   };
 }
