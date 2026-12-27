@@ -65,9 +65,16 @@ public static class NativeToolProof {
             !PostMessage(found, 0x111, (UIntPtr)command, IntPtr.Zero))
             throw new Exception("Missing, ambiguous or unavailable native tool command.");
     }
+    // Rust preserves the numeric Windows error even when the OS message is localized.
+    const string Failure = "Das lokale Werkzeug konnte nicht gestartet werden.\n\nGrund: ";
+    public static bool IsSpawnError(string text) {
+        return text.StartsWith(Failure, StringComparison.Ordinal) &&
+               text.EndsWith(" (os error 193)", StringComparison.Ordinal); // ERROR_BAD_EXE_FORMAT
+    }
+    public static void ExpectSpawnError(uint pid) { ExpectError(pid, null); }
     public static void ExpectError(uint pid, string reason) {
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        var expected = "Das lokale Werkzeug konnte nicht gestartet werden.\n\nGrund: " + reason;
+        var expected = Failure + reason;
         IntPtr dialog = IntPtr.Zero;
         while (timer.ElapsedMilliseconds < 10000 && dialog == IntPtr.Zero) {
             EnumWindows((window, _) => {
@@ -81,8 +88,9 @@ public static class NativeToolProof {
                 while ((child = FindWindowEx(window, child, "Static", null)) != IntPtr.Zero) {
                     UIntPtr size;
                     text.Clear();
-                    if (SendMessageTimeout(child, 0xD, (UIntPtr)512, text, 2, 500, out size) != IntPtr.Zero &&
-                        text.ToString().Replace("\r\n", "\n") == expected) {
+                    if (SendMessageTimeout(child, 0xD, (UIntPtr)512, text, 2, 500, out size) == IntPtr.Zero) continue;
+                    var message = text.ToString().Replace("\r\n", "\n");
+                    if (reason == null ? IsSpawnError(message) : message == expected) {
                         dialog = window;
                         return false;
                     }
@@ -92,7 +100,7 @@ public static class NativeToolProof {
             Thread.Sleep(50);
         }
         if (dialog == IntPtr.Zero || !Owned(dialog, pid) || !PostMessage(dialog, 0x10, UIntPtr.Zero, IntPtr.Zero))
-            throw new Exception("Expected a visible native failure dialog: " + reason);
+            throw new Exception("Expected a visible native failure dialog: " + (reason ?? "ERROR_BAD_EXE_FORMAT"));
         while (Owned(dialog, pid) && timer.ElapsedMilliseconds < 12000) Thread.Sleep(50);
         if (Owned(dialog, pid)) throw new Exception("Native failure dialog stayed open.");
     }
@@ -213,7 +221,52 @@ function Test-LocalTool($App, $Fixture) {
         $code = $child.ExitCode
         if ($null -eq $code -or $code -ne 0) { throw "Unexpected local tool exit code [$code]." }
     } finally { $child.Dispose() }
+    # Keep both synthetic inputs in the disposable tool folder. Only the marker
+    # written relative to the child's working directory counts as batch evidence.
+    $folder = Split-Path -Parent $program
+    if ($folder -match '[%!]') { throw 'Batch fixture path contains expansion characters.' }
+    $nonce = [guid]::NewGuid().ToString('N')
+    $marker = Join-Path $folder "$nonce.ok"
+    $batch = @(
+        '@echo off'
+        'if not "%~1"=="" exit /b 2'
+        ">$nonce.tmp echo $nonce"
+        "ren $nonce.tmp $nonce.ok"
+    ) -join "`r`n"
+    foreach ($extension in 'exe','bat') {
+        $path = Join-Path $folder "$nonce.$extension"
+        # A zero-byte file passes the existing-file check but CreateProcess rejects it with error 193.
+        $content = if ($extension -eq 'exe') { '' } else { $batch + "`r`n" }
+        $bytes = [Text.Encoding]::ASCII.GetBytes($content)
+        $stream = [IO.File]::Open($path, 'CreateNew', 'Write', 'None')
+        try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+        $guard = [IO.File]::Open($path, 'Open', 'Read', 'Read')
+        try {
+            $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+            if ($App.HasExited -or (Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint -or
+                (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $hash -or
+                (Test-Path -LiteralPath $marker) -or (Test-Path -LiteralPath (Join-Path $folder "$nonce.tmp"))) {
+                throw 'Unexpected native launch fixture.'
+            }
+            Set-ToolConfiguration $Fixture @{ program = $path }
+            [NativeToolProof]::Invoke($App.Id)
+            if ($extension -eq 'exe') {
+                [NativeToolProof]::ExpectSpawnError($App.Id)
+                continue
+            }
+            $watch.Restart()
+            while (-not (Test-Path -LiteralPath $marker) -and $watch.ElapsedMilliseconds -lt 10000) {
+                Start-Sleep -Milliseconds 100
+            }
+            if ($App.HasExited -or -not (Test-Path -LiteralPath $marker -PathType Leaf) -or
+                (Get-Item -LiteralPath $marker).Attributes -band [IO.FileAttributes]::ReparsePoint -or
+                [IO.File]::ReadAllText($marker) -cne "$nonce`r`n") {
+                throw 'Unexpected batch marker or working directory.'
+            }
+        } finally { $guard.Dispose() }
+    }
     return [ordered]@{ test_program_sha256 = $Fixture.Hash; unsupported_arguments_rejected = $true
+        batch_marker_verified = $true; spawn_failure_dialog = $true
         missing_program_rejected = $true; visible_child_window = $true; no_arguments = $true; working_directory_verified = $true }
 }
 
@@ -710,6 +763,9 @@ if ($null -ne $legacy) {
 
 if ($null -eq $legacy -and $toolProof.visible_child_window -ne $true) {
     throw 'Missing local tool window evidence.'
+}
+if ($null -eq $legacy -and ($toolProof.batch_marker_verified -ne $true -or $toolProof.spawn_failure_dialog -ne $true)) {
+    throw 'Missing batch launch or native failure evidence.'
 }
 $evidence = [ordered]@{
     schema = 'ellmos-system-gui.windows-installer-check.v1'

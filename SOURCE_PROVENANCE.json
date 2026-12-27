@@ -550,9 +550,9 @@
     "tests/workspace-modules.test.mjs": "43c5d07d7ea73faf790aae485095840394b1d754bc7f9d445f678afbfc9211ec",
     "docs/DESKTOP-APP.md": "e2c21478e5aaabdd106dd6079e0596aec45077a90b4cd140b8f8af36dfa3e512",
     "scripts/check-native-gui-pages.mjs": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
-    "scripts/check-windows-installer.ps1": "0afb6edb952c873244aadcb071ce07653dcb010a22af4e9b221292dbbf194721",
+    "scripts/check-windows-installer.ps1": "fcbd43b94afc989b55f1eaf783a64d937099e23f7bf6005a0b8416da226fd5fa",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
-    "tests/windows-restore.test.mjs": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30",
+    "tests/windows-restore.test.mjs": "26431f7bc0221da3bb4452f00819d1cd9aeeeee4d9bb8f0461f76c4ac914989f",
     "README_de.md": "c0016b5980ec2790c5a45b4d259dacc476ffedc0805eee4e1237f28d078dbfdb",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
@@ -13538,6 +13538,23 @@
           "path": "tests/page-states.browser.test.mjs",
           "sha256": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
           "previous_sha256": "371f1d37781e5b8cff8ac3d855a0e85a6a42f081794a5adfcd3e380c6bc6ee01"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "Native Windows local tool evidence",
+      "summary": "Verify a relative batch marker and a visible process creation error through the installed desktop menu in the disposable Windows check. Keep invalid configurations and the visible child window as separate checks.",
+      "files": [
+        {
+          "path": "scripts/check-windows-installer.ps1",
+          "previous_sha256": "0afb6edb952c873244aadcb071ce07653dcb010a22af4e9b221292dbbf194721",
+          "sha256": "fcbd43b94afc989b55f1eaf783a64d937099e23f7bf6005a0b8416da226fd5fa"
+        },
+        {
+          "path": "tests/windows-restore.test.mjs",
+          "previous_sha256": "871b3f221d417eedc23c8a1c24e9f5a177f7bc079b0027a3f477a24b383bcf30",
+          "sha256": "26431f7bc0221da3bb4452f00819d1cd9aeeeee4d9bb8f0461f76c4ac914989f"
         }
       ]
     }
