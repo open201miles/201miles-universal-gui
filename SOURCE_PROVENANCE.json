@@ -470,10 +470,10 @@
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
     "src/components/Mile201Schedules.astro": "b46da548251574b47baf621b749c1be3716e157faac011272755b75ead65f575",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
-    "src/components/WorkspaceModules.astro": "4807a27e5750e79a1852c1dafbfbd58e8f78bc87819e2f2d67a3b6b3e30e19c3",
+    "src/components/WorkspaceModules.astro": "e329c74cb2a72e622299dd184444a580d911b7720182878b14f933b106ddae5a",
     "src/lib/mile201-schedules.mjs": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716",
-    "src/lib/workspace-copy-pages.mjs": "3241b43939c851cde0e9bcf556ecd4d8caaf10a5e71c72fdfeb7e82c3a80b178",
-    "src/lib/workspace-modules.mjs": "24efe476cf63b89b2abfa46994cce005f4e8ff5fd5e877168ea2f95005782fef",
+    "src/lib/workspace-copy-pages.mjs": "547de7d2089f63b2941913a03c499e10d30c604e7297b4b8741a5d81f96cf070",
+    "src/lib/workspace-modules.mjs": "c7827d61e3fa69666b61d73e5cd47aec95a8779548ef4f93830b1f0cca5c141c",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "f1a445dbbf85be54f5afa21326ea7ddb1e86cb5cd59912c1488332545e73a429",
     "tests/fixtures/page-text.mjs": "d559d7eabf657d718839798d47c56de59b3c22464f5cedc9f2616fe3f9b53c48",
@@ -494,14 +494,14 @@
     "tests/mile201-schedules.test.mjs": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
-    "src/i18n/pages/ar.json": "861cd11565c8fc525ec734b5ce773c22b7e861f9c25f5a175b8acc737be21df5",
-    "src/i18n/pages/es.json": "4fe3260fd09f6aa7abd48da542fdaa057dc59aa4c294ab61c254777b206b6464",
-    "src/i18n/pages/fr.json": "ded795af2b65c0099f471c4eb0d212da63663c2b30c987c1e3bd251fa0f0a4c7",
-    "src/i18n/pages/hi.json": "34f73684e42001dbfd3997bbcc8048b945709e87479eaf44a4eae1c543f9b2c9",
-    "src/i18n/pages/ja.json": "182e2344abefb21e1a682514e7f57030b113ecfc4a9e9a605d7ddb26df69bd10",
-    "src/i18n/pages/pt.json": "f6baa3c6000d4d68f2d1d2df78f8c7f83d5077f9f7cf7d459097b526b5789533",
-    "src/i18n/pages/ru.json": "e53767d161ad98069b4a451f0893e0167efc9dcae075f8b9cd2bdccf0f8bb445",
-    "src/i18n/pages/zh.json": "6c9894ae108e1cce10c76ecdfb61c40519052dc674d47f70922fe1f149fe1a4a",
+    "src/i18n/pages/ar.json": "778228422bb30a0d317c774e40680e027a5db6f4df2b06a3498200e65bc2cc13",
+    "src/i18n/pages/es.json": "8762db7dc643bade7f8d78f2010489bb35e08280e60dc542a30bd4134f6709be",
+    "src/i18n/pages/fr.json": "5e11ce0b3a7143cd9cbfc398320f421e55428f794686c8fb87be41ff6733c556",
+    "src/i18n/pages/hi.json": "69de1813c018be3d4fc9bc056e59f57b390c8f20fab820a252d9ebcb9f556c97",
+    "src/i18n/pages/ja.json": "ecf782d79e2dd652efb20aa1295c0d9015abbfe0f5cce4b2a9e8829e60ecde57",
+    "src/i18n/pages/pt.json": "80e40e386ca102cf9dbfa4151922e6369ac746cd456374eabb74510a2790bb5a",
+    "src/i18n/pages/ru.json": "c12b00a8d9c31cd9309c087e563fe74106ce1b1d7610bd91d7bae7a7a89dae17",
+    "src/i18n/pages/zh.json": "26e08f3177b2686696210665e2a73832d8eda787cc1bfe1eada56e46131138bb",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
@@ -547,7 +547,7 @@
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
     "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22",
     "tests/personal-summaries.browser.test.mjs": "041a2bcaaee90279d847759df5ee9f00114ee35b9357b7799f6241e2344f890a",
-    "tests/workspace-modules.test.mjs": "43c5d07d7ea73faf790aae485095840394b1d754bc7f9d445f678afbfc9211ec",
+    "tests/workspace-modules.test.mjs": "3a13ec2717c335c84fe505a676ad219ca64c913f893b373b45bdb741e8478538",
     "docs/DESKTOP-APP.md": "35477544d253650c7d51896bd8d68c56c18cda81322239a8219dccc2967be238",
     "scripts/check-native-gui-pages.mjs": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
@@ -13660,6 +13660,73 @@
           "path": "tests/windows-restore.test.mjs",
           "previous_sha256": "26431f7bc0221da3bb4452f00819d1cd9aeeeee4d9bb8f0461f76c4ac914989f",
           "sha256": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "module-profile-receipts",
+      "summary": "Show role providers and the tray from verified sources. Distinguish individual installation receipts from a matching system profile and explain protected modules in all ten interface languages.",
+      "files": [
+        {
+          "path": "src/components/WorkspaceModules.astro",
+          "sha256": "e329c74cb2a72e622299dd184444a580d911b7720182878b14f933b106ddae5a",
+          "previous_sha256": "4807a27e5750e79a1852c1dafbfbd58e8f78bc87819e2f2d67a3b6b3e30e19c3"
+        },
+        {
+          "path": "src/i18n/pages/ar.json",
+          "sha256": "778228422bb30a0d317c774e40680e027a5db6f4df2b06a3498200e65bc2cc13",
+          "previous_sha256": "861cd11565c8fc525ec734b5ce773c22b7e861f9c25f5a175b8acc737be21df5"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "sha256": "8762db7dc643bade7f8d78f2010489bb35e08280e60dc542a30bd4134f6709be",
+          "previous_sha256": "4fe3260fd09f6aa7abd48da542fdaa057dc59aa4c294ab61c254777b206b6464"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "sha256": "5e11ce0b3a7143cd9cbfc398320f421e55428f794686c8fb87be41ff6733c556",
+          "previous_sha256": "ded795af2b65c0099f471c4eb0d212da63663c2b30c987c1e3bd251fa0f0a4c7"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "sha256": "69de1813c018be3d4fc9bc056e59f57b390c8f20fab820a252d9ebcb9f556c97",
+          "previous_sha256": "34f73684e42001dbfd3997bbcc8048b945709e87479eaf44a4eae1c543f9b2c9"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "sha256": "ecf782d79e2dd652efb20aa1295c0d9015abbfe0f5cce4b2a9e8829e60ecde57",
+          "previous_sha256": "182e2344abefb21e1a682514e7f57030b113ecfc4a9e9a605d7ddb26df69bd10"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "sha256": "80e40e386ca102cf9dbfa4151922e6369ac746cd456374eabb74510a2790bb5a",
+          "previous_sha256": "f6baa3c6000d4d68f2d1d2df78f8c7f83d5077f9f7cf7d459097b526b5789533"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "sha256": "c12b00a8d9c31cd9309c087e563fe74106ce1b1d7610bd91d7bae7a7a89dae17",
+          "previous_sha256": "e53767d161ad98069b4a451f0893e0167efc9dcae075f8b9cd2bdccf0f8bb445"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "sha256": "26e08f3177b2686696210665e2a73832d8eda787cc1bfe1eada56e46131138bb",
+          "previous_sha256": "6c9894ae108e1cce10c76ecdfb61c40519052dc674d47f70922fe1f149fe1a4a"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "sha256": "547de7d2089f63b2941913a03c499e10d30c604e7297b4b8741a5d81f96cf070",
+          "previous_sha256": "3241b43939c851cde0e9bcf556ecd4d8caaf10a5e71c72fdfeb7e82c3a80b178"
+        },
+        {
+          "path": "src/lib/workspace-modules.mjs",
+          "sha256": "c7827d61e3fa69666b61d73e5cd47aec95a8779548ef4f93830b1f0cca5c141c",
+          "previous_sha256": "24efe476cf63b89b2abfa46994cce005f4e8ff5fd5e877168ea2f95005782fef"
+        },
+        {
+          "path": "tests/workspace-modules.test.mjs",
+          "sha256": "3a13ec2717c335c84fe505a676ad219ca64c913f893b373b45bdb741e8478538",
+          "previous_sha256": "43c5d07d7ea73faf790aae485095840394b1d754bc7f9d445f678afbfc9211ec"
         }
       ]
     }

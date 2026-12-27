@@ -311,7 +311,7 @@ import "../styles/workspace-modules.css";
       return;
     }
     try {
-      moduleCatalog = parseModuleCatalog(await responseData(await fetch("/api/modules/catalog", { cache: "no-store" })));
+      moduleCatalog = parseModuleCatalog(await responseData(await fetch("/api/modules/catalog", { cache: "no-store" })), modules ?? []);
       writeCopy(catalogNotice, moduleCatalog.blocked);
       for (const module of moduleCatalog.modules) {
         const previous = awaitingChange.get(module.id);
