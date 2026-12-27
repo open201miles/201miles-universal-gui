@@ -235,7 +235,7 @@
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
     "src/components/CapabilityBoard.astro": "673e7652b17a58c864c5e12b9f8bf1ab4f9c51cce430c98dae4a6fc373a4d00a",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
-    "src/components/Header.astro": "9bb3e00ca1c0b21b5cf3f209ef46302320e8c4583f8c1f913d97d0585ae05494",
+    "src/components/Header.astro": "7d0b60d4c5d90cae897ff26b3bcda19f8366e2212016387100f2f7af1a654a7a",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
     "src/components/ModelSockets.astro": "677709bdcc831d06d67eeb5c744bb3d21ef2a1ae772d85dbcbe20b5b8872dcb3",
     "src/components/SystemClusterStatus.astro": "4b50ff0174362cd8326c4fe9cf4d550390077c707fc4fcb57012ea3c0de2b10b",
@@ -272,7 +272,7 @@
     "src/lib/task-lease-panel.mjs": "c9228c144211321e6ca4e8415f88556e4c453572fdf9f228f6c702220be3039f",
     "src/lib/task-rationale.mjs": "91e3bfd3a3502e3e6d384ee8d42de06c530e5d49c16899c61e1d5de20001ed3f",
     "src/lib/task-result-contract.mjs": "2b1f82b20532b0a55fa2cbc38c6f0ed552d125b913ed7b4b2f857c76fd467e4b",
-    "src/lib/task-summary.js": "435fe2b6ccf33cb6dcfb68cbec073bd897d3097fc3e40cf90ff8cc4ac750f4bb",
+    "src/lib/task-summary.js": "c9a0deaf83ffd5d925f164b4472e703ded3d2b78c989423be72205bfd2568451",
     "src/lib/task-worker-policy-settings.mjs": "5682040ffd051f4b121971085eaabd95bfd078444cb8b84016978a5a68af6b78",
     "src/lib/ticket-symbol-assets.mjs": "207537da4144c4f1627d0086417ad384069085adb1aa8090d6f41f770e6d0b84",
     "src/lib/ticket-symbol.mjs": "3bc8a5ec6b10a37ccac2d7247b6659f7fbf02c2dc56be1516d87f458085cce31",
@@ -301,7 +301,7 @@
     "src/pages/governance/usecases.astro": "3abfbbf8f35da61f849676ab628b5ff204ca74cbdb4ef30249264a620229e6c5",
     "src/pages/help.astro": "a001e4c43675144734d124988f0abd5475125739613ba7402da47caf41cc18ee",
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
-    "src/pages/index.astro": "841ffcd6e08c49164d728b91baef1751efbad867e674a77f445d00ea0a67330f",
+    "src/pages/index.astro": "d0a3a1f9c4f2ed77b5775bfc632ea5897cf9c17b6bf59eafed662769f3604814",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
     "src/pages/life.astro": "434ad4e65914318cfe05ca98afe4119a5e377893ddff7258139a63a61daa5d36",
     "src/pages/maintenance.astro": "32ca48a8c9a58d8b73796ea0573aa336974f33f7e9bbecd0cf19196022435cd6",
@@ -367,7 +367,7 @@
     "tests/task-result-completion.test.mjs": "1ae551ad69703943f353fa5f868c162e1e5f2bda4dc64f3860dcb52ec4e337e1",
     "tests/task-result-history.test.mjs": "5e2a69e9ba61d045802590e7f6de79640c26850a416ec01480f847ce72a19a17",
     "tests/task-result-source.test.mjs": "64dac5948aed094750fcac5c48820414c4a2bd6fb9cd758c298b940d0f1d6085",
-    "tests/task-summary.test.mjs": "ca1ce956b29e345dff99b3138d150cd21788642b3cac88c92ddb9138829229d2",
+    "tests/task-summary.test.mjs": "abcda5cd3cdf93aa8615dc21e53e4973464d111039735a9bb7c6ce51fb13d1a4",
     "tests/tasks-routines.test.mjs": "3782133f5fee8b32b80d47396c1c28edf7fe9f422689aadb82a625973391ee3d",
     "tests/theme-contrast.test.mjs": "5f5ddea20a24513a733aa970ba9f16875d54123ede3f3c16dbbc3298bd2317bb",
     "tests/ticket-symbol.test.mjs": "1d204018bedff9203c6a9c02efc29dae6ea1152acc2a0941ef5a50fe2959cafd",
@@ -439,9 +439,9 @@
     "src/lib/catalog-projection.mjs": "bd5f533b6fc0d71bacacbf583f147619d5ccfb0cdfa6a23d7f954e09f4a4218b",
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
-    "src/components/Mile201Agents.astro": "29c4df6e88df3d99770279b7d6425e25dd5ba824b6b5af8908e4c0d28f33336f",
-    "src/lib/mile201-agents.mjs": "715a064b601fcc170d312e28e8794f344233e7ce00b8f069db19ed8e7d0caa4f",
-    "tests/mile201-agents.test.mjs": "42af27b4d2e3b634aa54647ce112182ed95a956aacf42132df8d80c0d5a51908",
+    "src/components/Mile201Agents.astro": "a2dcd37336c53889f6f24aabee5f1f7a55a531daa4dda755aa5a237f7f939932",
+    "src/lib/mile201-agents.mjs": "72451efbd9c5ab9483ab6fc0876025134e95e62f4ef3a1a38cc169ea21ccacc5",
+    "tests/mile201-agents.test.mjs": "ce4bf27fec860847a0e6bd58a9f6d8f930b9f8b2fbd1a8ec182a83fbc3af7e9d",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -13912,6 +13912,48 @@
           "path": "tests/mile201-agents.test.mjs",
           "sha256": "42af27b4d2e3b634aa54647ce112182ed95a956aacf42132df8d80c0d5a51908",
           "previous_sha256": "d91cc611e3571190c6fb045793892b3ccd5a3728c5d8dd154d20c49052b0e208"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "Keep live agent status current during partial responses",
+      "summary": "Reject older profiles and conflicting run slots, match stop checks to the visible profile, and retain the disclosure for the same run. Fetch tasks independently from the status refresh. Keep legacy controls off when discovery fails.",
+      "files": [
+        {
+          "path": "src/components/Header.astro",
+          "sha256": "7d0b60d4c5d90cae897ff26b3bcda19f8366e2212016387100f2f7af1a654a7a",
+          "previous_sha256": "9bb3e00ca1c0b21b5cf3f209ef46302320e8c4583f8c1f913d97d0585ae05494"
+        },
+        {
+          "path": "src/components/Mile201Agents.astro",
+          "sha256": "a2dcd37336c53889f6f24aabee5f1f7a55a531daa4dda755aa5a237f7f939932",
+          "previous_sha256": "29c4df6e88df3d99770279b7d6425e25dd5ba824b6b5af8908e4c0d28f33336f"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "sha256": "72451efbd9c5ab9483ab6fc0876025134e95e62f4ef3a1a38cc169ea21ccacc5",
+          "previous_sha256": "715a064b601fcc170d312e28e8794f344233e7ce00b8f069db19ed8e7d0caa4f"
+        },
+        {
+          "path": "src/lib/task-summary.js",
+          "sha256": "c9a0deaf83ffd5d925f164b4472e703ded3d2b78c989423be72205bfd2568451",
+          "previous_sha256": "435fe2b6ccf33cb6dcfb68cbec073bd897d3097fc3e40cf90ff8cc4ac750f4bb"
+        },
+        {
+          "path": "src/pages/index.astro",
+          "sha256": "d0a3a1f9c4f2ed77b5775bfc632ea5897cf9c17b6bf59eafed662769f3604814",
+          "previous_sha256": "841ffcd6e08c49164d728b91baef1751efbad867e674a77f445d00ea0a67330f"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "sha256": "ce4bf27fec860847a0e6bd58a9f6d8f930b9f8b2fbd1a8ec182a83fbc3af7e9d",
+          "previous_sha256": "42af27b4d2e3b634aa54647ce112182ed95a956aacf42132df8d80c0d5a51908"
+        },
+        {
+          "path": "tests/task-summary.test.mjs",
+          "sha256": "abcda5cd3cdf93aa8615dc21e53e4973464d111039735a9bb7c6ce51fb13d1a4",
+          "previous_sha256": "ca1ce956b29e345dff99b3138d150cd21788642b3cac88c92ddb9138829229d2"
         }
       ]
     }

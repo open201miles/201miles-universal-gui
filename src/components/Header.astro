@@ -406,7 +406,9 @@ const partial = (code: string) => !complete.includes(code);
   const workspaceHostReady = new Promise((resolve) => {
     document.addEventListener('bach:workspace-host-ready', (event) => resolve(event.detail), {once: true});
   });
-  const legacyControlsReady = workspaceHostReady.then((host) => !['mile201', 'signed-out'].includes(host));
+  // A discovery outage is not evidence that the old shared controls exist.
+  const legacyControlsReady = workspaceHostReady.then((host) =>
+    host === 'shared' || (host === 'unknown' && document.documentElement.dataset.workspaceRouteMissing === 'true'));
 
   async function refreshGuiBrand() {
     try {
@@ -521,6 +523,10 @@ const partial = (code: string) => !complete.includes(code);
     const button = document.getElementById("header-ram-claim-btn");
     const action = document.getElementById("header-resource-status-action");
     if (!button || !action) return;
+    if (host === 'unknown' && !await legacyControlsReady) {
+      button.hidden = true;
+      return;
+    }
     if (host === 'mile201' || host === 'signed-out') {
       const status = await headerStatusReady;
       status.applyHeaderStatus(button, status.computePillUnavailable(host));
@@ -1540,13 +1546,14 @@ const partial = (code: string) => !complete.includes(code);
   (window as any).BachHeaderStatus = HeaderStatus;
   (window as any).workspaceCopy = (text: string) => workspaceCopy(text);
   document.dispatchEvent(new Event('bach:header-status-ready'));
-  getWorkspace().catch(() => ({host: 'unknown', capabilities: null})).then(({host, capabilities}) => {
+  getWorkspace().catch(() => ({host: 'unknown', capabilities: null, routeMissing: false})).then(({host, capabilities, routeMissing}) => {
     const notice = anonymizerNotice(host, capabilities);
     document.querySelectorAll('[data-anonymizer-notice]').forEach(element => {
       element.textContent = notice ?? '';
     });
     document.documentElement.dataset.anonymizer = notice === null ? 'available' : 'blocked';
     document.documentElement.dataset.workspaceHost = host;
+    document.documentElement.dataset.workspaceRouteMissing = String(routeMissing === true);
     document.dispatchEvent(new CustomEvent('bach:workspace-host-ready', {detail: host}));
     const pins = document.querySelector<HTMLElement>('.sidebar-domain-pins');
     if (host === 'shared') {

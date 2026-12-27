@@ -109,3 +109,18 @@ test("mile201 rejects an unavailable or unfiltered status page", async () => {
     ? { ok: true, json: async () => ({ ok: true, tasks: [{ id: 1, status: "closed" }] }) }
     : respond(url), "mile201"));
 });
+
+test('dashboard cancellation is bound to the exact summary requests on both hosts', async () => {
+  for (const host of ['mile201', 'shared']) {
+    const {signal} = new AbortController();
+    const seen = new Map();
+    const read = async (url, opts) => {
+      seen.set(url, opts?.signal);
+      return Response.json({ok: true, success: true, tasks: []});
+    };
+    await loadTaskSummary(read, host, signal);
+    const paths = host === 'shared' ? [TASK_SUMMARY_URL] : [MILE201_OPEN_TASKS_URL, MILE201_ACTIVE_TASKS_URL, '/api/status'];
+    assert.deepEqual([...seen.keys()], paths);
+    assert.ok([...seen.values()].every(item => item === signal));
+  }
+});
