@@ -24,7 +24,7 @@
     "package-lock.json": "b4e32e8ff2ceebd564190018c77a7d49557483c0fafc78a54c278c7f9d7bc8b7",
     "package.json": "fd2cc3ddef90a56a60f9f3e2c6cf7f9d50c5d0d3407408597bd3c75c3e3194c7",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
-    "public/page-reads.v1.json": "a195ff04ab41205169406e46b79d41e196f91098e39a0da6b97747d84b3210ca",
+    "public/page-reads.v1.json": "32f2e178a9e185c4474926eab73c14fae79df625222575ed512c5d1066922ff6",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "88ad979e2ba5026e63a6df23109498c9b8a4ebbd77abd6caafef054c653e3c9c",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -368,7 +368,7 @@
     "tests/task-result-history.test.mjs": "5e2a69e9ba61d045802590e7f6de79640c26850a416ec01480f847ce72a19a17",
     "tests/task-result-source.test.mjs": "64dac5948aed094750fcac5c48820414c4a2bd6fb9cd758c298b940d0f1d6085",
     "tests/task-summary.test.mjs": "abcda5cd3cdf93aa8615dc21e53e4973464d111039735a9bb7c6ce51fb13d1a4",
-    "tests/tasks-routines.test.mjs": "3782133f5fee8b32b80d47396c1c28edf7fe9f422689aadb82a625973391ee3d",
+    "tests/tasks-routines.test.mjs": "553e7068609b4ed76f55c4c3e3afa251a24a20cad0c52ab005125731e4e7fce8",
     "tests/theme-contrast.test.mjs": "5f5ddea20a24513a733aa970ba9f16875d54123ede3f3c16dbbc3298bd2317bb",
     "tests/ticket-symbol.test.mjs": "1d204018bedff9203c6a9c02efc29dae6ea1152acc2a0941ef5a50fe2959cafd",
     "tests/usecase-source.test.mjs": "f9fb6c37e60d1f69aa0fbe0af39b1f750e72f1c0a118e08fb783963347334d7c",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "321a07de15087e85eab697f3e887964b758ba58fbb7330d402704d4d95d6fcaf",
+    "tests/route-contract.test.mjs": "f52ffe5803db4973af44c37ab8bf2173b60f55b9766f28369b0b6fc1fd91e5bc",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -456,7 +456,7 @@
     "src/styles/mile201-tasks.css": "2dcf74c478301d43d181a040e64b90ec623758d40275cce00d95899a731afa51",
     "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
     "tests/agent-permissions.test.mjs": "c9f43fc7cc010cc0233450bf4eb6e25abe44cc0e0a18015afb6964618269492c",
-    "tests/fixtures/mile201-routes.v1.json": "96d019d0524110f1886935618feabf801fdcf20404d35740742da0fadd58480e",
+    "tests/fixtures/mile201-routes.v1.json": "aa4849358269b44f85572a4cbb7f094f70e5792377f56f6f09a102e45a352d80",
     "tests/module-role-drafts.browser.test.mjs": "0b65ccbadc7c1c7acc4e80221e9bfd1c903a48c394c2e9b01df31aacc21db4f1",
     "src/components/AiReportDialog.astro": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f",
     "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
@@ -468,7 +468,7 @@
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
-    "src/components/Mile201Schedules.astro": "b46da548251574b47baf621b749c1be3716e157faac011272755b75ead65f575",
+    "src/components/Mile201Schedules.astro": "fb173429b1eee0a37987f12e44e0eb1780a2494fb16009298b017d251f02cbbc",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "81f6413686fce0a41b9f432fdeeadf4aa360ef5933cbd14d6c8407e5da46a533",
     "src/lib/mile201-schedules.mjs": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716",
@@ -567,7 +567,9 @@
     "tests/life-native.browser.test.mjs": "8c95a23f8e8bfef6daf358f6194455c5e9548cf6942dd63a4f8d57d2dcf494f4",
     "src/lib/public-skills.mjs": "810d3095f8607c7633f8759c56e85df9282471d1eb41dade351b4f83a88c9365",
     "tests/public-skills.browser.test.mjs": "c340422f85300e6870e3a351a41c79f20737825c7e4630f3b5731b9904e1848b",
-    "src/lib/installed-roles.mjs": "5a3b1bd9bed8bf8d86ce5c3967ab8100461997efb5e6e270f98d91c47c978f49"
+    "src/lib/installed-roles.mjs": "5a3b1bd9bed8bf8d86ce5c3967ab8100461997efb5e6e270f98d91c47c978f49",
+    "src/lib/routine-notice.mjs": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
+    "tests/routine-notice.browser.test.mjs": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14266,6 +14268,46 @@
           "path": "public/page-reads.v1.json",
           "sha256": "a195ff04ab41205169406e46b79d41e196f91098e39a0da6b97747d84b3210ca",
           "previous_sha256": "caea6f5a705bff6d1b7e7b47c08959914abeb9216a99ec5f9e30047ea2c85fab"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "scope": "Choose one scheduled notification for a private Telegram chat",
+      "summary": "Show the target, due time, possible fixed texts and lifetime. Require a second affirmative step and read back grants and revocations. Hide the controls when the host does not support them or the device changes.",
+      "files": [
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "sha256": "fb173429b1eee0a37987f12e44e0eb1780a2494fb16009298b017d251f02cbbc",
+          "previous_sha256": "b46da548251574b47baf621b749c1be3716e157faac011272755b75ead65f575"
+        },
+        {
+          "path": "src/lib/routine-notice.mjs",
+          "sha256": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935"
+        },
+        {
+          "path": "tests/routine-notice.browser.test.mjs",
+          "sha256": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "sha256": "f52ffe5803db4973af44c37ab8bf2173b60f55b9766f28369b0b6fc1fd91e5bc",
+          "previous_sha256": "321a07de15087e85eab697f3e887964b758ba58fbb7330d402704d4d95d6fcaf"
+        },
+        {
+          "path": "tests/fixtures/mile201-routes.v1.json",
+          "sha256": "aa4849358269b44f85572a4cbb7f094f70e5792377f56f6f09a102e45a352d80",
+          "previous_sha256": "96d019d0524110f1886935618feabf801fdcf20404d35740742da0fadd58480e"
+        },
+        {
+          "path": "public/page-reads.v1.json",
+          "sha256": "32f2e178a9e185c4474926eab73c14fae79df625222575ed512c5d1066922ff6",
+          "previous_sha256": "a195ff04ab41205169406e46b79d41e196f91098e39a0da6b97747d84b3210ca"
+        },
+        {
+          "path": "tests/tasks-routines.test.mjs",
+          "sha256": "553e7068609b4ed76f55c4c3e3afa251a24a20cad0c52ab005125731e4e7fce8",
+          "previous_sha256": "3782133f5fee8b32b80d47396c1c28edf7fe9f422689aadb82a625973391ee3d"
         }
       ]
     }

@@ -31,6 +31,10 @@ import '../styles/mile201-tasks.css';
       <p>Ein Zeitplan braucht einen Agenten. Wähle eine Rolle aus und richte sie als Agent ein.</p>
       <a class="btn btn-primary" href="/agenten/blueprints?tab=roles"><Icon name="users" /> Rolle auswählen</a>
     </div>
+    <details data-routine-notice hidden>
+      <summary>Telegram</summary>
+      <div data-notice-body aria-live="polite"></div>
+    </details>
     <ul class="mile-agents-list mile-schedule-list" data-schedules-list aria-label="Zeitpläne"></ul>
   </section>
 
@@ -79,6 +83,39 @@ import '../styles/mile201-tasks.css';
   </dialog>
 </section>
 
+<style is:global>
+  [data-routine-notice] {
+    min-width: 0;
+    margin-block: 0.8rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+  [data-routine-notice] summary { cursor: pointer; font-weight: 600; }
+  [data-notice-body], [data-notice-choices] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.65rem 0.7rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+  [data-notice-body]:not(:empty) { margin-top: 0.8rem; }
+  [data-notice-body] > :is(p, strong, label, ul, div) { margin-block: 0; flex: 1 1 100%; }
+  [data-notice-choices] label { min-width: 0; flex: 1 1 15rem; }
+  [data-notice-choices] select {
+    display: block;
+    font: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.35rem;
+    padding: 0.55rem;
+  }
+  [data-notice-body] .btn { max-width: 100%; white-space: normal; }
+  [data-notice-confirm] { width: 1rem; height: 1rem; vertical-align: middle; }
+</style>
+
 <script>
   import {agentDisplayLabel, loadMile201Agents, mile201AgentMessage} from '../lib/mile201-agents.mjs';
   import {badge, button, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
@@ -87,6 +124,7 @@ import '../styles/mile201-tasks.css';
   } from '../lib/mile201-schedules.mjs';
   import {pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
   import {placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+  import {routineNotice} from '../lib/routine-notice.mjs';
 
   const view = document.querySelector<HTMLElement>('[data-mile201-schedules]')!;
   const el = <T extends HTMLElement = HTMLElement>(name: string) => view.querySelector<T>(`[data-schedules-${name}]`)!;
@@ -98,6 +136,7 @@ import '../styles/mile201-tasks.css';
   // A saved schedule keeps its own time zone.
   const zone = () => edited?.schedule.timezone ?? timezone;
   const schedules = createSchedules();
+  let updateNotices: ReturnType<typeof routineNotice> | undefined;
   let agents: any[] = [], edited: any = null, busy = false, timer = 0;
   let permissions: any = null;
 
@@ -152,6 +191,7 @@ import '../styles/mile201-tasks.css';
       permissions = mine.permissions;
       if (dialog.open) showSharing();
       drawn = {triggers, now};
+      updateNotices?.(triggers, agents);
       show();
       el('new').hidden = agents.length === 0;
       el('agentless').hidden = agents.length > 0;
@@ -165,6 +205,7 @@ import '../styles/mile201-tasks.css';
       permissions = null;
       if (dialog.open) showSharing();
       drawn = null;
+      updateNotices?.([], []);
       list.replaceChildren();
       status.textContent = '';
       writeCopy(error, 'Die Zeitpläne konnten nicht geladen werden. Versuche es mit „Aktualisieren“ noch einmal.');
@@ -275,6 +316,7 @@ import '../styles/mile201-tasks.css';
   // Messages keep their own language, so nothing is fetched. Behind the open form the list follows when it closes.
   window.addEventListener('bach-locale-change', () => { if (!dialog.open) show(); });
   view.addEventListener('schedules:open', () => {
+    updateNotices = routineNotice(view.querySelector<HTMLDetailsElement>('[data-routine-notice]')!);
     placeWorkspaceHeading('routine-board-title', view.querySelector('.native-agent-slots-intro > div'), 'Zeitpläne');
     view.hidden = false;
     void load();

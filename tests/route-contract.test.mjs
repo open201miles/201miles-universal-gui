@@ -24,6 +24,7 @@ const nativeCallers = new Map([
   ['src/scripts/steuer-page.mjs', new Set(['GET /api/personal/tax'])],
   ['src/lib/public-skills.mjs', new Set(['GET /api/modules/skill-catalog'])],
   ['src/lib/routine-export.mjs', new Set(['GET /api/routines/export'])],
+  ['src/lib/routine-notice.mjs', new Set(['GET /api/routines/notice', 'POST /api/routines/notice'])],
   ['src/lib/connection-check.mjs', new Set(['GET /api/connections/check', 'POST /api/connections/read-status'])],
   ['src/lib/personal-counts.mjs', new Set(['GET /api/personal/counts'])],
   ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
@@ -88,6 +89,8 @@ test('native endpoints are bound to their consumers and do not mask shared route
   assert.equal(hasNativeRoute('POST /api/life/finance', 'src/lib/life-native.mjs'), false);
   assert.equal(hasNativeRoute('GET /api/modules/skill-catalog', 'src/lib/public-skills.mjs'), true);
   assert.equal(hasNativeRoute('GET /api/connections/read-status', 'src/lib/connection-check.mjs'), false);
+  assert.equal(hasNativeRoute('GET /api/routines/notice', 'src/lib/routines.mjs'), false);
+  assert.equal(hasNativeRoute('DELETE /api/routines/notice', 'src/lib/routine-notice.mjs'), false);
   assert.equal(hasNativeRoute('POST /api/connections/read-status', 'src/lib/connection-check.mjs'), true);
   assert.equal(hasNativeRoute('POST /api/modules/skill-catalog', 'src/lib/public-skills.mjs'), false);
   assert.equal(hasNativeRoute('GET /api/modules/skill-catalog', 'src/components/WorkspaceModules.astro'), false);
