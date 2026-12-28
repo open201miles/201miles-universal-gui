@@ -462,3 +462,39 @@ for (const legacy of [false, true]) for (const [label, prompt_text, allowed] of 
     assert.deepEqual(writes, []);
   });
 }
+
+for (const query of ['create=team', 'restore=prompts']) {
+  for (const [width, lang] of [[320, 'de'], [1440, 'en']]) {
+    test('native role library explains an old bookmark without a shared action ' + query + ' at ' + width, async t => {
+      if (!browser) return t.skip('Playwright Chromium is unavailable');
+      const writes = [], requests = [];
+      const page = await workshop(t, width, [], writes, template, 900, lang);
+      page.on('request', request => {
+        const path = new URL(request.url()).pathname;
+        if (path.startsWith('/api/system/core-prompts') || path.startsWith('/api/agenten/teams')) requests.push(path);
+      });
+      await page.goto(origin + '/agenten/blueprints?' + query);
+      await page.waitForLoadState('networkidle');
+      assert.deepEqual(requests, []);
+      assert.equal(await page.locator('#team-editor[open], #prompt-editor[open]').count(), 0);
+      assert.equal(await page.locator('#tab-roles').getAttribute('aria-selected'), 'true');
+      const status = page.locator('#studio-status');
+      assert.ok(await status.isVisible());
+      assert.match(await status.textContent(), lang === 'de' ? /auf diesem Host.*Rollen/ : /on this host.*roles/);
+      assert.ok(await page.getByRole('button', {name: /Neue Rolle|New role/}).isEnabled());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 3), false);
+      assert.deepEqual(writes, []);
+    });
+  }
+  test('shared role library still opens the original bookmark ' + query, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const page = await open(t, '/help', {host: 'shared', width: 390});
+    await page.route(endpoint, route => route.fulfill({json: {templates: [], blueprints: []}}));
+    await page.route(origin + '/api/agenten/teams', route => route.fulfill({json: {teams: []}}));
+    await page.route(origin + '/api/system/core-prompts', route => route.fulfill({json: corePrompts}));
+    await page.goto(origin + '/agenten/blueprints?' + query);
+    const dialog = query === 'create=team' ? '#team-editor' : '#prompt-editor';
+    await page.locator(dialog + '[open]').waitFor();
+    assert.ok(await page.locator(dialog).isVisible());
+  });
+}

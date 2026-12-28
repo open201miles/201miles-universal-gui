@@ -326,7 +326,7 @@
     "src/scripts/agent-color.mjs": "04c9904133915c2523cec8db39443fc67e1993034a33edc56bc3c4dfab9e1cc5",
     "src/scripts/agent-history.mjs": "c413ed71583606998880b1331725057e8a3eabc7362334be024b37f4b8b5318a",
     "src/scripts/agent-template-picker.mjs": "29e50d4126fb27f085a98d179b8f555f1aea16494a3f55d4e37ce4948af77e63",
-    "src/scripts/blueprint-studio.mjs": "7c222862d3d0c2eb1784544003eac2c21d16a4a563bc56c466c3851c464bf5b4",
+    "src/scripts/blueprint-studio.mjs": "6e52156e33c62b7d18f200ff8a34e4e99bc0cea329cd2b6e1fdeeda3e1a6a916",
     "src/scripts/domain-studio.mjs": "7a93d37e73c1b97e7ad2724b8553839b9934ec84c782285e40266e693851f000",
     "src/scripts/installation-updates.mjs": "eb8e8b5cc77af23c0edba13b2ec043f9b627ff2856da0b328429c1f8e6488b77",
     "src/scripts/marblerun-studio.mjs": "97bb5befd55d4527c0b050d140084a528b0f25be5c1bb2cc47eaaf2d8d73e91d",
@@ -457,7 +457,7 @@
     "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
     "tests/agent-permissions.test.mjs": "c9f43fc7cc010cc0233450bf4eb6e25abe44cc0e0a18015afb6964618269492c",
     "tests/fixtures/mile201-routes.v1.json": "aa4849358269b44f85572a4cbb7f094f70e5792377f56f6f09a102e45a352d80",
-    "tests/module-role-drafts.browser.test.mjs": "0b65ccbadc7c1c7acc4e80221e9bfd1c903a48c394c2e9b01df31aacc21db4f1",
+    "tests/module-role-drafts.browser.test.mjs": "6d9555c653af7994ee5baf00955200de0be8c96062515e14b85b12bd72d1245a",
     "src/components/AiReportDialog.astro": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f",
     "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
     "src/components/Mile201Chat.astro": "de2f7e56307b45465e391c03b5f0e343b9792ab96f088db3d665712762d0e704",
@@ -14369,6 +14369,23 @@
           "path": "tests/memory-map-default.test.mjs",
           "sha256": "a6c4f441120b9dbf7dd513fe2a7b27b585e18a0e267b12aca5f1e708db9b7886",
           "previous_sha256": "f417bb7ed4a98db671ba069cf9857c00d6f24631bd73e2b4893ccfc6fbf3fc0a"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "scope": "Respect native role-library capabilities on shared bookmarks",
+      "summary": "Explain shared team and global prompt links on mile201 without opening an unsupported dialog or reading a missing service. Verify both original dialogs on the shared host.",
+      "files": [
+        {
+          "path": "src/scripts/blueprint-studio.mjs",
+          "sha256": "6e52156e33c62b7d18f200ff8a34e4e99bc0cea329cd2b6e1fdeeda3e1a6a916",
+          "previous_sha256": "7c222862d3d0c2eb1784544003eac2c21d16a4a563bc56c466c3851c464bf5b4"
+        },
+        {
+          "path": "tests/module-role-drafts.browser.test.mjs",
+          "sha256": "6d9555c653af7994ee5baf00955200de0be8c96062515e14b85b12bd72d1245a",
+          "previous_sha256": "0b65ccbadc7c1c7acc4e80221e9bfd1c903a48c394c2e9b01df31aacc21db4f1"
         }
       ]
     }
