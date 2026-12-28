@@ -169,6 +169,11 @@ test('one completed read needs consistent offer, response and exactly one matchi
       [{...start, ...delta}, [{...start, ...delta}]]),
     [start, [start, {...start, outcome: 'ok'}]],
     [start, [start, start]], [start, [{...start, outcome: 'pending'}]],
+    ...[{ok: false}, {success: false}, {slot_id: 'other'}, {approval_id: 'e'.repeat(32)}].flatMap(delta => [
+      [start, [{...start, ...delta}]], [{...start, ...delta}, [start]],
+    ]),
+    [start, [{...start, started_at: '2026-03-04T10:01:02Z'}]],
+    [{...start, ended_at: '2026-03-04T10:01:02Z'}, [start]],
     [start, [start], true],
   ];
   const bad = [];
@@ -186,4 +191,135 @@ test('one completed read needs consistent offer, response and exactly one matchi
   assert.equal(writes.length, scenarios.length);
   assert.deepEqual(errors, []);
   assert.equal(bad.length, 0, 'incorrect confirmations: ' + bad.length);
+});
+
+const propose = endpoint('POST', 'skill-actions/offer');
+const reader = {
+  source_ref: 'skill:pingpong:pingpong', revision: 'd'.repeat(40),
+  profile_version: 2, blueprint_version: 1, label: 'PingPong', mode: 'ListenSync', provider: 'codex',
+};
+
+for (const en of [false, true]) test('prepare a status check and separately confirm its receipt ' + (en ? 'EN' : 'DE'), async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, button, panel, actions, state, writes, errors} = await setup(t, [show, perform, propose, names], en);
+  Object.assign(state, {pending: [], available_read: reader});
+  const prepared = {...reader, approval_id: 'a'.repeat(32)};
+  await page.route(actions + '/offer', async route => {
+    writes.push(route.request().postDataJSON());
+    state.pending = [prepared];
+    await new Promise(resolve => setTimeout(resolve, 70));
+    await route.fulfill({json: prepared});
+  });
+  await page.route(actions, async route => {
+    if (route.request().method() === 'GET') return route.fulfill({json: state});
+    writes.push(route.request().postDataJSON());
+    const item = {...reader, assignment_id: 'e'.repeat(32), status: 'completed', outcome: 'pending',
+      started_at: '2026-03-04T10:01:02.103500+00:00', ended_at: '2026-03-04T10:01:03.070060+00:00'};
+    Object.assign(state, {pending: [], recent: [item]});
+    await route.fulfill({json: item});
+  });
+  await button.click();
+  const prepare = panel.locator('[data-prepare-read]');
+  const confirm = panel.locator('[data-confirm-read]');
+  await prepare.waitFor({timeout: 3000});
+  assert.equal(await confirm.count(), 0);
+  assert.deepEqual(writes, []);
+  await prepare.evaluate(button => {button.click(); button.click();});
+  await confirm.waitFor({timeout: 3000});
+  assert.equal(await prepare.count(), 0);
+  assert.deepEqual(writes, [{source_ref: reader.source_ref, revision: reader.revision, profile_version: 2, blueprint_version: 1}]);
+  assert.match(await panel.innerText(), en ? /Check for incoming calls/ : /Eingehende Aufrufe prüfen/);
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 2));
+  await confirm.evaluate(button => {button.click(); button.click();});
+  await panel.locator('[data-read-receipt]').waitFor({timeout: 3000});
+  assert.equal(writes.length, 2);
+  assert.deepEqual(writes.at(-1), {approval_id: prepared.approval_id, confirm: true});
+  assert.match(await panel.innerText(), en ? /Pending/ : /Ausstehend/);
+  assert.equal(await confirm.count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('unavailable, stale or mismatched status checks never grant a confirmation', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, button, panel, actions, state, writes, errors} = await setup(t, [show, perform, propose]);
+  const prepare = panel.locator('[data-prepare-read]');
+  const confirm = panel.locator('[data-confirm-read]');
+  state.pending = [];
+  for (const change of [{profile_version: 1}, {mode: 'WriteSync'}, {provider: 'other'}, {revision: ''},
+    {source_ref: 'skill:other:pingpong'}, {label: 'Unknown'}, {approval_id: 'a'.repeat(32)}]) {
+    state.available_read = {...reader, ...change};
+    await button.click();
+    await panel.getByText('Keine Leseaktion freigegeben.').waitFor({timeout: 3000});
+    assert.equal(await prepare.count() + await confirm.count(), 0);
+    await page.keyboard.press('Escape');
+  }
+  assert.deepEqual(writes, []);
+  state.available_read = reader;
+  const item = {...reader, approval_id: 'f'.repeat(32)};
+  for (const changes of [{ok: false}, {mode: 'Other'}, {approval_id: 'x'}, {blueprint_version: 2},
+    {success: false}, {label: 'Different'}, {absent: true}, {duplicate: true}]) {
+    state.pending = [];
+    await page.route(actions + '/offer', async r => {
+      writes.push(r.request().postDataJSON());
+      state.pending = changes.absent ? [] : changes.duplicate ? [item, item] : [item];
+      await r.fulfill({json: {...item, ...changes}});
+    }, {times: 1});
+    await button.click();
+    await prepare.click({timeout: 3000});
+    await panel.getByText(/Vorbereitung nicht bestätigt/).waitFor({timeout: 3000});
+    assert.equal(await confirm.count() + await prepare.count(), 0);
+    await page.keyboard.press('Escape');
+  }
+  assert.equal(writes.length, 8);
+  assert.ok(writes.every(row => !('confirm' in row)));
+  assert.deepEqual(errors, []);
+});
+
+test('older host with an unknown extension cannot prepare a check', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {button, panel, state, writes} = await setup(t, [show, perform]);
+  Object.assign(state, {pending: [], available_read: reader});
+  await button.click();
+  await panel.getByText('Keine Leseaktion freigegeben.').waitFor({timeout: 3000});
+  assert.equal(await panel.locator('[data-prepare-read], [data-confirm-read]').count(), 0);
+  assert.deepEqual(writes, []);
+});
+
+test('reopening a profile cannot turn ambiguous or stale status offers into confirmations', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, panel, actions, button, state, errors, writes} = await setup(t, [show, perform, propose]);
+  const item = {...reader, approval_id: 'f'.repeat(32)};
+  const bad = [];
+  const cases = [
+    [[{...item, approval_id: 'e'.repeat(32)}, item], reader],
+    [[item], undefined], [[item], {...reader, revision: 'b'.repeat(40)}],
+    ...[{ok: false}, {success: false}, {status: 'interrupted'}, {slot_id: 'other'}, {label: 'Other'},
+      {provider: 'other'}, {mode: 'WriteSync'}, {revision: 'a'.repeat(40)}].map(delta => [[{...item, ...delta}], reader]),
+  ];
+  for (const [i, [pending, available]] of cases.entries()) {
+    Object.assign(state, {pending: [], available_read: reader});
+    await page.route(actions + '/offer', async r => {
+      Object.assign(state, {pending, available_read: available});
+      await r.fulfill({json: item});
+    }, {times: 1});
+    await button.click();
+    await panel.locator('[data-prepare-read]').click({timeout: 3000});
+    const confirm = panel.locator('[data-confirm-read]');
+    const rejected = panel.getByText(/Vorbereitung nicht bestätigt/);
+    await confirm.or(rejected).first().waitFor({timeout: 3000});
+    if (await confirm.count()) bad.push([i, 'prepared']);
+    await page.keyboard.press('Escape');
+    await button.click();
+    await confirm.or(panel.getByText('Keine Leseaktion freigegeben.')).first().waitFor({timeout: 3000});
+    if (await confirm.count()) bad.push([i, 'reopened']);
+    await page.keyboard.press('Escape');
+  }
+  assert.deepEqual(bad, []);
+  // The host can still issue separate, non-PingPong approvals.
+  state.pending = [item, offer];
+  state.available_read = reader;
+  await button.click();
+  await panel.locator('[data-confirm-read]').nth(1).waitFor({timeout: 3000});
+  assert.deepEqual(writes, []);
+  assert.deepEqual(errors, []);
 });

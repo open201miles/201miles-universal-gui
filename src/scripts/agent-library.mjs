@@ -1,4 +1,5 @@
 // Installed templates are untrusted presentation data. Submit only the selected source coordinates.
+import {confirmedAgentReply} from '../lib/agent-permissions.mjs';
 import {pair, plain} from '../lib/workspace-copy.mjs';
 
 export const previewPath = '/api/agent-studio/route-preview';
@@ -13,7 +14,7 @@ export function installedChoices(templates) {
   const count = new Map(), groups = new Map();
   for (const t of templates) if (t?.id) count.set(t.id, 1 + (count.get(t.id) || 0));
   for (const t of templates) {
-    if (t?.draft_available !== true || count.get(t.id) !== 1 || !sha.test(t.source_revision)
+    if (t?.draft_available !== true || count.get(t.id) !== 1 || typeof t.source_revision !== 'string' || !sha.test(t.source_revision)
         || typeof t.label !== 'string' || typeof t.role_id !== 'string' || !t.role_id
         || !['module_manifest_role', 'skill_frontmatter_role'].includes(t.source)
         || t.id !== t.module_id + ':' + t.role_id || typeof t.prompt_text !== 'string' || !t.prompt_text.trim()) continue;
@@ -53,18 +54,72 @@ function sourceName(t) {
   return t.skill_id ? 'Skill · ' + t.skill_id : pair('Modul', 'Module') + ' · ' + t.module_id;
 }
 
-function resultView(result, choices, templates) {
-  if (result?.schema !== 'mile201.route-preview.v1' || result.authority !== 'none'
-      || !Array.isArray(result.parts) || !result.parts.length || result.parts.length > 9) throw Error('unverified');
+function reviewView(part, skills) {
+  const review = part.skill_review;
+  if (review === undefined) return null;
+  const direct = part.skill_id;
+  const endpoint = part.status === 'resolved' && direct && skills.has(direct);
+  if (!confirmedAgentReply(review) || review.authority !== 'none' || !Array.isArray(review.candidates)
+      || review.candidates.length > skills.size || new Set(review.candidates).size !== review.candidates.length
+      || review.candidates.some(name => name === direct || !skills.has(name))
+      || (direct && !endpoint)) throw Error('unverified');
+  const phrases = [];
+  if (part.status === 'resolved' && !direct) phrases.push(pair('Kein direkter Skill.', 'No direct skill.'));
+  switch (review.state) {
+    case 'verified':
+      if (!endpoint || part.skill_state !== 'installed') throw Error('unverified');
+      phrases.push(pair('ControlCenter bestätigt', 'ControlCenter confirms') + ' $' + direct + '.');
+      break;
+    case 'no_endpoint':
+      if (direct || part.status !== 'resolved' || part.skill_state !== 'no_endpoint') throw Error('unverified');
+      break;
+    case 'no_inventory':
+      if (skills.size) throw Error('unverified');
+      break;
+    case 'selection_required':
+      if (part.status === 'resolved') throw Error('unverified');
+      break;
+    case 'not_configured':
+    case 'unavailable':
+      phrases.push(review.state === 'not_configured'
+        ? pair('ControlCenter ist nicht eingerichtet.', 'ControlCenter is not configured.')
+        : pair('Abgleich mit ControlCenter derzeit nicht möglich.', 'ControlCenter check unavailable.'));
+      break;
+    default: throw Error('unverified');
+  }
+  if (review.candidates.length) phrases.push(pair('Unbestätigte Vorschläge', 'Unconfirmed suggestions')
+    + ' · ' + review.candidates.map(name => '$' + name).join(', '));
+  return phrases.length ? node('small', phrases.join(' '), 'skillReview') : null;
+}
+
+function resultView(result, choices, templates, selected) {
+  const skills = new Set(templates.filter(t => t.source === 'skill_frontmatter_role'
+    && typeof t.skill_id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.skill_id)
+    && choices.some(c => c.id === t.id && c.source_revision === t.source_revision)).map(t => t.skill_id));
+  if (!confirmedAgentReply(result) || result.schema !== 'mile201.route-preview.v1' || result.authority !== 'none'
+      || !Array.isArray(result.parts) || !result.parts.length || result.parts.length > 9
+      || result.status !== (result.parts.length > 1 ? 'split' : result.parts[0]?.status)
+      || (selected && (result.parts.length !== 1 || result.parts[0]?.source_ref !== selected
+        || result.parts[0].reason !== 'explicit' || result.status !== 'resolved'))) throw Error('unverified');
+  // A repeated clause may use the same chat. A different source must never inherit its history.
+  const chats = new Map(), bindings = new Map();
   const list = node('ol');
   for (const part of result.parts) {
-    if (part.authority !== 'none') throw Error('unverified');
+    if (!confirmedAgentReply(part) || part.authority !== 'none') throw Error('unverified');
+    if (part.status !== 'resolved' && (part.source_ref != null || part.source_revision != null
+        || part.chat_slot_id != null || part.skill_id != null
+        || (part.skill_state != null && part.skill_state !== 'unverified'))) throw Error('unverified');
     const line = node('li');
     if (part.status === 'resolved') {
       const match = choices.find(c => c.id === part.source_ref && c.source_revision === part.source_revision && c.style === part.style);
       const role = templates.find(r => r.id === match?.id);
       if (!role || (part.skill_id ?? null) !== (role.skill_id ?? null)
-          || !/^library-[0-9a-f]{64}$/.test(part.chat_slot_id)) throw Error('unverified');
+          || part.skill_state !== (role.skill_id ? 'installed' : 'no_endpoint')
+          || typeof part.chat_slot_id !== 'string' || !/^library-[0-9a-f]{64}$/.test(part.chat_slot_id)
+          || (chats.has(match) && chats.get(match) !== part.chat_slot_id)
+          || (bindings.has(part.chat_slot_id) && bindings.get(part.chat_slot_id) !== match)) throw Error('unverified');
+      chats.set(match, part.chat_slot_id);
+      bindings.set(part.chat_slot_id, match);
       line.append(node('strong', role.label), node('span', sourceName(role) + ' · ' + (
         part.reason === 'explicit' ? pair('Direkt ausgewählt', 'Selected directly')
         : part.reason === 'fixed_role' ? pair('Einzige zugewiesene Rolle', 'Only assigned role')
@@ -79,6 +134,8 @@ function resultView(result, choices, templates) {
     } else if (part.status === 'missing') {
       line.append(node('strong', pair('Keine passende Quelle in der Auswahl.', 'No matching source selected.')));
     } else throw Error('unverified');
+    const review = reviewView(part, skills);
+    if (review) line.append(review);
     list.append(line);
   }
   return list;
@@ -245,10 +302,10 @@ export function mountAgentLibrary(root, {loadLibrary, plan, saveDraft, current, 
     };
     reset.onclick = () => void open();
     inspect.onclick = () => run(async () => {
-      const list = choices();
+      const list = choices(), selected = select.value;
       const result = await plan({text: task.lastChild.value, role_bindings: list,
-        ...(select.value ? {selected: select.value} : {})});
-      if (live(token)) preview.replaceChildren(resultView(result, list, all));
+        ...(selected ? {selected} : {})});
+      if (live(token)) preview.replaceChildren(resultView(result, list, all, selected));
     });
     save.onclick = () => run(async () => {
       const list = choices();

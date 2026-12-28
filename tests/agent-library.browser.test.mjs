@@ -40,7 +40,7 @@ async function studio(t, lang, width = 1280) {
     const item = data.role_bindings.find(row => row.id === data.selected) || data.role_bindings[0];
     return route.fulfill({json: {schema: 'mile201.route-preview.v1', authority: 'none', status: 'resolved',
       parts: [{status: 'resolved', authority: 'none', source_ref: item.id, source_revision: item.source_revision,
-        style: item.style, reason: 'intent', skill_id: 'pingpong', skill_state: 'installed', chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
+        style: item.style, reason: data.selected ? 'explicit' : 'intent', skill_id: 'pingpong', skill_state: 'installed', chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
   });
   await page.goto(origin + '/agenten/blueprints?tab=roles');
   return {page, requests, writes, drafts};
@@ -308,4 +308,102 @@ test('a chat reopened from history ignores transient assignment fields and retai
   assert.equal(await view.locator('[data-role-assignment]').count(), 0);
   assert.doesNotMatch(await view.innerText(), /Unconfirmed|Partial|agents-heart|clutch/);
   assert.deepEqual(errors, []);
+});
+
+for (const lang of ['de', 'en']) test('show a gap, suggestions and a verified skill separately for ' + lang, async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page, writes} = await studio(t, lang, lang === 'de' ? 320 : 1280);
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  for (const index of [0, 1]) await scope.locator('[data-role-choice]').nth(index).check();
+  await scope.locator('[data-role-task]').fill('ListenSync prüfen und $pingpong');
+  const parts = sources.slice(0, 2).map((s, i) => ({
+    status: 'resolved', authority: 'none', source_ref: s.id, source_revision: s.source_revision, style: 'neutral',
+    reason: i ? 'explicit' : 'intent', skill_id: s.skill_id ?? null, skill_state: i ? 'installed' : 'no_endpoint',
+    skill_review: {state: i ? 'verified' : 'no_endpoint', candidates: i ? [] : ['pingpong'], authority: 'none'},
+    chat_slot_id: 'library-' + 'ef'[i].repeat(64),
+  }));
+  await page.route(origin + path, r => r.fulfill({json: {
+    schema: 'mile201.route-preview.v1', authority: 'none', status: 'split', parts,
+  }}));
+  await scope.locator('[data-role-preview]').click();
+  await scope.locator('[data-role-chat]').first().waitFor();
+  const review = scope.locator('[data-skill-review]');
+  assert.equal(await review.count(), 2);
+  assert.match(await review.first().innerText(), lang === 'de' ? /Kein direkter Skill/ : /No direct skill/);
+  assert.match(await review.first().innerText(), /\$pingpong/);
+  assert.match(await review.last().innerText(), lang === 'de' ? /ControlCenter bestätigt/ : /ControlCenter confirms/);
+  assert.equal(await review.locator('a,button').count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), true);
+  assert.equal(writes.length, 0);
+});
+
+test('unverified sources, mixed parts and invented endpoint rights fail closed', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page, writes} = await studio(t, 'en');
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  await scope.locator('[data-role-choice]').first().check();
+  await scope.locator('[data-role-task]').fill('ListenSync');
+  const common = {status: 'resolved', authority: 'none', source_ref: sources[0].id,
+    source_revision: sources[0].source_revision, style: 'neutral', skill_id: null, skill_state: 'no_endpoint',
+    reason: 'intent', chat_slot_id: 'library-' + 'e'.repeat(64)};
+  const normal = {state: 'no_inventory', candidates: [], authority: 'none'};
+  for (const change of [{state: 'verified'}, {authority: 'write'}, {candidates: ['pingpong']},
+    {state: 'no_endpoint', candidates: ['hidden']}, {state: 'unknown'}]) {
+    const parts = [{...common, skill_review: normal}, {...common, skill_review: {...normal, ...change}}];
+    await page.route(origin + path, r => r.fulfill({json: {
+      schema: 'mile201.route-preview.v1', authority: 'none', status: 'split', parts,
+    }}), {times: 1});
+    await scope.locator('[data-role-task]').fill('Test ' + JSON.stringify(change));
+    await scope.locator('[data-role-preview]').click();
+    await scope.getByText(/selection could not be verified/).waitFor();
+    assert.equal(await scope.locator('[data-role-chat], [data-skill-review]').count(), 0);
+  }
+  assert.ok(!writes.length);
+});
+
+test('role previews require one stable chat per binding and respect explicit selection', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page, writes} = await studio(t, 'en');
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  for (const index of [0, 1]) await scope.locator('[data-role-choice]').nth(index).check();
+  const [a, b] = sources.slice(0, 2).map((s, i) => ({
+    status: 'resolved', authority: 'none', source_ref: s.id, source_revision: s.source_revision, style: 'neutral',
+    reason: 'explicit', skill_id: s.skill_id ?? null, skill_state: i ? 'installed' : 'no_endpoint',
+    skill_review: {state: i ? 'verified' : 'no_endpoint', candidates: [], authority: 'none'},
+    chat_slot_id: 'library-' + 'ef'[i].repeat(64),
+  }));
+  const cases = [
+    [[a, {...b, chat_slot_id: a.chat_slot_id}]], [[b, {...b, chat_slot_id: a.chat_slot_id}]],
+    [[{...b, chat_slot_id: [b.chat_slot_id]}]], [[b], {ok: false}], [[b], {success: false}],
+    [[{...b, success: 1}]], [[{...b, skill_review: {...b.skill_review, ok: false}}]],
+    [[b], {status: 'missing'}], [[a, b], {status: 'resolved'}],
+    [[{...b, skill_state: 'no_endpoint', skill_review: undefined}]],
+    [[{...b, status: 'clarify', skill_review: undefined}]],
+    [[b], {}, a.source_ref], [[a, b], {}, b.source_ref],
+  ];
+  let json;
+  await page.route(origin + path, r => r.fulfill({json}));
+  const failed = [];
+  for (const [i, [parts, extra, selected]] of cases.entries()) {
+    json = {schema: 'mile201.route-preview.v1', authority: 'none',
+      status: parts.length > 1 ? 'split' : parts[0].status, parts, ...extra};
+    await scope.locator('[data-role-selection]').selectOption(selected ?? '');
+    await scope.locator('[data-role-task]').fill('Case ' + i);
+    await scope.locator('[data-role-preview]').click();
+    await scope.locator('[data-role-chat], [data-role-result] li').or(
+      scope.getByText(/selection could not be verified/)).first().waitFor({timeout: 3000});
+    if (await scope.locator('[data-role-chat], [data-skill-review]').count()
+        || !await scope.getByText(/selection could not be verified/).count()) failed.push(i);
+  }
+  assert.deepEqual(failed, []);
+  assert.equal(writes.length, 0);
+  // A repeated request for the same binding can share the same history.
+  json = {schema: 'mile201.route-preview.v1', authority: 'none', status: 'split', parts: [b, b]};
+  await scope.locator('[data-role-selection]').selectOption('');
+  await scope.locator('[data-role-task]').fill('$pingpong and $pingpong');
+  await scope.locator('[data-role-preview]').click();
+  await scope.locator('[data-role-chat]').nth(1).waitFor({timeout: 3000});
 });

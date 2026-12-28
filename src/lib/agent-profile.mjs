@@ -13,6 +13,7 @@ export function profileFeatures(caps) {
     return caps?.endpoints?.some(e => e?.method === method && e.path === path && e.available === true);
   }
   return {
+    offer: !!available('POST', '/api/agents/{id}/skill-actions/offer'),
     rename: !!available('POST', '/api/agents/{id}/display-name'),
     read: !!available('GET', '/api/agents/{id}/skill-actions') && !!available('POST', '/api/agents/{id}/skill-actions'),
   };
@@ -59,22 +60,60 @@ const outcomes = new Set(['idle', 'ready', 'available', 'unavailable', 'pending'
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const token = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const identifier = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(value);
-const evidence = row => positive(row?.profile_version) && positive(row.blueprint_version)
+const evidence = row => confirmedAgentReply(row) && positive(row.profile_version) && positive(row.blueprint_version)
   && typeof row.revision === 'string' && /^[a-f0-9]{40}$/.test(row.revision)
   && typeof row.source_ref === 'string' && /^skill:[a-z0-9][a-z0-9_.-]{0,79}:[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(row.source_ref)
   && typeof row.label === 'string' && row.label.trim().length > 0 && Array.from(row.label).length <= 255
   && !/[\p{C}\p{Zl}\p{Zp}]/u.test(row.label) && identifier(row.mode) && identifier(row.provider);
-const matches = (item, agent) => evidence(item) && item.profile_version === agent.profile_version
+const onlyFields = (row, fields) => Object.keys(row).every(key =>
+  key === 'ok' || key === 'success' || roleFields.includes(key) || fields.includes(key));
+const matches = (item, agent) => evidence(item) && onlyFields(item, ['approval_id'])
+  && item.profile_version === agent.profile_version
   && item.blueprint_version === agent.blueprint_version && token(item.approval_id);
 const assignment = value => token(value) || (typeof value === 'string'
   && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value));
-const completed = (row, item) => assignment(row?.assignment_id) && row.status === 'completed'
+const receiptFields = row => evidence(row) && assignment(row.assignment_id)
+  && onlyFields(row, ['assignment_id', 'status', 'outcome', 'started_at', 'ended_at'])
+  && [row.started_at, row.ended_at].every(at => at == null ||
+    (typeof at === 'string' && Number.isFinite(Date.parse(at))));
+const completed = (row, item) => receiptFields(row) && row.status === 'completed'
   && outcomes.has(row.outcome) && roleFields.every(field => row[field] === item[field]);
 
 function unique(rows, key) {
   const keys = new Map();
   for (const row of rows) keys.set(row?.[key], (keys.get(row?.[key]) ?? 0) + 1);
   return rows.filter(row => keys.get(row?.[key]) === 1);
+}
+
+const sameOffer = (a, b) => roleFields.every(field => a[field] === b[field]);
+const pingPong = row => row?.source_ref === 'skill:pingpong:pingpong';
+const statusReader = row => pingPong(row)
+  && row.label === 'PingPong' && row.mode === 'ListenSync' && row.provider === 'codex';
+const preparable = (row, agent) => evidence(row) && statusReader(row)
+  && onlyFields(row, [])
+  && row.profile_version === agent.profile_version && row.blueprint_version === agent.blueprint_version;
+
+// The same rules apply to the first response, a refreshed panel and a reopened profile.
+function pendingReads(data, agent, offers) {
+  const available = data.available_read;
+  const singleReader = offers && preparable(available, agent) && data.pending.filter(pingPong).length === 1;
+  return unique(data.pending, 'approval_id').filter(row => matches(row, agent)
+    && (!offers || !pingPong(row) || (singleReader && sameOffer(available, row))));
+}
+
+async function prepareRead(agent, reader, signal, fetchImpl = fetch) {
+  const {source_ref, revision, profile_version, blueprint_version} = reader;
+  const result = await checked(await fetchImpl(`/api/agents/${agent.id}/skill-actions/offer`, {
+    method: 'POST', redirect: 'error', signal, headers,
+    body: JSON.stringify({source_ref, revision, profile_version, blueprint_version}),
+  }));
+  if (!matches(result, agent) || !sameOffer(result, reader)) throw new Error('unconfirmed offer');
+  const current = await listReads(agent, signal, fetchImpl);
+  const offered = pendingReads(current, agent, true).find(row => row.approval_id === result.approval_id);
+  if (!offered || !sameOffer(offered, reader)) {
+    throw new Error('no matching offer');
+  }
+  return current;
 }
 
 async function confirmRead(agent, item, signal, fetchImpl = fetch) {
@@ -86,6 +125,7 @@ async function confirmRead(agent, item, signal, fetchImpl = fetch) {
   const current = await listReads(agent, signal, fetchImpl);
   const receipts = current.recent.filter(row => row?.assignment_id === result.assignment_id);
   if (receipts.length !== 1 || !completed(receipts[0], item) || receipts[0].outcome !== result.outcome
+      || receipts[0].started_at !== result.started_at || receipts[0].ended_at !== result.ended_at
       || current.pending.some(row => row?.approval_id === item.approval_id)) throw new Error('no matching receipt');
   return current;
 }
@@ -179,38 +219,60 @@ export function editProfile({agent, features, version, afterSave, onUnconfirmed}
     actions.append(save);
   }
 
+  async function submitRead(button, row, prepare) {
+    if (writing || button.disabled || !button.isConnected || !active()) return;
+    hold();
+    try {
+      const fresh = await bounded(signal => prepare
+        ? prepareRead(agent, row, signal) : confirmRead(agent, row, signal));
+      if (!active()) return;
+      writing = false;
+      render(fresh);
+      for (const control of box.querySelectorAll('input, button:not([data-name-save])')) control.disabled = false;
+      box.querySelector('input')?.dispatchEvent(new Event('input'));
+      notice.textContent = prepare
+        ? pair('Vorbereitet. Erst „Einmal lesen“ prüft den Status.', 'Ready. Only “Read once” checks the status.')
+        : pair('Leseaktion bestätigt.', 'Read confirmed.');
+      notice.tabIndex = -1;
+      notice.focus();
+    } catch (e) {
+      if (!box.open || !box.isConnected || denied(e)) return;
+      writing = false;
+      reads.replaceChildren();
+      notice.textContent = prepare
+        ? pair('Vorbereitung nicht bestätigt. Öffne das Profil erneut, um die Freigabe zu prüfen.',
+          'Preparation unconfirmed. Reopen the profile to check the approval.')
+        : pair('Leseaktion nicht bestätigt. Schließe das Profil und prüfe den letzten Beleg.',
+          'Read not confirmed. Close the profile and check the latest receipt.');
+    }
+  }
+
   function render(data) {
     reads.replaceChildren(make('h3', pair('Leseaktionen', 'Read actions')));
-    const pending = unique(data.pending, 'approval_id').filter(row => matches(row, agent));
-    if (!pending.length) reads.append(make('p', pair('Keine Leseaktion freigegeben.', 'No approved read available.')));
+    const reader = data.available_read;
+    const pending = pendingReads(data, agent, features.offer);
+    const canPrepare = features.offer && !data.pending.length && preparable(reader, agent);
+    if (canPrepare || pending.some(statusReader)) reads.append(make('p', pair(
+      'Eingehende Aufrufe prüfen. Du siehst nur den Status. Es wird nichts gesendet.',
+      'Check for incoming calls. You see only the status. Nothing is sent.')));
+    if (canPrepare) {
+      const prepare = action(pair('PingPong-Prüfung vorbereiten', 'Prepare PingPong check'));
+      prepare.dataset.prepareRead = '';
+      prepare.onclick = () => submitRead(prepare, reader, true);
+      reads.append(make('code', reader.source_ref + ' · ' + reader.revision.slice(0, 12)), prepare);
+    } else if (!pending.length) {
+      reads.append(make('p', pair('Keine Leseaktion freigegeben.', 'No approved read available.')));
+    }
     for (const row of pending) {
       const label = make('strong', row.label);
       const source = make('code', row.source_ref + ' · ' + row.revision.slice(0, 12));
       const once = action(pair('Einmal lesen', 'Read once'));
       once.setAttribute('aria-label', once.textContent + ' · ' + row.label);
       once.dataset.confirmRead = '';
-      once.onclick = async () => {
-        if (writing || once.disabled || !active()) return;
-        hold();
-        try {
-          const fresh = await bounded(signal => confirmRead(agent, row, signal));
-          if (!active()) return;
-          writing = false;
-          render(fresh);
-          for (const control of box.querySelectorAll('input, button:not([data-name-save])')) control.disabled = false;
-          box.querySelector('input')?.dispatchEvent(new Event('input'));
-          notice.textContent = pair('Leseaktion bestätigt.', 'Read confirmed.');
-        } catch (e) {
-          if (!box.open || !box.isConnected || denied(e)) return;
-          writing = false;
-          reads.replaceChildren();
-          notice.textContent = pair('Leseaktion nicht bestätigt. Schließe das Profil und prüfe den letzten Beleg.',
-            'Read not confirmed. Close the profile and check the latest receipt.');
-        }
-      };
+      once.onclick = () => submitRead(once, row, false);
       reads.append(label, source, make('span', row.provider + ' · ' + row.mode), once);
     }
-    const receipts = unique(data.recent, 'assignment_id').filter(row => evidence(row) && assignment(row.assignment_id));
+    const receipts = unique(data.recent, 'assignment_id').filter(receiptFields);
     if (receipts.length) reads.append(make('h3', pair('Letzte Belege', 'Recent receipts')));
     for (const row of receipts.slice(0, 5)) {
       const receipt = make('p');
