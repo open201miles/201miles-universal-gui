@@ -1,7 +1,7 @@
 /* Catalogue metadata is untrusted: create only static elements and literal text. */
 import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
 
-import {consistentModule, installedSkills} from './installed-roles.mjs';
+import {consistentModule, installedSkills, roleIdentity} from './installed-roles.mjs';
 import {getWorkspace} from './workspace-host.mjs';
 import {offersPublicSkills, publicSkillCards, readPublicSkills} from './public-skills.mjs';
 
@@ -35,28 +35,16 @@ export function countModuleRoles(catalogue) {
   return templates.filter(template => template?.source === 'module_manifest_role').length;
 }
 
-function identityKey(template) {
-  if (typeof template?.module_id !== 'string' || !template.module_id.trim()
-      || typeof template?.role_id !== 'string' || !template.role_id.trim()) return null;
-  return JSON.stringify([template.module_id, template.role_id]);
-}
-
 function analyzeModuleRoles(templates, allowShared) {
   const roles = (Array.isArray(templates) ? templates : []).filter(isModuleRole);
-  const counts = new Map();
+  const identity = roleIdentity(Array.isArray(templates) ? templates : []);
   const verified = installedSkills(templates);
-  for (const role of roles) {
-    const key = identityKey(role);
-    if (key) counts.set(key, (counts.get(key) || 0) + 1);
-  }
   let ambiguous = 0, incomplete = 0;
   const issues = new Map();
   for (const role of roles) {
-    const key = identityKey(role);
-    const issue = key && counts.get(key) > 1 ? 'ambiguous'
-      : (!key || typeof role.prompt !== 'string' || !role.prompt.trim()) ? 'incomplete'
+    const issue = identity(role) || ((typeof role.prompt !== 'string' || !role.prompt.trim()) ? 'incomplete'
       : !(isSkillRole(role) ? verified.has(role) : consistentModule(role, allowShared)) ? 'unverified'
-        : (typeof role.prompt_text !== 'string' || !role.prompt_text.trim()) ? 'prompt_unavailable' : null;
+        : (typeof role.prompt_text !== 'string' || !role.prompt_text.trim()) ? 'prompt_unavailable' : null);
     if (issue) {
       issues.set(role, issue);
       if (issue === 'ambiguous') ambiguous++;

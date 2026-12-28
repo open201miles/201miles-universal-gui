@@ -3,8 +3,9 @@ const token = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.-]{0,79}$
 const id = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(value);
 const names = values => Array.isArray(values) && values.length <= 32
   && values.every(id) && new Set(values).size === values.length;
-const text = (value, limit) => typeof value === 'string' && value.trim() && value.length <= limit * 2
+const printable = (value, limit) => typeof value === 'string' && value.length <= limit * 2
   && Array.from(value).length <= limit && !/(?! )[\p{C}\p{Z}]/u.test(value);
+const text = (value, limit) => printable(value, limit) && Boolean(value.trim());
 
 function documentPath(value) {
   return typeof value === 'string' && value.length <= 512 && /[^/]\.(md|txt)$/i.test(value)
@@ -13,7 +14,7 @@ function documentPath(value) {
 
 function hasPrompt(value) {
   return typeof value === 'string' && value.length <= 65536 && Boolean(value.trim())
-    && !/\p{Cs}/u.test(value) && new TextEncoder().encode(value).length <= 65536;
+    && !/[\u0000\p{Cs}]/u.test(value) && new TextEncoder().encode(value).length <= 65536;
 }
 
 function complete(t) {
@@ -29,11 +30,33 @@ function complete(t) {
     && documentPath(t.prompt) && hasPrompt(t.prompt_text);
 }
 
+// Earlier module responses identify the role by coordinates alone. Count these
+// alongside current entries so duplicates cannot become a choice in another view.
+export function roleIdentity(templates) {
+  const ids = new Map(), bindings = new Map();
+  for (const role of templates) {
+    if (typeof role?.id === 'string') ids.set(role.id, (ids.get(role.id) || 0) + 1);
+    if (!['module_manifest_role', 'skill_frontmatter_role'].includes(role?.source)) continue;
+    const key = identityKey(role);
+    if (key) bindings.set(key, (bindings.get(key) || 0) + 1);
+  }
+  return role => {
+    const key = identityKey(role);
+    if (!key) return 'incomplete';
+    return bindings.get(key) !== 1 || ids.get(role.id) > 1 ? 'ambiguous' : null;
+  };
+}
+
+function identityKey(template) {
+  if (typeof template?.module_id !== 'string' || !template.module_id.trim()
+      || typeof template?.role_id !== 'string' || !template.role_id.trim()) return null;
+  return JSON.stringify([template.module_id, template.role_id]);
+}
+
 export function installedSkills(templates) {
   if (!Array.isArray(templates)) return new Set();
-  const ids = new Map(), bindings = new Map(), conflicts = new Set(), roles = [];
+  const issue = roleIdentity(templates), bindings = new Map(), conflicts = new Set(), roles = [];
   for (const t of templates) {
-    if (typeof t?.id === 'string') ids.set(t.id, (ids.get(t.id) || 0) + 1);
     if (t?.source !== 'skill_frontmatter_role') continue;
     if (!complete(t)) {
       if (token(t.skill_id)) conflicts.add(t.skill_id);
@@ -44,7 +67,7 @@ export function installedSkills(templates) {
     bindings.set(t.skill_id, proof);
     roles.push(t);
   }
-  return new Set(roles.filter(t => ids.get(t.id) === 1 && !conflicts.has(t.skill_id)));
+  return new Set(roles.filter(t => !issue(t) && !conflicts.has(t.skill_id)));
 }
 
 export function consistentModule(t, allowShared = false) {
@@ -63,6 +86,6 @@ export function consistentModule(t, allowShared = false) {
     && text(t.label, 160) && documentPath(t.prompt)
     && (t.modes === undefined || names(t.modes))
     && (t.providers === undefined || (names(t.providers) && t.providers.length <= 16))
-    && (t.request === undefined || t.request === '' || text(t.request, 4096))
+    && (t.request === undefined || printable(t.request, 4096))
     && (t.prompt_text === undefined || t.prompt_text === '' || hasPrompt(t.prompt_text));
 }

@@ -11,6 +11,8 @@ const roles = [
     repository: 'https://github.com/open201miles/skills', skill_sha256: 'e'.repeat(64)},
 ].map(item => ({...item, label: 'PingPong', source_revision: 'b'.repeat(40), prompt: 'example.md',
   prompt_text: 'Test fixture', request: 'Test', draft_available: true, providers: ['local'], modes: []}));
+const controlSkill = {...roles[1], module_id: 'skill:control', id: 'skill:control:pingpong',
+  skill_id: 'control', component_id: 'protocol:test:control'};
 const entries = Array.from({length: 17}, (_, i) => {
   const name = i ? 'sample-' + i : 'pingpong';
   return {id: 'protocol:test:' + name, name, category: 'test', type: 'protocol', version: '1.2.3',
@@ -192,6 +194,7 @@ for (const [problem, change] of [
   ['role id', {role_id: null}], ['identity', {id: 'skill:other:pingpong'}], ['missing id', {id: undefined}],
   ['duplicate', {}], ['empty prompt', {prompt_text: '  '}], ['reference', {prompt: ''}],
   ['disabled', {draft_available: false}], ['revision type', {source_revision: [response.revision]}],
+  ['embedded NUL', {prompt_text: 'Before\u0000After'}], ['NUL only', {prompt_text: '\u0000'}],
   ['wrong extension', {prompt: 'skills/general/pingpong/README.bin'}],
   ['missing stem', {prompt: 'prompts/.txt'}], ['unprintable', {label: 'Name\u00a0here'}],
   ['foreign repository', {repository: 'https://example.invalid'}], ['missing repository', {repository: undefined}],
@@ -267,6 +270,7 @@ for (const [problem, change] of [
   ['missing revision with wrong repository', {source_revision: undefined, repository: 'https://example.invalid'}],
   ['missing revision with wrong component', {source_revision: undefined, component_id: 'module:other'}],
   ['origin', {origin: 'frontmatter'}], ['skill proof', {skill_sha256: 'a'.repeat(64)}],
+  ['embedded NUL', {prompt_text: 'Before\u0000After'}], ['NUL only', {prompt_text: '\u0000'}],
   ['wrong extension', {prompt: 'prompts/review.bin'}], ['empty path segment', {prompt: 'prompts//file.md'}],
   ['path segment', {prompt: 'x'.repeat(121) + '.md'}], ['long path', {prompt: 'role/'.repeat(102) + 'x.md'}],
   ['relative parent', {prompt: 'prompts/../review.txt'}], ['missing stem', {prompt: '.md'}],
@@ -276,15 +280,15 @@ for (const [problem, change] of [
   test('a conflicting module ' + problem + ' is never offered as a role', async t => {
     if (!browser) return t.skip('Chromium unavailable');
     const templates = [{...roles[0], ...change}];
-    const {page, list} = await pageWithSources(t, {templates, endpoints: [permission,
+    const {page, list} = await pageWithSources(t, {templates: [...templates, controlSkill], endpoints: [permission,
       {method: 'POST', path: '/api/agent-studio/route-preview', available: true, auth: 'device-bearer'}]});
     await page.goto(library + '&source=module');
     await page.waitForLoadState('networkidle');
     const scope = page.locator('#agent-library');
     await scope.locator('summary').click();
-    await page.waitForLoadState('networkidle');
+    await scope.locator('[data-role-choice]').first().waitFor();
     assert.equal(await list.locator('button').count(), 0);
-    assert.equal(await scope.locator('[data-role-choice]').count(), 0);
+    assert.equal(await scope.locator('[data-role-choice]').count(), 1);
   });
 }
 for (const locale of ['de', 'en', 'ar']) {
@@ -308,5 +312,31 @@ for (const locale of ['de', 'en', 'ar']) {
     assert.equal(await buttons.count(), 1);
     assert.ok((await buttons.first().getAttribute('aria-label')).includes('task-master:writer'));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), true);
+  });
+}
+
+for (const [label, templates, expected] of [
+  ['one space in the optional request', [{...roles[0], request: ' '}], 1],
+  ['4096 spaces in the optional request', [{...roles[0], request: ' '.repeat(4096)}], 1],
+  ['4097 spaces in the optional request', [{...roles[0], request: ' '.repeat(4097)}], 0],
+  ['a tab in the optional request', [{...roles[0], request: '\t'}], 0],
+  ...[false, true].flatMap(first => [false, true].map(changed => {
+    const {id, draft_available, ...legacy} = roles[0];
+    if (changed) Object.assign(legacy, {source_revision: 'c'.repeat(40), prompt_text: 'Another role'});
+    return ['a repeated legacy binding first=' + first + ', changed=' + changed,
+      first ? [legacy, roles[0]] : [roles[0], legacy], 0];
+  })),
+]) {
+  test('single and combined module choices agree for ' + label, async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const {page, list} = await pageWithSources(t, {templates: [...templates, controlSkill], endpoints: [permission,
+      {method: 'POST', path: '/api/agent-studio/route-preview', available: true, auth: 'device-bearer'}]});
+    await page.goto(library + '&source=module');
+    await page.waitForLoadState('networkidle');
+    const scope = page.locator('#agent-library');
+    await scope.locator('summary').click();
+    await scope.locator('[data-role-choice]').first().waitFor();
+    assert.deepEqual([await list.locator('button').count(), await scope.locator('[data-role-choice]').count()],
+      [expected, expected + 1]);
   });
 }

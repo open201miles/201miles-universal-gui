@@ -1,5 +1,5 @@
 // Installed templates are untrusted presentation data. Submit only the selected source coordinates.
-import {consistentModule, installedSkills} from '../lib/installed-roles.mjs';
+import {consistentModule, installedSkills, roleIdentity} from '../lib/installed-roles.mjs';
 import {confirmedAgentReply} from '../lib/agent-permissions.mjs';
 import {pair, plain} from '../lib/workspace-copy.mjs';
 
@@ -13,10 +13,9 @@ const styleNames = {
 export function installedChoices(templates) {
   if (!Array.isArray(templates)) return [];
   const verified = installedSkills(templates);
-  const count = new Map(), groups = new Map();
-  for (const t of templates) if (t?.id) count.set(t.id, 1 + (count.get(t.id) || 0));
+  const identity = roleIdentity(templates), groups = new Map();
   for (const t of templates) {
-    if (t?.draft_available !== true || count.get(t.id) !== 1 || typeof t.source_revision !== 'string' || !sha.test(t.source_revision)
+    if (t?.draft_available !== true || identity(t) || typeof t.source_revision !== 'string' || !sha.test(t.source_revision)
         || typeof t.label !== 'string' || typeof t.role_id !== 'string' || !t.role_id
         || !['module_manifest_role', 'skill_frontmatter_role'].includes(t.source)
         || t.id !== t.module_id + ':' + t.role_id || typeof t.prompt_text !== 'string' || !t.prompt_text.trim()) continue;
