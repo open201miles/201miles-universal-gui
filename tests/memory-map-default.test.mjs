@@ -197,3 +197,63 @@ test('the local guide separates general memory and optional sharing in both lang
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
 });
+
+for (const host of ['mile201', 'shared']) {
+  test('the memory diagram renders its translated Mermaid source on ' + host, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const page = await open(t, '/help', {host, width: 390});
+    const languages = ['de', 'en', 'ar', 'es', 'fr', 'hi', 'ja', 'pt', 'ru', 'zh'];
+    for (const language of languages) {
+      await page.evaluate(code => localStorage.setItem('bach-lang', code), language);
+      if (language === 'de') await page.goto(origin + '/help?tab=architecture#kognitives-system-memory');
+      else await page.reload();
+      const map = page.locator('#memory-process-map');
+      await map.waitFor();
+      assert.equal(await page.locator('html').getAttribute('lang'), language);
+      if (!await map.evaluate(item => item.open)) await map.locator(':scope > summary').click();
+      const diagram = page.locator('#memory-model-mermaid');
+      await page.waitForFunction(() => {
+        const node = document.querySelector('#memory-model-mermaid');
+        return ['rendered', 'failed'].includes(node?.dataset.renderState);
+      });
+      assert.equal(await diagram.getAttribute('data-render-state'), 'rendered', language);
+      assert.equal(await diagram.locator('svg g.node').count(), 8, language);
+      const code = await page.locator('#memory-model-mermaid-code').textContent();
+      assert.equal(code.trim().split(/\r?\n/).length, 9, language);
+    }
+  });
+}
+
+for (const host of ['mile201', 'shared']) {
+  test('the open memory diagram keeps the last language after repeated changes on ' + host, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const page = await open(t, '/help?tab=architecture#kognitives-system-memory', {host, width: 1440});
+    const map = page.locator('#memory-process-map');
+    await map.waitFor();
+    if (!await map.evaluate(item => item.open)) await map.locator(':scope > summary').click();
+    const diagram = page.locator('#memory-model-mermaid');
+    const select = page.locator('#lang-switcher');
+    await select.waitFor();
+    const check = async language => {
+      await page.waitForFunction(lang => document.documentElement.lang === lang &&
+        document.querySelector('#memory-model-mermaid')?.dataset.renderState === 'rendered', language);
+      // The first completed render can still be followed by a queued locale event.
+      await page.waitForTimeout(300);
+      assert.equal(await diagram.locator('svg').count(), 1, language);
+      assert.equal(await diagram.locator('svg g.node').count(), 8, language);
+      const code = await page.locator('#memory-model-mermaid-code').textContent();
+      assert.equal(code.trim().split(/\r?\n/).length, 9);
+      const label = code.match(/A\[([^\]]+)\]/)[1].replace(/\s/g, '');
+      assert.ok((await diagram.textContent()).replace(/\s/g, '').includes(label), language);
+    };
+    await check('de');
+    for (const language of ['zh', 'fr', 'de', 'ru', 'ar', 'de', 'zh']) {
+      await select.selectOption(language);
+      await check(language);
+    }
+    await page.evaluate(() => {
+      for (const lang of ['fr','de','ar','zh','ru']) window.bachI18n.setLocale(lang);
+    });
+    await check('ru');
+  });
+}

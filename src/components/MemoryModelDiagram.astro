@@ -17,7 +17,7 @@ const mermaidCode = `flowchart TD
   </div>
   <details style="margin-top:.75rem;">
     <summary style="cursor:pointer;">Diagrammcode anzeigen</summary>
-    <pre id="memory-model-mermaid-code" style="white-space:pre-wrap;overflow-wrap:anywhere;">{mermaidCode}</pre>
+    <pre id="memory-model-mermaid-code" translate="no" style="white-space:pre-wrap;overflow-wrap:anywhere;">{mermaidCode}</pre>
   </details>
 </details>
 <script>
@@ -26,26 +26,40 @@ const mermaidCode = `flowchart TD
 
   const german = document.getElementById('memory-model-mermaid-code')?.textContent ?? '';
 
-  const renderMemoryModel = async () => {
+  let revision = 0;
+  let queue = Promise.resolve();
+  const renderMemoryModel = () => {
     const target = document.getElementById('memory-model-mermaid');
     const source = document.getElementById('memory-model-mermaid-code');
     if (!target || !source) return;
-    source.textContent = german.replace(/(\[|\{|-\. )([^\]}]+?)(\]|\}| \.->)/g, (all, open, label, close) => open + workspaceCopy(label) + close);
+    const code = german.replace(/(\[|\{|-\. )([^\]}]+?)(\]|\}| \.->)/g, (all, open, label, close) => open + workspaceCopy(label) + close);
+    const current = ++revision;
+    source.textContent = code;
+    target.dataset.renderState = 'rendering';
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const themeName = isLight ? 'default' : 'dark';
-    try {
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: themeName,
-        securityLevel: 'strict',
-        flowchart: { curve: 'basis', htmlLabels: false },
-      });
-      const { svg } = await mermaid.render('memory-model-mermaid-svg', source.textContent || '');
-      target.innerHTML = svg;
-      target.dataset.renderState = 'rendered';
-    } catch {
-      writeCopy(target, 'Das Diagramm konnte nicht gerendert werden. Der beschreibende Text und der Diagrammcode bleiben verfügbar.');
-    }
+    // Mermaid uses temporary DOM nodes during rendering. Keep overlapping
+    // locale events from replacing the last completed diagram.
+    queue = queue.then(async () => {
+      if (current !== revision) return;
+      try {
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: themeName,
+          securityLevel: 'strict',
+          flowchart: { curve: 'basis', htmlLabels: false },
+        });
+        const { svg } = await mermaid.render(`memory-model-mermaid-svg-${current}`, code);
+        if (current !== revision || !target.isConnected) return;
+        target.innerHTML = svg;
+        if (!target.querySelector('svg g.node')) throw new Error('Empty diagram');
+        target.dataset.renderState = 'rendered';
+      } catch {
+        if (current !== revision || !target.isConnected) return;
+        target.dataset.renderState = 'failed';
+        writeCopy(target, 'Das Diagramm konnte nicht gerendert werden. Der beschreibende Text und der Diagrammcode bleiben verfügbar.');
+      }
+    });
   };
 
   const details = document.getElementById('memory-process-map');
