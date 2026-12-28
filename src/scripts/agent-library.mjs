@@ -53,7 +53,48 @@ function sourceName(t) {
   return t.skill_id ? 'Skill · ' + t.skill_id : pair('Modul', 'Module') + ' · ' + t.module_id;
 }
 
+function reviewView(part, skills) {
+  const review = part.skill_review;
+  if (review === undefined) return null;
+  const direct = part.skill_id;
+  const endpoint = part.status === 'resolved' && direct && skills.has(direct);
+  if (review?.authority !== 'none' || !Array.isArray(review.candidates)
+      || review.candidates.length > skills.size || new Set(review.candidates).size !== review.candidates.length
+      || review.candidates.some(name => name === direct || !skills.has(name))
+      || (direct && !endpoint)) throw Error('unverified');
+  const phrases = [];
+  if (part.status === 'resolved' && !direct) phrases.push(pair('Kein direkter Skill.', 'No direct skill.'));
+  switch (review.state) {
+    case 'verified':
+      if (!endpoint || part.skill_state !== 'installed') throw Error('unverified');
+      phrases.push(pair('ControlCenter bestätigt', 'ControlCenter confirms') + ' $' + direct + '.');
+      break;
+    case 'no_endpoint':
+      if (direct || part.status !== 'resolved' || part.skill_state !== 'no_endpoint') throw Error('unverified');
+      break;
+    case 'no_inventory':
+      if (skills.size) throw Error('unverified');
+      break;
+    case 'selection_required':
+      if (part.status === 'resolved') throw Error('unverified');
+      break;
+    case 'not_configured':
+    case 'unavailable':
+      phrases.push(review.state === 'not_configured'
+        ? pair('ControlCenter ist nicht eingerichtet.', 'ControlCenter is not configured.')
+        : pair('Abgleich mit ControlCenter derzeit nicht möglich.', 'ControlCenter check unavailable.'));
+      break;
+    default: throw Error('unverified');
+  }
+  if (review.candidates.length) phrases.push(pair('Unbestätigte Vorschläge', 'Unconfirmed suggestions')
+    + ' · ' + review.candidates.map(name => '$' + name).join(', '));
+  return phrases.length ? node('small', phrases.join(' '), 'skillReview') : null;
+}
+
 function resultView(result, choices, templates) {
+  const skills = new Set(templates.filter(t => t.source === 'skill_frontmatter_role'
+    && typeof t.skill_id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.skill_id)
+    && choices.some(c => c.id === t.id && c.source_revision === t.source_revision)).map(t => t.skill_id));
   if (result?.schema !== 'mile201.route-preview.v1' || result.authority !== 'none'
       || !Array.isArray(result.parts) || !result.parts.length || result.parts.length > 9) throw Error('unverified');
   const list = node('ol');
@@ -79,6 +120,8 @@ function resultView(result, choices, templates) {
     } else if (part.status === 'missing') {
       line.append(node('strong', pair('Keine passende Quelle in der Auswahl.', 'No matching source selected.')));
     } else throw Error('unverified');
+    const review = reviewView(part, skills);
+    if (review) line.append(review);
     list.append(line);
   }
   return list;

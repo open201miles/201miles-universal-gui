@@ -24,7 +24,7 @@
     "package-lock.json": "b4e32e8ff2ceebd564190018c77a7d49557483c0fafc78a54c278c7f9d7bc8b7",
     "package.json": "fd2cc3ddef90a56a60f9f3e2c6cf7f9d50c5d0d3407408597bd3c75c3e3194c7",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
-    "public/page-reads.v1.json": "f2fb642c0a73a0a8d274eb98efe8174cc918857ecb8eb1d9eee342b491edeace",
+    "public/page-reads.v1.json": "b402f359f36b0ea257bf9c5df0b339c2acae934f4f2507f541e14c5133f8dd01",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "88ad979e2ba5026e63a6df23109498c9b8a4ebbd77abd6caafef054c653e3c9c",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "49349b546b0358cdc75e9dfc60b223aecf9e61d642e6de850ad7ea9a8345b747",
+    "tests/route-contract.test.mjs": "6c0f01c9e320752dbb773650c2b9297f0b1957b9f3efcb7c4f01c45972442524",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -456,7 +456,7 @@
     "src/styles/mile201-tasks.css": "2dcf74c478301d43d181a040e64b90ec623758d40275cce00d95899a731afa51",
     "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
     "tests/agent-permissions.test.mjs": "c9f43fc7cc010cc0233450bf4eb6e25abe44cc0e0a18015afb6964618269492c",
-    "tests/fixtures/mile201-routes.v1.json": "d43b8ff970b2b41cf431a9c841696dea5825ed81b27d1a3e7f52ff47a918af9e",
+    "tests/fixtures/mile201-routes.v1.json": "94b2d446287d2390e4da2a320294fb446c222a4166404bbc4d5af2d1f122e36f",
     "tests/module-role-drafts.browser.test.mjs": "33a447a6311e44cdc9c8a660d131a0b3588c3017a0270773b1cf8bc61896706c",
     "src/components/AiReportDialog.astro": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f",
     "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
@@ -537,11 +537,11 @@
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "tests/mile201-tasks.test.mjs": "830ca90f769141257d153b3c254c4bb4d5fff241c64fdefa9a60346220e75196",
     "src/lib/mile201-chat.mjs": "7a5e0f3d00db7fd4d24e3156e264e5f54154590a3e6067e1c258c2ef64d5c047",
-    "src/scripts/agent-library.mjs": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b",
+    "src/scripts/agent-library.mjs": "96b18e2635259238772ac0b09bfc810bb3570f2963487eb939a8053956fa1c20",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
-    "tests/agent-library.browser.test.mjs": "b65fb4daaa5300b438f3e1cb9ad2048c9d2a009d0a0f0a005bc601b30764a451",
-    "src/lib/agent-profile.mjs": "ce5d17bbaf9b1117be6057441070935cddcc336f0f5e134c24b9b3471a420e18",
-    "tests/agent-profile.browser.test.mjs": "6b6f0aefb574012fe0a47c8dc11e3f8e5c36237551521df19810b3cdd441b900",
+    "tests/agent-library.browser.test.mjs": "173c004fb8e3a56f9146eee90fd8428054e842909a18c08dabbca48a15e351b9",
+    "src/lib/agent-profile.mjs": "1c1aef6f4e53b7a5fb7d7cab146adb04c036289b35d7bf179aa76b216e8bd0b8",
+    "tests/agent-profile.browser.test.mjs": "658003f60fa15e1faa518f6e7c8b15c03c9534817b9a3aad80eac604750487aa",
     "src/lib/connection-check.mjs": "1b8dbcfbd7872de43b08980f03965c8ed7f3b4bd659cc2fddd00a758cfad0a76",
     "tests/connection-check.browser.test.mjs": "0eee7bd7694801e4546dff0f63888e711d37db29e53719e9fb7d8fc502b450a3",
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
@@ -14018,6 +14018,48 @@
         {
           "path": "tests/notes-layout.browser.test.mjs",
           "sha256": "5e832a178ce1d4f4fc8b0b8a8ea20365da5407c892b8d5e32741be6a33641d43"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "scope": "Show skill suggestions and confirm local reads separately",
+      "summary": "Keep skill suggestions separate from direct endpoints and require a second explicit action for an operator-enabled status check.",
+      "files": [
+        {
+          "path": "src/lib/agent-profile.mjs",
+          "sha256": "1c1aef6f4e53b7a5fb7d7cab146adb04c036289b35d7bf179aa76b216e8bd0b8",
+          "previous_sha256": "ce5d17bbaf9b1117be6057441070935cddcc336f0f5e134c24b9b3471a420e18"
+        },
+        {
+          "path": "tests/fixtures/mile201-routes.v1.json",
+          "sha256": "94b2d446287d2390e4da2a320294fb446c222a4166404bbc4d5af2d1f122e36f",
+          "previous_sha256": "d43b8ff970b2b41cf431a9c841696dea5825ed81b27d1a3e7f52ff47a918af9e"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "sha256": "6c0f01c9e320752dbb773650c2b9297f0b1957b9f3efcb7c4f01c45972442524",
+          "previous_sha256": "49349b546b0358cdc75e9dfc60b223aecf9e61d642e6de850ad7ea9a8345b747"
+        },
+        {
+          "path": "src/scripts/agent-library.mjs",
+          "sha256": "96b18e2635259238772ac0b09bfc810bb3570f2963487eb939a8053956fa1c20",
+          "previous_sha256": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b"
+        },
+        {
+          "path": "tests/agent-library.browser.test.mjs",
+          "sha256": "173c004fb8e3a56f9146eee90fd8428054e842909a18c08dabbca48a15e351b9",
+          "previous_sha256": "b65fb4daaa5300b438f3e1cb9ad2048c9d2a009d0a0f0a005bc601b30764a451"
+        },
+        {
+          "path": "tests/agent-profile.browser.test.mjs",
+          "sha256": "658003f60fa15e1faa518f6e7c8b15c03c9534817b9a3aad80eac604750487aa",
+          "previous_sha256": "6b6f0aefb574012fe0a47c8dc11e3f8e5c36237551521df19810b3cdd441b900"
+        },
+        {
+          "path": "public/page-reads.v1.json",
+          "sha256": "b402f359f36b0ea257bf9c5df0b339c2acae934f4f2507f541e14c5133f8dd01",
+          "previous_sha256": "f2fb642c0a73a0a8d274eb98efe8174cc918857ecb8eb1d9eee342b491edeace"
         }
       ]
     }

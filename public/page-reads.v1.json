@@ -1635,6 +1635,13 @@
    },
    {
     "method": "POST",
+    "path": "/api/agents/{id}/skill-actions/offer",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-profile.mjs#prepareRead"
+   },
+   {
+    "method": "POST",
     "path": "/api/agents/{id}/skill-actions",
     "required": false,
     "dynamic": true,

@@ -13,6 +13,7 @@ export function profileFeatures(caps) {
     return caps?.endpoints?.some(e => e?.method === method && e.path === path && e.available === true);
   }
   return {
+    offer: !!available('POST', '/api/agents/{id}/skill-actions/offer'),
     rename: !!available('POST', '/api/agents/{id}/display-name'),
     read: !!available('GET', '/api/agents/{id}/skill-actions') && !!available('POST', '/api/agents/{id}/skill-actions'),
   };
@@ -75,6 +76,29 @@ function unique(rows, key) {
   const keys = new Map();
   for (const row of rows) keys.set(row?.[key], (keys.get(row?.[key]) ?? 0) + 1);
   return rows.filter(row => keys.get(row?.[key]) === 1);
+}
+
+const sameOffer = (a, b) => roleFields.every(field => a[field] === b[field]);
+const statusReader = row => row?.source_ref === 'skill:pingpong:pingpong'
+  && row.label === 'PingPong' && row.mode === 'ListenSync' && row.provider === 'codex';
+const preparable = (row, agent) => evidence(row) && statusReader(row)
+  && Object.keys(row).every(key => roleFields.includes(key))
+  && row.profile_version === agent.profile_version && row.blueprint_version === agent.blueprint_version;
+
+async function prepareRead(agent, reader, signal, fetchImpl = fetch) {
+  const {source_ref, revision, profile_version, blueprint_version} = reader;
+  const result = await checked(await fetchImpl(`/api/agents/${agent.id}/skill-actions/offer`, {
+    method: 'POST', redirect: 'error', signal, headers,
+    body: JSON.stringify({source_ref, revision, profile_version, blueprint_version}),
+  }));
+  if (!matches(result, agent) || !sameOffer(result, reader)) throw new Error('unconfirmed offer');
+  const current = await listReads(agent, signal, fetchImpl);
+  const items = current.pending.filter(row => row?.approval_id === result.approval_id);
+  if (!preparable(current.available_read, agent) || !sameOffer(current.available_read, reader)
+      || items.length !== 1 || !matches(items[0], agent) || !sameOffer(items[0], reader)) {
+    throw new Error('no matching offer');
+  }
+  return current;
 }
 
 async function confirmRead(agent, item, signal, fetchImpl = fetch) {
@@ -179,35 +203,57 @@ export function editProfile({agent, features, version, afterSave, onUnconfirmed}
     actions.append(save);
   }
 
+  async function submitRead(button, row, prepare) {
+    if (writing || button.disabled || !button.isConnected || !active()) return;
+    hold();
+    try {
+      const fresh = await bounded(signal => prepare
+        ? prepareRead(agent, row, signal) : confirmRead(agent, row, signal));
+      if (!active()) return;
+      writing = false;
+      render(fresh);
+      for (const control of box.querySelectorAll('input, button:not([data-name-save])')) control.disabled = false;
+      box.querySelector('input')?.dispatchEvent(new Event('input'));
+      notice.textContent = prepare
+        ? pair('Vorbereitet. Erst „Einmal lesen“ prüft den Status.', 'Ready. Only “Read once” checks the status.')
+        : pair('Leseaktion bestätigt.', 'Read confirmed.');
+      notice.tabIndex = -1;
+      notice.focus();
+    } catch (e) {
+      if (!box.open || !box.isConnected || denied(e)) return;
+      writing = false;
+      reads.replaceChildren();
+      notice.textContent = prepare
+        ? pair('Vorbereitung nicht bestätigt. Öffne das Profil erneut, um die Freigabe zu prüfen.',
+          'Preparation unconfirmed. Reopen the profile to check the approval.')
+        : pair('Leseaktion nicht bestätigt. Schließe das Profil und prüfe den letzten Beleg.',
+          'Read not confirmed. Close the profile and check the latest receipt.');
+    }
+  }
+
   function render(data) {
     reads.replaceChildren(make('h3', pair('Leseaktionen', 'Read actions')));
+    const reader = data.available_read;
     const pending = unique(data.pending, 'approval_id').filter(row => matches(row, agent));
-    if (!pending.length) reads.append(make('p', pair('Keine Leseaktion freigegeben.', 'No approved read available.')));
+    const canPrepare = features.offer && !data.pending.length && preparable(reader, agent);
+    if (canPrepare || pending.some(statusReader)) reads.append(make('p', pair(
+      'Eingehende Aufrufe prüfen. Du siehst nur den Status. Es wird nichts gesendet.',
+      'Check for incoming calls. You see only the status. Nothing is sent.')));
+    if (canPrepare) {
+      const prepare = action(pair('PingPong-Prüfung vorbereiten', 'Prepare PingPong check'));
+      prepare.dataset.prepareRead = '';
+      prepare.onclick = () => submitRead(prepare, reader, true);
+      reads.append(make('code', reader.source_ref + ' · ' + reader.revision.slice(0, 12)), prepare);
+    } else if (!pending.length) {
+      reads.append(make('p', pair('Keine Leseaktion freigegeben.', 'No approved read available.')));
+    }
     for (const row of pending) {
       const label = make('strong', row.label);
       const source = make('code', row.source_ref + ' · ' + row.revision.slice(0, 12));
       const once = action(pair('Einmal lesen', 'Read once'));
       once.setAttribute('aria-label', once.textContent + ' · ' + row.label);
       once.dataset.confirmRead = '';
-      once.onclick = async () => {
-        if (writing || once.disabled || !active()) return;
-        hold();
-        try {
-          const fresh = await bounded(signal => confirmRead(agent, row, signal));
-          if (!active()) return;
-          writing = false;
-          render(fresh);
-          for (const control of box.querySelectorAll('input, button:not([data-name-save])')) control.disabled = false;
-          box.querySelector('input')?.dispatchEvent(new Event('input'));
-          notice.textContent = pair('Leseaktion bestätigt.', 'Read confirmed.');
-        } catch (e) {
-          if (!box.open || !box.isConnected || denied(e)) return;
-          writing = false;
-          reads.replaceChildren();
-          notice.textContent = pair('Leseaktion nicht bestätigt. Schließe das Profil und prüfe den letzten Beleg.',
-            'Read not confirmed. Close the profile and check the latest receipt.');
-        }
-      };
+      once.onclick = () => submitRead(once, row, false);
       reads.append(label, source, make('span', row.provider + ' · ' + row.mode), once);
     }
     const receipts = unique(data.recent, 'assignment_id').filter(row => evidence(row) && assignment(row.assignment_id));
