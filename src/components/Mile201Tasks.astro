@@ -4,9 +4,11 @@ import Icon from './Icon.astro';
 import {mile201TaskPriorities, mile201TaskStatuses} from '../lib/mile201-tasks.mjs';
 import '../styles/mile201-tasks.css';
 const statuses = Object.entries(mile201TaskStatuses);
+const {personal = false} = Astro.props;
 ---
-<section class="mile-tasks" data-mile201-tasks aria-labelledby="mile-tasks-title" hidden>
+<section class="mile-tasks" data-mile201-tasks data-personal={personal || undefined} aria-labelledby="mile-tasks-title" hidden>
   <header class="mile-tasks-head">
+    {personal && <h2 id="mile-tasks-title">Meine Aufgaben</h2>}
     <div class="mile-tasks-actions">
       <button data-workspace-copy class="btn" type="button" data-refresh><Icon name="refresh" /> Aktualisieren</button>
       <button data-workspace-copy class="btn btn-primary" type="button" data-new><Icon name="plus" /> Neue Aufgabe</button>
@@ -113,7 +115,7 @@ const statuses = Object.entries(mile201TaskStatuses);
   import {
     createMile201Task, getMile201Task, listMile201Tasks, mile201TaskChanges, mile201TaskErrorMessage,
     mile201TaskNeedsReadback, mile201TaskOrigin, mile201TaskPageSearch, mile201TaskPriorities, mile201TaskStatuses,
-    readMile201TaskLink, updateMile201Task,
+    readMile201TaskLink, updateMile201Task, supportsPersonalTasks, requirePersonalTask,
   } from '../lib/mile201-tasks.mjs';
 
   async function mountMile201Tasks() {
@@ -122,6 +124,27 @@ const statuses = Object.entries(mile201TaskStatuses);
     const supportsResults = Array.isArray(capabilities?.endpoints) && capabilities.endpoints.some(entry =>
       entry?.method === 'GET' && entry.path === '/api/agent-studio/blueprints/{id}/runs/{run}' && entry.available === true);
     const root = document.querySelector('[data-mile201-tasks]');
+    const embedded = root.hasAttribute('data-personal');
+    const personal = embedded || new URLSearchParams(location.search).get('assigned_to') === 'user';
+    if (personal && !supportsPersonalTasks(capabilities?.endpoints)) {
+      if (!embedded) {
+        const note = document.createElement('p');
+        note.setAttribute('role', 'status');
+        writeCopy(note, en => pair('Der persönliche Aufgabenfilter ist hier nicht verfügbar.',
+          'The personal task filter is unavailable here.', en));
+        const link = document.createElement('a');
+        link.href = '/tasks';
+        writeCopy(link, en => pair('Alle Aufgaben öffnen', 'Open all tasks', en));
+        root.replaceChildren(note, link);
+        root.removeAttribute('aria-labelledby');
+        root.hidden = false;
+      }
+      return;
+    }
+    if (embedded && !root.hasAttribute('data-active')) {
+      root.addEventListener('life:tasks', () => void mountMile201Tasks(), {once: true});
+      return;
+    }
     const element = (name) => root.querySelector('[data-' + name + ']');
     const pageLink = readMile201TaskLink(location.search);
     const statusFilter = element('status-filter');
@@ -162,7 +185,12 @@ const statuses = Object.entries(mile201TaskStatuses);
         && Array.isArray(row.assignee_kinds) && ['agent', 'text'].every(kind => row.assignee_kinds.includes(kind))));
     const choice = element('assignee-choice');
     const assignee = form.elements.namedItem('assignee');
-    element('assignment').hidden = !typed;
+    element('assignment').hidden = personal || !typed;
+    if (personal) {
+      element('assignee-text').hidden = true;
+      assignee.disabled = true;
+      choice.disabled = true;
+    }
     if (typed) assignee.removeAttribute('list');
     writeCopy(element('assignment-title'), en => pair('Aufgabe zuweisen', 'Assign task', en));
     writeCopy(element('assignee-label'), en => typed
@@ -171,7 +199,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       'Mehrere Agenten haben diesen Namen. Wähle den richtigen Agenten oder trage eine Person ein.',
       'Several agents have this name. Select the intended agent or enter a person.', en));
     function reflectAssignment() {
-      element('assignee-text').hidden = typed && choice.value !== 'text';
+      element('assignee-text').hidden = personal || (typed && choice.value !== 'text');
       element('assignment-conflict').hidden = !typed || choice.value !== 'ambiguous';
     }
     function showChoices(selected) {
@@ -203,7 +231,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     let returnFocus = null;
 
     async function loadAgentNames() {
-      if (!hostRunsAgents(capabilities)) return;
+      if (personal || !hostRunsAgents(capabilities)) return;
       const found = await loadMile201AgentNames();
       if (typed) {
         agentNames = found;
@@ -220,6 +248,8 @@ const statuses = Object.entries(mile201TaskStatuses);
     function linkTo(id) {
       const url = new URL(location.href);
       for (const key of ['id', 'new', 'create']) url.searchParams.delete(key);
+      if (embedded) url.searchParams.set('tab', 'aufgaben');
+      if (personal) url.searchParams.delete('assigned_slot');
       if (id) url.searchParams.set('task', String(id));
       else url.searchParams.delete('task');
       if (statusFilter.value) url.searchParams.set('status', statusFilter.value);
@@ -299,7 +329,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       listMessage('Aufgaben werden geladen …');
       const status = statusFilter.value;
       try {
-        const result = await listMile201Tasks({status, page, signal: request.signal});
+        const result = await listMile201Tasks({status, page, personal, signal: request.signal});
         if (listRequest !== request) return;
         tasks = result.tasks;
         next.disabled = !result.hasMore;
@@ -330,6 +360,7 @@ const statuses = Object.entries(mile201TaskStatuses);
 
     function draft() {
       const values = Object.fromEntries(fieldNames.map(name => [name, form.elements.namedItem(name).value]));
+      if (personal) return {...values, assignee: 'user', assignee_kind: 'text'};
       if (!typed) return {...values, assignee: agentAssigneeId(agentNames, values.assignee)};
       if (choice.value === 'ambiguous') return {...values, assignee: activeTask?.assignee ?? '', assignee_kind: 'ambiguous'};
       return choice.value === 'text' ? {...values, assignee_kind: 'text'}
@@ -359,7 +390,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       if (task) {
         for (const name of fieldNames) form.elements.namedItem(name).value = task[name];
       }
-      const target = task ? task.assignee : pageLink.assignee;
+      const target = personal ? 'user' : task ? task.assignee : pageLink.assignee;
       if (typed) {
         const bound = task ? task.assignee_kind === 'agent' : /^system-blueprint-[1-9]\d*$/.test(target);
         assignee.value = bound ? '' : target;
@@ -395,10 +426,15 @@ const statuses = Object.entries(mile201TaskStatuses);
       try {
         const task = await getMile201Task(id);
         if (generation !== detailRequest) return;
+        if (personal) requirePersonalTask(task);
         activeTask = task;
         fillForm(task);
       } catch (error) {
         if (generation !== detailRequest) return;
+        if (personal && [401, 403, 404].includes(error?.status)) {
+          fillForm(null);
+          void loadList();
+        }
         detailError(mile201TaskErrorMessage(error, 'read'));
         readbackRequired = true;
       } finally {
@@ -420,6 +456,7 @@ const statuses = Object.entries(mile201TaskStatuses);
       syncDialogActions();
       try {
         const stored = creating ? await createMile201Task(changes) : await updateMile201Task(activeTask, changes);
+        if (personal) requirePersonalTask(stored, true);
         activeTask = stored;
         detailId = stored.id;
         writeCopy(title, 'Aufgabe #' + stored.id);
@@ -433,7 +470,7 @@ const statuses = Object.entries(mile201TaskStatuses);
         readbackRequired = mile201TaskNeedsReadback(error);
         detailError(mile201TaskErrorMessage(error, creating ? 'create' : 'update'));
         element('detail-error').focus();
-        if (creating && readbackRequired) void loadList();
+        if ((creating || personal) && readbackRequired) void loadList();
       } finally {
         writing = false;
         syncDialogActions();
@@ -441,7 +478,7 @@ const statuses = Object.entries(mile201TaskStatuses);
     }
 
     statusFilter.value = pageLink.status;
-    search.value = pageLink.assignee;
+    search.value = personal ? '' : pageLink.assignee;
     statusFilter.addEventListener('change', () => setPage(1));
     search.addEventListener('input', () => { if (!listRequest && feedback.dataset.error !== 'true') renderList(); });
     previous.addEventListener('click', () => setPage(page - 1));
@@ -494,8 +531,10 @@ const statuses = Object.entries(mile201TaskStatuses);
     });
 
     placeWorkspaceHeading('mile-tasks-title', root.querySelector('.mile-tasks-head'), 'Aufgaben');
-    writeCopy(document.getElementById('mile-tasks-title'), 'Aufgaben');
+    writeCopy(document.getElementById('mile-tasks-title'), personal
+      ? en => pair('Meine Aufgaben', 'My tasks', en) : 'Aufgaben');
     root.hidden = false;
+    if (embedded) root.addEventListener('life:tasks', () => void loadList());
     void loadAgentNames();
     void loadList();
     if (pageLink.create) void openTask(null, element('new'));
