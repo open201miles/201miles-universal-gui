@@ -1541,6 +1541,11 @@
    },
    {
     "method": "GET",
+    "path": "/api/modules/skill-catalog",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/gui/capabilities",
     "required": false
    },

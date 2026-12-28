@@ -7,7 +7,7 @@ const schedules = ['/routinen', 'Zeitpläne öffnen'], roles = ['/agenten/bluepr
 
 const personal = 'Auf diesem Gerät sind für diese Seite keine persönlichen Daten verfügbar.';
 const rules = 'Regeln, Rechte, Sperren und Protokolle des ganzen Systems kann mile201 hier noch nicht anzeigen. Was ein Agent darf, stellst du beim Agenten ein.';
-const skills = 'Den Katalog der Skills, Plugins und Werkzeuge kann mile201 noch nicht laden. Welche Module installiert sind, siehst du unter „Module“.';
+const skills = 'Dieser Host zeigt hier keine Plugins oder Werkzeuge an. Die installierten Module findest du unter „Module“.';
 const services = 'Den Zustand der Dienste und die Wartung kann mile201 hier noch nicht anzeigen.';
 
 const pages = {
@@ -32,8 +32,9 @@ const pages = {
   '/maintenance': [services, modules],
   '/persoenlich': [personal, notes],
   '/prompt-library': ['Die Sammlung gespeicherter Prompts kann mile201 noch nicht laden.', chat],
-  '/skills': [skills, modules],
-  '/skills/mcp': [skills, modules],
+  '/skills': ['Die Agentenbibliothek enthält die Suche nach Rollen und Skills.',
+    ['/agenten/blueprints?tab=roles&source=discover#ocean-role-socket-panel', 'Rollen öffnen']],
+  '/skills/mcp': ['Dieser Host zeigt keine Liste seiner MCP-Verbindungen an. Ein installiertes Modul bestätigt keine Verbindung.', modules],
   '/skills/ocean': [skills, modules],
   '/skills/plugins': [skills, modules],
   '/skills/software': [skills, modules],

@@ -1,6 +1,9 @@
 /* Catalogue metadata is untrusted: create only static elements and literal text. */
 import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
 
+import {getWorkspace} from './workspace-host.mjs';
+import {offersPublicSkills, publicSkillCards, readPublicSkills} from './public-skills.mjs';
+
 const PAGE_SIZE = 12;
 const isSkillRole = t => t?.source === 'skill_frontmatter_role' && typeof t.skill_id === 'string'
   && t.module_id === 'skill:' + t.skill_id && /^[a-f0-9]{40}$/.test(t.source_revision);
@@ -61,14 +64,16 @@ function analyzeModuleRoles(templates) {
   return {issues, ambiguous, incomplete};
 }
 
-export function renderRoleSocketPreview(document, container, catalogue, provider, {modulesOnly = false, query = '', limit = PAGE_SIZE} = {}) {
+export function renderRoleSocketPreview(document, container, catalogue, provider, {modulesOnly = false, skillsOnly = false, query = '', limit = PAGE_SIZE} = {}) {
   const sockets = catalogue?.role_socket_catalog?.provider_sockets;
   const moduleRoles = analyzeModuleRoles(catalogue?.templates);
   const normalizedQuery = typeof query === 'string' ? query.trim().toLocaleLowerCase('de') : '';
   const templates = (Array.isArray(catalogue?.templates) ? catalogue.templates : [])
     .filter(template => template && typeof template === 'object' && !Array.isArray(template))
-    .filter(template => !modulesOnly || isModuleRole(template))
-    .filter(template => !normalizedQuery || [template.label, template.role_id, template.module_id, template.semantic_route, template.prompt, template.tier, template.socket_id]
+    .filter(template => !modulesOnly || template.source === 'module_manifest_role')
+    .filter(template => !skillsOnly || isSkillRole(template))
+    .filter(template => !normalizedQuery || [template.label, template.role_id, template.module_id, template.id,
+      template.skill_id, template.component_id, template.semantic_route, template.prompt, template.tier, template.socket_id]
       .filter(Boolean).join(' ').toLocaleLowerCase('de').includes(normalizedQuery));
   const cards = [];
   for (const template of templates.slice(0, limit)) {
@@ -151,11 +156,86 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   const more = document.getElementById('ocean-role-show-more');
   let catalogue = null;
   let limit = PAGE_SIZE;
+  // Public entries never enter the installed template list or its draft handler.
+  const label = document.getElementById('ocean-role-filter');
+  const help = document.getElementById('ocean-public-info');
+  let activeRequest = null;
+  let publicData = null;
+  let offered = false;
+  let native = false;
+  let libraryError = '';
+  function labelFilters() {
+    if (!native) return;
+    const heading = document.getElementById('ocean-role-native-title');
+    if (heading) heading.textContent = pair('Rollen und Skills', 'Roles and skills');
+    label.querySelector('span').textContent = pair('Quelle', 'Source');
+    source.options[0].textContent = pair('Alle Rollen', 'All roles');
+    source.options[1].textContent = pair('Modulrollen', 'Module roles');
+    source.options[2].textContent = pair('Installierte Skillrollen', 'Installed skill roles');
+    source.options[3].textContent = pair('Öffentlicher Skill-Katalog', 'Public skill catalog');
+    search.placeholder = pair('Name, Kennung oder Suchbegriff', 'Name, ID or keyword');
+    help.textContent = pair('Der Katalog zeigt öffentliche Einträge. Die Suche installiert nichts und erteilt keine Rechte.',
+      'This catalog lists public entries. Searching does not install skills or grant permissions.');
+  }
+  async function changeSource() {
+    limit = PAGE_SIZE;
+    activeRequest?.abort();
+    activeRequest = null;
+    publicData = null;
+    if (!native || source.value !== 'catalog' || !offered) {
+      render();
+      return;
+    }
+    const request = new AbortController();
+    activeRequest = request;
+    render();
+    const timeout = setTimeout(() => request.abort(), 12000);
+    try {
+      const data = await readPublicSkills(request.signal);
+      if (activeRequest === request && !request.signal.aborted) publicData = data;
+    } catch { /* The failure state keeps existing roles available separately. */ }
+    finally {
+      clearTimeout(timeout);
+      if (activeRequest === request) {
+        activeRequest = null;
+        render();
+      }
+    }
+  }
+  function showPublic() {
+    container.replaceChildren();
+    more.hidden = true;
+    if (!publicData) {
+      status.dataset.catalogStatus = activeRequest ? 'loading' : 'unavailable';
+      status.textContent = activeRequest
+        ? pair('Katalog wird geprüft …', 'Checking catalog…')
+        : pair('Katalog derzeit nicht verfügbar. Wähle eine andere Quelle oder versuche es erneut.',
+          'Catalog unavailable. Select another source or try again.');
+      return;
+    }
+    const templates = (catalogue?.templates || []).filter(isSkillRole);
+    const {total, message} = publicSkillCards(document, container, publicData, templates, search.value, limit);
+    status.dataset.catalogStatus = 'ready';
+    status.textContent = message;
+    more.hidden = total <= limit;
+  }
   const render = () => {
+    if (native) {
+      help.hidden = source.value !== 'catalog';
+      if (!help.hidden) return showPublic();
+      delete status.dataset.catalogStatus;
+      if (!catalogue) {
+        more.hidden = true;
+        container.replaceChildren();
+        if (libraryError) writeCopy(status, libraryError);
+        else status.textContent = pair('Rollen werden geladen …', 'Loading roles…');
+      }
+    }
     if (!catalogue) return;
     const moduleRoles = analyzeModuleRoles(catalogue.templates);
     const total = renderRoleSocketPreview(document, container, catalogue, select.value, {
       modulesOnly: source?.value === 'module',
+      skillsOnly: native && source?.value === 'skill',
       query: search?.value || '',
       limit,
     });
@@ -181,8 +261,15 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   globalThis.window?.addEventListener?.('bach-locale-change', render);
   document.addEventListener?.('bach:workspace-host-ready', render);
   source?.addEventListener('change', () => {
-    limit = PAGE_SIZE;
-    render();
+    if (native) {
+      const current = new URL(location.href);
+      if (current.searchParams.get('tab') === 'roles') {
+        if (source.value) current.searchParams.set('source', source.value);
+        else current.searchParams.delete('source');
+        history.replaceState(history.state, '', current.pathname + current.search + current.hash);
+      }
+    }
+    void changeSource();
   });
   search?.addEventListener('input', () => {
     limit = PAGE_SIZE;
@@ -198,22 +285,43 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
       firstNewRole.focus();
     }
   });
+  if (label && source && search && more && help && status) {
+    getWorkspace().then(({host, capabilities}) => {
+      if (host !== 'mile201') return;
+      native = true;
+      offered = offersPublicSkills(capabilities?.endpoints);
+      source.append(new Option('', 'skill'), new Option('', 'catalog'));
+      labelFilters();
+      const params = new URLSearchParams(location.search);
+      const requested = params.getAll('source');
+      if (params.get('tab') === 'roles' && requested.length === 1) {
+        const mode = requested[0] === 'discover' ? (offered ? 'catalog' : 'skill') : requested[0];
+        if (['catalog', 'skill', 'module'].includes(mode)) source.value = mode;
+      }
+      window.addEventListener('bach-locale-change', labelFilters);
+      void changeSource();
+    });
+  }
+  const failed = message => {
+    libraryError = message;
+    if (status && !(native && source.value === 'catalog')) writeCopy(status, message);
+  };
   try {
     const response = await fetcher('/api/agenten/library');
     if (response.ok) {
       const payload = await response.json();
       const roles = countModuleRoles(payload);
-      if (roles === null) {
-        if (status) writeCopy(status, 'Rollenkatalog nicht bestätigt: Rollenliste fehlt oder ist ungültig.');
+      if (roles === null || ['ok', 'success'].some(key => Object.hasOwn(payload, key) && payload[key] !== true)) {
+        failed('Rollenkatalog nicht bestätigt: Rollenliste fehlt oder ist ungültig.');
         return;
       }
       catalogue = payload;
       if (count) count.textContent = roles + ' ';
       render();
     } else if (status) {
-      writeCopy(status, `Rollenkatalog nicht bestätigt (HTTP ${response.status}).`);
+      failed(`Rollenkatalog nicht bestätigt (HTTP ${response.status}).`);
     }
   } catch {
-    if (status) writeCopy(status, 'Rollenkatalog derzeit nicht erreichbar.');
+    failed('Rollenkatalog derzeit nicht erreichbar.');
   }
 }
