@@ -1,8 +1,14 @@
 # Release gate: ellmos-system-gui
 
-## Release preparation 0.2.50 — 2026-12-27
+## Release preparation 0.2.51 — 2026-12-28
 
-Compare the start page with the paired agent view during a run, after a stop and when another agent holds the shared slot. Verify names and confirmed run identities, current and next models, empty and unavailable states, and sign-out. The start page must not start work or query a legacy worker endpoint on mile201. Repeat every gate below on the final source and archive.
+Check notes at 320 pixels. In the shared plugin view, compare observed and unknown states before and after a refresh. Open the memory diagram in every language on both hosts. Close a task, reload immediately and switch between tasks on both the task board and the Life page. In the agent library, compare installed roles with the read-only catalog. Follow a selected role into the draft and verify which agent and source actually ran. Check the default with no PingPong reader, then review and confirm a single status read with an explicitly configured test reader. Verify separate devices, a pending read, cancellation and a changed source.
+
+Check Life with and without local sources, task reassignment and agenda exports. Verify that disabled account and notification services stay inactive. Use isolated IMAPS and HTTPS endpoints and a simulated private chat for optional checks. Verify consent, withdrawal and expiry. Repeat the gates below on the final commit, distribution and downloaded archive.
+
+## Release 0.2.50 — 2026-12-27
+
+[Tag and ZIP](https://github.com/open201miles/201miles-universal-gui/releases/tag/v0.2.50) from `1d583a75e875b1802bc7418380a367ee3056a533` passed independent review in #303, 1,663 source tests and six distribution tests. The paired test installation covered all 52 pages in German, English and Arabic at two widths with 1,254 successful API requests. Two packaging runs and the public download produced SHA-256 `a666e0ed81edc142cb1c385a413fbff1ae17dbd190341fee0aded34037d82046`. The distribution manifest digest is `b36b18e3f1622cd6535803c0f1d91c316beb25d1714fcfe2773b512a3c2e8ea9`. On the deployed host, 468 page visits made 1,917 successful API requests. At 320 pixels two note views overflowed in all three languages. See #304 for the correction.
 
 ## Release 0.2.49 — 2026-12-27
 

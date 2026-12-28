@@ -40,6 +40,10 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
+Version **0.2.51** helps you choose a role for an agent. In the library, filter by module or installed skill and check which source matched your request. A connected catalog also shows skills you can discover. To use a catalog role as a draft, install it first. A PingPong status check is off by default and requires separate confirmation each time.
+
+On mile201, the Life page now distinguishes your tasks from work assigned to agents. An authorized device can display configured local summaries and export the agenda. A configured host can offer a one-time mailbox or calendar check and a private notice for the next scheduled run. Check the recipient, message and expiry before you confirm. The shared plugin page shows the last observed settings. The memory diagram opens in all ten languages. Notes also fit narrow screens. Close a task and it stays closed when you reload the page.
+
 Version **0.2.50** shows the status of agents on your paired device on the start page. A busy shared slot can belong to another device. Open **Agents** for details or to control a run. Agent cards, schedules and run history show a stable agent number alongside the display name. The model details distinguish Ollama from LM Studio when both serve a model with the same name. The role library identifies the source behind a suggestion, asks the user to resolve ambiguous requests, and keeps permissions separate from role selection. The paired host controls access to names, local read offers and assignment receipts. Maintenance reports backup sources independently of restore testing. Check [the release gate](RELEASE_GATE.md) for the required evidence.
 
 Version **0.2.47** was the previous source. On top of 0.2.46 it carries the merges #284–#286: the history of chats, agent runs and task changes on mile201 (#284), the calendar and history pages in ten languages (#285), and menu names that match the page in every language (#286).

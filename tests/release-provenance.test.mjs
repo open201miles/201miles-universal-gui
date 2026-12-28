@@ -127,3 +127,25 @@ test('shipping notes and source receipts omit operator session identifiers', () 
   }
   assert.deepEqual(affected, []);
 });
+
+test('web, module, source provenance and native package agree on the release version', () => {
+  const text = path => readFileSync(join(root, path), 'utf8');
+  const json = path => JSON.parse(text(path));
+  const {version} = json('package.json');
+  assert.match(version, /^[0-9]+\.[0-9]+\.[0-9]+$/);
+  const npm = json('package-lock.json');
+  assert.equal(npm.version, version, 'package-lock.json');
+  assert.equal(npm.packages[''].version, version, 'npm root package');
+  for (const path of ['ellmos-module.v2.json', 'src-tauri/tauri.conf.json', 'SOURCE_PROVENANCE.json']) {
+    assert.equal(json(path).version, version, path);
+  }
+  const manifest = text('src-tauri/Cargo.toml').split(/^\[package\]\s*$/m)[1]?.split(/^\[/m)[0];
+  const field = (source, key) => source?.match(new RegExp('^' + key + '\\s*=\\s*"([^"]+)"', 'm'))?.[1];
+  const name = field(manifest, 'name');
+  assert.ok(name, 'desktop package name');
+  assert.equal(field(manifest, 'version'), version, 'Cargo.toml');
+  const desktop = text('src-tauri/Cargo.lock').split(/^\[\[package\]\]\s*$/m)
+    .filter(entry => field(entry, 'name') === name);
+  assert.equal(desktop.length, 1, 'unique desktop record in Cargo.lock');
+  assert.equal(field(desktop[0], 'version'), version, 'Cargo.lock');
+});

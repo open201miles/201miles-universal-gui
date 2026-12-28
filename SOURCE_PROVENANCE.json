@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "cf9010ee499d8a2d7bcf962cbbaceaaabc867e28bc916532c00c7e1c97f5c98c",
-    "RELEASE_GATE.md": "32292522d2376957e53e4e4952ee917fb5fda1fd1a2e838034a3d05cd5cc81c1",
+    "README.md": "eaeef71f190c8ae6f7331d515069c4f5593885202d8859790ec5884f31563a8b",
+    "RELEASE_GATE.md": "616cc6fd592dba99bd15d210dbdf532f3ae51b42e1756c1df07eede00b531daf",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,9 +20,9 @@
     "docs/blueprint-revisions.md": "649fdfe61ef5a0a31e6aba1652703b056da14b8ed238ea1fe71e49a0536e15a7",
     "docs/model-residency-access.md": "b106d1177e1c160761585046ea4c76aff6968d41922d7b0c6498f25eaab7f40d",
     "docs/task-hindrances.md": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
-    "ellmos-module.v2.json": "9f71743570f0a3507e843bafd639c7e6d5b838348bb34fd0e87f6bd6c1aed968",
-    "package-lock.json": "b4e32e8ff2ceebd564190018c77a7d49557483c0fafc78a54c278c7f9d7bc8b7",
-    "package.json": "fd2cc3ddef90a56a60f9f3e2c6cf7f9d50c5d0d3407408597bd3c75c3e3194c7",
+    "ellmos-module.v2.json": "4cc4ac16788dece9c9039597bee9419dfd7abacc5d25bb095abdf7213b7e6e48",
+    "package-lock.json": "2f2e332c27cc5ca62ed2978a9598a9e63d6f86127b51b902d722e45737d6e245",
+    "package.json": "4d1922b24ecdbb33fc226e5ac0afd35019864deee4638a2e924a70301700ba2e",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "32f2e178a9e185c4474926eab73c14fae79df625222575ed512c5d1066922ff6",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -355,7 +355,7 @@
     "tests/model-sockets.test.mjs": "913d9db58885d022165cf219c5399e5038a4213b115d0f4da820d6d554ca36f6",
     "tests/page-reads.test.mjs": "323e15e0a9128a50a576e92f64b7478374efc0cffb58dab00496bddc18923f1b",
     "tests/readable-themes.test.mjs": "a3b1fb95dfe564728926c6be263a5232d85cdc18dea9c029ef5e7b73e626c3e2",
-    "tests/release-provenance.test.mjs": "b8965211c05eb06a3d1f3085c7cd141cc1c7e2b1565cf716927cdae052d9c5cb",
+    "tests/release-provenance.test.mjs": "d5a4d0121cf0d9642486a268011a8b7a19a11909d0614726839b244ba7086f97",
     "tests/run-dompurify-browser.mjs": "e15b469539f5ab0913591e5ddac4c9eafa1f5ab9e072c6e443f6e6db8a9a8f47",
     "tests/settings-connections.test.mjs": "5a19b543b6912b63b17b95bf1c01ddb4ed3e0ad4469c6461c0be6dd51867566b",
     "tests/subscription-agents-client.test.mjs": "fd5fa5b1472e6e8466be9d5aacb78aa3eaf45fb54711fb124d129df6d6e7f56a",
@@ -509,9 +509,9 @@
     "tests/fixtures/workspace-browser.mjs": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
     "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698",
-    "src-tauri/Cargo.lock": "d98185dbd7867909cc9a4344ee3ac51bc48808efff6fab2de8b38e96cba971f3",
-    "src-tauri/Cargo.toml": "029f685b6cfd6565bb7621b63d61201d551d71bc020d519c84e6760d6ba3abe4",
-    "src-tauri/tauri.conf.json": "ab5af5deffd0d6655c90b68fd7cf547eff2f0b02e3aae0abc9587705fc6a25a7",
+    "src-tauri/Cargo.lock": "d483cdd864d84584665490c837a2eaf0c217a84d558a526e393171faec3a3df1",
+    "src-tauri/Cargo.toml": "7c727925f4d6b6bbfd5e503968143a4cd8a4bd2484b60920e79fbef00fd35b72",
+    "src-tauri/tauri.conf.json": "6c9ebcc7cba50e18874886d927e87be9b42759172d5255f667000a30c502213f",
     "tests/life-calendar-status.test.mjs": "8cb67e1e9c26c4c4f05c0a3546792a27d6f71008bcf44ff46e41292026b85fe9",
     "src/components/PlainGovernance.astro": "f28293055a34b9a3a3e527f03248d1f8ae4307590982b2e532dea144e0e95277",
     "src/lib/catalog-views-ui.mjs": "bb8eec5b027fff3696b054a97aac8542a5aca51faf16a306611cc841cce8845c",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "0358ed0ee619e9253b4b9dce9049ecb32d202acf93d566cefc731170c57848bd",
+    "README_de.md": "2049ad5f31b81561ecb820f92ebf05821ddae26facfb557e5fea1a7763975c20",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -14388,6 +14388,63 @@
           "previous_sha256": "0b65ccbadc7c1c7acc4e80221e9bfd1c903a48c394c2e9b01df31aacc21db4f1"
         }
       ]
+    },
+    {
+      "date": "2026-12-28",
+      "scope": "Prepare the shared GUI and desktop for version 0.2.51",
+      "summary": "Align web, module, source provenance and Tauri versions. Check matching npm and Cargo locks. Record archive verification for 0.2.50 and describe role discovery, paired views, optional confirmations and narrow note layouts.",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "eaeef71f190c8ae6f7331d515069c4f5593885202d8859790ec5884f31563a8b",
+          "previous_sha256": "cf9010ee499d8a2d7bcf962cbbaceaaabc867e28bc916532c00c7e1c97f5c98c"
+        },
+        {
+          "path": "README_de.md",
+          "sha256": "2049ad5f31b81561ecb820f92ebf05821ddae26facfb557e5fea1a7763975c20",
+          "previous_sha256": "0358ed0ee619e9253b4b9dce9049ecb32d202acf93d566cefc731170c57848bd"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "sha256": "616cc6fd592dba99bd15d210dbdf532f3ae51b42e1756c1df07eede00b531daf",
+          "previous_sha256": "32292522d2376957e53e4e4952ee917fb5fda1fd1a2e838034a3d05cd5cc81c1"
+        },
+        {
+          "path": "package.json",
+          "sha256": "4d1922b24ecdbb33fc226e5ac0afd35019864deee4638a2e924a70301700ba2e",
+          "previous_sha256": "fd2cc3ddef90a56a60f9f3e2c6cf7f9d50c5d0d3407408597bd3c75c3e3194c7"
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "2f2e332c27cc5ca62ed2978a9598a9e63d6f86127b51b902d722e45737d6e245",
+          "previous_sha256": "b4e32e8ff2ceebd564190018c77a7d49557483c0fafc78a54c278c7f9d7bc8b7"
+        },
+        {
+          "path": "ellmos-module.v2.json",
+          "sha256": "4cc4ac16788dece9c9039597bee9419dfd7abacc5d25bb095abdf7213b7e6e48",
+          "previous_sha256": "9f71743570f0a3507e843bafd639c7e6d5b838348bb34fd0e87f6bd6c1aed968"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "sha256": "6c9ebcc7cba50e18874886d927e87be9b42759172d5255f667000a30c502213f",
+          "previous_sha256": "ab5af5deffd0d6655c90b68fd7cf547eff2f0b02e3aae0abc9587705fc6a25a7"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "sha256": "7c727925f4d6b6bbfd5e503968143a4cd8a4bd2484b60920e79fbef00fd35b72",
+          "previous_sha256": "029f685b6cfd6565bb7621b63d61201d551d71bc020d519c84e6760d6ba3abe4"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "sha256": "d483cdd864d84584665490c837a2eaf0c217a84d558a526e393171faec3a3df1",
+          "previous_sha256": "d98185dbd7867909cc9a4344ee3ac51bc48808efff6fab2de8b38e96cba971f3"
+        },
+        {
+          "path": "tests/release-provenance.test.mjs",
+          "sha256": "d5a4d0121cf0d9642486a268011a8b7a19a11909d0614726839b244ba7086f97",
+          "previous_sha256": "b8965211c05eb06a3d1f3085c7cd141cc1c7e2b1565cf716927cdae052d9c5cb"
+        }
+      ]
     }
   ],
   "readme_banner": {
@@ -14398,7 +14455,7 @@
     "sha256": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "added_on": "2026-10-11"
   },
-  "version": "0.2.40",
+  "version": "0.2.51",
   "modifications": [
     {
       "date": "2026-11-24",
