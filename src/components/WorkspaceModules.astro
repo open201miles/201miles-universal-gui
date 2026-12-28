@@ -37,6 +37,7 @@ import "../styles/workspace-modules.css";
     <section id="module-catalog" aria-labelledby="module-catalog-heading" hidden>
       <div class="workspace-modules-heading">
         <h2 id="module-catalog-heading">Verfügbare Module</h2>
+        <a id="module-skill-link" href="/agenten/blueprints?tab=roles&amp;source=discover#ocean-role-socket-panel" hidden>Skills suchen</a>
       </div>
       <div class="workspace-modules-toolbar">
         <p id="module-catalog-notice" class="workspace-modules-status" role="alert"></p>
@@ -77,7 +78,7 @@ import "../styles/workspace-modules.css";
 <script>
   import { createIconElement } from "../lib/icons.mjs";
   import { getWorkspace } from "../lib/workspace-host.mjs";
-  import { workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
+  import { pair, workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
   import {
     decideModuleAction, filterContracts, filterModules, moduleActionError, moduleRouteAvailable,
     MODULE_ACTION_ROUTES, MODULE_ACTIONS_UNAVAILABLE, parseModuleCatalog, parseNativeModules, parseStackBindings,
@@ -261,6 +262,9 @@ import "../styles/workspace-modules.css";
 
   function renderModuleCatalog() {
     moduleCatalogSection.hidden = host !== "mile201";
+    const skills = document.getElementById("module-skill-link") as HTMLAnchorElement;
+    skills.hidden = host !== "mile201";
+    writeCopy(skills, en => pair("Skills suchen", "Find skills", en));
     const matching = filterModules(moduleCatalog?.modules ?? [], moduleSearch.value);
     if (moduleCatalog?.modules.length) moduleSearchLabel.hidden = false;
     const rows = matching.map(module => {
