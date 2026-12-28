@@ -192,6 +192,8 @@ for (const [problem, change] of [
   ['role id', {role_id: null}], ['identity', {id: 'skill:other:pingpong'}], ['missing id', {id: undefined}],
   ['duplicate', {}], ['empty prompt', {prompt_text: '  '}], ['reference', {prompt: ''}],
   ['disabled', {draft_available: false}], ['revision type', {source_revision: [response.revision]}],
+  ['wrong extension', {prompt: 'skills/general/pingpong/README.bin'}],
+  ['missing stem', {prompt: 'prompts/.txt'}], ['unprintable', {label: 'Name\u00a0here'}],
   ['foreign repository', {repository: 'https://example.invalid'}], ['missing repository', {repository: undefined}],
   ['digest', {skill_sha256: 'unverified'}], ['component', {component_id: 'protocol:test:other'}],
   ['invalid role', {role_id: '@', id: 'skill:pingpong:@'}], ['label', {label: null}], ['origin', {origin: 'other'}],
@@ -259,6 +261,17 @@ for (const [problem, change] of [
   ['binding', {component_id: 'module:other'}], ['repository', {repository: 'https://example.invalid'}],
   ['name', {id: 'task-master:other'}], ['revision', {source_revision: [roles[0].source_revision]}],
   ['disabled', {draft_available: false}],
+  ['missing revision', {source_revision: undefined}],
+  ['missing coordinates', {source_revision: undefined, draft_available: undefined, id: undefined}],
+  ['missing revision with wrong ID', {source_revision: undefined, id: 'other:pingpong'}],
+  ['missing revision with wrong repository', {source_revision: undefined, repository: 'https://example.invalid'}],
+  ['missing revision with wrong component', {source_revision: undefined, component_id: 'module:other'}],
+  ['origin', {origin: 'frontmatter'}], ['skill proof', {skill_sha256: 'a'.repeat(64)}],
+  ['wrong extension', {prompt: 'prompts/review.bin'}], ['empty path segment', {prompt: 'prompts//file.md'}],
+  ['path segment', {prompt: 'x'.repeat(121) + '.md'}], ['long path', {prompt: 'role/'.repeat(102) + 'x.md'}],
+  ['relative parent', {prompt: 'prompts/../review.txt'}], ['missing stem', {prompt: '.md'}],
+  ['bad provider', {providers: ['x', 'x']}], ['provider limit', {providers: Array.from({length: 17}, (_, i) => 'p' + i)}],
+  ['bad mode', {modes: [1]}], ['bad request', {request: {}}], ['unprintable', {label: 'Name\u3000here'}],
 ]) {
   test('a conflicting module ' + problem + ' is never offered as a role', async t => {
     if (!browser) return t.skip('Chromium unavailable');
@@ -272,5 +285,28 @@ for (const [problem, change] of [
     await page.waitForLoadState('networkidle');
     assert.equal(await list.locator('button').count(), 0);
     assert.equal(await scope.locator('[data-role-choice]').count(), 0);
+  });
+}
+for (const locale of ['de', 'en', 'ar']) {
+  test('search the coordinates of versioned single-editor roles in ' + locale, async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const templates = ['reader', 'writer'].map(role_id => ({
+      ...roles[0], role_id, id: undefined, draft_available: undefined, prompt: 'roles/Review.TxT',
+    }));
+    const {page, list} = await pageWithSources(t, {templates});
+    await page.addInitScript(locale => localStorage.setItem('bach-lang', locale), locale);
+    await page.setViewportSize({width: 320, height: 780});
+    await page.goto(library + '&source=module');
+    const buttons = list.locator('button');
+    await buttons.nth(1).waitFor({timeout: 5000});
+    for (const [i, role] of templates.entries()) {
+      const expected = role.module_id + ':' + role.role_id;
+      assert.ok((await list.innerText()).includes(expected));
+      assert.ok((await buttons.nth(i).getAttribute('aria-label'))?.includes(expected));
+    }
+    await page.locator('#ocean-role-search').fill('task-master:writer');
+    assert.equal(await buttons.count(), 1);
+    assert.ok((await buttons.first().getAttribute('aria-label')).includes('task-master:writer'));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), true);
   });
 }

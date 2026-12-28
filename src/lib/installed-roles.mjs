@@ -4,7 +4,17 @@ const id = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,7
 const names = values => Array.isArray(values) && values.length <= 32
   && values.every(id) && new Set(values).size === values.length;
 const text = (value, limit) => typeof value === 'string' && value.trim() && value.length <= limit * 2
-  && Array.from(value).length <= limit && !/[\p{C}\p{Zl}\p{Zp}]/u.test(value);
+  && Array.from(value).length <= limit && !/(?! )[\p{C}\p{Z}]/u.test(value);
+
+function documentPath(value) {
+  return typeof value === 'string' && value.length <= 512 && /[^/]\.(md|txt)$/i.test(value)
+    && value.split('/').every(part => /^[A-Za-z0-9_.-]{1,120}$/.test(part) && part !== '.' && part !== '..');
+}
+
+function hasPrompt(value) {
+  return typeof value === 'string' && value.length <= 65536 && Boolean(value.trim())
+    && !/\p{Cs}/u.test(value) && new TextEncoder().encode(value).length <= 65536;
+}
 
 function complete(t) {
   const part = typeof t.component_id === 'string' ? t.component_id.split(':') : [];
@@ -16,9 +26,7 @@ function complete(t) {
     && typeof t.source_revision === 'string' && /^[a-f0-9]{40}$/.test(t.source_revision)
     && typeof t.skill_sha256 === 'string' && /^[a-f0-9]{64}$/.test(t.skill_sha256)
     && text(t.label, 160) && text(t.request, 4096) && names(t.modes) && names(t.providers)
-    && typeof t.prompt === 'string' && t.prompt.length <= 512
-    && t.prompt.split('/').every(p => /^[A-Za-z0-9_.-]{1,120}$/.test(p) && p !== '.' && p !== '..')
-    && typeof t.prompt_text === 'string' && Boolean(t.prompt_text.trim());
+    && documentPath(t.prompt) && hasPrompt(t.prompt_text);
 }
 
 export function installedSkills(templates) {
@@ -39,17 +47,22 @@ export function installedSkills(templates) {
   return new Set(roles.filter(t => ids.get(t.id) === 1 && !conflicts.has(t.skill_id)));
 }
 
-export function consistentModule(t) {
+export function consistentModule(t, allowShared = false) {
   if (t?.source !== 'module_manifest_role' || typeof t.module_id !== 'string'
-      || t.module_id.startsWith('skill:') || t.skill_id != null || t.draft_available === false) return false;
-  // Shared legacy module cards can predate revisioned templates.
-  if (!Object.hasOwn(t, 'source_revision')) return true;
-  // The earlier single-role editor supplied coordinates and a revision without either library field.
+      || t.module_id.startsWith('skill:') || t.skill_id != null || t.skill_sha256 != null
+      || (t.origin !== undefined && t.origin !== 'manifest')
+      || (t.component_id !== undefined && t.component_id !== 'module:' + t.module_id)
+      || (t.repository !== undefined && t.repository !== 'https://github.com/open201miles/' + t.module_id)) return false;
   const legacy = !Object.hasOwn(t, 'id') && !Object.hasOwn(t, 'draft_available');
+  // Shared module cards can predate revisioned templates and provide inline prompt text.
+  if (!Object.hasOwn(t, 'source_revision')) return allowShared && legacy;
+  // The earlier single-role editor supplied coordinates and a revision without either library field.
   return /^[a-z0-9][a-z0-9-]{0,79}$/.test(t.module_id) && id(t.role_id)
     && (legacy || (t.id === t.module_id + ':' + t.role_id && t.draft_available === true))
     && typeof t.source_revision === 'string' && /^[a-f0-9]{40}$/.test(t.source_revision)
-    && text(t.label, 160) && typeof t.prompt === 'string' && t.prompt.trim() !== ''
-    && (t.component_id === undefined || t.component_id === 'module:' + t.module_id)
-    && (t.repository === undefined || t.repository === 'https://github.com/open201miles/' + t.module_id);
+    && text(t.label, 160) && documentPath(t.prompt)
+    && (t.modes === undefined || names(t.modes))
+    && (t.providers === undefined || (names(t.providers) && t.providers.length <= 16))
+    && (t.request === undefined || t.request === '' || text(t.request, 4096))
+    && (t.prompt_text === undefined || t.prompt_text === '' || hasPrompt(t.prompt_text));
 }

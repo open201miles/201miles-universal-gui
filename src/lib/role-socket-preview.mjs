@@ -41,7 +41,7 @@ function identityKey(template) {
   return JSON.stringify([template.module_id, template.role_id]);
 }
 
-function analyzeModuleRoles(templates) {
+function analyzeModuleRoles(templates, allowShared) {
   const roles = (Array.isArray(templates) ? templates : []).filter(isModuleRole);
   const counts = new Map();
   const verified = installedSkills(templates);
@@ -55,7 +55,7 @@ function analyzeModuleRoles(templates) {
     const key = identityKey(role);
     const issue = key && counts.get(key) > 1 ? 'ambiguous'
       : (!key || typeof role.prompt !== 'string' || !role.prompt.trim()) ? 'incomplete'
-      : !(isSkillRole(role) ? verified.has(role) : consistentModule(role)) ? 'unverified'
+      : !(isSkillRole(role) ? verified.has(role) : consistentModule(role, allowShared)) ? 'unverified'
         : (typeof role.prompt_text !== 'string' || !role.prompt_text.trim()) ? 'prompt_unavailable' : null;
     if (issue) {
       issues.set(role, issue);
@@ -66,15 +66,21 @@ function analyzeModuleRoles(templates) {
   return {issues, ambiguous, incomplete};
 }
 
-export function renderRoleSocketPreview(document, container, catalogue, provider, {modulesOnly = false, skillsOnly = false, query = '', limit = PAGE_SIZE} = {}) {
+export function renderRoleSocketPreview(document, container, catalogue, provider, {modulesOnly = false, skillsOnly = false, query = '', limit = PAGE_SIZE, allowShared = true} = {}) {
   const sockets = catalogue?.role_socket_catalog?.provider_sockets;
-  const moduleRoles = analyzeModuleRoles(catalogue?.templates);
+  const moduleRoles = analyzeModuleRoles(catalogue?.templates, allowShared);
+  const displayId = template => {
+    if (template.id) return text(template.id);
+    // Previous single-role templates still have the exact versioned source coordinates.
+    if (!template.source_revision || moduleRoles.issues.has(template) || template.source !== 'module_manifest_role') return '';
+    return template.module_id + ':' + template.role_id;
+  };
   const normalizedQuery = typeof query === 'string' ? query.trim().toLocaleLowerCase('de') : '';
   const templates = (Array.isArray(catalogue?.templates) ? catalogue.templates : [])
     .filter(template => template && typeof template === 'object' && !Array.isArray(template))
     .filter(template => !modulesOnly || template.source === 'module_manifest_role')
     .filter(template => !skillsOnly || isSkillRole(template))
-    .filter(template => !normalizedQuery || [template.label, template.role_id, template.module_id, template.id,
+    .filter(template => !normalizedQuery || [template.label, template.role_id, template.module_id, displayId(template),
       template.skill_id, template.component_id, template.semantic_route, template.prompt, template.tier, template.socket_id]
       .filter(Boolean).join(' ').toLocaleLowerCase('de').includes(normalizedQuery));
   const cards = [];
@@ -113,7 +119,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     const binding = detail(document, true);
     binding.append(workspaceCopy('Modell-Profil') + ' ', element(document, 'code', socketId), ' → ',
       element(document, 'strong', text(model, workspaceCopy('Keine Modellbindung'))));
-    const identity = isModuleRole(template) ? text(template.id) : '';
+    const identity = isModuleRole(template) ? displayId(template) : '';
     card.append(heading);
     if (identity) {
       const identifier = element(document, 'code', identity);
@@ -176,6 +182,8 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
   let publicData = null;
   let offered = false;
   let native = false;
+  const hasHostFilters = Boolean(label && source && search && more && help && status);
+  let allowShared = !hasHostFilters;
   let libraryError = '';
   function labelFilters() {
     if (!native) return;
@@ -245,8 +253,9 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
       }
     }
     if (!catalogue) return;
-    const moduleRoles = analyzeModuleRoles(catalogue.templates);
+    const moduleRoles = analyzeModuleRoles(catalogue.templates, allowShared);
     const total = renderRoleSocketPreview(document, container, catalogue, select.value, {
+      allowShared,
       modulesOnly: source?.value === 'module',
       skillsOnly: native && source?.value === 'skill',
       query: search?.value || '',
@@ -298,9 +307,13 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
       firstNewRole.focus();
     }
   });
-  if (label && source && search && more && help && status) {
+  if (hasHostFilters) {
     getWorkspace().then(({host, capabilities}) => {
-      if (host !== 'mile201') return;
+      if (host !== 'mile201') {
+        allowShared = host === 'shared' || host === 'unknown';
+        render();
+        return;
+      }
       native = true;
       offered = offersPublicSkills(capabilities?.endpoints);
       source.append(new Option('', 'skill'), new Option('', 'catalog'));
