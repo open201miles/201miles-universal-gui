@@ -1195,6 +1195,16 @@
    },
    {
     "method": "GET",
+    "path": "/api/routines/notice",
+    "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/routines/notice",
+    "required": false
+   },
+   {
+    "method": "GET",
     "path": "/api/scheduler/status",
     "required": false
    },
