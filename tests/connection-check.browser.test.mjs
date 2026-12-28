@@ -36,7 +36,7 @@ test('local connection check: ' + mode, async t => {
   await page.goto(origin + '/connectors', {waitUntil: 'networkidle'});
   const panel = page.locator('#connection-check');
   const select = panel.locator('select');
-  const button = panel.locator('button');
+  const button = panel.locator('button').first();
   const status = panel.getByRole('status');
   assert.deepEqual(requests, []);
   assert.equal(await page.locator('.connectors-page').isVisible(), mode === 'shared');
@@ -71,4 +71,187 @@ test('local connection check: ' + mode, async t => {
   await page.locator('#lang-switcher').selectOption(en ? 'de' : 'en');
   await panel.getByText(en ? /ohne Speichern/ : /without saving/).waitFor();
   assert.deepEqual(requests, ['mail', 'telegram', 'calendar', 'briefing'].map(s => [s, true]));
+});
+const remotePath = '/api/connections/read-status';
+const readAccount = {...grant, path: remotePath, method: 'POST', kind: 'action'};
+const binding = 'b'.repeat(64);
+
+async function accountView(t, {service = 'mail', lang = 'de', width = 320, permissions = [readAccount],
+  change = {}, response = null, wait = null, localWait = null} = {}) {
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [grant, ...permissions], width});
+  const requests = [], writes = [], errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('request', r => {
+    if (r.method() !== 'GET' || !r.url().startsWith(origin + '/')) writes.push([r.method(), r.url()]);
+  });
+  t.after(() => assert.deepEqual(errors, []));
+  await page.addInitScript(lang => {
+    localStorage.setItem('bach_device_token', 'fictional-a');
+    localStorage.setItem('bach-lang', lang);
+  }, lang);
+  await page.route(origin + path + '*', async route => {
+    const picked = new URL(route.request().url()).searchParams.get('service');
+    if (localWait) await localWait;
+    await route.fulfill({headers, json: {scope: 'local_capabilities', service: picked,
+      reason: 'account_check_available', account_verified: false, binding, ...change}});
+  });
+  await page.route(origin + remotePath, async route => {
+    const r = route.request();
+    requests.push({auth: r.headers().authorization, type: r.headers()['content-type'], json: r.postDataJSON()});
+    if (wait) await wait;
+    await route.fulfill(response || {headers, json: {service, scope: 'remote_status', account_verified: true,
+      ...(service === 'mail' ? {messages: 11, unseen: 3} : {})}});
+  });
+  await page.goto(origin + '/connectors', {waitUntil: 'load'});
+  const panel = page.locator('#connection-check');
+  const select = panel.locator('select');
+  const local = panel.locator('button').first();
+  const status = panel.getByRole('status');
+  const confirm = panel.getByRole('checkbox');
+  const remote = panel.locator('#check-account');
+  await select.selectOption(service);
+  assert.deepEqual(writes, []);
+  await local.click();
+  await page.waitForFunction(() => {
+    const s = document.getElementById('service-choice');
+    return s && !s.disabled;
+  }, null, {timeout: 5000});
+  assert.deepEqual(writes, []);
+  return {page, panel, select, local, status, confirm, remote, requests, writes};
+}
+
+for (const [service, lang, width] of [['mail', 'de', 320], ['calendar', 'en', 1440],
+  ['calendar', 'de', 390], ['mail', 'ar', 320], ['mail', 'en', 390]])
+test('confirm one status request ' + [service, lang, width].join('/'), async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {panel, select, local, status, confirm, remote, requests, writes} = await accountView(t, {service, lang, width});
+  assert.ok(await confirm.isVisible());
+  assert.equal(await confirm.isChecked(), false);
+  assert.ok(await remote.isDisabled());
+  assert.ok(await panel.evaluate(n => n.scrollWidth <= n.clientWidth));
+  assert.doesNotMatch(await panel.innerText(), /b{64}/);
+  const mail = service === 'mail';
+  await confirm.check();
+  assert.ok(await remote.isEnabled());
+  assert.deepEqual(writes, []);
+  await remote.evaluate(node => { node.click(); node.click(); });
+  await panel.getByText(mail ? /11.*3/s : /Leserechte bestätigt|Calendar read access confirmed/).waitFor({timeout: 5500});
+  assert.deepEqual(writes, [['POST', origin + remotePath]]);
+  assert.deepEqual(requests, [{auth: 'Bearer fictional-a', type: 'application/json',
+    json: {service, binding, confirm: true}}]);
+  assert.equal(await confirm.isVisible(), false);
+  assert.equal(await remote.isVisible(), false);
+  assert.ok(await local.isEnabled());
+  assert.ok(await panel.evaluate(n => n.scrollWidth <= n.clientWidth));
+  await select.selectOption(mail ? 'calendar' : 'mail');
+  assert.equal(await status.innerText(), '');
+  assert.equal(await confirm.isVisible(), false);
+});
+
+for (const [label, opts] of [
+  ['no action', {permissions: []}], ['duplicate action', {permissions: [readAccount, readAccount]}],
+  ['wrong verb', {permissions: [{...readAccount, method: 'GET'}]}],
+  ['not an action', {permissions: [{...readAccount, kind: 'read'}]}],
+  ['not available', {permissions: [{...readAccount, available: false}]}],
+  ['no device auth', {permissions: [{...readAccount, auth: 'none'}]}],
+  ['wrong binding', {change: {binding: 'invalid'}}],
+  ['extra field', {change: {user: 'never-display'}}],
+  ['local false positive', {change: {account_verified: true}}],
+  ['wrong service', {change: {service: 'calendar'}}],
+  ['not an account', {service: 'telegram'}],
+]) test('no remote check on ' + label, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {panel, confirm, remote, writes} = await accountView(t, opts);
+  assert.equal(await confirm.isVisible(), false);
+  assert.equal(await remote.isVisible(), false);
+  assert.doesNotMatch(await panel.innerText(), /never-display/);
+  assert.deepEqual(writes, []);
+});
+
+const verified = {service: 'mail', account_verified: true, scope: 'remote_status', messages: 11, unseen: 3};
+for (const [label, response] of [
+  ['source', {headers, json: {...verified, scope: 'local_capabilities'}}],
+  ['changed', {headers, json: {...verified, service: 'calendar'}}],
+  ['unknown', {headers, json: {...verified, secret: 'never-display'}}],
+  ['unverified', {headers, json: {...verified, account_verified: 'true'}}],
+  ['fraction', {headers, json: {...verified, unseen: 0.5}}],
+  ['overflow', {headers, json: {...verified, messages: 2 ** 32}}],
+  ['inconsistent', {headers, json: {...verified, unseen: 12}}],
+  ['missing proof', {json: verified}], ['status', {headers, status: 201, json: verified}],
+  ['busy', {headers, status: 409, json: verified}], ['missing', {headers, status: 404, json: verified}],
+  ['provider unavailable', {headers, status: 503, json: verified}],
+]) test('unconfirmed account result ' + label, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {panel, confirm, remote, local, writes, status} = await accountView(t, {response});
+  assert.ok(await confirm.isVisible());
+  await confirm.check();
+  await remote.click();
+  await status.filter({hasText: /nicht bestätigt/}).waitFor({timeout: 5000});
+  assert.doesNotMatch(await panel.innerText(), /never-display|11.*3/s);
+  assert.ok(await local.isEnabled());
+  assert.equal(await confirm.isVisible(), false);
+  assert.deepEqual(writes, [['POST', origin + remotePath]]);
+});
+
+for (const mode of ['device', 'service', 'logout', 'leave'])
+test('forget confirmations and late status on ' + mode, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  let done;
+  const wait = new Promise(resolve => { done = resolve; });
+  t.after(() => done());
+  const {page, panel, confirm, select, remote, writes, local} = await accountView(t, {wait});
+  assert.ok(await confirm.isVisible());
+  await confirm.check();
+  await select.selectOption('calendar');
+  assert.equal(await remote.isVisible(), false);
+  await select.selectOption('mail');
+  await local.click();
+  await confirm.waitFor({timeout: 4000});
+  assert.equal(await confirm.isChecked(), false);
+  await confirm.check();
+  if (mode === 'device') {
+    await page.evaluate(() => localStorage.setItem('bach_device_token', 'fictional-b'));
+    await remote.click();
+    assert.ok(await select.isDisabled());
+    assert.deepEqual(writes, []);
+    return;
+  }
+  await page.evaluate(path => {
+    const read = window.fetch;
+    window.fetch = async (...args) => {
+      try {
+        return await read(...args);
+      } finally {
+        if (args[0] === path) window.statusSettled = true;
+      }
+    };
+  }, remotePath);
+  const pending = page.waitForRequest(origin + remotePath);
+  await remote.click();
+  await pending;
+  assert.ok(await local.isDisabled());
+  assert.ok(await select.isDisabled());
+  await page.evaluate(mode => {
+    if (mode === 'service') {
+      const current = document.querySelector('#service-choice');
+      current.value = 'calendar';
+      current.dispatchEvent(new Event('change'));
+    } else if (mode === 'logout') {
+      localStorage.clear();
+      window.dispatchEvent(new StorageEvent('storage', {key: null}));
+    } else window.dispatchEvent(new Event('pagehide'));
+  }, mode);
+  const completed = page.waitForResponse(origin + remotePath);
+  done();
+  assert.equal((await completed).status(), 200);
+  await page.waitForFunction(() => window.statusSettled, null, {timeout: 5000});
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  if (mode === 'logout') {
+    assert.equal(await panel.count(), 0);
+    assert.ok(await page.locator('#bach-device-login-needed').isVisible());
+  }
+  assert.doesNotMatch(await page.locator('body').innerText(), /11.*3/s);
+  assert.equal(await confirm.isVisible(), false);
+  assert.equal(await remote.isVisible(), false);
+  assert.deepEqual(writes, [['POST', origin + remotePath]]);
 });

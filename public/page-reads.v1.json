@@ -155,6 +155,11 @@
     "method": "GET",
     "path": "/api/connections/check",
     "required": false
+   },
+   {
+    "method": "POST",
+    "path": "/api/connections/read-status",
+    "required": false
    }
   ],
   "/denkarium": [],
