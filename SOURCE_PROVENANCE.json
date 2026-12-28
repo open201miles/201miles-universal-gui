@@ -233,7 +233,7 @@
     "src/assets/ticket-symbols/topics_uni.svg": "45b565524ec66eff4b5f87a12729afc958d5ff2027af337f8472ecde0fe1bd19",
     "src/assets/ticket-symbols/usr.svg": "33e53da93147ad81a3b26822669ac7465866736b500ac47ea6ef9f849dd2383c",
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
-    "src/components/CapabilityBoard.astro": "673e7652b17a58c864c5e12b9f8bf1ab4f9c51cce430c98dae4a6fc373a4d00a",
+    "src/components/CapabilityBoard.astro": "e82bb2a7fd3b43513effb5824febf189ca1ee57600b4db9f314b8f3d5507cc00",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
     "src/components/Header.astro": "7d0b60d4c5d90cae897ff26b3bcda19f8366e2212016387100f2f7af1a654a7a",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
@@ -246,7 +246,7 @@
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
     "src/config/nav_config.json": "86bfdc4707b80b730eafb8b45f23e0a572926f9471be9cd1ffbdf9ac36c5635d",
     "src/i18n/world.json": "3b9be8f0ddc440a6d26eb8c5a2fdd8fee5a88c643e47abecb855d06b1b09ff04",
-    "src/layouts/BachLayout.astro": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc",
+    "src/layouts/BachLayout.astro": "ee21259268aec68b18d3a6e4ce76996bd65c95d265b53b37741bc5395095fa7e",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
     "src/lib/agent-avatar-catalog.mjs": "6da91323ab28c22ddbe8555a3f59497c61c1d406bcd692fcd5bfb26643a82fc0",
     "src/lib/agent-avatar.mjs": "487536e4bf6935f37b0ec65e41e97f6d8f1376f04a8db95ef0f640dbe1805a17",
@@ -254,7 +254,7 @@
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
     "src/lib/blueprint-revisions.mjs": "ea60d3c623a607fa53308a46e068622b35d85bd5a1c09f10b9d2672814fb5413",
     "src/lib/capability-board-client.mjs": "30b9bde81b2d57c6cf111c8ff6c9caa52f9639a7174865e3a5180f9d2deaca16",
-    "src/lib/capability-board-ui.mjs": "ebb5a4d19a2fdbc8d795b3c3f186d8de384a8dbc5a287cc7a4c43f93565f8bed",
+    "src/lib/capability-board-ui.mjs": "5101dbcf17a18c2eee6103d3a05c0b80b9b4a0d8470233a8c9c6419b8f498584",
     "src/lib/consumer-api-auth.mjs": "4f5db10953296d0bf94e2e9e2c01a6ab71c8c1790f0e17c648da591a8044809a",
     "src/lib/domain-pins.mjs": "0e2eea8defe1f3056b771668ff6a6c91e06376636fb3341c4a36c3d265c42a8c",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
@@ -412,7 +412,7 @@
     "tests/report-session.test.mjs": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
     "src/pages/system/ocean.astro": "da344cc500b50f1ac15e63eb91c0db95f38284813edcbb8a16f519c89f5c3259",
     "THIRD_PARTY_LICENSES.md": "db35fe873011615db906f1e756849e8468c8679d1828616c1c2be2d6e057897f",
-    "src/components/MemoryModelDiagram.astro": "8bc01a64afe928e5970f3b8f288a6f4e890ae2b44b17bf9abf873043efa2136d",
+    "src/components/MemoryModelDiagram.astro": "71a7a9c7b99c61e8a93e7312f0f3e2b3e51770d6ae4dc854613af78d244b49b1",
     "src/components/OceanSystem.astro": "e607bb6852e816aaf28833795ca45bc60f0714fa11d6b354bba4fdaac1ba0a4e",
     "src/components/SkillKeeper.astro": "cb6f19ac0fb1a7d39484535ae0a47453f1d8e1b5e5d66c2baa644050d12f481d",
     "src/components/UiIcon.astro": "0e815529f741eef157184d755aad70f867fa46268dc0c7a1e2054190a4642ab9",
@@ -424,7 +424,7 @@
     "tests/gui-nav-memory-domains-maintenance.test.mjs": "4e0cd2fc85d8fe9d776d339cda6a8c9183aeac84887397c6adf4e59eeab89ecb",
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
     "tests/learning-confidence.test.mjs": "cfbb33e3d22efbe4e90bb2a06b762cd30ceb8432185eb127c5c198d5b3094600",
-    "tests/memory-map-default.test.mjs": "f417bb7ed4a98db671ba069cf9857c00d6f24631bd73e2b4893ccfc6fbf3fc0a",
+    "tests/memory-map-default.test.mjs": "f80a429c678983bfabae64885c0e56ce6b22b578e9ccea3647cb184d06b030bf",
     "tests/ocean-module-list.browser.test.mjs": "d39e923f512221b578dc0ea9b9d969a97892ec59c853d6df36b7dafa8f196176",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
@@ -569,7 +569,8 @@
     "tests/public-skills.browser.test.mjs": "c340422f85300e6870e3a351a41c79f20737825c7e4630f3b5731b9904e1848b",
     "src/lib/installed-roles.mjs": "5a3b1bd9bed8bf8d86ce5c3967ab8100461997efb5e6e270f98d91c47c978f49",
     "src/lib/routine-notice.mjs": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
-    "tests/routine-notice.browser.test.mjs": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d"
+    "tests/routine-notice.browser.test.mjs": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d",
+    "tests/plugin-status.browser.test.mjs": "7b53ba4a04d59b83683f22cc64f7d601a8853821f9da877e6bada588e4bcfbd3"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14325,6 +14326,49 @@
           "path": "tests/life-native.browser.test.mjs",
           "sha256": "569b113509da14ae09dd4880e293d74e9f22a7d572087e86ad84fd21b33aebd3",
           "previous_sha256": "8c95a23f8e8bfef6daf358f6194455c5e9548cf6942dd63a4f8d57d2dcf494f4"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "scope": "Keep plugin observations read-only",
+      "summary": "Remove the local switch that could contradict the client inventory. Keep observed cable states, evidence and refresh. Check shared and native views in the browser.",
+      "files": [
+        {
+          "path": "src/lib/capability-board-ui.mjs",
+          "sha256": "5101dbcf17a18c2eee6103d3a05c0b80b9b4a0d8470233a8c9c6419b8f498584",
+          "previous_sha256": "ebb5a4d19a2fdbc8d795b3c3f186d8de384a8dbc5a287cc7a4c43f93565f8bed"
+        },
+        {
+          "path": "src/components/CapabilityBoard.astro",
+          "sha256": "e82bb2a7fd3b43513effb5824febf189ca1ee57600b4db9f314b8f3d5507cc00",
+          "previous_sha256": "673e7652b17a58c864c5e12b9f8bf1ab4f9c51cce430c98dae4a6fc373a4d00a"
+        },
+        {
+          "path": "tests/plugin-status.browser.test.mjs",
+          "sha256": "7b53ba4a04d59b83683f22cc64f7d601a8853821f9da877e6bada588e4bcfbd3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "scope": "Preserve the translated memory diagram",
+      "summary": "Let the component translate Mermaid labels without flattening the graph into one line. Verify the actual rendered graph and readable source in all ten languages for both host views.",
+      "files": [
+        {
+          "path": "src/components/MemoryModelDiagram.astro",
+          "sha256": "71a7a9c7b99c61e8a93e7312f0f3e2b3e51770d6ae4dc854613af78d244b49b1",
+          "previous_sha256": "8bc01a64afe928e5970f3b8f288a6f4e890ae2b44b17bf9abf873043efa2136d"
+        },
+        {
+          "path": "src/layouts/BachLayout.astro",
+          "sha256": "ee21259268aec68b18d3a6e4ce76996bd65c95d265b53b37741bc5395095fa7e",
+          "previous_sha256": "bc4a5a89fa6cd69a7d3a9816d2afff61253b5b73a5f4948cf71e1dbf1c0787bc"
+        },
+        {
+          "path": "tests/memory-map-default.test.mjs",
+          "sha256": "f80a429c678983bfabae64885c0e56ce6b22b578e9ccea3647cb184d06b030bf",
+          "previous_sha256": "f417bb7ed4a98db671ba069cf9857c00d6f24631bd73e2b4893ccfc6fbf3fc0a"
         }
       ]
     }

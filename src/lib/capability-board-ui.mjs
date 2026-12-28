@@ -132,21 +132,6 @@ if (board) document.addEventListener('bach:page-connected', () => {
       const title=node('h3',item.name||item.id);title.prepend(createSymbol(document,item.symbol,symbolUrls,
         {skills:'wissen',plugins:'topics_ai',mcp:'scripts',software:'topics_software',ocean:'topics_ai'}[kind]));
       headRow.append(title);
-      if (kind === 'plugins') {
-        const isPlugged = item.enabled_in_client === true;
-        const switchBtn = button(
-          isPlugged ? 'Eingesteckt' : 'Ausgesteckt',
-          () => {
-            item.enabled_in_client = !isPlugged;
-            renderItems();
-          },
-          'plug-switch-btn'
-        );
-        prependIcon(switchBtn, isPlugged ? 'plug-connected' : 'plug');
-        switchBtn.setAttribute('aria-pressed', isPlugged ? 'true' : 'false');
-        switchBtn.title = 'Stecker-Schalter oben rechts (Vorschau/Umschalter im Kartenkopf)';
-        headRow.append(switchBtn);
-      }
       card.append(headRow, node('p', item.description || 'Keine Beschreibung in der Quelle.'));
       const meta = node('div', null, 'card-meta');
       if (kind !== 'mcp') meta.append(badge(item.version || 'Ohne Versionsnummer'));
@@ -241,7 +226,7 @@ if (board) document.addEventListener('bach:page-connected', () => {
         if ([...select.options].some(option => option.value === previous)) select.value = previous;
       }
       const notes = [];
-      if (kind === 'plugins') notes.push(plugSummaryText(items) + '. Die Einstellungen stammen aus den Client-Dateien (Claude und Codex); der Laufzeitstatus der Clients ist nicht erfasst. Diese Ansicht schaltet nichts.');
+      if (kind === 'plugins') notes.push(plugSummaryText(items) + '. Die Anzeige zeigt die Einstellungen von Claude und Codex. Ob das Plugin gerade läuft, ist unbekannt. Änderungen nimmst du im jeweiligen Client vor.');
       if (kind === 'mcp') notes.push('Die Verbindungen werden von den jeweiligen Clients verwaltet. Eine laufende MCP-Sitzung ist hier nicht nachgewiesen.');
       if (kind === 'software') notes.push('Anwendungen aus dem Software-Register. Veröffentlichungsangaben sind der Registerstand; Installationen und Store-Verfügbarkeit sind nicht geprüft.');
       if (kind === 'ocean') notes.push('Die Liste zeigt Modul- und Repository-Quellen auf diesem Host. Eine Installation oder ein laufender Dienst ist damit nicht nachgewiesen.');
