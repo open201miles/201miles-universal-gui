@@ -1405,6 +1405,11 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
         const res = await lifeApiFetch(`/api/agenda/export?format=${encodeURIComponent(fmt)}&horizon=${encodeURIComponent(horizon)}` + language);
         if (seq !== _agendaRequestSeq) return;
         if (!res.ok) {
+          if (native && [401, 403, 404].includes(res.status)) {
+            ++_agendaRequestSeq;
+            native.approvedHorizon = null;
+            document.querySelectorAll('[data-agenda-export]').forEach(button => { button.disabled = true; });
+          }
           if (status) status.textContent = native && res.status === 422 && fmt === 'pdf'
             ? native.pdfHint() : `Agenda-Export fehlgeschlagen (HTTP ${res.status}).`;
           return;
@@ -1425,6 +1430,7 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
         setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
         if (status) status.textContent = `Agenda-Export (${fmt.toUpperCase()}) erstellt.`;
       } catch (_) {
+        if (seq !== _agendaRequestSeq) return;
         if (status) status.textContent = 'Agenda-Export derzeit nicht erreichbar.';
       }
     }
@@ -2294,7 +2300,10 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
       if (!access.ready) {
         notice.hidden = false;
         notice.textContent = access.discovery;
-        document.querySelectorAll('.tab-btn').forEach(button => { button.disabled = true; });
+        document.querySelectorAll('.tab-btn, [data-agenda-horizon], [data-agenda-export]')
+          .forEach(button => { button.disabled = true; });
+        document.getElementById('life-agenda-status').textContent = access.discovery;
+        document.getElementById('life-agenda-panel').hidden = true;
         return;
       }
       const {shared, tasks, finance, health, agenda, download} = access;

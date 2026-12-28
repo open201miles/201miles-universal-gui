@@ -129,6 +129,56 @@ async function fixture(t, {endpoints = mine, width = 320, lang = 'de', reply, st
     assert.ok(related().every(r => r.method === 'GET' && (r.query.assigned_to === 'user' || r.path === '/api/tasks/82')));
   });
 
+
+  for (const action of ['return', 'conflict', 'open']) {
+    test('personal list drops a reassignment on ' + action, async t => {
+      if (!browser) return t.skip('Playwright Chromium is unavailable');
+      let mineNow = true;
+      const {page, related} = await fixture(t, {reply: ({path, method}) => {
+        if (path === '/api/tasks') return {json: {ok: true, tasks: mineNow ? [original] : []}};
+        if (path === '/api/tasks/82' && method === 'PATCH') return {status: 409, json: {ok: false}};
+        if (path === '/api/tasks/82') return {json: {ok: true, task: mineNow ? original
+          : {...original, version: 2, assignee: 'other', title: 'Reassigned outside this view'}}};
+      }});
+      await page.goto(origin + '/life?tab=aufgaben');
+      const root = page.locator('[data-mile201-tasks]');
+      const item = root.locator('[data-task-link="82"]');
+      await item.waitFor();
+      if (action === 'return') {
+        await page.locator('[data-tab=selbstmanagement]').click();
+        mineNow = false;
+        await page.locator('[data-tab=aufgaben]').click();
+      } else {
+        mineNow = action === 'conflict';
+        await item.click();
+        if (mineNow) {
+          await root.locator('[name=title]').fill('Local draft');
+          mineNow = false;
+          await root.locator('[data-save]').click();
+          await root.locator('[data-reload]').click();
+        }
+        await root.locator('[data-detail-error]:visible').waitFor();
+        assert.equal(await root.locator('[data-save]').isDisabled(), true);
+        assert.equal(await root.locator('[name=title]').inputValue(), '');
+        await root.locator('[data-close]').click();
+      }
+      await root.locator('[data-list][aria-busy=false]:not(:has([data-task-link]))').waitFor({state: 'attached'});
+      assert.ok(related().filter(r => r.path === '/api/tasks' && r.query.assigned_to === 'user').length >= 2);
+      assert.equal(related().filter(r => r.method === 'PATCH').length, action === 'conflict' ? 1 : 0);
+      assert.doesNotMatch(await root.innerText(), /Reassigned outside/);
+    });
+  }
+
+  test('unresolved capabilities leave no active agenda controls or loading prompt', async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page, related} = await fixture(t, {status: 403});
+    await page.goto(origin + '/life');
+    await page.locator('#life-tab-notice').waitFor();
+    assert.equal(await page.locator('[data-agenda-horizon]:enabled,[data-agenda-export]:enabled').count(), 0);
+    assert.doesNotMatch(await page.locator('#life-agenda-status').textContent(), /Lade Agenda/);
+    assert.deepEqual(related(), []);
+  });
+
   const finance = {
     accounts: {state: 'measured', total: 122, with_balance: 121},
     credits: {state: 'measured', total: 2, active: 1, unknown: 1},
@@ -207,5 +257,67 @@ async function fixture(t, {endpoints = mine, width = 320, lang = 'de', reply, st
     await page.locator('[data-tab=finanzen]').click();
     await page.locator('#life-finance-counts[data-source=measured]').waitFor();
     assert.match(await page.locator('#life-finance-counts [data-section=accounts]').innerText(), /0/);
+  });
+
+  for (const flags of [{ok: false}, {success: null}, {ok: true, success: 0}, {ok: false, success: true}]) {
+    test('an invalid success marker blocks measured Life results ' + JSON.stringify(flags), async t => {
+      if (!browser) return t.skip('Playwright Chromium is unavailable');
+      const {page} = await fixture(t, {endpoints: selections, reply({path}) {
+        if (path === '/api/life/overview') return {json: {...flags, health_energy: health}};
+        if (path === '/api/agenda') return {json: {...agenda, ...flags}};
+      }});
+      await page.goto(origin + '/life?tab=gesundheit');
+      await page.locator('#health-energy-summary:is([data-source=measured],[data-source=unavailable])')
+        .waitFor({state: 'attached'});
+      assert.equal(await page.locator('#health-energy-summary').getAttribute('data-source'), 'unavailable');
+      await page.locator('#life-agenda-status').getByText(/nicht|unavailable/i).waitFor();
+      assert.equal(await page.locator('[data-agenda-export]:enabled').count(), 0);
+      assert.equal(await page.locator('#life-agenda-list .agenda-row').count(), 0);
+    });
+  }
+
+  test('a previous export failure cannot overwrite the result of a new filter', async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page} = await fixture(t, {endpoints: selections, reply({path}) {
+      if (path === '/api/agenda') return {json: {...agenda, ok: true, success: true}};
+    }});
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await page.route(origin + '/api/agenda/export?*', async route => {
+      await pending;
+      await route.abort('failed');
+    });
+    try {
+      await page.goto(origin + '/life?tab=selbstmanagement');
+      const requested = page.waitForRequest(r => r.url().includes('/api/agenda/export?'));
+      await page.locator('[data-agenda-export=md]').click();
+      await requested;
+      const response = page.waitForResponse(r => r.url().includes('/api/agenda?horizon=short'));
+      await page.locator('[data-agenda-horizon=short]').click();
+      await response;
+      await page.locator('[data-agenda-export=md]:enabled').waitFor();
+      const status = page.locator('#life-agenda-status');
+      const latest = await status.innerText();
+      const failed = page.waitForEvent('requestfailed', r => r.url().includes('/api/agenda/export?'));
+      release();
+      await failed;
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await status.innerText(), latest);
+    } finally { release(); }
+  });
+
+  test('revoked export access requires a fresh agenda read before retrying', async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page, related} = await fixture(t, {endpoints: selections, reply({path}) {
+      if (path === '/api/agenda') return {json: agenda};
+      if (path === '/api/agenda/export') return {status: 403, json: {ok: false}};
+    }});
+    await page.goto(origin + '/life?tab=selbstmanagement');
+    await page.locator('[data-agenda-export=html]').click();
+    await page.locator('#life-agenda-status').getByText(/403/).waitFor();
+    assert.equal(await page.locator('[data-agenda-export]:enabled').count(), 0);
+    await page.locator('[data-agenda-horizon=short]').click();
+    await page.locator('[data-agenda-export=md]:enabled').waitFor();
+    assert.equal(related().filter(r => r.path === '/api/agenda/export').length, 1);
   });
 }

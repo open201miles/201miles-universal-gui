@@ -431,6 +431,10 @@ const {personal = false} = Astro.props;
         fillForm(task);
       } catch (error) {
         if (generation !== detailRequest) return;
+        if (personal && [401, 403, 404].includes(error?.status)) {
+          fillForm(null);
+          void loadList();
+        }
         detailError(mile201TaskErrorMessage(error, 'read'));
         readbackRequired = true;
       } finally {
@@ -466,7 +470,7 @@ const {personal = false} = Astro.props;
         readbackRequired = mile201TaskNeedsReadback(error);
         detailError(mile201TaskErrorMessage(error, creating ? 'create' : 'update'));
         element('detail-error').focus();
-        if (creating && readbackRequired) void loadList();
+        if ((creating || personal) && readbackRequired) void loadList();
       } finally {
         writing = false;
         syncDialogActions();
@@ -530,6 +534,7 @@ const {personal = false} = Astro.props;
     writeCopy(document.getElementById('mile-tasks-title'), personal
       ? en => pair('Meine Aufgaben', 'My tasks', en) : 'Aufgaben');
     root.hidden = false;
+    if (embedded) root.addEventListener('life:tasks', () => void loadList());
     void loadAgentNames();
     void loadList();
     if (pageLink.create) void openTask(null, element('new'));

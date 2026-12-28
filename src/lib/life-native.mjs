@@ -2,6 +2,7 @@ import {pair, workspaceEnglish} from './workspace-copy.mjs';
 
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const successful = data => record(data) && ['ok', 'success'].every(key => !Object.hasOwn(data, key) || data[key] === true);
 const shape = (value, fields) => record(value) && Object.keys(value).length === fields.length
   && fields.every(field => Object.hasOwn(value, field));
 const day = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && value.slice(0, 4) !== '0000'
@@ -13,7 +14,7 @@ function requireMatch(ok) {
 export function acceptsAgenda(data, horizon) {
   const keys = ['id', 'title', 'weight', 'priority', 'horizon', 'status', 'progress', 'category', 'deadline'];
   const percent = n => integer(n) && n <= 100;
-  return record(data) && data.available === true && data.source === 'agenda_json'
+  return successful(data) && data.available === true && data.source === 'agenda_json'
     && Array.isArray(data.items) && data.count === data.items.length && data.count <= 100
     && data.items.every(item => shape(item, keys) && typeof item.title === 'string' && item.title.trim().length > 0
       && ['id', 'category', 'priority', 'status'].every(field => typeof item[field] === 'string')
@@ -146,7 +147,7 @@ async function loadCounts(place, status, getCounts, show) {
     const response = await getCounts(controller.signal);
     requireMatch(response.ok);
     const data = await response.json();
-    requireMatch(!controller.signal.aborted);
+    requireMatch(!controller.signal.aborted && successful(data));
     status.textContent = show(place, data);
   } catch {
     place.dataset.source = 'unavailable';
