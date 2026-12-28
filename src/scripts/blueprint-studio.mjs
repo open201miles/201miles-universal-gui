@@ -762,7 +762,15 @@ function initializeStudio() {
     if(["custom","templates","roles","teams","prompt-agents"].includes(tab)){state.library=tab;render();}
     else if(bp?.kind==="role"&&!params.has("tab")){state.library="roles";render();}
     if(bp && state.library!=="prompt-agents")openEditor(bp,params.has("copy")||bp.is_template===1);else if(params.has("new"))openEditor();
-    if(params.get("create")==="team")openTeam();
-    if(params.get("restore")==="prompts")$("studio-prompts")?.click();
+    const team=params.get("create")==="team", prompts=params.get("restore")==="prompts";
+    if(state.mile201 && (team || prompts)){
+      notify("studio-status",()=>local(
+        "Teams und globale Prompts sind auf diesem Host nicht verfügbar. Hier kannst du Rollen bearbeiten.",
+        "Teams and global prompts are unavailable on this host. You can edit roles here."
+      ));
+      return;
+    }
+    if(team)openTeam();
+    if(prompts)$("studio-prompts")?.click();
   }).catch(error=>notify("studio-status",error.message,true));
 }
