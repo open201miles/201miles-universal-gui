@@ -540,8 +540,8 @@
     "src/scripts/agent-library.mjs": "b9c6e37d58bd17b3ae94a283d0ea9018e3192b4f5bceeed7143e64babf1a9243",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
     "tests/agent-library.browser.test.mjs": "c957f7d295cd5aaadba524fb89459540ccf535ecb31b7a3931c3ed5f019245eb",
-    "src/lib/agent-profile.mjs": "37ef18c0a5fa6cfc2a1387825ce480e2707c7bc35062bda53b78de72ab8268ac",
-    "tests/agent-profile.browser.test.mjs": "a57ea730ee94e5f41113ef3b1dd392a13ae1c372081a843bd56ea21bb160b528",
+    "src/lib/agent-profile.mjs": "ba49ca27a502b0b35bc3ac20e585950bdb607d355d028778198f6c343ff18206",
+    "tests/agent-profile.browser.test.mjs": "eba5d700595dacbf7ce06e04b871fbc0b6468de06b732382502c34fb65d4d316",
     "src/lib/connection-check.mjs": "1b8dbcfbd7872de43b08980f03965c8ed7f3b4bd659cc2fddd00a758cfad0a76",
     "tests/connection-check.browser.test.mjs": "0eee7bd7694801e4546dff0f63888e711d37db29e53719e9fb7d8fc502b450a3",
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
@@ -14028,7 +14028,7 @@
       "files": [
         {
           "path": "src/lib/agent-profile.mjs",
-          "sha256": "37ef18c0a5fa6cfc2a1387825ce480e2707c7bc35062bda53b78de72ab8268ac",
+          "sha256": "ba49ca27a502b0b35bc3ac20e585950bdb607d355d028778198f6c343ff18206",
           "previous_sha256": "ce5d17bbaf9b1117be6057441070935cddcc336f0f5e134c24b9b3471a420e18"
         },
         {
@@ -14053,7 +14053,7 @@
         },
         {
           "path": "tests/agent-profile.browser.test.mjs",
-          "sha256": "a57ea730ee94e5f41113ef3b1dd392a13ae1c372081a843bd56ea21bb160b528",
+          "sha256": "eba5d700595dacbf7ce06e04b871fbc0b6468de06b732382502c34fb65d4d316",
           "previous_sha256": "6b6f0aefb574012fe0a47c8dc11e3f8e5c36237551521df19810b3cdd441b900"
         },
         {

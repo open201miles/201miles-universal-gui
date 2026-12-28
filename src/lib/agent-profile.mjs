@@ -73,7 +73,9 @@ const matches = (item, agent) => evidence(item) && onlyFields(item, ['approval_i
 const assignment = value => token(value) || (typeof value === 'string'
   && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value));
 const receiptFields = row => evidence(row) && assignment(row.assignment_id)
-  && onlyFields(row, ['assignment_id', 'status', 'outcome', 'ended_at']);
+  && onlyFields(row, ['assignment_id', 'status', 'outcome', 'started_at', 'ended_at'])
+  && [row.started_at, row.ended_at].every(at => at == null ||
+    (typeof at === 'string' && Number.isFinite(Date.parse(at))));
 const completed = (row, item) => receiptFields(row) && row.status === 'completed'
   && outcomes.has(row.outcome) && roleFields.every(field => row[field] === item[field]);
 
@@ -123,6 +125,7 @@ async function confirmRead(agent, item, signal, fetchImpl = fetch) {
   const current = await listReads(agent, signal, fetchImpl);
   const receipts = current.recent.filter(row => row?.assignment_id === result.assignment_id);
   if (receipts.length !== 1 || !completed(receipts[0], item) || receipts[0].outcome !== result.outcome
+      || receipts[0].started_at !== result.started_at || receipts[0].ended_at !== result.ended_at
       || current.pending.some(row => row?.approval_id === item.approval_id)) throw new Error('no matching receipt');
   return current;
 }

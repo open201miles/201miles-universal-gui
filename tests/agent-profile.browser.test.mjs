@@ -172,6 +172,8 @@ test('one completed read needs consistent offer, response and exactly one matchi
     ...[{ok: false}, {success: false}, {slot_id: 'other'}, {approval_id: 'e'.repeat(32)}].flatMap(delta => [
       [start, [{...start, ...delta}]], [{...start, ...delta}, [start]],
     ]),
+    [start, [{...start, started_at: '2026-03-04T10:01:02Z'}]],
+    [{...start, ended_at: '2026-03-04T10:01:02Z'}, [start]],
     [start, [start], true],
   ];
   const bad = [];
@@ -211,7 +213,8 @@ for (const en of [false, true]) test('prepare a status check and separately conf
   await page.route(actions, async route => {
     if (route.request().method() === 'GET') return route.fulfill({json: state});
     writes.push(route.request().postDataJSON());
-    const item = {...reader, assignment_id: 'e'.repeat(32), status: 'completed', outcome: 'pending'};
+    const item = {...reader, assignment_id: 'e'.repeat(32), status: 'completed', outcome: 'pending',
+      started_at: '2026-03-04T10:01:02.103500+00:00', ended_at: '2026-03-04T10:01:03.070060+00:00'};
     Object.assign(state, {pending: [], recent: [item]});
     await route.fulfill({json: item});
   });
