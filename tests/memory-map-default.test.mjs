@@ -223,3 +223,37 @@ for (const host of ['mile201', 'shared']) {
     }
   });
 }
+
+for (const host of ['mile201', 'shared']) {
+  test('the open memory diagram keeps the last language after repeated changes on ' + host, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const page = await open(t, '/help?tab=architecture#kognitives-system-memory', {host, width: 1440});
+    const map = page.locator('#memory-process-map');
+    await map.waitFor();
+    if (!await map.evaluate(item => item.open)) await map.locator(':scope > summary').click();
+    const diagram = page.locator('#memory-model-mermaid');
+    const select = page.locator('#lang-switcher');
+    await select.waitFor();
+    const check = async language => {
+      await page.waitForFunction(lang => document.documentElement.lang === lang &&
+        document.querySelector('#memory-model-mermaid')?.dataset.renderState === 'rendered', language);
+      // The first completed render can still be followed by a queued locale event.
+      await page.waitForTimeout(300);
+      assert.equal(await diagram.locator('svg').count(), 1, language);
+      assert.equal(await diagram.locator('svg g.node').count(), 8, language);
+      const code = await page.locator('#memory-model-mermaid-code').textContent();
+      assert.equal(code.trim().split(/\r?\n/).length, 9);
+      const label = code.match(/A\[([^\]]+)\]/)[1].replace(/\s/g, '');
+      assert.ok((await diagram.textContent()).replace(/\s/g, '').includes(label), language);
+    };
+    await check('de');
+    for (const language of ['zh', 'fr', 'de', 'ru', 'ar', 'de', 'zh']) {
+      await select.selectOption(language);
+      await check(language);
+    }
+    await page.evaluate(() => {
+      for (const lang of ['fr','de','ar','zh','ru']) window.bachI18n.setLocale(lang);
+    });
+    await check('ru');
+  });
+}

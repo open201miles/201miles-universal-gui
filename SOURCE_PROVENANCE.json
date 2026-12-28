@@ -412,7 +412,7 @@
     "tests/report-session.test.mjs": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
     "src/pages/system/ocean.astro": "da344cc500b50f1ac15e63eb91c0db95f38284813edcbb8a16f519c89f5c3259",
     "THIRD_PARTY_LICENSES.md": "db35fe873011615db906f1e756849e8468c8679d1828616c1c2be2d6e057897f",
-    "src/components/MemoryModelDiagram.astro": "71a7a9c7b99c61e8a93e7312f0f3e2b3e51770d6ae4dc854613af78d244b49b1",
+    "src/components/MemoryModelDiagram.astro": "ed3855f3aa03ec90eca3a37f8623a9f2da7068182dd46c2b98279d0a5f812c60",
     "src/components/OceanSystem.astro": "e607bb6852e816aaf28833795ca45bc60f0714fa11d6b354bba4fdaac1ba0a4e",
     "src/components/SkillKeeper.astro": "cb6f19ac0fb1a7d39484535ae0a47453f1d8e1b5e5d66c2baa644050d12f481d",
     "src/components/UiIcon.astro": "0e815529f741eef157184d755aad70f867fa46268dc0c7a1e2054190a4642ab9",
@@ -424,7 +424,7 @@
     "tests/gui-nav-memory-domains-maintenance.test.mjs": "4e0cd2fc85d8fe9d776d339cda6a8c9183aeac84887397c6adf4e59eeab89ecb",
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
     "tests/learning-confidence.test.mjs": "cfbb33e3d22efbe4e90bb2a06b762cd30ceb8432185eb127c5c198d5b3094600",
-    "tests/memory-map-default.test.mjs": "f80a429c678983bfabae64885c0e56ce6b22b578e9ccea3647cb184d06b030bf",
+    "tests/memory-map-default.test.mjs": "a6c4f441120b9dbf7dd513fe2a7b27b585e18a0e267b12aca5f1e708db9b7886",
     "tests/ocean-module-list.browser.test.mjs": "d39e923f512221b578dc0ea9b9d969a97892ec59c853d6df36b7dafa8f196176",
     "tests/ocean-module-list.test.mjs": "f247292a22570527ee1ad71d635ceea117a8d71c0a03acf367133f478ce09a06",
     "tests/ocean-system.test.mjs": "787e4b5453c73c5a9d3b2900d9c0e5eb760ed94c3a1a1316087741470ef4d332",
@@ -14353,11 +14353,11 @@
     {
       "date": "2026-12-28",
       "scope": "Preserve the translated memory diagram",
-      "summary": "Let the component translate Mermaid labels without flattening the graph into one line. Verify the actual rendered graph and readable source in all ten languages for both host views.",
+      "summary": "Let the component translate Mermaid labels without flattening the graph into one line. Verify the actual rendered graph and readable source in all ten languages for both host views. Serialize language changes while the diagram is open and publish only the latest nonempty drawing.",
       "files": [
         {
           "path": "src/components/MemoryModelDiagram.astro",
-          "sha256": "71a7a9c7b99c61e8a93e7312f0f3e2b3e51770d6ae4dc854613af78d244b49b1",
+          "sha256": "ed3855f3aa03ec90eca3a37f8623a9f2da7068182dd46c2b98279d0a5f812c60",
           "previous_sha256": "8bc01a64afe928e5970f3b8f288a6f4e890ae2b44b17bf9abf873043efa2136d"
         },
         {
@@ -14367,7 +14367,7 @@
         },
         {
           "path": "tests/memory-map-default.test.mjs",
-          "sha256": "f80a429c678983bfabae64885c0e56ce6b22b578e9ccea3647cb184d06b030bf",
+          "sha256": "a6c4f441120b9dbf7dd513fe2a7b27b585e18a0e267b12aca5f1e708db9b7886",
           "previous_sha256": "f417bb7ed4a98db671ba069cf9857c00d6f24631bd73e2b4893ccfc6fbf3fc0a"
         }
       ]
