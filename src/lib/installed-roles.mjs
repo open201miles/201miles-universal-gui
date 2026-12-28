@@ -1,0 +1,55 @@
+/* A catalog hit never creates an installed role. Validate the same template for every entry point. */
+const token = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.-]{0,79}$/.test(value);
+const id = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(value);
+const names = values => Array.isArray(values) && values.length <= 32
+  && values.every(id) && new Set(values).size === values.length;
+const text = (value, limit) => typeof value === 'string' && value.trim() && value.length <= limit * 2
+  && Array.from(value).length <= limit && !/[\p{C}\p{Zl}\p{Zp}]/u.test(value);
+
+function complete(t) {
+  const part = typeof t.component_id === 'string' ? t.component_id.split(':') : [];
+  return t.source === 'skill_frontmatter_role' && t.origin === 'frontmatter' && t.draft_available === true
+    && token(t.skill_id) && t.module_id === 'skill:' + t.skill_id && id(t.role_id)
+    && t.id === t.module_id + ':' + t.role_id
+    && part.length === 3 && part.every(token) && part[2] === t.skill_id
+    && t.repository === 'https://github.com/open201miles/skills'
+    && typeof t.source_revision === 'string' && /^[a-f0-9]{40}$/.test(t.source_revision)
+    && typeof t.skill_sha256 === 'string' && /^[a-f0-9]{64}$/.test(t.skill_sha256)
+    && text(t.label, 160) && text(t.request, 4096) && names(t.modes) && names(t.providers)
+    && typeof t.prompt === 'string' && t.prompt.length <= 512
+    && t.prompt.split('/').every(p => /^[A-Za-z0-9_.-]{1,120}$/.test(p) && p !== '.' && p !== '..')
+    && typeof t.prompt_text === 'string' && Boolean(t.prompt_text.trim());
+}
+
+export function installedSkills(templates) {
+  if (!Array.isArray(templates)) return new Set();
+  const ids = new Map(), bindings = new Map(), conflicts = new Set(), roles = [];
+  for (const t of templates) {
+    if (typeof t?.id === 'string') ids.set(t.id, (ids.get(t.id) || 0) + 1);
+    if (t?.source !== 'skill_frontmatter_role') continue;
+    if (!complete(t)) {
+      if (token(t.skill_id)) conflicts.add(t.skill_id);
+      continue;
+    }
+    const proof = JSON.stringify([t.component_id, t.source_revision, t.skill_sha256]);
+    if (bindings.has(t.skill_id) && bindings.get(t.skill_id) !== proof) conflicts.add(t.skill_id);
+    bindings.set(t.skill_id, proof);
+    roles.push(t);
+  }
+  return new Set(roles.filter(t => ids.get(t.id) === 1 && !conflicts.has(t.skill_id)));
+}
+
+export function consistentModule(t) {
+  if (t?.source !== 'module_manifest_role' || typeof t.module_id !== 'string'
+      || t.module_id.startsWith('skill:') || t.skill_id != null || t.draft_available === false) return false;
+  // Shared legacy module cards can predate revisioned templates.
+  if (!Object.hasOwn(t, 'source_revision')) return true;
+  // The earlier single-role editor supplied coordinates and a revision without either library field.
+  const legacy = !Object.hasOwn(t, 'id') && !Object.hasOwn(t, 'draft_available');
+  return /^[a-z0-9][a-z0-9-]{0,79}$/.test(t.module_id) && id(t.role_id)
+    && (legacy || (t.id === t.module_id + ':' + t.role_id && t.draft_available === true))
+    && typeof t.source_revision === 'string' && /^[a-f0-9]{40}$/.test(t.source_revision)
+    && text(t.label, 160) && typeof t.prompt === 'string' && t.prompt.trim() !== ''
+    && (t.component_id === undefined || t.component_id === 'module:' + t.module_id)
+    && (t.repository === undefined || t.repository === 'https://github.com/open201miles/' + t.module_id);
+}

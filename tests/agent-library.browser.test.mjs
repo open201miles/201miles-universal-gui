@@ -6,7 +6,8 @@ const path = '/api/agent-studio/route-preview';
 const sources = [
   {id: 'task-master:pingpong', source: 'module_manifest_role', role_id: 'pingpong', module_id: 'task-master', label: 'PingPong'},
   {id: 'skill:pingpong:pingpong', source: 'skill_frontmatter_role', role_id: 'pingpong', module_id: 'skill:pingpong',
-    skill_id: 'pingpong', component_id: 'protocol:test:pingpong', label: 'PingPong'},
+    skill_id: 'pingpong', component_id: 'protocol:test:pingpong', origin: 'frontmatter',
+    repository: 'https://github.com/open201miles/skills', skill_sha256: 'e'.repeat(64), label: 'PingPong'},
   {id: 'task-master:review', source: 'module_manifest_role', role_id: 'review', module_id: 'task-master', label: 'Review'},
 ].map((s, i) => ({...s, source_revision: 'abc'[i].repeat(40), prompt: 'test.md',
   prompt_text: 'Fixture <img src=x>', request: 'Check the fixture', draft_available: true, providers: ['local'], modes: []}));

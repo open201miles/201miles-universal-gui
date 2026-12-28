@@ -383,7 +383,7 @@
     "tests/agent-triggers.test.mjs": "d5fcdcbe01b2fee44f70f8ea678780062e10dbd48091b7c8be9fda4566a85d1c",
     "scripts/page-reads-helpers.mjs": "ab304cb24a2d8e89ead3129fa726c80019ad14b6c46f5189ca77bb9ba91b9802",
     "docs/agent-triggers.md": "0b3e5fbf6e0a72bf7c8faad38b39416cbac02d48561e2016639ee721274338e6",
-    "src/lib/role-socket-preview.mjs": "8418677a7924c65b0d89dc54646d22c6a8cee79a2c709b991006211640a740b2",
+    "src/lib/role-socket-preview.mjs": "059ee5ae6b65eb0295a95b8d904c0a643f417532351b56dd73824727cf2d060d",
     "tests/role-socket-preview.test.mjs": "20007f1cfab11a485cb887e1c1979b0a6666cbd916174a6d36c893dc4d990454",
     "src/pages/agenten/bibliothek.astro": "4d388a99fd18fe7d8cb119ad2b3da7c41e1dfbe130b73ef8c323f7629a99186b",
     "tests/voice-mic-layout.test.mjs": "85a12161b18490807e8adefc6badeef2345e2c12c7ea9d5603c04778a084ed9b",
@@ -537,9 +537,9 @@
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "tests/mile201-tasks.test.mjs": "830ca90f769141257d153b3c254c4bb4d5fff241c64fdefa9a60346220e75196",
     "src/lib/mile201-chat.mjs": "7a5e0f3d00db7fd4d24e3156e264e5f54154590a3e6067e1c258c2ef64d5c047",
-    "src/scripts/agent-library.mjs": "b9c6e37d58bd17b3ae94a283d0ea9018e3192b4f5bceeed7143e64babf1a9243",
+    "src/scripts/agent-library.mjs": "a8a77a75240f09c87d392d6719a6f245285aa978afad3ee3d89f121105c78b5b",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
-    "tests/agent-library.browser.test.mjs": "c957f7d295cd5aaadba524fb89459540ccf535ecb31b7a3931c3ed5f019245eb",
+    "tests/agent-library.browser.test.mjs": "9d862beba2b08a3023fd9caa5fd65f92539f98280afc97b9b68da3230003ba68",
     "src/lib/agent-profile.mjs": "ba49ca27a502b0b35bc3ac20e585950bdb607d355d028778198f6c343ff18206",
     "tests/agent-profile.browser.test.mjs": "eba5d700595dacbf7ce06e04b871fbc0b6468de06b732382502c34fb65d4d316",
     "src/lib/connection-check.mjs": "1b8dbcfbd7872de43b08980f03965c8ed7f3b4bd659cc2fddd00a758cfad0a76",
@@ -565,8 +565,9 @@
     "tests/notes-layout.browser.test.mjs": "5e832a178ce1d4f4fc8b0b8a8ea20365da5407c892b8d5e32741be6a33641d43",
     "src/lib/life-native.mjs": "3319a4e38e3866f11de0ce082c3cde5d2daec5560ef2770b266f74ab269cf77e",
     "tests/life-native.browser.test.mjs": "8c95a23f8e8bfef6daf358f6194455c5e9548cf6942dd63a4f8d57d2dcf494f4",
-    "src/lib/public-skills.mjs": "a29a6de560e0e06bc73a783fff00a8a913cca9d750123b678c27f948ebfdc157",
-    "tests/public-skills.browser.test.mjs": "7f449a45feec48f1426d75235af33521731d7fde81af3cd9e4b76593e415e1d8"
+    "src/lib/public-skills.mjs": "810d3095f8607c7633f8759c56e85df9282471d1eb41dade351b4f83a88c9365",
+    "tests/public-skills.browser.test.mjs": "b435a6a116ef3a2ca7161a61c6d45a0079e52512e32f8335ca8f51fedef1220d",
+    "src/lib/installed-roles.mjs": "f6ac628183135ca55ade67b7a2b593a270440127e7cf969afdab2a4e08976f4c"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14115,7 +14116,7 @@
     {
       "date": "2026-12-28",
       "scope": "Separate installed role sources from public skill discovery",
-      "summary": "Distinguish module and skill templates, link the installed public catalog from modules and legacy navigation, and validate read-only entries before showing them.",
+      "summary": "Distinguish module and skill templates, link the installed public catalog from modules and legacy navigation, and validate read-only entries before showing them. Use one eligibility check for skill drafts, the composer and matching catalog badges. Show the exact role ID even when labels coincide.",
       "files": [
         {
           "path": "src/pages/agenten/blueprints.astro",
@@ -14129,12 +14130,12 @@
         },
         {
           "path": "src/lib/role-socket-preview.mjs",
-          "sha256": "8418677a7924c65b0d89dc54646d22c6a8cee79a2c709b991006211640a740b2",
+          "sha256": "059ee5ae6b65eb0295a95b8d904c0a643f417532351b56dd73824727cf2d060d",
           "previous_sha256": "cd51b822d91d80781c5d2441976e2a27d64e56499669b0bd15fb8d10a640408e"
         },
         {
           "path": "src/lib/public-skills.mjs",
-          "sha256": "a29a6de560e0e06bc73a783fff00a8a913cca9d750123b678c27f948ebfdc157"
+          "sha256": "810d3095f8607c7633f8759c56e85df9282471d1eb41dade351b4f83a88c9365"
         },
         {
           "path": "src/lib/unconnected-pages.mjs",
@@ -14188,7 +14189,7 @@
         },
         {
           "path": "tests/public-skills.browser.test.mjs",
-          "sha256": "7f449a45feec48f1426d75235af33521731d7fde81af3cd9e4b76593e415e1d8"
+          "sha256": "b435a6a116ef3a2ca7161a61c6d45a0079e52512e32f8335ca8f51fedef1220d"
         },
         {
           "path": "tests/fixtures/mile201-routes.v1.json",
@@ -14204,6 +14205,20 @@
           "path": "public/page-reads.v1.json",
           "sha256": "caea6f5a705bff6d1b7e7b47c08959914abeb9216a99ec5f9e30047ea2c85fab",
           "previous_sha256": "c821a7dd7c9dbe215b5899107da6499ac86415849542bd9d2231b0596d94e6a5"
+        },
+        {
+          "path": "src/lib/installed-roles.mjs",
+          "sha256": "f6ac628183135ca55ade67b7a2b593a270440127e7cf969afdab2a4e08976f4c"
+        },
+        {
+          "path": "src/scripts/agent-library.mjs",
+          "sha256": "a8a77a75240f09c87d392d6719a6f245285aa978afad3ee3d89f121105c78b5b",
+          "previous_sha256": "b9c6e37d58bd17b3ae94a283d0ea9018e3192b4f5bceeed7143e64babf1a9243"
+        },
+        {
+          "path": "tests/agent-library.browser.test.mjs",
+          "sha256": "9d862beba2b08a3023fd9caa5fd65f92539f98280afc97b9b68da3230003ba68",
+          "previous_sha256": "c957f7d295cd5aaadba524fb89459540ccf535ecb31b7a3931c3ed5f019245eb"
         }
       ]
     }

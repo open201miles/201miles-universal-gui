@@ -1,12 +1,12 @@
 /* Catalogue metadata is untrusted: create only static elements and literal text. */
 import {pair, workspaceCopy, workspaceEnglish, writeCopy} from './workspace-copy.mjs';
 
+import {consistentModule, installedSkills} from './installed-roles.mjs';
 import {getWorkspace} from './workspace-host.mjs';
 import {offersPublicSkills, publicSkillCards, readPublicSkills} from './public-skills.mjs';
 
 const PAGE_SIZE = 12;
-const isSkillRole = t => t?.source === 'skill_frontmatter_role' && typeof t.skill_id === 'string'
-  && t.module_id === 'skill:' + t.skill_id && /^[a-f0-9]{40}$/.test(t.source_revision);
+const isSkillRole = t => t?.source === 'skill_frontmatter_role';
 const isModuleRole = (template) => template?.source === 'module_manifest_role' || isSkillRole(template);
 const text = (value, fallback = '') => typeof value === 'string' && value ? value : fallback;
 
@@ -44,6 +44,7 @@ function identityKey(template) {
 function analyzeModuleRoles(templates) {
   const roles = (Array.isArray(templates) ? templates : []).filter(isModuleRole);
   const counts = new Map();
+  const verified = installedSkills(templates);
   for (const role of roles) {
     const key = identityKey(role);
     if (key) counts.set(key, (counts.get(key) || 0) + 1);
@@ -54,6 +55,7 @@ function analyzeModuleRoles(templates) {
     const key = identityKey(role);
     const issue = key && counts.get(key) > 1 ? 'ambiguous'
       : (!key || typeof role.prompt !== 'string' || !role.prompt.trim()) ? 'incomplete'
+      : !(isSkillRole(role) ? verified.has(role) : consistentModule(role)) ? 'unverified'
         : (typeof role.prompt_text !== 'string' || !role.prompt_text.trim()) ? 'prompt_unavailable' : null;
     if (issue) {
       issues.set(role, issue);
@@ -87,7 +89,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     Object.assign(heading.style, {display: 'flex', justifyContent: 'space-between', gap: '0.4rem'});
     const title = element(document, 'strong', text(template.label, text(template.role_id, 'Rolle')));
     const moduleId = text(template.module_id);
-    const source = isSkillRole(template) ? 'Skill · ' + template.skill_id
+    const source = isSkillRole(template) ? 'Skill · ' + text(template.skill_id, '?')
       : isModuleRole(template)
       ? workspaceCopy('Modulrolle') + (moduleId ? ': ' + moduleId : '')
       : template.source === 'ocean_role_socket_catalog'
@@ -111,11 +113,21 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
     const binding = detail(document, true);
     binding.append(workspaceCopy('Modell-Profil') + ' ', element(document, 'code', socketId), ' → ',
       element(document, 'strong', text(model, workspaceCopy('Keine Modellbindung'))));
-    card.append(heading, route, binding);
+    const identity = isModuleRole(template) ? text(template.id) : '';
+    card.append(heading);
+    if (identity) {
+      const identifier = element(document, 'code', identity);
+      identifier.dir = 'ltr';
+      identifier.style.overflowWrap = 'anywhere';
+      card.append(identifier);
+    }
+    card.append(route, binding);
     const roleIssue = moduleRoles.issues.get(template);
     if (roleIssue) {
       const notice = detail(document);
-      notice.textContent = workspaceCopy(roleIssue === 'ambiguous'
+      notice.textContent = roleIssue === 'unverified'
+        ? pair('Nicht auswählbar. Die Rollenquelle ist nicht bestätigt.', 'Unavailable. The role source is unconfirmed.')
+        : workspaceCopy(roleIssue === 'ambiguous'
         ? 'Nicht auswählbar: Diese Modulrolle ist im Katalog doppelt vorhanden.'
         : roleIssue === 'prompt_unavailable'
           ? 'Nicht auswählbar: Der Inhalt der referenzierten Prompt-Datei fehlt oder ist leer.'
@@ -125,6 +137,7 @@ export function renderRoleSocketPreview(document, container, catalogue, provider
       const choose = element(document, 'button', workspaceCopy('Als Entwurf verwenden'));
       choose.type = 'button';
       choose.className = 'btn';
+      if (identity) choose.setAttribute('aria-label', choose.textContent + ' · ' + identity);
       choose.addEventListener('click', () => {
         document.dispatchEvent(new CustomEvent('ocean-module-role-select', {detail: {
           module_id: template.module_id, role_id: template.role_id,
@@ -213,7 +226,7 @@ export async function mountRoleSocketPreview(document, fetcher = globalThis.fetc
           'Catalog unavailable. Select another source or try again.');
       return;
     }
-    const templates = (catalogue?.templates || []).filter(isSkillRole);
+    const templates = [...installedSkills(catalogue?.templates)];
     const {total, message} = publicSkillCards(document, container, publicData, templates, search.value, limit);
     status.dataset.catalogStatus = 'ready';
     status.textContent = message;

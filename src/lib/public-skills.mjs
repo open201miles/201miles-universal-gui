@@ -4,7 +4,8 @@ import {pair} from './workspace-copy.mjs';
 const record = data => data !== null && typeof data === 'object' && !Array.isArray(data);
 const token = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.-]{0,79}$/.test(value);
 const label = (value, limit) => typeof value === 'string' && value.trim() && value.length <= limit * 2
-  && !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(value);
+  && Array.from(value).length <= limit
+  && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff\u202a-\u202e\u2066-\u2069]/u.test(value);
 
 export function offersPublicSkills(endpoints) {
   const reads = Array.isArray(endpoints)
@@ -67,7 +68,7 @@ export function publicSkillCards(document, list, report, templates, search, limi
     const card = document.createElement('article');
     card.dataset.publicSkill = entry.name;
     card.dir = 'auto';
-    const match = templates.some(t => t.component_id === entry.id && t.skill_id === entry.name
+    const match = entry.status === 'active' && templates.some(t => t.component_id === entry.id && t.skill_id === entry.name
       && t.source_revision === report.revision);
     card.dataset.roleMatch = String(match);
     const badge = make('small', status[entry.status] + ' · ' + entry.version);

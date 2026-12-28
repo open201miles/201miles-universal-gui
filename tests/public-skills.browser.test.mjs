@@ -7,7 +7,8 @@ const permission = {method: 'GET', path, available: true, auth: 'device-bearer'}
 const roles = [
   {id: 'task-master:pingpong', source: 'module_manifest_role', role_id: 'pingpong', module_id: 'task-master'},
   {id: 'skill:pingpong:pingpong', source: 'skill_frontmatter_role', role_id: 'pingpong', module_id: 'skill:pingpong',
-    skill_id: 'pingpong', component_id: 'protocol:test:pingpong'},
+    skill_id: 'pingpong', component_id: 'protocol:test:pingpong', origin: 'frontmatter',
+    repository: 'https://github.com/open201miles/skills', skill_sha256: 'e'.repeat(64)},
 ].map(item => ({...item, label: 'PingPong', source_revision: 'b'.repeat(40), prompt: 'example.md',
   prompt_text: 'Test fixture', request: 'Test', draft_available: true, providers: ['local'], modes: []}));
 const entries = Array.from({length: 17}, (_, i) => {
@@ -119,6 +120,12 @@ for (const mode of ['unavailable', 'wrong-verb', 'ambiguous', 'legacy']) {
 }
 
 for (const [mode, payload] of [
+  ...[
+    ['overlong title', 'x'.repeat(181), 'ok'], ['overlong text', 'ok', 'x'.repeat(1601)],
+    ['unpaired surrogate', 'ok', '\ud800'],
+  ].map(([label, title, description]) => [label, {...response, entries: [
+    {...entries[0], translations: {de: {title, description}}}, ...entries.slice(1),
+  ]}]),
   ['negative', {...response, success: false}], ['wrong count', {...response, count: 1}],
   ['duplicate', {...response, entries: [entries[0], ...entries.slice(0, -1)]}],
   ['authority', {...response, authority: 'run'}], ['wrong id', {...response, entries: [{...entries[0], id: 'foreign'}, ...entries.slice(1)]}],
@@ -180,3 +187,90 @@ test('an explicit failure from the role library cannot mark an entry as installe
   await page.waitForLoadState('networkidle');
   assert.equal(await list.locator('[data-role-match=true]').count(), 0);
 });
+
+for (const [problem, change] of [
+  ['role id', {role_id: null}], ['identity', {id: 'skill:other:pingpong'}], ['missing id', {id: undefined}],
+  ['duplicate', {}], ['empty prompt', {prompt_text: '  '}], ['reference', {prompt: ''}],
+  ['disabled', {draft_available: false}], ['revision type', {source_revision: [response.revision]}],
+  ['foreign repository', {repository: 'https://example.invalid'}], ['missing repository', {repository: undefined}],
+  ['digest', {skill_sha256: 'unverified'}], ['component', {component_id: 'protocol:test:other'}],
+  ['invalid role', {role_id: '@', id: 'skill:pingpong:@'}], ['label', {label: null}], ['origin', {origin: 'other'}],
+]) {
+  test('unconfirmed installed source has no badge, draft or composer option: ' + problem, async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const templates = [roles[0], {...roles[1], ...change}];
+    if (problem === 'duplicate') templates.push(roles[1]);
+    const {page, source, list} = await pageWithSources(t, {templates, endpoints: [permission,
+      {method: 'POST', path: '/api/agent-studio/route-preview', available: true, auth: 'device-bearer'}]});
+    await page.goto(library + '&source=catalog');
+    await list.locator('[data-public-skill]').first().waitFor();
+    await page.waitForLoadState('networkidle');
+    const badges = await list.locator('[data-role-match=true]').count();
+    await source.selectOption('skill');
+    const drafts = await list.locator('button').count();
+    const scope = page.locator('#agent-library');
+    await scope.locator('summary').click();
+    await scope.locator('[data-role-choice]').first().waitFor();
+    const choices = await scope.locator('[data-role-choice]').count();
+    assert.deepEqual({badges, drafts, choices}, {badges: 0, drafts: 0, choices: 1});
+  });
+}
+
+test('only an active registry entry can identify an installed role at the same revision', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const payload = {...response, entries: [{...entries[0], status: 'draft'}, ...entries.slice(1)]};
+  const {page, list} = await pageWithSources(t, {reply: () => ({json: payload})});
+  await page.goto(library + '&source=catalog');
+  await list.locator('[data-public-skill]').first().waitFor();
+  await page.waitForLoadState('networkidle');
+  assert.equal(await list.locator('[data-role-match=true]').count(), 0);
+});
+
+test('public text limits count Unicode code points and allow a complete supplementary character', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const localized = {title: '🎯'.repeat(180), description: '🎯'.repeat(1600)};
+  const payload = {...response, entries: [{...entries[0], translations: {de: localized}}, ...entries.slice(1)]};
+  const {page, list} = await pageWithSources(t, {reply: () => ({json: payload})});
+  await page.goto(library + '&source=catalog');
+  await list.locator('[data-public-skill]').first().waitFor();
+  assert.equal(await list.locator('strong').first().textContent(), localized.title);
+});
+
+for (const kind of ['skill', 'module']) {
+  test('two valid ' + kind + ' roles with the same label have distinct visible and accessible IDs', async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const first = roles[kind === 'module' ? 0 : 1];
+    const second = {...first, id: first.module_id + ':second', role_id: 'second'};
+    const {page, list} = await pageWithSources(t, {templates: [first, second]});
+    await page.goto(library + '&source=' + kind);
+    const buttons = list.locator('button');
+    await buttons.nth(1).waitFor();
+    assert.equal(await buttons.count(), 2);
+    for (const [i, role] of [first, second].entries()) {
+      assert.ok((await list.innerText()).includes(role.id));
+      assert.ok((await buttons.nth(i).getAttribute('aria-label'))?.includes(role.id));
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), true);
+  });
+}
+
+for (const [problem, change] of [
+  ['source kind', {...roles[1], source: 'module_manifest_role'}],
+  ['binding', {component_id: 'module:other'}], ['repository', {repository: 'https://example.invalid'}],
+  ['name', {id: 'task-master:other'}], ['revision', {source_revision: [roles[0].source_revision]}],
+  ['disabled', {draft_available: false}],
+]) {
+  test('a conflicting module ' + problem + ' is never offered as a role', async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const templates = [{...roles[0], ...change}];
+    const {page, list} = await pageWithSources(t, {templates, endpoints: [permission,
+      {method: 'POST', path: '/api/agent-studio/route-preview', available: true, auth: 'device-bearer'}]});
+    await page.goto(library + '&source=module');
+    await page.waitForLoadState('networkidle');
+    const scope = page.locator('#agent-library');
+    await scope.locator('summary').click();
+    await page.waitForLoadState('networkidle');
+    assert.equal(await list.locator('button').count(), 0);
+    assert.equal(await scope.locator('[data-role-choice]').count(), 0);
+  });
+}
