@@ -568,8 +568,8 @@
     "src/lib/public-skills.mjs": "810d3095f8607c7633f8759c56e85df9282471d1eb41dade351b4f83a88c9365",
     "tests/public-skills.browser.test.mjs": "c340422f85300e6870e3a351a41c79f20737825c7e4630f3b5731b9904e1848b",
     "src/lib/installed-roles.mjs": "5a3b1bd9bed8bf8d86ce5c3967ab8100461997efb5e6e270f98d91c47c978f49",
-    "src/lib/routine-notice.mjs": "66db3267f33e52a45a199452a4cfd1fce9def7135a5bd0d8a41b10cbc50cc6d4",
-    "tests/routine-notice.browser.test.mjs": "430a6778db120f9dbb73370880ad4eee3f6239a6785ef31be52dd0967f4881a3"
+    "src/lib/routine-notice.mjs": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
+    "tests/routine-notice.browser.test.mjs": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14283,11 +14283,11 @@
         },
         {
           "path": "src/lib/routine-notice.mjs",
-          "sha256": "66db3267f33e52a45a199452a4cfd1fce9def7135a5bd0d8a41b10cbc50cc6d4"
+          "sha256": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935"
         },
         {
           "path": "tests/routine-notice.browser.test.mjs",
-          "sha256": "430a6778db120f9dbb73370880ad4eee3f6239a6785ef31be52dd0967f4881a3"
+          "sha256": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d"
         },
         {
           "path": "tests/route-contract.test.mjs",

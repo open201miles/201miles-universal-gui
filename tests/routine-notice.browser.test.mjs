@@ -81,6 +81,7 @@ async function fixture(t, options = {}) {
       if (!options.ignore) state = {...state, state: 'revoked'};
       return report({state: 'revoked', id});
     }
+    if (state.state === 'waiting' && options.delayRead) await options.delayRead(page);
     if (state.state === 'waiting' && options.again) return report({...state, ...options.again});
     return report(state);
   });
@@ -190,4 +191,101 @@ test('a disputed revocation cannot be displayed as successful', async t => {
   await part('revoke').click();
   await part('error').waitFor();
   assert.deepEqual(calls, ['GET', {action: 'revoke', id}, 'GET']);
+});
+const previous = new Date(now - 3600_000).toISOString();
+const elapsed = new Date(now - 1000).toISOString();
+
+for (const state of ['waiting', 'preparing']) {
+  test('an expired ' + state + ' response offers a fresh read without a write', async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const {part, calls, expand} = await fixture(t, {initial: {...pending, state, due_at: previous, expires_at: elapsed}});
+    await expand();
+    await part('error').waitFor();
+    assert.equal(await part('revoke').count(), 0);
+    await part('refresh').click();
+    await part('error').waitFor();
+    assert.deepEqual(calls, ['GET', 'GET']);
+  });
+
+  test('an open ' + state + ' panel removes revoke at the deadline', async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const {page, part, calls, expand} = await fixture(t, {
+      initial: {...pending, state, due_at: previous, expires_at: next},
+    });
+    await page.clock.install({time: new Date(now)});
+    await expand();
+    await part('revoke').waitFor();
+    await page.clock.fastForward(3600_010);
+    assert.equal(await part('revoke').count(), 0);
+    await part('error').waitFor();
+    await part('refresh').waitFor();
+    assert.deepEqual(calls, ['GET']);
+  });
+
+  test('late ' + state + ' click before the timer callback cannot send revoke', async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const {part, calls, expand} = await fixture(t, {
+      initial: {...pending, state, due_at: previous, expires_at: next},
+    });
+    await expand();
+    await part('revoke').evaluate((button, time) => {
+      Date.now = () => time;
+      button.click();
+    }, Date.parse(next));
+    await part('error').waitFor();
+    assert.equal(await part('revoke').count(), 0);
+    assert.deepEqual(calls, ['GET']);
+  });
+}
+
+for (const state of ['preparing', 'sending', 'sent', 'skipped', 'unconfirmed', 'expired']) {
+  test('readback before the appointment rejects ' + state, async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const {part, calls, expand} = await fixture(t, {again: {state}});
+    await expand();
+    await part('preview').click();
+    await part('confirm').check();
+    await part('allow').click();
+    await part('error').waitFor();
+    await part('refresh').waitFor();
+    assert.equal(await part('status').count(), 0);
+    assert.deepEqual(calls.map(c => c.action || c), ['GET', 'preview', 'allow', 'GET']);
+  });
+}
+
+for (const state of ['waiting', 'changed', 'revoked', 'sending', 'sent', 'skipped', 'unconfirmed', 'expired']) {
+  test('display a consistent ' + state + ' receipt', async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const before = ['waiting', 'changed', 'revoked'].includes(state);
+    const {part, calls, expand} = await fixture(t, {initial: {
+      ...pending, state, due_at: before ? next : previous, expires_at: state === 'expired' ? elapsed : until,
+    }});
+    await expand();
+    await part('status').waitFor();
+    assert.equal(await part('revoke').count(), Number(state === 'waiting'));
+    assert.equal(await part('error').count(), 0);
+    assert.deepEqual(calls, ['GET']);
+  });
+}
+test('a late read after approval cannot leave the panel empty', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {part, calls, expand} = await fixture(t, {
+    delayRead: page => page.evaluate(time => { Date.now = () => time; }, Date.parse(until)),
+  });
+  await expand();
+  await part('preview').click();
+  await part('confirm').check();
+  await part('allow').click();
+  await part('error').waitFor();
+  await part('refresh').waitFor();
+  assert.equal(await part('revoke').count(), 0);
+  assert.deepEqual(calls.map(c => c.action || c), ['GET', 'preview', 'allow', 'GET']);
+});
+
+test('an expired receipt requires an elapsed deadline even after the appointment', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {part, expand} = await fixture(t, {initial: {...pending, due_at: previous, state: 'expired'}});
+  await expand();
+  await part('error').waitFor();
+  assert.equal(await part('status').count(), 0);
 });

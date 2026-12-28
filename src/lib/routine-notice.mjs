@@ -66,9 +66,15 @@ function valid(receipt, preview = false) {
   const due = Date.parse(receipt.due_at);
   if (preview) return receipt.state === 'preview' && uuid(receipt.offer) && receipt.expires_in === 120 &&
     receipt.window_seconds === 604800 && due > Date.now() && due <= Date.now() + 604800000;
-  return typeof receipt.state === 'string' && Object.hasOwn(states, receipt.state) && uuid(receipt.id) &&
-    date(receipt.expires_at) && Date.parse(receipt.expires_at) >= due &&
-    Date.parse(receipt.expires_at) <= Date.now() + 604920000;
+  if (typeof receipt.state !== 'string' || !Object.hasOwn(states, receipt.state) || !uuid(receipt.id) ||
+      !date(receipt.expires_at)) return false;
+  const until = Date.parse(receipt.expires_at);
+  const now = Date.now();
+  if (until <= due || until > now + 604920000) return false;
+  if (receipt.state === 'expired') return until <= now;
+  if (waiting(receipt.state) && until <= now) return false;
+  // Revocation and changes to a schedule can precede the appointment. Delivery cannot.
+  return due <= now || ['waiting', 'revoked', 'changed'].includes(receipt.state);
 }
 
 const matches = (a, b) => fields.every(key => key === 'state' || key === 'target' ||
@@ -165,7 +171,7 @@ export function routineNotice(panel) {
     if (!current()) return deny();
     if (running || !live(version)) return;
     clear();
-    const seq = version;
+    let seq = version;
     running = true;
     box.setAttribute('aria-busy', 'true');
     node(box, 'p', pair('Status wird geprüft …', 'Checking status…'));
@@ -174,6 +180,7 @@ export function routineNotice(panel) {
       if (!current()) return deny();
       if (!live(seq)) return;
       clear();
+      seq = version;
       result();
     } catch {
       if (!current()) deny();
@@ -188,20 +195,29 @@ export function routineNotice(panel) {
 
   function display(data) {
     if (data.state !== 'idle') {
-      requireTrue(!waiting(data.state) || allowRevoke(data));
+      requireTrue(valid(data));
       node(box, 'p', states[data.state](), 'status');
       describe(box, data);
     }
     refresh();
-    if (allowRevoke(data)) {
-      button(box, 'revoke', pair('Freigabe widerrufen', 'Revoke permission'), () => run(async seq => {
+    if (waiting(data.state)) {
+      const shown = version;
+      const revoke = () => run(async seq => {
+        requireTrue(allowRevoke(data));
         const reply = await request(seq, {action: 'revoke', id: data.id});
         requireTrue(exact(reply, ['id', 'state']) && reply.id === data.id && reply.state === 'revoked');
         const latest = await request(seq);
         requireTrue(valid(latest) && latest.id === data.id && latest.state === 'revoked' &&
           latest.expires_at === data.expires_at && matches(data, latest));
         return () => display(latest);
-      }));
+      });
+      button(box, 'revoke', pair('Freigabe widerrufen', 'Revoke permission'), () => {
+        if (shown === version) void revoke();
+      });
+      timer = setTimeout(() => {
+        if (!current()) deny();
+        else if (live(shown)) fail();
+      }, Math.max(0, Date.parse(data.expires_at) - Date.now()));
       return;
     }
     if (data.state === 'sending') return;
