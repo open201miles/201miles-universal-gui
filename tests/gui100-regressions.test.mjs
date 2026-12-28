@@ -161,7 +161,7 @@ test('artifact heading and format filters wrap on narrow screens', () => {
   assert.match(styleRule(pageSource('artefakte'), '.page-header'), /flex-wrap:\s*wrap;/);
   assert.match(styleRule(pageSource('artefakte'), '.filter-bar'), /flex-wrap:\s*wrap;/);
 });
-for(const [page, selector] of [['domains','.domains-grid'], ['artefakte','.artefakte-grid'], ['life','.card-grid']]) {
+for(const [page, selector] of [['domains','.domains-grid'], ['artefakte','.artefakte-grid'], ['life','.card-grid'], ['notizen','.notes-grid']]) {
   test(`${selector} can shrink below the desktop card minimum`, () => {
     assert.match(styleRule(pageSource(page), selector), /minmax\(min\(100%,\s*320px\),\s*1fr\)/);
   });

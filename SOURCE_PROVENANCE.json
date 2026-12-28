@@ -307,7 +307,7 @@
     "src/pages/maintenance.astro": "32ca48a8c9a58d8b73796ea0573aa336974f33f7e9bbecd0cf19196022435cd6",
     "src/pages/memory.astro": "e1a179806afb92056aeb6c45018f7b4a261d6fe35534649548fa3537748c8ec1",
     "src/pages/modules.astro": "0c4d05749a00751dcf93db9c6e52271a10c67dd848adfc9693f84eec13bd10f9",
-    "src/pages/notizen.astro": "2dde8a4bcf5c5ddfd6315f2a1bea52273e35dbb4347a96e0d4999518b08d7cf7",
+    "src/pages/notizen.astro": "52b7fe9b35988acd8c094d2e01c39f24f8c4f470286287f8c52d569d9da95007",
     "src/pages/persoenlich.astro": "9c0ca413bb88e3f823e219e7ee452c5d9283a598dab3fcd04122b83c031575b0",
     "src/pages/routinen.astro": "b07c17e0879ea593178ef066717fa8368bbae1c72b4c0902ca73ed5e9a20bf6e",
     "src/pages/sensation.astro": "170ec96af05044f38f2931201fbf7d9e3bdaec54e1177982f38886769646f395",
@@ -347,7 +347,7 @@
     "tests/fixtures/dompurify-regressions.html": "1d8528be769ca371863fba21acf73fd9376c6b941e1bd8e36613a9f2af6a6c2c",
     "tests/frontend-parity.test.mjs": "7512cc0bf1593bc894109d08f3254f63d8bd282c0201963f499d4458fb158241",
     "tests/gui-shell-navigation.test.mjs": "756053463c02e437fb320ffe0f632aebae5556897aaa3ce323f08866dbe2f499",
-    "tests/gui100-regressions.test.mjs": "47d495dfbc46e4587c8ada937ca7df8a57908bf25d2d2dbdc5bc461b0b035a1e",
+    "tests/gui100-regressions.test.mjs": "2635482e4d168a33758409c1f69b53b3bea239d690b71825419d915c0f800b42",
     "tests/installation-updates-model.test.mjs": "c8509643c399b7a8f4006983383963f8027d35050362e59bba5ac0b7262a34dd",
     "tests/legacy-route-fallback.test.mjs": "aa2ff2c6ee8812888cf5c8766be0d83de868a941ab2d6d44fcd5c12312a6d74e",
     "tests/marblerun-studio.test.mjs": "f21ec6d0b86120108e29f76c0b5f3417d7198719bf2ed480ef9b1fe30513e0f3",
@@ -561,7 +561,8 @@
     "tests/mile201-chat.test.mjs": "cd0a1fae211c64c4bd609a2b964894e0e90698e21e4119b12ed814739365f6a8",
     "src-tauri/src/local_tool.rs": "29cb8ea046fd4b032b46f7d9822e91396dc3125234ae1f55681e0ffe2bc46385",
     "tests/pb19-tauri-parity.test.mjs": "3cf9602d59a7269589ca5c47eb50240349f2241d8136376bfec3eed85d71bcdb",
-    "src/styles/workspace-start.css": "b896932b32e07d458093601a4874b7687b877ccafcc7be1ecfad81e1c147cccf"
+    "src/styles/workspace-start.css": "b896932b32e07d458093601a4874b7687b877ccafcc7be1ecfad81e1c147cccf",
+    "tests/notes-layout.browser.test.mjs": "5e832a178ce1d4f4fc8b0b8a8ea20365da5407c892b8d5e32741be6a33641d43"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -13996,6 +13997,27 @@
           "path": "tests/mile201-agents.test.mjs",
           "sha256": "e07dd7f6ed6cdf7747478a25b77b85f52b2d21ac9d712d71a9fa3dcf5a649c5f",
           "previous_sha256": "ce4bf27fec860847a0e6bd58a9f6d8f930b9f8b2fbd1a8ec182a83fbc3af7e9d"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "scope": "Keep note forms and saved text within the viewport",
+      "summary": "Let the cards and entry fields reflow at small widths. Wrap long unbroken text and check both note routes, including right-to-left layouts.",
+      "files": [
+        {
+          "path": "src/pages/notizen.astro",
+          "sha256": "52b7fe9b35988acd8c094d2e01c39f24f8c4f470286287f8c52d569d9da95007",
+          "previous_sha256": "2dde8a4bcf5c5ddfd6315f2a1bea52273e35dbb4347a96e0d4999518b08d7cf7"
+        },
+        {
+          "path": "tests/gui100-regressions.test.mjs",
+          "sha256": "2635482e4d168a33758409c1f69b53b3bea239d690b71825419d915c0f800b42",
+          "previous_sha256": "47d495dfbc46e4587c8ada937ca7df8a57908bf25d2d2dbdc5bc461b0b035a1e"
+        },
+        {
+          "path": "tests/notes-layout.browser.test.mjs",
+          "sha256": "5e832a178ce1d4f4fc8b0b8a8ea20365da5407c892b8d5e32741be6a33641d43"
         }
       ]
     }
