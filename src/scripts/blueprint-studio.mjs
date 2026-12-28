@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // One editor for the former factory and the real blueprint/controller contracts.
+import {editorPrompt} from '../lib/installed-roles.mjs';
 import {mountAgentLibrary, previewPath} from './agent-library.mjs';
 import {renderIconSvg} from '../lib/icons.mjs';
 import {createRevisionDialog} from '../lib/blueprint-revisions.mjs';
@@ -559,8 +560,8 @@ function initializeStudio() {
   });
   handle("studio-refresh","click",()=>loadData());handle("studio-new","click",async()=>{if(!await editorReady())return;openEditor();if(state.library==="roles")$("bp-kind").value="role";});
   document.addEventListener("ocean-module-role-select",async event=>{
-    const role=event.detail;
-    if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||typeof role.prompt_text!=="string"||!role.prompt_text.trim())return;
+    const role=event.detail && {...event.detail};
+    if(!role||typeof role.module_id!=="string"||typeof role.role_id!=="string"||!editorPrompt(role.prompt_text))return;
     if(!await editorReady())return;
     const editor=$("blueprint-editor");
     if(editor.open&&!confirm(local("Den aktuellen Editor verwerfen und einen neuen Rollenentwurf öffnen?","Discard the open editor and start a new role draft?")))return;

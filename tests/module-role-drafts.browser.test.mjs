@@ -433,3 +433,32 @@ for (const status of [200, 500]) test('shared catalogue ignores late initial HTT
   assert.match(await page.locator('#studio-status').textContent(), /Blueprint gespeichert/);
   assert.equal(writes.length, 1);
 });
+
+for (const legacy of [false, true]) for (const [label, prompt_text, allowed] of [
+  ['embedded NUL', 'Part\u0000Part', false], ['only NUL', '\u0000', false],
+  ['unpaired surrogate', '\ud800', false], ['over limit', 'x'.repeat(65537), false],
+  ['inline UTF-16 limit', 'Ä'.repeat(65536), true], ['supplementary characters', '🐚'.repeat(32768), true],
+]) {
+  test('shared inline prompt with ' + label + ' legacy=' + legacy, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {page, writes} = await sharedWorkshop(t, legacy);
+    const {source_revision, ...inline} = template;
+    const role = {...inline, prompt_text};
+    await page.route(origin + '/api/agenten/library', route => route.fulfill({json: {templates: [role]}}));
+    await page.goto(origin + '/agenten/blueprints?tab=roles');
+    await page.waitForLoadState('networkidle');
+    const choose = page.getByRole('button', {name: /Als Entwurf verwenden|Use as a draft/});
+    assert.equal(await choose.count(), allowed ? 1 : 0);
+    if (allowed) {
+      await choose.press('Enter');
+      await page.locator('#bp-persona').waitFor({timeout: 3000});
+      assert.ok(await page.locator('#bp-persona').inputValue() === prompt_text);
+    } else {
+      await page.evaluate(detail => document.dispatchEvent(
+        new CustomEvent('ocean-module-role-select', {detail})), role);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await page.locator('#blueprint-editor').isVisible(), false);
+    }
+    assert.deepEqual(writes, []);
+  });
+}

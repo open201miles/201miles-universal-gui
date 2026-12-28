@@ -12,9 +12,15 @@ function documentPath(value) {
     && value.split('/').every(part => /^[A-Za-z0-9_.-]{1,120}$/.test(part) && part !== '.' && part !== '..');
 }
 
-function hasPrompt(value) {
+// The shared editor uses the textarea limit in UTF-16 code units. A pinned
+// module or skill also has a byte limit enforced by its host reader.
+export function editorPrompt(value) {
   return typeof value === 'string' && value.length <= 65536 && Boolean(value.trim())
-    && !/[\u0000\p{Cs}]/u.test(value) && new TextEncoder().encode(value).length <= 65536;
+    && !/[\u0000\p{Cs}]/u.test(value);
+}
+
+function hasPrompt(value) {
+  return editorPrompt(value) && new TextEncoder().encode(value).length <= 65536;
 }
 
 function complete(t) {
@@ -78,7 +84,9 @@ export function consistentModule(t, allowShared = false) {
       || (t.repository !== undefined && t.repository !== 'https://github.com/open201miles/' + t.module_id)) return false;
   const legacy = !Object.hasOwn(t, 'id') && !Object.hasOwn(t, 'draft_available');
   // Shared module cards can predate revisioned templates and provide inline prompt text.
-  if (!Object.hasOwn(t, 'source_revision')) return allowShared && legacy;
+  if (!Object.hasOwn(t, 'source_revision')) {
+    return allowShared && legacy && (t.prompt_text == null || t.prompt_text === '' || editorPrompt(t.prompt_text));
+  }
   // The earlier single-role editor supplied coordinates and a revision without either library field.
   return /^[a-z0-9][a-z0-9-]{0,79}$/.test(t.module_id) && id(t.role_id)
     && (legacy || (t.id === t.module_id + ':' + t.role_id && t.draft_available === true))
