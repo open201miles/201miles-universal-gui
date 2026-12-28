@@ -169,6 +169,9 @@ test('one completed read needs consistent offer, response and exactly one matchi
       [{...start, ...delta}, [{...start, ...delta}]]),
     [start, [start, {...start, outcome: 'ok'}]],
     [start, [start, start]], [start, [{...start, outcome: 'pending'}]],
+    ...[{ok: false}, {success: false}, {slot_id: 'other'}, {approval_id: 'e'.repeat(32)}].flatMap(delta => [
+      [start, [{...start, ...delta}]], [{...start, ...delta}, [start]],
+    ]),
     [start, [start], true],
   ];
   const bad = [];
@@ -277,4 +280,43 @@ test('older host with an unknown extension cannot prepare a check', async t => {
   await panel.getByText('Keine Leseaktion freigegeben.').waitFor({timeout: 3000});
   assert.equal(await panel.locator('[data-prepare-read], [data-confirm-read]').count(), 0);
   assert.deepEqual(writes, []);
+});
+
+test('reopening a profile cannot turn ambiguous or stale status offers into confirmations', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, panel, actions, button, state, errors, writes} = await setup(t, [show, perform, propose]);
+  const item = {...reader, approval_id: 'f'.repeat(32)};
+  const bad = [];
+  const cases = [
+    [[{...item, approval_id: 'e'.repeat(32)}, item], reader],
+    [[item], undefined], [[item], {...reader, revision: 'b'.repeat(40)}],
+    ...[{ok: false}, {success: false}, {status: 'interrupted'}, {slot_id: 'other'}, {label: 'Other'},
+      {provider: 'other'}, {mode: 'WriteSync'}, {revision: 'a'.repeat(40)}].map(delta => [[{...item, ...delta}], reader]),
+  ];
+  for (const [i, [pending, available]] of cases.entries()) {
+    Object.assign(state, {pending: [], available_read: reader});
+    await page.route(actions + '/offer', async r => {
+      Object.assign(state, {pending, available_read: available});
+      await r.fulfill({json: item});
+    }, {times: 1});
+    await button.click();
+    await panel.locator('[data-prepare-read]').click({timeout: 3000});
+    const confirm = panel.locator('[data-confirm-read]');
+    const rejected = panel.getByText(/Vorbereitung nicht bestätigt/);
+    await confirm.or(rejected).first().waitFor({timeout: 3000});
+    if (await confirm.count()) bad.push([i, 'prepared']);
+    await page.keyboard.press('Escape');
+    await button.click();
+    await confirm.or(panel.getByText('Keine Leseaktion freigegeben.')).first().waitFor({timeout: 3000});
+    if (await confirm.count()) bad.push([i, 'reopened']);
+    await page.keyboard.press('Escape');
+  }
+  assert.deepEqual(bad, []);
+  // The host can still issue separate, non-PingPong approvals.
+  state.pending = [item, offer];
+  state.available_read = reader;
+  await button.click();
+  await panel.locator('[data-confirm-read]').nth(1).waitFor({timeout: 3000});
+  assert.deepEqual(writes, []);
+  assert.deepEqual(errors, []);
 });

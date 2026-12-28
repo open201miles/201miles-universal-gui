@@ -537,11 +537,11 @@
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "tests/mile201-tasks.test.mjs": "830ca90f769141257d153b3c254c4bb4d5fff241c64fdefa9a60346220e75196",
     "src/lib/mile201-chat.mjs": "7a5e0f3d00db7fd4d24e3156e264e5f54154590a3e6067e1c258c2ef64d5c047",
-    "src/scripts/agent-library.mjs": "96b18e2635259238772ac0b09bfc810bb3570f2963487eb939a8053956fa1c20",
+    "src/scripts/agent-library.mjs": "b9c6e37d58bd17b3ae94a283d0ea9018e3192b4f5bceeed7143e64babf1a9243",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
-    "tests/agent-library.browser.test.mjs": "173c004fb8e3a56f9146eee90fd8428054e842909a18c08dabbca48a15e351b9",
-    "src/lib/agent-profile.mjs": "1c1aef6f4e53b7a5fb7d7cab146adb04c036289b35d7bf179aa76b216e8bd0b8",
-    "tests/agent-profile.browser.test.mjs": "658003f60fa15e1faa518f6e7c8b15c03c9534817b9a3aad80eac604750487aa",
+    "tests/agent-library.browser.test.mjs": "c957f7d295cd5aaadba524fb89459540ccf535ecb31b7a3931c3ed5f019245eb",
+    "src/lib/agent-profile.mjs": "37ef18c0a5fa6cfc2a1387825ce480e2707c7bc35062bda53b78de72ab8268ac",
+    "tests/agent-profile.browser.test.mjs": "a57ea730ee94e5f41113ef3b1dd392a13ae1c372081a843bd56ea21bb160b528",
     "src/lib/connection-check.mjs": "1b8dbcfbd7872de43b08980f03965c8ed7f3b4bd659cc2fddd00a758cfad0a76",
     "tests/connection-check.browser.test.mjs": "0eee7bd7694801e4546dff0f63888e711d37db29e53719e9fb7d8fc502b450a3",
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
@@ -14028,7 +14028,7 @@
       "files": [
         {
           "path": "src/lib/agent-profile.mjs",
-          "sha256": "1c1aef6f4e53b7a5fb7d7cab146adb04c036289b35d7bf179aa76b216e8bd0b8",
+          "sha256": "37ef18c0a5fa6cfc2a1387825ce480e2707c7bc35062bda53b78de72ab8268ac",
           "previous_sha256": "ce5d17bbaf9b1117be6057441070935cddcc336f0f5e134c24b9b3471a420e18"
         },
         {
@@ -14043,17 +14043,17 @@
         },
         {
           "path": "src/scripts/agent-library.mjs",
-          "sha256": "96b18e2635259238772ac0b09bfc810bb3570f2963487eb939a8053956fa1c20",
+          "sha256": "b9c6e37d58bd17b3ae94a283d0ea9018e3192b4f5bceeed7143e64babf1a9243",
           "previous_sha256": "00a797b44a87d36a02814d728d35ce809e9910601d71102446082d2fd573939b"
         },
         {
           "path": "tests/agent-library.browser.test.mjs",
-          "sha256": "173c004fb8e3a56f9146eee90fd8428054e842909a18c08dabbca48a15e351b9",
+          "sha256": "c957f7d295cd5aaadba524fb89459540ccf535ecb31b7a3931c3ed5f019245eb",
           "previous_sha256": "b65fb4daaa5300b438f3e1cb9ad2048c9d2a009d0a0f0a005bc601b30764a451"
         },
         {
           "path": "tests/agent-profile.browser.test.mjs",
-          "sha256": "658003f60fa15e1faa518f6e7c8b15c03c9534817b9a3aad80eac604750487aa",
+          "sha256": "a57ea730ee94e5f41113ef3b1dd392a13ae1c372081a843bd56ea21bb160b528",
           "previous_sha256": "6b6f0aefb574012fe0a47c8dc11e3f8e5c36237551521df19810b3cdd441b900"
         },
         {

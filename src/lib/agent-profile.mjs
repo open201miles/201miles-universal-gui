@@ -60,16 +60,21 @@ const outcomes = new Set(['idle', 'ready', 'available', 'unavailable', 'pending'
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const token = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const identifier = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(value);
-const evidence = row => positive(row?.profile_version) && positive(row.blueprint_version)
+const evidence = row => confirmedAgentReply(row) && positive(row.profile_version) && positive(row.blueprint_version)
   && typeof row.revision === 'string' && /^[a-f0-9]{40}$/.test(row.revision)
   && typeof row.source_ref === 'string' && /^skill:[a-z0-9][a-z0-9_.-]{0,79}:[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(row.source_ref)
   && typeof row.label === 'string' && row.label.trim().length > 0 && Array.from(row.label).length <= 255
   && !/[\p{C}\p{Zl}\p{Zp}]/u.test(row.label) && identifier(row.mode) && identifier(row.provider);
-const matches = (item, agent) => evidence(item) && item.profile_version === agent.profile_version
+const onlyFields = (row, fields) => Object.keys(row).every(key =>
+  key === 'ok' || key === 'success' || roleFields.includes(key) || fields.includes(key));
+const matches = (item, agent) => evidence(item) && onlyFields(item, ['approval_id'])
+  && item.profile_version === agent.profile_version
   && item.blueprint_version === agent.blueprint_version && token(item.approval_id);
 const assignment = value => token(value) || (typeof value === 'string'
   && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value));
-const completed = (row, item) => assignment(row?.assignment_id) && row.status === 'completed'
+const receiptFields = row => evidence(row) && assignment(row.assignment_id)
+  && onlyFields(row, ['assignment_id', 'status', 'outcome', 'ended_at']);
+const completed = (row, item) => receiptFields(row) && row.status === 'completed'
   && outcomes.has(row.outcome) && roleFields.every(field => row[field] === item[field]);
 
 function unique(rows, key) {
@@ -79,11 +84,20 @@ function unique(rows, key) {
 }
 
 const sameOffer = (a, b) => roleFields.every(field => a[field] === b[field]);
-const statusReader = row => row?.source_ref === 'skill:pingpong:pingpong'
+const pingPong = row => row?.source_ref === 'skill:pingpong:pingpong';
+const statusReader = row => pingPong(row)
   && row.label === 'PingPong' && row.mode === 'ListenSync' && row.provider === 'codex';
 const preparable = (row, agent) => evidence(row) && statusReader(row)
-  && Object.keys(row).every(key => roleFields.includes(key))
+  && onlyFields(row, [])
   && row.profile_version === agent.profile_version && row.blueprint_version === agent.blueprint_version;
+
+// The same rules apply to the first response, a refreshed panel and a reopened profile.
+function pendingReads(data, agent, offers) {
+  const available = data.available_read;
+  const singleReader = offers && preparable(available, agent) && data.pending.filter(pingPong).length === 1;
+  return unique(data.pending, 'approval_id').filter(row => matches(row, agent)
+    && (!offers || !pingPong(row) || (singleReader && sameOffer(available, row))));
+}
 
 async function prepareRead(agent, reader, signal, fetchImpl = fetch) {
   const {source_ref, revision, profile_version, blueprint_version} = reader;
@@ -93,9 +107,8 @@ async function prepareRead(agent, reader, signal, fetchImpl = fetch) {
   }));
   if (!matches(result, agent) || !sameOffer(result, reader)) throw new Error('unconfirmed offer');
   const current = await listReads(agent, signal, fetchImpl);
-  const items = current.pending.filter(row => row?.approval_id === result.approval_id);
-  if (!preparable(current.available_read, agent) || !sameOffer(current.available_read, reader)
-      || items.length !== 1 || !matches(items[0], agent) || !sameOffer(items[0], reader)) {
+  const offered = pendingReads(current, agent, true).find(row => row.approval_id === result.approval_id);
+  if (!offered || !sameOffer(offered, reader)) {
     throw new Error('no matching offer');
   }
   return current;
@@ -234,7 +247,7 @@ export function editProfile({agent, features, version, afterSave, onUnconfirmed}
   function render(data) {
     reads.replaceChildren(make('h3', pair('Leseaktionen', 'Read actions')));
     const reader = data.available_read;
-    const pending = unique(data.pending, 'approval_id').filter(row => matches(row, agent));
+    const pending = pendingReads(data, agent, features.offer);
     const canPrepare = features.offer && !data.pending.length && preparable(reader, agent);
     if (canPrepare || pending.some(statusReader)) reads.append(make('p', pair(
       'Eingehende Aufrufe prüfen. Du siehst nur den Status. Es wird nichts gesendet.',
@@ -256,7 +269,7 @@ export function editProfile({agent, features, version, afterSave, onUnconfirmed}
       once.onclick = () => submitRead(once, row, false);
       reads.append(label, source, make('span', row.provider + ' · ' + row.mode), once);
     }
-    const receipts = unique(data.recent, 'assignment_id').filter(row => evidence(row) && assignment(row.assignment_id));
+    const receipts = unique(data.recent, 'assignment_id').filter(receiptFields);
     if (receipts.length) reads.append(make('h3', pair('Letzte Belege', 'Recent receipts')));
     for (const row of receipts.slice(0, 5)) {
       const receipt = make('p');

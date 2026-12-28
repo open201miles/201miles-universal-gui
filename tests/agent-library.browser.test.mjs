@@ -40,7 +40,7 @@ async function studio(t, lang, width = 1280) {
     const item = data.role_bindings.find(row => row.id === data.selected) || data.role_bindings[0];
     return route.fulfill({json: {schema: 'mile201.route-preview.v1', authority: 'none', status: 'resolved',
       parts: [{status: 'resolved', authority: 'none', source_ref: item.id, source_revision: item.source_revision,
-        style: item.style, reason: 'intent', skill_id: 'pingpong', skill_state: 'installed', chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
+        style: item.style, reason: data.selected ? 'explicit' : 'intent', skill_id: 'pingpong', skill_state: 'installed', chat_slot_id: 'library-' + 'e'.repeat(64)}]}});
   });
   await page.goto(origin + '/agenten/blueprints?tab=roles');
   return {page, requests, writes, drafts};
@@ -361,4 +361,49 @@ test('unverified sources, mixed parts and invented endpoint rights fail closed',
     assert.equal(await scope.locator('[data-role-chat], [data-skill-review]').count(), 0);
   }
   assert.ok(!writes.length);
+});
+
+test('role previews require one stable chat per binding and respect explicit selection', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const {page, writes} = await studio(t, 'en');
+  const scope = page.locator('#agent-library');
+  await scope.locator('summary').click();
+  for (const index of [0, 1]) await scope.locator('[data-role-choice]').nth(index).check();
+  const [a, b] = sources.slice(0, 2).map((s, i) => ({
+    status: 'resolved', authority: 'none', source_ref: s.id, source_revision: s.source_revision, style: 'neutral',
+    reason: 'explicit', skill_id: s.skill_id ?? null, skill_state: i ? 'installed' : 'no_endpoint',
+    skill_review: {state: i ? 'verified' : 'no_endpoint', candidates: [], authority: 'none'},
+    chat_slot_id: 'library-' + 'ef'[i].repeat(64),
+  }));
+  const cases = [
+    [[a, {...b, chat_slot_id: a.chat_slot_id}]], [[b, {...b, chat_slot_id: a.chat_slot_id}]],
+    [[{...b, chat_slot_id: [b.chat_slot_id]}]], [[b], {ok: false}], [[b], {success: false}],
+    [[{...b, success: 1}]], [[{...b, skill_review: {...b.skill_review, ok: false}}]],
+    [[b], {status: 'missing'}], [[a, b], {status: 'resolved'}],
+    [[{...b, skill_state: 'no_endpoint', skill_review: undefined}]],
+    [[{...b, status: 'clarify', skill_review: undefined}]],
+    [[b], {}, a.source_ref], [[a, b], {}, b.source_ref],
+  ];
+  let json;
+  await page.route(origin + path, r => r.fulfill({json}));
+  const failed = [];
+  for (const [i, [parts, extra, selected]] of cases.entries()) {
+    json = {schema: 'mile201.route-preview.v1', authority: 'none',
+      status: parts.length > 1 ? 'split' : parts[0].status, parts, ...extra};
+    await scope.locator('[data-role-selection]').selectOption(selected ?? '');
+    await scope.locator('[data-role-task]').fill('Case ' + i);
+    await scope.locator('[data-role-preview]').click();
+    await scope.locator('[data-role-chat], [data-role-result] li').or(
+      scope.getByText(/selection could not be verified/)).first().waitFor({timeout: 3000});
+    if (await scope.locator('[data-role-chat], [data-skill-review]').count()
+        || !await scope.getByText(/selection could not be verified/).count()) failed.push(i);
+  }
+  assert.deepEqual(failed, []);
+  assert.equal(writes.length, 0);
+  // A repeated request for the same binding can share the same history.
+  json = {schema: 'mile201.route-preview.v1', authority: 'none', status: 'split', parts: [b, b]};
+  await scope.locator('[data-role-selection]').selectOption('');
+  await scope.locator('[data-role-task]').fill('$pingpong and $pingpong');
+  await scope.locator('[data-role-preview]').click();
+  await scope.locator('[data-role-chat]').nth(1).waitFor({timeout: 3000});
 });
