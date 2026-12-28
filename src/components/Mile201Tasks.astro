@@ -166,7 +166,6 @@ const {personal = false} = Astro.props;
     const result = element('task-result');
     writeCopy(result, resultTitle);
     let closeResult;
-    dialog.addEventListener('close', () => closeResult?.());
     result.addEventListener('click', () => {
       const current = activeTask, generation = detailRequest;
       if (!supportsResults || result.hidden || !taskResultLink(current) || !dialog.open) return;
@@ -491,18 +490,34 @@ const {personal = false} = Astro.props;
       void openTask(Number(link.dataset.taskLink), link);
     });
     element('new').addEventListener('click', () => void openTask(null, element('new')));
-    close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('cancel', event => { if (writing) event.preventDefault(); });
-    dialog.addEventListener('close', () => {
+    function finishClose() {
+      // The native close event is queued. A different task could already be open.
+      if (dialog.open || !returnFocus) return;
+      const trigger = returnFocus;
+      returnFocus = null;
       ++detailRequest;
       detailId = null;
+      activeTask = null;
       history.replaceState(null, '', linkTo(null));
-      const replacement = returnFocus?.dataset.taskLink
-        ? list.querySelector('[data-task-link="' + returnFocus.dataset.taskLink + '"]')
+      closeResult?.();
+      closeResult = undefined;
+      const replacement = trigger.dataset.taskLink
+        ? list.querySelector('[data-task-link="' + trigger.dataset.taskLink + '"]')
         : null;
-      const target = returnFocus?.isConnected ? returnFocus : replacement || search;
+      const target = trigger.isConnected ? trigger : replacement || search;
       target.focus();
+    }
+    function closeTask() {
+      if (writing || !dialog.open) return;
+      dialog.close();
+      finishClose();
+    }
+    close.addEventListener('click', closeTask);
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeTask();
     });
+    dialog.addEventListener('close', finishClose);
     choice.addEventListener('change', () => {
       reflectAssignment();
       syncDialogActions();

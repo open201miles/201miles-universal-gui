@@ -321,3 +321,69 @@ async function fixture(t, {endpoints = mine, width = 320, lang = 'de', reply, st
     assert.equal(related().filter(r => r.path === '/api/agenda/export').length, 1);
   });
 }
+
+function taskReply({path, method}) {
+  if (method !== 'GET') return;
+  const rows = [original, {...original, id: 83, title: 'Bike check'}];
+  if (path === '/api/tasks') return {json: {ok: true, tasks: rows}};
+  const task = rows.find(row => path === '/api/tasks/' + row.id);
+  if (task) return {json: {ok: true, task}};
+}
+
+for (const [url, width] of [
+  ['/tasks?assigned_to=user&status=open&task=82', 320],
+  ['/tasks?status=open&id=82', 1440],
+  ['/life?tab=aufgaben&status=open&task=82', 390],
+]) {
+  for (const action of ['button', 'escape']) {
+    test('closing a task clears the current URL before an immediate reload: ' + action + ' ' + url, async t => {
+      if (!browser) return t.skip('Playwright Chromium is unavailable');
+      const {page, calls} = await fixture(t, {width, reply: taskReply});
+      await page.goto(origin + url);
+      const root = page.locator('[data-mile201-tasks]');
+      await root.locator('[data-task-link="82"]').waitFor({state: 'attached'});
+      await root.locator('dialog[open] [name=title]:enabled').waitFor();
+      const observed = await root.evaluate((el, action) => {
+        const dialog = el.querySelector('dialog[open]');
+        if (action === 'button') el.querySelector('[data-close]').click();
+        else dialog.requestClose();
+        return [dialog.open, location.search];
+      }, action);
+      assert.equal(observed[0], false);
+      const expected = new URL(origin + url);
+      expected.searchParams.delete('task');
+      expected.searchParams.delete('id');
+      assert.equal(observed[1], expected.search);
+      await page.reload();
+      await root.locator('[data-task-link="82"]').waitFor();
+      assert.equal(await root.locator('dialog[open]').count(), 0);
+      assert.equal(calls.filter(({path}) => path === '/api/tasks/82').length, 1);
+      assert.equal(calls.filter(({method}) => method !== 'GET').length, 0);
+    });
+  }
+}
+
+test('a queued close event cannot clear the next task or its edit state', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, calls} = await fixture(t, {reply: taskReply});
+  await page.goto(origin + '/tasks?assigned_to=user&task=82');
+  const root = page.locator('[data-mile201-tasks]');
+  await root.locator('[data-task-link="83"]').waitFor({state: 'attached'});
+  await root.locator('dialog[open] [name=title]:enabled').waitFor();
+  await root.evaluate(el => new Promise(resolve => {
+    el.querySelector('dialog[open]').addEventListener('close', () => resolve(), {once: true});
+    el.querySelector('[data-close]').click();
+    el.querySelector('[data-task-link="83"]').click();
+  }));
+  assert.equal(new URL(page.url()).searchParams.get('task'), '83');
+  const title = root.locator('dialog[open] [name=title]:enabled');
+  await title.waitFor();
+  assert.equal(await title.inputValue(), 'Bike check');
+  assert.equal(await root.locator('dialog[open] [data-save]').isDisabled(), true);
+  await title.fill('Bike check tomorrow');
+  assert.equal(await root.locator('dialog[open] [data-save]').isEnabled(), true);
+  await page.keyboard.press('Escape');
+  await root.locator('dialog').first().waitFor({state: 'hidden'});
+  assert.equal(new URL(page.url()).searchParams.has('task'), false);
+  assert.equal(calls.filter(({method}) => method !== 'GET').length, 0);
+});
