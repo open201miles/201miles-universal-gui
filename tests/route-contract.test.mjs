@@ -16,7 +16,9 @@ const nativeRoutes = new Set([...native.routes, ...native.local_contract_additio
 // A native handler never satisfies a missing call in a shared-only page.
 const nativeCallers = new Map([
   ['src/scripts/blueprint-studio.mjs', new Set(['POST /api/agent-studio/route-preview'])],
-  ['src/pages/life.astro', new Set(['POST /api/calendar/events/{}/complete', 'POST /api/calendar/events/{}/reopen'])],
+  ['src/pages/life.astro', new Set(['POST /api/calendar/events/{}/complete', 'POST /api/calendar/events/{}/reopen',
+    'GET /api/agenda', 'GET /api/agenda/export'])],
+  ['src/lib/life-native.mjs', new Set(['GET /api/life/finance', 'GET /api/life/overview'])],
   ['src/scripts/kontakte-page.mjs', new Set(['GET /api/personal/contacts'])],
   ['src/scripts/financial-page.mjs', new Set(['GET /api/personal/finance', 'GET /api/personal/subscriptions'])],
   ['src/scripts/steuer-page.mjs', new Set(['GET /api/personal/tax'])],
@@ -81,6 +83,8 @@ test('native endpoints are bound to their consumers and do not mask shared route
   }
   assert.equal(hasNativeRoute('PATCH /api/tasks/{}', 'src/pages/tasks.astro'), false);
   assert.equal(hasNativeRoute('DELETE /api/tasks/{}', 'src/lib/mile201-tasks.mjs'), false);
+  assert.equal(hasNativeRoute('GET /api/life/finance', 'src/pages/life.astro'), false);
+  assert.equal(hasNativeRoute('POST /api/life/finance', 'src/lib/life-native.mjs'), false);
   assert.equal(nativeRoutes.has('GET /api/chat-control/history'), true);
   assert.equal(nativeRoutes.has('POST /api/chat/send'), false);
 });

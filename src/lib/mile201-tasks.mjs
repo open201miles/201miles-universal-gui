@@ -96,16 +96,39 @@ function isMile201Task(task) {
     && Object.hasOwn(mile201TaskPriorities, task.priority);
 }
 
-export async function listMile201Tasks({status = '', page = 1, signal} = {}, fetchImpl = fetch) {
+export function supportsPersonalTasks(endpoints) {
+  if (!Array.isArray(endpoints)) return false;
+  const one = (method, path) => {
+    const found = endpoints.filter(entry => entry?.method === method && entry.path === path);
+    return found.length === 1 && found[0].available === true ? found[0] : null;
+  };
+  const filter = one('GET', '/api/tasks')?.assigned_to_filters;
+  const kinds = [one('POST', '/api/tasks'), one('PATCH', '/api/tasks/{id}')];
+  return Array.isArray(filter) && filter.includes('user') && kinds.every(row =>
+    Array.isArray(row?.assignee_kinds) && ['agent', 'text'].every(kind => row.assignee_kinds.includes(kind)));
+}
+
+function personalTask(task) {
+  return task?.assignee === 'user' && task.assignee_kind === 'text';
+}
+
+export function requirePersonalTask(task, afterWrite = false) {
+  if (!personalTask(task)) throw new Mile201TaskError(afterWrite ? 409 : 404, afterWrite);
+  return task;
+}
+
+export async function listMile201Tasks({status = '', page = 1, signal, personal = false} = {}, fetchImpl = fetch) {
   // The host's total counts only rows in this response. Request one look-ahead row.
   const query = new URLSearchParams({
     limit: String(MILE201_PAGE_SIZE + 1),
     offset: String((page - 1) * MILE201_PAGE_SIZE),
   });
   if (status) query.set('status', status);
+  if (personal) query.set('assigned_to', 'user');
   const response = await fetchImpl('/api/tasks?' + query, {cache: 'no-store', redirect: 'error', signal});
   const payload = await taskResponse(response);
   if (!Array.isArray(payload.tasks) || !payload.tasks.every(isMile201Task)) throw new Mile201TaskError(response.status);
+  if (personal && !payload.tasks.every(personalTask)) throw new Mile201TaskError(response.status);
   return {tasks: payload.tasks.slice(0, MILE201_PAGE_SIZE), hasMore: payload.tasks.length > MILE201_PAGE_SIZE};
 }
 

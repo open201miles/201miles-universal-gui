@@ -3,6 +3,7 @@
 import BachLayout from "../layouts/BachLayout.astro";
 import Icon from "../components/Icon.astro";
 import TaskCreateForm from "../components/TaskCreateForm.astro";
+import Mile201Tasks from "../components/Mile201Tasks.astro";
 ---
 
 <BachLayout title="Life-Zentrale" currentPath="/life">
@@ -29,6 +30,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       <button class="tab-btn" data-tab="gesundheit" data-shared-only><Icon name="stethoscope" size={16} /> Gesundheit</button>
     </div>
 
+    <p id="life-tab-notice" class="load-status" role="status" hidden></p>
     <!-- TAB 1: KALENDER MIT 4 ANSICHTEN -->
     <div class="tab-pane active" id="pane-kalender">
       <div class="calendar-controls-bar">
@@ -194,7 +196,8 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
 
     <!-- TAB 3: MEINE AUFGABEN -->
     <div class="tab-pane" id="pane-aufgaben">
-      <div class="glass-card">
+      <Mile201Tasks personal />
+      <div class="glass-card" data-shared-only>
         <div class="card-header-action" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
           <div>
             <h3><span class="icon"><Icon name="user" size={18} /></span> Meine persönlichen Aufgaben</h3>
@@ -263,7 +266,16 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
 
     <!-- TAB 5: FINANZEN -->
     <div class="tab-pane" id="pane-finanzen">
-      <div class="glass-card">
+      <section id="life-finance-panel" class="glass-card" aria-labelledby="life-finance-title" hidden>
+        <div class="card-header-action">
+          <h3 id="life-finance-title" data-workspace-copy>Finanzen</h3>
+          <a href="/financial" class="btn btn-secondary"><span data-workspace-copy>Finanzübersicht</span>
+            <Icon name="arrow-up-right" size={14} /></a>
+        </div>
+        <p id="life-finance-status" class="load-status" role="status"></p>
+        <div id="life-finance-counts" data-source="unchecked"></div>
+      </section>
+      <div class="glass-card" data-shared-only>
         <div class="card-header-action" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
           <div>
             <h3><span class="icon"><Icon name="coins" size={18} /></span> Finanzen & Budget-Dashboard</h3>
@@ -275,7 +287,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         <div id="finance-summary" data-source="unchecked"></div>
       </div>
 
-      <div class="glass-card" id="finance-wishlist-card" style="margin-top:1rem;">
+      <div class="glass-card" id="finance-wishlist-card" data-shared-only style="margin-top:1rem;">
         <div class="card-header-action" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
           <div>
             <h3><span class="icon"><Icon name="target" size={18} /></span> Konsum-Wunschliste &amp; Sparziele (Bewährungsfrist statt Kleinkredit)</h3>
@@ -928,6 +940,22 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       color: #0b0d14;
       font-weight: 600;
     }
+    #agenda-export-toolbar[hidden], [data-agenda-export][hidden],
+    #life-finance-panel[hidden], .tab-btn[hidden] { display:none !important; }
+    #life-finance-panel .card-header-action, #inline-health-module-panel .card-header-action {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem;
+    }
+    #life-finance-panel, #inline-health-module-panel { overflow-wrap:anywhere; }
+    :global(.life-count-grid) {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap:0.75rem; margin-block:1rem 0;
+    }
+    :global(.life-count-grid > div) {
+      min-width:0; border:1px solid var(--border, #80808075); border-radius:0.6rem; padding:0.85rem;
+    }
+    :global(.life-count-grid dt) { font-size:0.9rem; }
+    :global(.life-count-grid dd) { margin:0.4rem 0 0; font-weight:600; }
+    :global(.life-count-grid [data-state="measured"] dd) { font-size:1.05rem; }
     .life-container.standalone-focus { max-width:600px; }
     .life-container.standalone-focus .page-header,
     .life-container.standalone-focus .tab-bar,
@@ -1315,6 +1343,12 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       if (!container) return;
 
       const reqSeq = ++_agendaRequestSeq;
+      const native = globalThis.lifeNative;
+      if (native) {
+        native.approvedHorizon = null;
+        container.replaceChildren();
+        document.querySelectorAll('[data-agenda-export]').forEach(button => { button.disabled = true; });
+      }
       if (status) status.textContent = 'Lade Agenda …';
 
       try {
@@ -1331,6 +1365,7 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         }
         const data = await res.json();
         if (reqSeq !== _agendaRequestSeq) return;
+        if (native && !native.acceptsAgenda(data, normalizedHorizon)) throw new Error('incomplete agenda');
         if (data?.available === false) {
           const notice = typeof data.message === 'string' && data.message.trim()
             ? data.message.trim()
@@ -1341,6 +1376,10 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
         }
         const items = Array.isArray(data?.items) ? data.items : [];
         renderAgendaItems(items);
+        if (native?.download) {
+          native.approvedHorizon = normalizedHorizon;
+          document.querySelectorAll('[data-agenda-export]').forEach(button => { button.disabled = false; });
+        }
         if (status) {
           status.textContent = items.length
             ? `${items.length} ${items.length === 1 ? 'Schwerpunkt' : 'Schwerpunkte'} (${AGENDA_HORIZON_LABELS[normalizedHorizon]})`
@@ -1358,13 +1397,20 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       const fmt = allowed.has(String(format).toLowerCase()) ? String(format).toLowerCase() : 'pdf';
       const horizon = Object.prototype.hasOwnProperty.call(AGENDA_HORIZON_LABELS, _agendaHorizon) ? _agendaHorizon : 'all';
       const status = document.getElementById('life-agenda-status');
+      const native = globalThis.lifeNative;
+      if (native && (!native.download || native.approvedHorizon !== horizon)) return;
+      const language = native ? '&language=' + native.language() : '';
+      const seq = _agendaRequestSeq;
       try {
-        const res = await lifeApiFetch(`/api/agenda/export?format=${encodeURIComponent(fmt)}&horizon=${encodeURIComponent(horizon)}`);
+        const res = await lifeApiFetch(`/api/agenda/export?format=${encodeURIComponent(fmt)}&horizon=${encodeURIComponent(horizon)}` + language);
+        if (seq !== _agendaRequestSeq) return;
         if (!res.ok) {
-          if (status) status.textContent = `Agenda-Export fehlgeschlagen (HTTP ${res.status}).`;
+          if (status) status.textContent = native && res.status === 422 && fmt === 'pdf'
+            ? native.pdfHint() : `Agenda-Export fehlgeschlagen (HTTP ${res.status}).`;
           return;
         }
         const blob = await res.blob();
+        if (seq !== _agendaRequestSeq) return;
         const objUrl = URL.createObjectURL(blob);
         if (fmt === 'html') {
           window.open(objUrl, '_blank', 'noopener');
@@ -2243,13 +2289,57 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
     }
 
     // ── MAIN TAB SETUP ──
-    function setupTabs() {
+    function setupTabs(access) {
+      const notice = document.getElementById('life-tab-notice');
+      if (!access.ready) {
+        notice.hidden = false;
+        notice.textContent = access.discovery;
+        document.querySelectorAll('.tab-btn').forEach(button => { button.disabled = true; });
+        return;
+      }
+      const {shared, tasks, finance, health, agenda, download} = access;
+      const supported = new Set(['kalender', 'routinen', 'selbstmanagement']);
+      for (const [name, enabled] of Object.entries({aufgaben: tasks, finanzen: finance, gesundheit: health, balance: false})) {
+        if (enabled || shared) supported.add(name);
+      }
+      if (!shared) {
+        globalThis.lifeNative = access;
+        document.getElementById('life-finance-panel').hidden = !finance;
+      }
+      const panel = document.getElementById('life-agenda-panel');
+      if (!shared && agenda) {
+        panel.removeAttribute('data-shared-only');
+        panel.hidden = false;
+        document.getElementById('agenda-export-toolbar').hidden = !download;
+        panel.querySelectorAll('[data-agenda-export]').forEach(item => {
+          item.hidden = !download;
+          item.disabled = !download;
+        });
+      }
+      if (shared || agenda) {
+        setupAgendaControls();
+        loadAgendaItems();
+      }
+      if (shared) {
+        loadAgentOptions();
+        checkLifeProviders();
+        document.getElementById('filter-user-tasks-status')?.addEventListener('change', loadUserTasks);
+        document.addEventListener('bach:task-created', event => {
+          if (event.detail?.assigned_to === 'user') loadUserTasks();
+        });
+      }
       const tabButtons = document.querySelectorAll('.tab-btn');
       const tabPanes = document.querySelectorAll('.tab-pane');
 
       tabButtons.forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        btn.hidden = !supported.has(tab);
+        btn.disabled = btn.hidden;
+        if (btn.hidden) return;
+        btn.removeAttribute('data-shared-only');
         btn.addEventListener('click', () => {
-          const tab = btn.getAttribute('data-tab');
+          if (btn.disabled || btn.hidden) return;
+          notice.hidden = true;
           tabButtons.forEach(b => b.classList.remove('active'));
           tabPanes.forEach(p => p.classList.remove('active'));
 
@@ -2263,10 +2353,20 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
 
           if (tab === 'kalender') loadCalendarEvents();
           if (tab === 'routinen') loadPersonalRoutines();
-          if (tab === 'aufgaben') loadUserTasks();
-          if (tab === 'finanzen') loadFinanceSummary();
-          if (tab === 'finanzen') loadFinanceWishlist();
-          if (tab === 'gesundheit') loadHealthSummary();
+          if (shared) {
+            if (tab === 'aufgaben') loadUserTasks();
+            if (tab === 'finanzen') loadFinanceSummary();
+            if (tab === 'finanzen') loadFinanceWishlist();
+          } else if (tab === 'aufgaben') {
+            const editor = targetPane.querySelector('[data-mile201-tasks]');
+            editor.setAttribute('data-active', '');
+            editor.dispatchEvent(new Event('life:tasks'));
+          } else if (tab === 'finanzen') {
+            access.loadFinance();
+          }
+          if (shared) {
+            if (tab === 'gesundheit') loadHealthSummary();
+          } else if (tab === 'gesundheit') access.loadHealth();
         });
       });
 
@@ -2289,9 +2389,14 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
       // Handle query param
       const urlParams = new URLSearchParams(window.location.search);
       const initialTab = urlParams.get('tab');
-      if (initialTab) {
-        const matchBtn = document.querySelector(`.tab-btn[data-tab="${initialTab}"]`);
-        if (matchBtn) matchBtn.click();
+      const selected = Array.from(tabButtons).find(item => item.dataset.tab === initialTab && !item.disabled);
+      if (selected) selected.click();
+      else {
+        if (initialTab) {
+          notice.textContent = access.unavailable;
+          notice.hidden = false;
+        }
+        loadCalendarEvents();
       }
     }
 
@@ -2589,24 +2694,12 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-      setupTabs();
-      setupAgendaControls();
-      loadCalendarEvents();
-      workspaceHostReady.then(host => {
-        if (host === 'mile201') return; // It has no agenda, agent binding or app links for this page yet.
-        loadAgendaItems();
-        loadAgentOptions();
-        checkLifeProviders();
-      });
+      globalThis.lifeWorkspace.then(setupTabs);
       document.getElementById('routine-add')?.addEventListener('click', () => openRoutineForm());
       document.getElementById('routine-refresh')?.addEventListener('click', loadPersonalRoutines);
       document.getElementById('routine-cancel')?.addEventListener('click', () => document.getElementById('life-routine-form').classList.add('hidden'));
       document.getElementById('filter-routine-cat')?.addEventListener('change', renderPersonalRoutines);
       document.getElementById('life-routine-form')?.addEventListener('submit', savePersonalRoutine);
-      document.getElementById('filter-user-tasks-status')?.addEventListener('change', loadUserTasks);
-      document.addEventListener('bach:task-created', event => {
-        if (event.detail?.assigned_to === 'user') loadUserTasks();
-      });
 
       const btnStart = document.getElementById('btn-timer-start');
       const btnReset = document.getElementById('btn-timer-reset');
@@ -2680,8 +2773,31 @@ import TaskCreateForm from "../components/TaskCreateForm.astro";
     import {mountRoutineExport} from '../lib/routine-export.mjs';
     void mountRoutineExport();
     import {getWorkspace} from '../lib/workspace-host.mjs';
-    getWorkspace().then(({capabilities}) => {
-      (globalThis as any).setCalendarStatusCapabilities(capabilities?.endpoints);
+    import {pair, workspaceEnglish} from '../lib/workspace-copy.mjs';
+    import {loadFinance, loadHealth, acceptsAgenda} from '../lib/life-native.mjs';
+    import {supportsPersonalTasks} from '../lib/mile201-tasks.mjs';
+    (globalThis as any).lifeWorkspace = getWorkspace().then(({host, capabilities, routeMissing}) => {
+      const endpoints = capabilities?.endpoints;
+      (globalThis as any).setCalendarStatusCapabilities(endpoints);
+      const shared = host === 'shared' || routeMissing === true;
+      const native = host === 'mile201';
+      const has = (path: string) => {
+        if (!native || !Array.isArray(endpoints)) return false;
+        const rows = endpoints.filter(item => item?.method === 'GET' && item.path === path);
+        return rows.length === 1 && rows[0].available === true;
+      };
+      return {
+        ready: shared || native, shared, tasks: native && supportsPersonalTasks(endpoints),
+        agenda: has('/api/agenda'), download: has('/api/agenda/export'),
+        health: has('/api/life/overview'), finance: has('/api/life/finance'),
+        loadFinance, loadHealth, acceptsAgenda, language: () => workspaceEnglish() ? 'en' : 'de',
+        pdfHint: () => pair('Einige Zeichen fehlen in der PDF-Schrift. Verwende HTML oder Text.',
+          'Some characters are missing in the PDF font. Use HTML or text.'),
+        discovery: pair('Bitte prüfe die Geräteanmeldung und lade die Seite erneut.',
+          'Check your device sign-in and reload the page.'),
+        unavailable: pair('Dieser Bereich ist auf diesem Gerät nicht verfügbar. Du siehst den Kalender.',
+          'This section is unavailable on this device. The calendar is shown.'),
+      };
     });
     (globalThis as any).lifeCopy = (text: string) => workspaceCopy(text);
   </script>

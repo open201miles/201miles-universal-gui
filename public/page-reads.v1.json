@@ -633,7 +633,7 @@
     "method": "GET",
     "path": "/api/agenda/export",
     "required": false,
-    "query": "format,horizon"
+    "query": "format,horizon,language"
    },
    {
     "method": "GET",
@@ -671,6 +671,11 @@
    {
     "method": "GET",
     "path": "/api/agents",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/life/finance",
     "required": false
    },
    {
