@@ -214,6 +214,10 @@ if (board) document.addEventListener('bach:page-connected', () => {
     card.tabIndex = -1;
     card.setAttribute('aria-label', 'Verknüpfte Komponente');
     requestAnimationFrame(() => {
+      // A late response must not interrupt typing or keyboard navigation.
+      const active = document.activeElement;
+      if (!card.isConnected || !inSkillsPanel() ||
+          (active && active !== document.body && active !== document.documentElement)) return;
       card.scrollIntoView({block: 'center', behavior: 'smooth'});
       card.focus({preventScroll: true});
     });

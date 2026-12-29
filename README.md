@@ -24,9 +24,11 @@ Build prerequisites: Node `>=22.23.4` and npm `>=9.6.5`; the release packager an
 
 ```sh
 npm ci
-node --test tests/*.test.mjs
+npm test
 npm run build
 ```
+
+The test runner uses up to four workers so that concurrent browser launches leave time for host detection. All test files and browser timeouts stay in effect.
 
 The frontend contains 52 HTML pages. Its tests exercise frontend rendering, source-version conflicts, receipt correlation, safe device authentication and source provenance using synthetic local fixtures. They do not claim browser, device or provider acceptance. Every configured navigation path is checked at build time for a shared Astro page or a visible Task-2468 fallback.
 
@@ -47,6 +49,10 @@ Per page it records the HTTP status, console errors, uncaught page errors, dead 
 Stage 2, not built yet: an LLM review of the report and screenshots against a fixed checklist (design goal and GUI design conversion from the mile201 plan, accessibility, navigation reachability, consistency across light/dark and phone/desktop). Planned input is `report.json` plus the PNGs, planned output a findings JSON with page, severity, rule and evidence, turned into tasks. The checklist and the model endpoint are decisions for the task owner; the walkthrough output format (`ellmos.gui.walkthrough.v1`) is the contract between the stages.
 
 ## Release
+
+In **0.2.52**, open **Tasks** on a paired mile201 device to see whether a task is reserved. Reserve it before editing, extend the reservation if you need more time, or release it when you leave. Another session using the same local service can see the reservation and must wait for release or expiry. Separate installations do not share these reservations. The optional Ticket Master adapter needs its own configuration.
+
+On hosts that provide an MCP inventory, a direct link to a historical server name shows the corresponding package. If the name and identifier disagree, check the client settings. The board does not start the server or claim a live connection.
 
 Version **0.2.51** helps you choose a role for an agent. In the library, filter by module or installed skill and check which source matched your request. A connected catalog also shows skills you can discover. To use a catalog role as a draft, install it first. A PingPong status check is off by default and requires separate confirmation each time.
 

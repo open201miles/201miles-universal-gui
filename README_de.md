@@ -32,7 +32,7 @@ Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen 
 
 ## Entwickeln und prüfen
 
-Verwende eine von der festgeschriebenen Astro-Version unterstützte Node.js-Version, npm und Python. Die Versionsgrenzen und die Hinweise zur Desktop-Anwendung stehen in der [englischen Anleitung](README.md). Für den Webaufbau genügt ein sauberer Checkout.
+Verwende eine von der festgeschriebenen Astro-Version unterstützte Node.js-Version, npm und Python. Die Versionsgrenzen und die Hinweise zur Desktop-Anwendung stehen in der [englischen Anleitung](README.md). Für den Webaufbau genügt ein sauberer Checkout. Die Tests laufen in bis zu vier Prozessen parallel. So bleibt beim Start mehrerer Browser genug Zeit für die Erkennung des Dienstes. Alle Testdateien und Zeitgrenzen bleiben erhalten.
 
 ```sh
 npm ci
@@ -44,6 +44,10 @@ npm run test:dist
 Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss ein passendes Chromium verfügbar sein. Prüfe im Ergebnis auch die übersprungenen Tests.
 
 ## Ein Webpaket vorbereiten
+
+In **0.2.52** siehst du unter **Aufgaben** auf einem gekoppelten Gerät, ob eine Aufgabe reserviert ist. Reserviere sie vor der Bearbeitung. Brauchst du mehr Zeit, kannst du die Reservierung verlängern. Gib die Aufgabe wieder frei, wenn du aufhörst. Andere Sitzungen am selben lokalen Dienst sehen die Reservierung und können die Aufgabe nach der Freigabe oder dem Ablauf übernehmen. Getrennte Installationen teilen sich diese Reservierungen nicht. Den optionalen Ticket-Master-Adapter richtest du separat ein.
+
+Wenn dein Host ein MCP-Verzeichnis bereitstellt, zeigt ein Direktlink zu einem früheren Servernamen das zugehörige Paket. Widersprechen sich Name und Kennung, prüfe die Einstellungen im Client. Die Übersicht startet dabei keinen Server und zeigt die Konfiguration unabhängig vom Verbindungsstatus an.
 
 Ab **0.2.51** kannst du in der Agentenbibliothek nach Modul oder installiertem Skill filtern. Die Vorschau zeigt, warum eine Rolle zu deiner Anfrage passt. Ist ein Katalog angebunden, kannst du dort weitere Skills entdecken. Für einen Entwurf aus dem Katalog muss die Rolle installiert sein. Die PingPong-Statusprüfung ist standardmäßig aus. Jede einzelne Abfrage erfordert deine Bestätigung.
 

@@ -187,3 +187,35 @@ test('a conflicting server name or package keeps the warning and suppresses the 
     } finally { await context.close(); }
   }
 });
+
+for (const stage of ['navigation', 'refresh']) {
+  test('a direct link keeps the active search focused during ' + stage, async t => {
+    if (!browser) return t.skip(browserFailure);
+    const path = '/skills/mcp?component_id=bach-homebase';
+    const {context, page} = await openMcp(path);
+    try {
+      // An untouched direct link still takes the user to the linked card.
+      await page.locator('#board-items [data-targeted="true"]:focus').waitFor();
+      let release;
+      const responseAllowed = new Promise(resolve => { release = resolve; });
+      await page.route('**/api/capabilities/mcp/connections', async route => {
+        await responseAllowed;
+        await route.fulfill({json: {items, sources: [], errors: []}});
+      });
+      const request = page.waitForRequest('**/api/capabilities/mcp/connections');
+      if (stage === 'refresh') await page.locator('#board-refresh').click();
+      else await page.goto(baseUrl + path, {waitUntil: 'domcontentloaded'});
+      await request;
+      const search = page.locator('#board-search');
+      await search.focus();
+      await page.keyboard.type('b');
+      release();
+      await page.locator('#board-refresh:enabled').waitFor();
+      await page.locator('#board-items [data-targeted="true"]').waitFor();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.keyboard.type('ach');
+      assert.equal(await search.inputValue(), 'bach');
+      assert.ok(await search.evaluate(el => document.activeElement === el));
+    } finally { await context.close(); }
+  });
+}

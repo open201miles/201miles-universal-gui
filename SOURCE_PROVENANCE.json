@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "c975fb76971d43238c9f2cea73843fad7d21a0c52629537c73e5f714319d3f92",
-    "RELEASE_GATE.md": "616cc6fd592dba99bd15d210dbdf532f3ae51b42e1756c1df07eede00b531daf",
+    "README.md": "d4f00e3752b22d879be3d5552ab25faa1c7d2852f9b0c428834a7e6a62d57298",
+    "RELEASE_GATE.md": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,9 +20,9 @@
     "docs/blueprint-revisions.md": "649fdfe61ef5a0a31e6aba1652703b056da14b8ed238ea1fe71e49a0536e15a7",
     "docs/model-residency-access.md": "b106d1177e1c160761585046ea4c76aff6968d41922d7b0c6498f25eaab7f40d",
     "docs/task-hindrances.md": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
-    "ellmos-module.v2.json": "4cc4ac16788dece9c9039597bee9419dfd7abacc5d25bb095abdf7213b7e6e48",
-    "package-lock.json": "2f2e332c27cc5ca62ed2978a9598a9e63d6f86127b51b902d722e45737d6e245",
-    "package.json": "4d1922b24ecdbb33fc226e5ac0afd35019864deee4638a2e924a70301700ba2e",
+    "ellmos-module.v2.json": "87fe6ee92f0af75709b2de27940cdf211c359afbaa2b6c202e94aec598a42755",
+    "package-lock.json": "7c7c8467a7d28acbf2155a8e6f1ee8c5bd2f822d8574e809b78713f59e777815",
+    "package.json": "860177de79ad36b413ebee08b8b161b0859a274b3638dc7662245a0dc67942c5",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "0848d2fbbd08bfa4db354d6f4221356452b93bf138c848b268a7323dd1d2fde2",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -254,7 +254,7 @@
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
     "src/lib/blueprint-revisions.mjs": "ea60d3c623a607fa53308a46e068622b35d85bd5a1c09f10b9d2672814fb5413",
     "src/lib/capability-board-client.mjs": "30b9bde81b2d57c6cf111c8ff6c9caa52f9639a7174865e3a5180f9d2deaca16",
-    "src/lib/capability-board-ui.mjs": "038f8d9f50c4b436368032b519661cebd88b01e3757a91cd122c216a83a20405",
+    "src/lib/capability-board-ui.mjs": "0a59a0e515bb7b7fc4ce6f9c4a44eae78a83a83f1980a5b820aa2c1a10ca34be",
     "src/lib/consumer-api-auth.mjs": "4f5db10953296d0bf94e2e9e2c01a6ab71c8c1790f0e17c648da591a8044809a",
     "src/lib/domain-pins.mjs": "0e2eea8defe1f3056b771668ff6a6c91e06376636fb3341c4a36c3d265c42a8c",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
@@ -419,7 +419,7 @@
     "src/lib/ocean-system-ui.mjs": "1ee0d9e21aa55e3a206844cb8bf25fdcd716e6ee5cf17a2dd7ba7292e9d04ef7",
     "src/lib/ocean-system.mjs": "4f9cef774c6d8515659518bb86a0a61bcf2fa75f53fdf3e92337e4b6a889df41",
     "src/lib/ui-icons.mjs": "b9017b2797772417bcf1bfe90874d0b32c2d24c07dd41eb81976e1fb59186d4b",
-    "tests/capability-board-mcp-list.browser.test.mjs": "997a464d1e67afe8d3d7b32c93de5a34585fb688e1e15c80c8ae6712cafee183",
+    "tests/capability-board-mcp-list.browser.test.mjs": "74346ee9d7e125d000afc4c124c6edb00951334b53e657f6c3cc1ef24977f675",
     "tests/capability-board-mcp-list.test.mjs": "ecaa40b406d35bc861d76edd49b36818e6a263134d9b5fd74f0f8c74034d8f3b",
     "tests/gui-nav-memory-domains-maintenance.test.mjs": "4e0cd2fc85d8fe9d776d339cda6a8c9183aeac84887397c6adf4e59eeab89ecb",
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
@@ -509,9 +509,9 @@
     "tests/fixtures/workspace-browser.mjs": "be09e2810c6ef2ed691f97cc35cff052d6fb2cc6cf1133157afc347ceb55578c",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
     "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698",
-    "src-tauri/Cargo.lock": "d483cdd864d84584665490c837a2eaf0c217a84d558a526e393171faec3a3df1",
-    "src-tauri/Cargo.toml": "7c727925f4d6b6bbfd5e503968143a4cd8a4bd2484b60920e79fbef00fd35b72",
-    "src-tauri/tauri.conf.json": "6c9ebcc7cba50e18874886d927e87be9b42759172d5255f667000a30c502213f",
+    "src-tauri/Cargo.lock": "286814136d5d68392f6748c4844b5263247a381c334c3b23754502f473110721",
+    "src-tauri/Cargo.toml": "f3952a8e9a6d3f1b17540cdaf0951ad94c6a85150bae664255149bc373b02080",
+    "src-tauri/tauri.conf.json": "b1f5f33e2241b9757a078886eb712f1370f1bf0d2709c83542461a8c0bb824f2",
     "tests/life-calendar-status.test.mjs": "8cb67e1e9c26c4c4f05c0a3546792a27d6f71008bcf44ff46e41292026b85fe9",
     "src/components/PlainGovernance.astro": "f28293055a34b9a3a3e527f03248d1f8ae4307590982b2e532dea144e0e95277",
     "src/lib/catalog-views-ui.mjs": "bb8eec5b027fff3696b054a97aac8542a5aca51faf16a306611cc841cce8845c",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "2f1f062841c2f2036cecb00bd3df71f54b7ee603bb37a5f0b648ba8725c4b252",
+    "README_de.md": "e24f2f2766558c3230f5afb3a6ee631922a99cb27e71fff2a00708f3977dea83",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -14608,6 +14608,97 @@
           "sha256": "ecaa40b406d35bc861d76edd49b36818e6a263134d9b5fd74f0f8c74034d8f3b"
         }
       ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Prepare the shared GUI and desktop for version 0.2.52",
+      "summary": "Document the scope of local task reservations and the MCP inventory. Record the previous public archive and checks for the next release.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "c975fb76971d43238c9f2cea73843fad7d21a0c52629537c73e5f714319d3f92",
+          "sha256": "875173d5cfc05ee0403b04b3cc667044de36e822900cf04da9c6cdb355d5d72d"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "2f1f062841c2f2036cecb00bd3df71f54b7ee603bb37a5f0b648ba8725c4b252",
+          "sha256": "81ade2935f8eb8a7c69a218b86333f588b51ecfe6d83ef9e5b81f41c17a3c9a8"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "previous_sha256": "616cc6fd592dba99bd15d210dbdf532f3ae51b42e1756c1df07eede00b531daf",
+          "sha256": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd"
+        },
+        {
+          "path": "ellmos-module.v2.json",
+          "previous_sha256": "4cc4ac16788dece9c9039597bee9419dfd7abacc5d25bb095abdf7213b7e6e48",
+          "sha256": "87fe6ee92f0af75709b2de27940cdf211c359afbaa2b6c202e94aec598a42755"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "2f2e332c27cc5ca62ed2978a9598a9e63d6f86127b51b902d722e45737d6e245",
+          "sha256": "7c7c8467a7d28acbf2155a8e6f1ee8c5bd2f822d8574e809b78713f59e777815"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "4d1922b24ecdbb33fc226e5ac0afd35019864deee4638a2e924a70301700ba2e",
+          "sha256": "f278990e47934756c7d2d29d53ffbae2b65ca37c4bd4305c02ec858fb6f55f67"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "previous_sha256": "d483cdd864d84584665490c837a2eaf0c217a84d558a526e393171faec3a3df1",
+          "sha256": "286814136d5d68392f6748c4844b5263247a381c334c3b23754502f473110721"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "previous_sha256": "7c727925f4d6b6bbfd5e503968143a4cd8a4bd2484b60920e79fbef00fd35b72",
+          "sha256": "f3952a8e9a6d3f1b17540cdaf0951ad94c6a85150bae664255149bc373b02080"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "previous_sha256": "6c9ebcc7cba50e18874886d927e87be9b42759172d5255f667000a30c502213f",
+          "sha256": "b1f5f33e2241b9757a078886eb712f1370f1bf0d2709c83542461a8c0bb824f2"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Keep keyboard focus during linked inventory loads",
+      "summary": "Mark the requested card without moving focus or scrolling away from an active control. Cover navigation and manual refresh with deliberately delayed responses.",
+      "files": [
+        {
+          "path": "src/lib/capability-board-ui.mjs",
+          "previous_sha256": "038f8d9f50c4b436368032b519661cebd88b01e3757a91cd122c216a83a20405",
+          "sha256": "0a59a0e515bb7b7fc4ce6f9c4a44eae78a83a83f1980a5b820aa2c1a10ca34be"
+        },
+        {
+          "path": "tests/capability-board-mcp-list.browser.test.mjs",
+          "previous_sha256": "997a464d1e67afe8d3d7b32c93de5a34585fb688e1e15c80c8ae6712cafee183",
+          "sha256": "74346ee9d7e125d000afc4c124c6edb00951334b53e657f6c3cc1ef24977f675"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Limit competing browser launches during release checks",
+      "summary": "Run the same Node test files with at most four workers. Keep the existing browser deadlines and match the test command in both guides.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "875173d5cfc05ee0403b04b3cc667044de36e822900cf04da9c6cdb355d5d72d",
+          "sha256": "d4f00e3752b22d879be3d5552ab25faa1c7d2852f9b0c428834a7e6a62d57298"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "81ade2935f8eb8a7c69a218b86333f588b51ecfe6d83ef9e5b81f41c17a3c9a8",
+          "sha256": "e24f2f2766558c3230f5afb3a6ee631922a99cb27e71fff2a00708f3977dea83"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "f278990e47934756c7d2d29d53ffbae2b65ca37c4bd4305c02ec858fb6f55f67",
+          "sha256": "860177de79ad36b413ebee08b8b161b0859a274b3638dc7662245a0dc67942c5"
+        }
+      ]
     }
   ],
   "readme_banner": {
@@ -14618,7 +14709,7 @@
     "sha256": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "added_on": "2026-10-11"
   },
-  "version": "0.2.51",
+  "version": "0.2.52",
   "modifications": [
     {
       "date": "2026-11-24",
