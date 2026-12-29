@@ -8,9 +8,24 @@ export const mcpPackages = Object.freeze({
   'bach-servercommander': 'ellmos-servercommander-mcp',
 });
 
-// A client may supply a scoped ID, leaving the old alias only in the name.
-export function legacyAliases(item) {
-  const values = [item?.id, item?.name].filter(value => typeof value === 'string');
-  return [...new Set(values.map(value => value.trim().toLowerCase()))]
-    .filter(value => Object.hasOwn(mcpPackages, value));
+const currentPackages = new Set(Object.values(mcpPackages));
+const normalized = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+
+// BACH uses Client:server:12hex. Match the whole server field, never an
+// arbitrary substring of the ID. Other clients can supply an opaque ID.
+export function mcpMigration(item) {
+  const id = normalized(item?.id);
+  const name = normalized(item?.name);
+  const scoped = /^[^:]+:(.+):[a-f0-9]{12}$/.exec(id);
+  const server = scoped ? scoped[1].trim() : id;
+  const alias = [server, name].find(value => Object.hasOwn(mcpPackages, value));
+  if (!alias) return null;
+
+  // A raw label can be a display name. A scoped ID names the actual server.
+  const packageName = mcpPackages[alias];
+  const conflicts = (scoped && name && server !== name) ||
+    [server, name].some(value =>
+      (Object.hasOwn(mcpPackages, value) || currentPackages.has(value)) &&
+      value !== alias && value !== packageName);
+  return {alias, packageName: conflicts ? null : packageName};
 }

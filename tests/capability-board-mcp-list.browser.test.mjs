@@ -158,3 +158,32 @@ test('conflicting historical ID and name do not recommend a package', async t =>
     assert.doesNotMatch(text, /ellmos-|→/);
   } finally { await context.close(); }
 });
+
+test('a conflicting server name or package keeps the warning and suppresses the migration hint', async t => {
+  if (!browser) return t.skip(browserFailure);
+  for (const [server, name] of [
+    ['bach-codecommander', 'bach-filecommander'],
+    ['bach-servercommander', 'ellmos-homebase-mcp'],
+    ['ellmos-filecommander-mcp', 'bach-codecommander'],
+    ['bach-homebase', 'unrelated'],
+    ['custom', 'bach-servercommander'],
+  ]) {
+    const id = 'Codex:' + server + ':1a2b3c4d5e6f';
+    const rows = [{id, name, transport: 'stdio'}];
+    const {context, page} = await openMcp('/skills/mcp?component_id=' + encodeURIComponent(id), rows);
+    try {
+      await page.setViewportSize({width: 320, height: 750});
+      const card = page.locator('#board-items [data-targeted="true"]');
+      assert.equal(await card.getAttribute('data-id'), id);
+      assert.doesNotMatch(await card.innerText(), /→/);
+      assert.equal(await card.locator('.mcp-legacy-badge').count(), 1);
+      await page.evaluate(() => window.bachI18n.setLocale('ar', false));
+      assert.equal(await card.locator('[data-i18n="mcp.conflict"]').innerText(),
+        await page.evaluate(() => window.bachI18n.t('mcp.conflict', 'ar')));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.goto(baseUrl + '/skills/mcp');
+      await page.waitForFunction(() => document.querySelector('#board-count')?.textContent?.includes('Einträge'));
+      assert.equal(await page.locator('#board-items .capability-card').count(), 0);
+    } finally { await context.close(); }
+  }
+});

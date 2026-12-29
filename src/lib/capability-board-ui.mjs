@@ -7,10 +7,10 @@ import {catalogMatches, publicationLabel, safePublicationUrl} from './software-c
 import {plugCableElement} from './plugin-plug-ui.mjs';
 import {plugSummaryText} from './plugin-plug-state.mjs';
 import {prependIcon} from './icons.mjs';
-import {legacyAliases, mcpPackages} from './mcp-aliases.mjs';
+import {mcpMigration} from './mcp-aliases.mjs';
 
 export function isLegacyBachMcp(item) {
-  return legacyAliases(item).length > 0;
+  return mcpMigration(item) !== null;
 }
 
 export function filterMcpStandardItems(items, requestedComponentId = '') {
@@ -125,7 +125,7 @@ if (board) document.addEventListener('bach:page-connected', () => {
     byId('board-count').textContent = visible.length + ' / ' + listItems.length + ' Einträge';
     for (const item of visible) {
       const isControlCenterMcp = kind === 'mcp' && /controlcenter/i.test(`${item.id || ''} ${item.name || ''}`);
-      const aliases = kind === 'mcp' ? legacyAliases(item) : [];
+      const migration = kind === 'mcp' ? mcpMigration(item) : null;
       const card = node('article', null, 'capability-card' + (isControlCenterMcp ? ' mcp-primary-card' : ''));
       card.dataset.id = item.id;
       const headRow = node('div', null, 'card-head-row');
@@ -143,7 +143,7 @@ if (board) document.addEventListener('bach:page-connected', () => {
       } else {
         if (item.consumer) meta.append(badge(item.consumer));
         if (isControlCenterMcp) meta.append(prependIcon(badge('Bündelt alle MCP-Werkzeuge'), 'star', {size: 12}));
-        if (aliases.length) {
+        if (migration) {
           const warning = badge(null);
           warning.classList.add('mcp-legacy-badge');
           warning.append(mcpLabel('mcp.legacy', 'Veralteter mile200-Servername'));
@@ -159,10 +159,14 @@ if (board) document.addEventListener('bach:page-connected', () => {
           configuration.append(mcpLabel('mcp.configured', 'Im Client konfiguriert'), ' · ' + item.transport);
           card.append(configuration);
           // A conflicting ID and name cannot select a single package.
-          if (aliases.length === 1) {
-            const [alias] = aliases;
-            const hint = node('p', alias + ' → ' + mcpPackages[alias], 'card-caption');
-            hint.dir = 'ltr';
+          if (migration) {
+            const hint = node('p', null, 'card-caption');
+            if (migration.packageName) {
+              hint.dir = 'ltr';
+              hint.textContent = migration.alias + ' → ' + migration.packageName;
+            } else {
+              hint.append(mcpLabel('mcp.conflict', 'Name und Kennung passen nicht zusammen. Prüfe den Server im Client.'));
+            }
             card.append(hint);
           }
           if (item.command_name || item.hostname) card.append(node('p', item.command_name || item.hostname, 'card-caption'));
