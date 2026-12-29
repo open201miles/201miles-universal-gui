@@ -24,9 +24,11 @@ Build prerequisites: Node `>=22.23.4` and npm `>=9.6.5`; the release packager an
 
 ```sh
 npm ci
-node --test tests/*.test.mjs
+npm test
 npm run build
 ```
+
+The test runner uses up to four workers so that concurrent browser launches leave time for host detection. All test files and browser timeouts stay in effect.
 
 The frontend contains 52 HTML pages. Its tests exercise frontend rendering, source-version conflicts, receipt correlation, safe device authentication and source provenance using synthetic local fixtures. They do not claim browser, device or provider acceptance. Every configured navigation path is checked at build time for a shared Astro page or a visible Task-2468 fallback.
 

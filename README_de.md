@@ -32,7 +32,7 @@ Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen 
 
 ## Entwickeln und prüfen
 
-Verwende eine von der festgeschriebenen Astro-Version unterstützte Node.js-Version, npm und Python. Die Versionsgrenzen und die Hinweise zur Desktop-Anwendung stehen in der [englischen Anleitung](README.md). Für den Webaufbau genügt ein sauberer Checkout.
+Verwende eine von der festgeschriebenen Astro-Version unterstützte Node.js-Version, npm und Python. Die Versionsgrenzen und die Hinweise zur Desktop-Anwendung stehen in der [englischen Anleitung](README.md). Für den Webaufbau genügt ein sauberer Checkout. Die Tests laufen in bis zu vier Prozessen parallel. So bleibt beim Start mehrerer Browser genug Zeit für die Erkennung des Dienstes. Alle Testdateien und Zeitgrenzen bleiben erhalten.
 
 ```sh
 npm ci

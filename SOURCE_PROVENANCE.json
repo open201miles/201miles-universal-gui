@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "875173d5cfc05ee0403b04b3cc667044de36e822900cf04da9c6cdb355d5d72d",
+    "README.md": "d4f00e3752b22d879be3d5552ab25faa1c7d2852f9b0c428834a7e6a62d57298",
     "RELEASE_GATE.md": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
@@ -22,7 +22,7 @@
     "docs/task-hindrances.md": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
     "ellmos-module.v2.json": "87fe6ee92f0af75709b2de27940cdf211c359afbaa2b6c202e94aec598a42755",
     "package-lock.json": "7c7c8467a7d28acbf2155a8e6f1ee8c5bd2f822d8574e809b78713f59e777815",
-    "package.json": "f278990e47934756c7d2d29d53ffbae2b65ca37c4bd4305c02ec858fb6f55f67",
+    "package.json": "860177de79ad36b413ebee08b8b161b0859a274b3638dc7662245a0dc67942c5",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "0848d2fbbd08bfa4db354d6f4221356452b93bf138c848b268a7323dd1d2fde2",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "81ade2935f8eb8a7c69a218b86333f588b51ecfe6d83ef9e5b81f41c17a3c9a8",
+    "README_de.md": "e24f2f2766558c3230f5afb3a6ee631922a99cb27e71fff2a00708f3977dea83",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -14675,6 +14675,28 @@
           "path": "tests/capability-board-mcp-list.browser.test.mjs",
           "previous_sha256": "997a464d1e67afe8d3d7b32c93de5a34585fb688e1e15c80c8ae6712cafee183",
           "sha256": "74346ee9d7e125d000afc4c124c6edb00951334b53e657f6c3cc1ef24977f675"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Limit competing browser launches during release checks",
+      "summary": "Run the same Node test files with at most four workers. Keep the existing browser deadlines and match the test command in both guides.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "875173d5cfc05ee0403b04b3cc667044de36e822900cf04da9c6cdb355d5d72d",
+          "sha256": "d4f00e3752b22d879be3d5552ab25faa1c7d2852f9b0c428834a7e6a62d57298"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "81ade2935f8eb8a7c69a218b86333f588b51ecfe6d83ef9e5b81f41c17a3c9a8",
+          "sha256": "e24f2f2766558c3230f5afb3a6ee631922a99cb27e71fff2a00708f3977dea83"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "f278990e47934756c7d2d29d53ffbae2b65ca37c4bd4305c02ec858fb6f55f67",
+          "sha256": "860177de79ad36b413ebee08b8b161b0859a274b3638dc7662245a0dc67942c5"
         }
       ]
     }
