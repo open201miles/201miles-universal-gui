@@ -276,3 +276,137 @@ test('restoring a document requires current lease information before resuming th
   await mode(page, 'tab');
   assert.equal(writes.length, 1);
 });
+
+function delayedResponse() {
+  let delivered, send;
+  const pending = new Promise(resolve => { delivered = resolve; });
+  const resume = new Promise(resolve => { send = resolve; });
+  return {
+    hold() { delivered(); return resume; },
+    async ready() {
+      await Promise.race([pending, new Promise((_, reject) => {
+        const timer = setTimeout(() => reject(new Error('no pending response')), 5000);
+        pending.then(() => clearTimeout(timer));
+      })]);
+    },
+    send,
+  };
+}
+
+async function restoreHistory(page) {
+  await page.evaluate(async () => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}));
+    await Promise.resolve();
+    window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+  });
+}
+
+for (const action of ['open', 'take', 'renew', 'release', 'personal-renew', 'save']) {
+  test('a late ' + action + ' response from before history restoration cannot unlock the editor', async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    let waiting = false;
+    const delay = delayedResponse();
+    const target = action === 'save' ? 'PATCH' : 'GET';
+    const {page, task, writes, requests} = await workspace(t, {
+      show: action !== 'open', personal: action === 'personal-renew',
+      callback: async ({task, method, url}) => {
+        if (!waiting || method !== target || url.pathname !== '/api/tasks/4') return;
+        waiting = false;
+        const old = structuredClone(task);
+        if (method === 'PATCH') { old.version++; old.title = 'Draft'; }
+        await delay.hold();
+        return {json: {ok: true, task: old}};
+      },
+    });
+    if (!['open', 'take'].includes(action)) {
+      await el(page, 'lease-take').click();
+      await mode(page, 'tab');
+    }
+    const dirty = ['save', 'renew', 'personal-renew'].includes(action);
+    if (dirty) await title(page).fill('Draft');
+    waiting = true;
+    if (action === 'open') await page.locator('[data-task-link="4"]').click();
+    else await el(page, action === 'save' ? 'save' : 'lease-' + action.replace('personal-', '')).click();
+    await delay.ready();
+    const before = writes.length, reads = () => requests.filter(url => url.pathname === '/api/tasks/4').length;
+    const count = reads();
+    task.lease = {...held, owner: 'abcd1234abcd', fence: 3, mine: false};
+    await restoreHistory(page);
+    const received = page.waitForResponse(r => r.url() === origin + '/api/tasks/4' && r.request().method() === target);
+    delay.send();
+    await (await received).finished();
+    await page.waitForFunction(() => document.querySelector('[data-form] [name=title]').matches(':enabled')
+      || (!document.querySelector('[data-dialog] [data-close]').disabled && !document.querySelector('[data-reload]').hidden),
+      null, {timeout: 3000});
+    assert.equal(await title(page).isDisabled(), true);
+    assert.equal(await el(page, 'save').isDisabled(), true);
+    assert.equal(await el(page, 'toggle').isEnabled(), false);
+    if (dirty) assert.equal(await title(page).inputValue(), 'Draft');
+    assert.equal(reads(), count);
+    await el(page, 'reload').click({timeout: 3000});
+    await mode(page, 'other');
+    assert.equal(await title(page).isDisabled(), true);
+    assert.equal(reads(), count + 1);
+    assert.equal(writes.length, before);
+  });
+}
+
+test('an earlier error cannot interrupt a new draft after history restoration and explicit reload', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const delay = delayedResponse();
+  const {page, task, writes} = await workspace(t, {callback: async ({method}) => {
+    if (method !== 'PATCH') return;
+    await delay.hold();
+    return {status: 409, json: {}};
+  }});
+  await title(page).fill('Before');
+  await el(page, 'save').click();
+  await delay.ready();
+  task.version++;
+  task.title = 'New';
+  await restoreHistory(page);
+  try {
+    await el(page, 'reload').click({timeout: 3000});
+    await mode(page, 'free');
+    assert.equal(await title(page).inputValue(), 'New');
+    await title(page).fill('After');
+  } catch (error) {
+    delay.send();
+    throw error;
+  }
+  const received = page.waitForResponse(r => r.request().method() === 'PATCH', {timeout: 6000});
+  delay.send();
+  await (await received).finished();
+  assert.equal(await title(page).inputValue(), 'After');
+  assert.equal(await el(page, 'save').isEnabled(), true);
+  assert.equal(await el(page, 'detail-error').isHidden(), true);
+  assert.equal(writes.length, 1);
+});
+
+test('older ticket pages cannot replace the refreshed list after history restoration', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const delay = delayedResponse();
+  let calls = 0;
+  const {page, writes} = await workspace(t, {show: false, callback: async ({url}) => {
+    if (!url.searchParams.has('ticket_lease_after')) return;
+    const resource = 'T-20260101-' + (++calls);
+    if (calls === 1) await delay.hold();
+    return {json: {ok: true, ticket_leases: {items: [{...held, resource}], next_after: null}}};
+  }});
+  await el(page, 'ticket-heading').click();
+  await delay.ready();
+  await restoreHistory(page);
+  const items = el(page, 'ticket-items');
+  try {
+    await items.getByText('T-20260101-2').waitFor({timeout: 3000});
+  } catch (error) {
+    delay.send();
+    throw error;
+  }
+  const received = page.waitForResponse(r => r.url().includes('ticket_lease_after='), {timeout: 6000});
+  delay.send();
+  await (await received).finished();
+  assert.equal(calls, 2);
+  assert.match(await items.innerText(), /T-20260101-2/);
+  assert.deepEqual(writes, []);
+});

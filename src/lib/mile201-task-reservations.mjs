@@ -33,9 +33,10 @@ function mountTicketLeases(el) {
   writeCopy(refresh, en => pair('Aktualisieren', 'Refresh', en));
   writeCopy(next, en => pair('Weitere Tickets', 'Next tickets', en));
   writeCopy(back, en => pair('Vorherige Tickets', 'Previous tickets', en));
-  let cursors = [''], more = null, loading = false;
+  let cursors = [''], more = null, loading = false, generation = 0;
   async function load(pages) {
     if (loading) return;
+    const request = ++generation;
     loading = true;
     next.disabled = back.disabled = refresh.disabled = true;
     list.setAttribute('aria-busy', 'true');
@@ -43,6 +44,7 @@ function mountTicketLeases(el) {
     list.replaceChildren();
     try {
       const result = await ticketLeasePage(pages.at(-1));
+      if (request !== generation) return;
       cursors = pages;
       more = result.next;
       for (const row of result.items) {
@@ -57,17 +59,27 @@ function mountTicketLeases(el) {
         ? en => pair('Seite {0} · {1} angezeigt', 'Page {0} · {1} shown', en, pages.length, result.items.length)
         : en => pair('Auf dieser Seite sind keine aktiven Reservierungen.', 'No active reservations on this page.', en));
     } catch {
+      if (request !== generation) return;
       more = null;
       writeCopy(feedback, en => pair('Ticket-Reservierungen konnten nicht geladen werden.', 'Could not load ticket reservations.', en));
     } finally {
-      loading = false;
-      list.setAttribute('aria-busy', 'false');
-      next.hidden = !more;
-      back.hidden = cursors.length < 2;
-      next.disabled = back.disabled = refresh.disabled = false;
-      if (panel.open && panel.querySelector('button:focus')?.hidden) feedback.focus();
+      if (request === generation) {
+        loading = false;
+        list.setAttribute('aria-busy', 'false');
+        next.hidden = !more;
+        back.hidden = cursors.length < 2;
+        next.disabled = back.disabled = refresh.disabled = false;
+        if (panel.open && panel.querySelector('button:focus')?.hidden) feedback.focus();
+      }
     }
   }
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    ++generation;
+    loading = false;
+    list.replaceChildren();
+    if (panel.open) void load(['']);
+  });
   panel.addEventListener('toggle', () => { if (panel.open) void load(['']); });
   refresh.addEventListener('click', () => void load(['']));
   next.addEventListener('click', () => { if (more) void load([...cursors, more]); });
@@ -75,7 +87,7 @@ function mountTicketLeases(el) {
   panel.hidden = false;
 }
 
-export async function mountTaskLeases({endpoints, personal, el, onAction, onTime}) {
+export async function mountTaskLeases({endpoints, personal, el, onAction, onTime, onTransition}) {
   if (!supportsTaskLeases(endpoints)) return null;
   let book = await openReceiptBook();
   if (!personal) mountTicketLeases(el);
@@ -90,21 +102,28 @@ export async function mountTaskLeases({endpoints, personal, el, onAction, onTime
     });
   }
 
-  let start, timer, restored = false;
-  window.addEventListener('pageshow', async event => {
-    if (!event.persisted) return;
+  let start, timer, restored = false, reopening = false;
+  function invalidate(resuming) {
     clearTimeout(timer);
     start = undefined;
-    restored = true;
-    onTime();
+    restored = reopening = true;
+    onTransition(resuming);
+  }
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) invalidate(false);
+  });
+  window.addEventListener('pageshow', async event => {
+    if (!event.persisted) return;
+    invalidate(true);
     const replacement = await openReceiptBook();
     if (!replacement.active) return;
     book = replacement;
+    reopening = false;
     onTime();
   });
 
   function observe(task, since) {
-    restored = false;
+    restored = reopening;
     clearTimeout(timer);
     start = since;
     const row = taskObservation(task);
@@ -194,5 +213,5 @@ export async function mountTaskLeases({endpoints, personal, el, onAction, onTime
     link.append(hint);
   }
 
-  return {observe, blocks, sync, change, proof, mark, get restoring() { return !book.active; }};
+  return {observe, blocks, sync, change, proof, mark, get restoring() { return reopening || !book.active; }};
 }

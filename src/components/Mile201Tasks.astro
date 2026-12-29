@@ -255,6 +255,19 @@ const {personal = false} = Astro.props;
     const leases = await mountTaskLeases({
       endpoints: capabilities?.endpoints, personal, el: element,
       onAction: action => void reserve(action), onTime: syncDialogActions,
+      onTransition(resuming) {
+        // A request sent before the tab released its receipt book can no longer
+        // supply a current observation, including its catch and finally paths.
+        ++detailRequest;
+        if (writing || detailLoading) {
+          readbackRequired = true;
+          detailLoading = writing = false;
+          detailError(detailId === null ? mile201TaskErrorMessage(null, 'create') : reservationError());
+        }
+        writeCopy(confirmation, '');
+        syncDialogActions();
+        if (resuming) void loadList();
+      },
     });
 
     async function loadAgentNames() {
@@ -490,6 +503,7 @@ const {personal = false} = Astro.props;
       syncDialogActions();
       try {
         const verify = await leases.change(task, action);
+        if (generation !== detailRequest || !dialog.open) return;
         const since = leaseTime();
         const fresh = await getMile201Task(task.id, undefined, AbortSignal.timeout(15000));
         if (generation !== detailRequest || !dialog.open) return;
@@ -510,16 +524,18 @@ const {personal = false} = Astro.props;
         detailError(reservationError(error));
         element('detail-error').focus();
       } finally {
-        writing = false;
-        syncDialogActions();
-        void loadList();
+        if (generation === detailRequest) {
+          writing = false;
+          syncDialogActions();
+          void loadList();
+        }
       }
     }
 
     async function saveTask(changes) {
       if (writing || detailLoading || readbackRequired || (detailId !== null && !activeTask)) return;
       if (leases?.blocks(activeTask)) { syncDialogActions(); return; }
-      const creating = activeTask === null;
+      const creating = activeTask === null, generation = detailRequest;
       if (!creating && !Object.keys(changes).length) return;
       writing = true;
       detailError('');
@@ -529,6 +545,7 @@ const {personal = false} = Astro.props;
         const since = leaseTime();
         const stored = creating ? await createMile201Task(changes)
           : await updateMile201Task(activeTask, changes, undefined, leases?.proof(activeTask));
+        if (generation !== detailRequest || !dialog.open) return;
         if (personal) requirePersonalTask(stored, true);
         activeTask = stored;
         leases?.observe(stored, since);
@@ -540,14 +557,17 @@ const {personal = false} = Astro.props;
         title.focus();
         void loadList();
       } catch (error) {
+        if (generation !== detailRequest || !dialog.open) return;
         writeCopy(confirmation, '');
         readbackRequired = mile201TaskNeedsReadback(error);
         detailError(mile201TaskErrorMessage(error, creating ? 'create' : 'update'));
         element('detail-error').focus();
         if ((creating || personal) && readbackRequired) void loadList();
       } finally {
-        writing = false;
-        syncDialogActions();
+        if (generation === detailRequest) {
+          writing = false;
+          syncDialogActions();
+        }
       }
     }
 

@@ -450,7 +450,7 @@
     "src/scripts/mile201-chat-page.mjs": "8982b50c9fc014615fc5d6fc4d237014fa793e34482b9ae85bac6ec4c4e0a8cc",
     "src/styles/native-agent-slots.css": "76cb02601cbdaea84b774106fb5a45a389001b3789cc7d3963104464ef7f28c2",
     "tests/workspace-pages.browser.test.mjs": "deb2511bb281566c5a79a678b0390596c6d1fc859e682424d0cedb9c27e33a09",
-    "src/components/Mile201Tasks.astro": "fae4cb4be44225f4d1e18c68315e4162305eb6b8a9bc8141a0d173ae66dd84d7",
+    "src/components/Mile201Tasks.astro": "caedb7ee3142d57ffd458dcaaae81614c4ce44b84e39cde52c9201c88ad5a3d3",
     "src/lib/agent-permission-dialogs.mjs": "daf6b4ed0b91755201f936d2ff32d8843f18840546bc7d25b942fd2e4ee2013d",
     "src/lib/agent-permissions.mjs": "e6a540e96ac241f6021da87ca215d30bc02404a683e64aa28e3a65d362cf32d5",
     "src/styles/mile201-tasks.css": "2d45a0c07d1696f9a14619236453ebd94f99fc59d4558bbccf7b7344600cebba",
@@ -572,9 +572,9 @@
     "tests/routine-notice.browser.test.mjs": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d",
     "tests/plugin-status.browser.test.mjs": "7b53ba4a04d59b83683f22cc64f7d601a8853821f9da877e6bada588e4bcfbd3",
     "src/lib/mile201-task-leases.mjs": "15688f42c848060ac7c4a3eb57e72363ca890640609c46830cd9b620185e22b6",
-    "src/lib/mile201-task-reservations.mjs": "c73cd81a0a58a8caee0dfa0380ff57db668cb90d835a7dc3f50a06dc36785b44",
+    "src/lib/mile201-task-reservations.mjs": "37128475ff92b53907c7a5f357e50261c5c37194ff8486c5de79f5c7855c40df",
     "tests/mile201-task-leases.test.mjs": "d342618fa3ebc71882c9844f851c909969a1779bb6d645fff67a213948f1a829",
-    "tests/task-reservations.browser.test.mjs": "15f5453713e4809c632ed13a1ef8bddff4b0b9e83b7a4cff1c646dd3f580a6b3"
+    "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14515,6 +14515,28 @@
         {
           "path": "tests/task-reservations.browser.test.mjs",
           "sha256": "15f5453713e4809c632ed13a1ef8bddff4b0b9e83b7a4cff1c646dd3f580a6b3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Require current task data after browser history restoration",
+      "summary": "Invalidate pending reads and writes when a document leaves the active tab. Preserve drafts and reject stale successes and failures for task edits, reservation checks and ticket pages.",
+      "files": [
+        {
+          "path": "src/components/Mile201Tasks.astro",
+          "sha256": "caedb7ee3142d57ffd458dcaaae81614c4ce44b84e39cde52c9201c88ad5a3d3",
+          "previous_sha256": "fae4cb4be44225f4d1e18c68315e4162305eb6b8a9bc8141a0d173ae66dd84d7"
+        },
+        {
+          "path": "src/lib/mile201-task-reservations.mjs",
+          "sha256": "37128475ff92b53907c7a5f357e50261c5c37194ff8486c5de79f5c7855c40df",
+          "previous_sha256": "c73cd81a0a58a8caee0dfa0380ff57db668cb90d835a7dc3f50a06dc36785b44"
+        },
+        {
+          "path": "tests/task-reservations.browser.test.mjs",
+          "sha256": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
+          "previous_sha256": "15f5453713e4809c632ed13a1ef8bddff4b0b9e83b7a4cff1c646dd3f580a6b3"
         }
       ]
     }
