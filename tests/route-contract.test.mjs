@@ -40,6 +40,7 @@ const nativeCallers = new Map([
   ['src/lib/agent-profile.mjs', new Set(['POST /api/agents/{}/display-name',
     'GET /api/agents/{}/skill-actions', 'POST /api/agents/{}/skill-actions', 'POST /api/agents/{}/skill-actions/offer'])],
   ['src/lib/chat-provider.mjs', new Set(['GET /api/chat-provider', 'PUT /api/chat-provider', 'DELETE /api/chat-provider'])],
+  ['src/lib/mile201-task-leases.mjs', new Set(['GET /api/tasks', 'POST /api/tasks/{}/lease', 'POST /api/tasks/{}/lease/renew', 'POST /api/tasks/{}/lease/release'])],
   ['src/lib/mile201-tasks.mjs', new Set(['GET /api/tasks', 'POST /api/tasks', 'GET /api/tasks/{}', 'PATCH /api/tasks/{}'])],
 ]);
 function hasNativeRoute(key, file) {

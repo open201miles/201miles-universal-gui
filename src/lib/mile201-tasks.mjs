@@ -132,8 +132,8 @@ export async function listMile201Tasks({status = '', page = 1, signal, personal 
   return {tasks: payload.tasks.slice(0, MILE201_PAGE_SIZE), hasMore: payload.tasks.length > MILE201_PAGE_SIZE};
 }
 
-export async function getMile201Task(id, fetchImpl = fetch) {
-  const response = await fetchImpl('/api/tasks/' + encodeURIComponent(id), {cache: 'no-store', redirect: 'error'});
+export async function getMile201Task(id, fetchImpl = fetch, signal) {
+  const response = await fetchImpl('/api/tasks/' + encodeURIComponent(id), {cache: 'no-store', redirect: 'error', signal});
   const {task} = await taskResponse(response);
   if (!isMile201Task(task) || task.id !== id) throw new Mile201TaskError(response.status);
   return task;
@@ -159,12 +159,12 @@ export async function createMile201Task(draft, fetchImpl = fetch) {
   return savedTask(response, fields);
 }
 
-export async function updateMile201Task(task, changes, fetchImpl = fetch) {
+export async function updateMile201Task(task, changes, fetchImpl = fetch, lease) {
   if (!Number.isSafeInteger(task?.version) || task.version < 1) throw new Mile201TaskError(409);
   const response = await fetchImpl('/api/tasks/' + encodeURIComponent(task.id), {
-    method: 'PATCH',
+    method: 'PATCH', signal: AbortSignal.timeout(15000),
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({...changes, expected_version: task.version}),
+    body: JSON.stringify({...changes, expected_version: task.version, ...(lease ? {lease} : {})}),
     redirect: 'error',
   });
   return savedTask(response, changes, task);

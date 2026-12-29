@@ -15,6 +15,18 @@ const {personal = false} = Astro.props;
     </div>
   </header>
 
+  <details class="mile-ticket-leases" data-ticket-leases hidden>
+    <summary data-ticket-heading></summary>
+    <p data-ticket-guide></p>
+    <ul data-ticket-items></ul>
+    <p data-ticket-feedback role="status" tabindex="-1"></p>
+    <div class="mile-tasks-actions">
+      <button class="btn" type="button" data-ticket-refresh></button>
+      <button class="btn" type="button" data-ticket-back hidden></button>
+      <button class="btn" type="button" data-ticket-next hidden></button>
+    </div>
+  </details>
+
   <div class="mile-tasks-filters">
     <label>Status
       <select data-status-filter>
@@ -58,6 +70,16 @@ const {personal = false} = Astro.props;
       <button data-workspace-copy class="btn" type="button" data-close aria-label="Dialog schließen"><Icon name="x" /></button>
     </header>
     <p class="mile-task-origin" data-origin hidden></p>
+    <section class="mile-reservation" data-lease hidden>
+      <strong data-lease-state></strong>
+      <p data-lease-info></p>
+      <p data-lease-warning hidden></p>
+      <div class="mile-tasks-actions">
+        <button class="btn" type="button" data-lease-take hidden></button>
+        <button class="btn" type="button" data-lease-renew hidden></button>
+        <button class="btn" type="button" data-lease-release hidden></button>
+      </div>
+    </section>
     <form method="dialog" data-form>
       <fieldset class="mile-task-fields" data-fields>
         <label data-workspace-copy class="mile-task-wide">Titel
@@ -85,9 +107,9 @@ const {personal = false} = Astro.props;
         <label data-workspace-copy class="mile-task-wide">Beschreibung
           <textarea name="description" rows="5" maxlength="20000"></textarea>
         </label>
-        <button class="btn mile-task-wide" type="button" data-task-result hidden></button>
-        <button data-workspace-copy class="ai-report mile-task-wide" type="button" data-report hidden>Antwort des Agenten melden</button>
       </fieldset>
+      <button class="btn mile-task-wide" type="button" data-task-result hidden></button>
+      <button data-workspace-copy class="ai-report mile-task-wide" type="button" data-report hidden>Antwort des Agenten melden</button>
       <p class="mile-task-confirmation" data-confirmation role="status"></p>
       <p class="mile-task-error" data-detail-error role="alert" tabindex="-1" hidden>
         <Icon name="alert-circle" /><span data-detail-message></span>
@@ -105,6 +127,8 @@ const {personal = false} = Astro.props;
   <AiReportDialog />
 </section>
 <script>
+  import {leaseTime} from '../lib/mile201-task-leases.mjs';
+  import {mountTaskLeases, reservationError} from '../lib/mile201-task-reservations.mjs';
   import {pair, writeCopy, workspaceCopy, taskPriorityLabel} from '../lib/workspace-copy.mjs';
   import {taskResultLink, readTaskResult} from '../lib/agent-permissions.mjs';
   import {resultTitle, showResult} from '../lib/agent-permission-dialogs.mjs';
@@ -228,6 +252,10 @@ const {personal = false} = Astro.props;
     let writing = false;
     let readbackRequired = false;
     let returnFocus = null;
+    const leases = await mountTaskLeases({
+      endpoints: capabilities?.endpoints, personal, el: element,
+      onAction: action => void reserve(action), onTime: syncDialogActions,
+    });
 
     async function loadAgentNames() {
       if (personal || !hostRunsAgents(capabilities)) return;
@@ -287,6 +315,7 @@ const {personal = false} = Astro.props;
         link.dataset.taskLink = String(task.id);
         row.querySelector('[data-id]').textContent = '#' + task.id;
         row.querySelector('[data-title]').textContent = task.title;
+        leases?.mark(link, task);
         const status = row.querySelector('[data-status]');
         writeCopy(status, mile201TaskStatuses[task.status].label);
         status.dataset.state = task.status;
@@ -370,9 +399,12 @@ const {personal = false} = Astro.props;
       const editing = activeTask !== null;
       const dirty = editing && Object.keys(mile201TaskChanges(activeTask, draft())).length > 0;
       result.disabled = detailLoading || writing || readbackRequired;
-      const blocked = detailLoading || writing || readbackRequired || (detailId !== null && !editing);
+      const locked = leases?.blocks(activeTask) ?? false;
+      leases?.sync(activeTask, {busy: writing || detailLoading, dirty, readback: readbackRequired});
+      const blocked = locked || detailLoading || writing || readbackRequired || (detailId !== null && !editing);
       const closed = editing && isClosedTask(activeTask);
-      fields.disabled = detailLoading || writing || (detailId !== null && !editing);
+      fields.disabled = locked || detailLoading || writing || (detailId !== null && (!editing || readbackRequired));
+      report.disabled = writing || detailLoading || readbackRequired;
       close.disabled = writing;
       save.disabled = blocked || (editing && !dirty);
       writeCopy(save.querySelector('span'), detailId === null ? 'Aufgabe erstellen' : 'Änderungen speichern');
@@ -380,8 +412,8 @@ const {personal = false} = Astro.props;
       toggle.disabled = blocked || dirty;
       element('finish').hidden = closed;
       element('reopen').hidden = !closed;
-      reload.hidden = detailId === null || !readbackRequired;
-      reload.disabled = detailLoading || writing;
+      reload.hidden = detailId === null || (!readbackRequired && !locked);
+      reload.disabled = detailLoading || writing || leases?.restoring === true;
     }
 
     function fillForm(task) {
@@ -406,6 +438,7 @@ const {personal = false} = Astro.props;
       if (!dialog.open) returnFocus = trigger;
       element('invalid-link').hidden = true;
       activeTask = null;
+      leases?.observe(null);
       detailId = id;
       detailLoading = id !== null;
       readbackRequired = false;
@@ -423,10 +456,12 @@ const {personal = false} = Astro.props;
       title.focus();
       writeCopy(confirmation, 'Aufgabe wird geladen …');
       try {
+        const since = leaseTime();
         const task = await getMile201Task(id);
         if (generation !== detailRequest) return;
         if (personal) requirePersonalTask(task);
         activeTask = task;
+        leases?.observe(task, since);
         fillForm(task);
       } catch (error) {
         if (generation !== detailRequest) return;
@@ -445,8 +480,45 @@ const {personal = false} = Astro.props;
       }
     }
 
+    async function reserve(action) {
+      if (!leases || !dialog.open || writing || detailLoading || readbackRequired || !activeTask) return;
+      if (action === 'release' && Object.keys(mile201TaskChanges(activeTask, draft())).length) return;
+      const task = activeTask, generation = detailRequest;
+      writing = true;
+      detailError('');
+      writeCopy(confirmation, en => pair('Prüfe Reservierung …', 'Checking reservation…', en));
+      syncDialogActions();
+      try {
+        const verify = await leases.change(task, action);
+        const since = leaseTime();
+        const fresh = await getMile201Task(task.id, undefined, AbortSignal.timeout(15000));
+        if (generation !== detailRequest || !dialog.open) return;
+        if (personal) requirePersonalTask(fresh);
+        verify(fresh);
+        activeTask = fresh;
+        // Keep the draft in the form. The reservation does not update task fields.
+        leases.observe(fresh, since);
+        writeCopy(confirmation, en => action === 'release'
+          ? pair('Aufgabe freigegeben.', 'Task released.', en)
+          : action === 'renew' ? pair('Reservierung verlängert.', 'Reservation renewed.', en)
+            : pair('Aufgabe reserviert.', 'Task reserved.', en));
+        title.focus();
+      } catch (error) {
+        if (generation !== detailRequest || !dialog.open) return;
+        readbackRequired = true;
+        writeCopy(confirmation, '');
+        detailError(reservationError(error));
+        element('detail-error').focus();
+      } finally {
+        writing = false;
+        syncDialogActions();
+        void loadList();
+      }
+    }
+
     async function saveTask(changes) {
       if (writing || detailLoading || readbackRequired || (detailId !== null && !activeTask)) return;
+      if (leases?.blocks(activeTask)) { syncDialogActions(); return; }
       const creating = activeTask === null;
       if (!creating && !Object.keys(changes).length) return;
       writing = true;
@@ -454,9 +526,12 @@ const {personal = false} = Astro.props;
       writeCopy(confirmation, 'Aufgabe wird gespeichert …');
       syncDialogActions();
       try {
-        const stored = creating ? await createMile201Task(changes) : await updateMile201Task(activeTask, changes);
+        const since = leaseTime();
+        const stored = creating ? await createMile201Task(changes)
+          : await updateMile201Task(activeTask, changes, undefined, leases?.proof(activeTask));
         if (personal) requirePersonalTask(stored, true);
         activeTask = stored;
+        leases?.observe(stored, since);
         detailId = stored.id;
         writeCopy(title, 'Aufgabe #' + stored.id);
         fillForm(stored);
@@ -498,6 +573,7 @@ const {personal = false} = Astro.props;
       ++detailRequest;
       detailId = null;
       activeTask = null;
+      leases?.observe(null);
       history.replaceState(null, '', linkTo(null));
       closeResult?.();
       closeResult = undefined;
