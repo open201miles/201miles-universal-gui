@@ -10,6 +10,14 @@ The productive frontend at public mile200 commit `8884fcd2277f5db89e1a267a81042b
 
 This repository owns the shared frontend after the import. Consumer transition copies must be replaced by a verified pinned release; they do not become separate frontend authorities. An HTML installation alone does not provide mile201's missing backend adapters.
 
+## Reserve a task
+
+When a paired local mile201 service advertises all three actions of `mile201.task-lease.v1`, open an eligible task under **Tasks** and select **Reserve for 30 minutes**. You can renew from that tab without losing your draft. Save changes before selecting **Release**. Completing a task or assigning it to an agent ends its reservation.
+
+Keep the tab open. The receipt belongs to this tab, even if another tab uses the same device. After expiry, a conflict or an unconfirmed response, copy any unsaved text before reloading the current task. Reloading discards the draft.
+
+**Tasks → Reserved tickets** lists active reservations managed by Ticket Master on the same local service. Select **Refresh** to read the latest deadlines. The list omits ticket contents and stays out of the personal view. Separate local installations cannot reserve work for one another.
+
 ## Development and verification
 
 Build prerequisites: Node `>=22.23.4` and npm `>=9.6.5`; the release packager and release tests also require Python 3.9 or newer. Astro is pinned to `7.5.0`; the lock includes `http-cache-semantics 4.3.0` and `sharp 0.35.5`. The previous Astro 5 lock reported security advisories. Text files use LF consistently so provenance hashes remain stable across Windows and Unix checkouts.

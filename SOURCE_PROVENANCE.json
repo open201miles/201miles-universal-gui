@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "eaeef71f190c8ae6f7331d515069c4f5593885202d8859790ec5884f31563a8b",
+    "README.md": "c975fb76971d43238c9f2cea73843fad7d21a0c52629537c73e5f714319d3f92",
     "RELEASE_GATE.md": "616cc6fd592dba99bd15d210dbdf532f3ae51b42e1756c1df07eede00b531daf",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
@@ -24,7 +24,7 @@
     "package-lock.json": "2f2e332c27cc5ca62ed2978a9598a9e63d6f86127b51b902d722e45737d6e245",
     "package.json": "4d1922b24ecdbb33fc226e5ac0afd35019864deee4638a2e924a70301700ba2e",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
-    "public/page-reads.v1.json": "32f2e178a9e185c4474926eab73c14fae79df625222575ed512c5d1066922ff6",
+    "public/page-reads.v1.json": "0848d2fbbd08bfa4db354d6f4221356452b93bf138c848b268a7323dd1d2fde2",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
     "scripts/package_release.py": "88ad979e2ba5026e63a6df23109498c9b8a4ebbd77abd6caafef054c653e3c9c",
     "scripts/page-reads-bindings.mjs": "585a09f786d1713e24aab1d383bad7f5471d17711cb9c385f93e23a99cf79c77",
@@ -392,7 +392,7 @@
     "src/lib/transcript-history.mjs": "30270ecc9afb6599aef106fa15cee808408de8b1cc2fe57c2d8fe73daf500fd9",
     "src/scripts/chat-page.mjs": "b480d5ac5dcbc6b1ffedb2025210a1da63f4f169c63623c50d3b0444260639f3",
     "tests/chat-client.test.mjs": "fa435cf7e0949fe80d0287b1c43383036bcf1a41e9ff931099972c31493b796f",
-    "tests/route-contract.test.mjs": "f52ffe5803db4973af44c37ab8bf2173b60f55b9766f28369b0b6fc1fd91e5bc",
+    "tests/route-contract.test.mjs": "7766f8167aa2de2c67a258f0f20efee4373244013e89ee3bc6558e15f4f11d35",
     "tests/talk-consumer-errors.test.mjs": "276355edf35a659d3323478eda8819e9bb4831ddf1c78f82a8f435e7eb5176f8",
     "tests/chat-warmup-ui.test.mjs": "4c65c97f02d888f11cf514712a57c5335ac2a734695958cee64482cd904b974f",
     "src/lib/task-created-date.mjs": "ef4305861349fd5b05aef32a1db5940fbc7e41bb6f2610ba147c5a7fd0217f9a",
@@ -450,13 +450,13 @@
     "src/scripts/mile201-chat-page.mjs": "8982b50c9fc014615fc5d6fc4d237014fa793e34482b9ae85bac6ec4c4e0a8cc",
     "src/styles/native-agent-slots.css": "76cb02601cbdaea84b774106fb5a45a389001b3789cc7d3963104464ef7f28c2",
     "tests/workspace-pages.browser.test.mjs": "deb2511bb281566c5a79a678b0390596c6d1fc859e682424d0cedb9c27e33a09",
-    "src/components/Mile201Tasks.astro": "0738888b1861c2b35ec0d08fbd8d134b1998ac50d6617501537f39f8c5243e9f",
+    "src/components/Mile201Tasks.astro": "caedb7ee3142d57ffd458dcaaae81614c4ce44b84e39cde52c9201c88ad5a3d3",
     "src/lib/agent-permission-dialogs.mjs": "daf6b4ed0b91755201f936d2ff32d8843f18840546bc7d25b942fd2e4ee2013d",
     "src/lib/agent-permissions.mjs": "e6a540e96ac241f6021da87ca215d30bc02404a683e64aa28e3a65d362cf32d5",
-    "src/styles/mile201-tasks.css": "2dcf74c478301d43d181a040e64b90ec623758d40275cce00d95899a731afa51",
+    "src/styles/mile201-tasks.css": "2d45a0c07d1696f9a14619236453ebd94f99fc59d4558bbccf7b7344600cebba",
     "tests/agent-permissions.browser.test.mjs": "1e3f8da69b282aa13b660f05bd97d2970ca891dd1d34202ead06aa1588d5af60",
     "tests/agent-permissions.test.mjs": "c9f43fc7cc010cc0233450bf4eb6e25abe44cc0e0a18015afb6964618269492c",
-    "tests/fixtures/mile201-routes.v1.json": "aa4849358269b44f85572a4cbb7f094f70e5792377f56f6f09a102e45a352d80",
+    "tests/fixtures/mile201-routes.v1.json": "54fe02e3467a37437e35380ee71f642f9d9e1a5c991260181111996d270be24c",
     "tests/module-role-drafts.browser.test.mjs": "6d9555c653af7994ee5baf00955200de0be8c96062515e14b85b12bd72d1245a",
     "src/components/AiReportDialog.astro": "75f2494735b4a79a8c39f4188747538d10cfdc237e9f1708ac59d83371f07f1f",
     "src/components/ChatModelSettings.astro": "56553fee55645ead98cbad7f80fa267dcf6a90a6df8ba2d75538420550c0f429",
@@ -479,7 +479,7 @@
     "tests/fixtures/page-text.mjs": "d559d7eabf657d718839798d47c56de59b3c22464f5cedc9f2616fe3f9b53c48",
     "src/components/Mile201Runs.astro": "bf25982271d9866ee6a98b2e238741f6524e26441663b6b8a8d1de499f502f44",
     "src/lib/mile201-runs.mjs": "3dd556a6b005cc2292db0392ac21706d27aac1155026cda9825270399b7fc563",
-    "src/lib/mile201-tasks.mjs": "840e7352ef64a0255d0e899a8e0abe637f2a9d668aeb556467edf8573b32f908",
+    "src/lib/mile201-tasks.mjs": "dacb186739291011869d00567a69a280805b0b70fd08bdcba354387c29d7041a",
     "tests/mile201-runs.test.mjs": "47cd3b38a8dadd32e48384174b3e12890b4a8b1e181a0f9e0edb4edc6e31f6f5",
     "src/components/UnconnectedNotice.astro": "097f08457159e52a071cdd63d8da07e29034ce1c0585e09cd1587019db9b0bc4",
     "src/lib/unconnected-pages.mjs": "560021c2013500d2685125d8284e3ea2ab41ebd348555fcb910ca69f15c54b96",
@@ -506,7 +506,7 @@
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
     "tests/life-mile201.browser.test.mjs": "f8888ed78b9f8628603009959623b81b9a3f8759239de08d4adbb58f06866f41",
-    "tests/fixtures/workspace-browser.mjs": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb",
+    "tests/fixtures/workspace-browser.mjs": "be09e2810c6ef2ed691f97cc35cff052d6fb2cc6cf1133157afc347ceb55578c",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
     "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698",
     "src-tauri/Cargo.lock": "d483cdd864d84584665490c837a2eaf0c217a84d558a526e393171faec3a3df1",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "2049ad5f31b81561ecb820f92ebf05821ddae26facfb557e5fea1a7763975c20",
+    "README_de.md": "2f1f062841c2f2036cecb00bd3df71f54b7ee603bb37a5f0b648ba8725c4b252",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -570,7 +570,11 @@
     "src/lib/installed-roles.mjs": "5a3b1bd9bed8bf8d86ce5c3967ab8100461997efb5e6e270f98d91c47c978f49",
     "src/lib/routine-notice.mjs": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
     "tests/routine-notice.browser.test.mjs": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d",
-    "tests/plugin-status.browser.test.mjs": "7b53ba4a04d59b83683f22cc64f7d601a8853821f9da877e6bada588e4bcfbd3"
+    "tests/plugin-status.browser.test.mjs": "7b53ba4a04d59b83683f22cc64f7d601a8853821f9da877e6bada588e4bcfbd3",
+    "src/lib/mile201-task-leases.mjs": "15688f42c848060ac7c4a3eb57e72363ca890640609c46830cd9b620185e22b6",
+    "src/lib/mile201-task-reservations.mjs": "37128475ff92b53907c7a5f357e50261c5c37194ff8486c5de79f5c7855c40df",
+    "tests/mile201-task-leases.test.mjs": "d342618fa3ebc71882c9844f851c909969a1779bb6d645fff67a213948f1a829",
+    "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14443,6 +14447,96 @@
           "path": "tests/release-provenance.test.mjs",
           "sha256": "d5a4d0121cf0d9642486a268011a8b7a19a11909d0614726839b244ba7086f97",
           "previous_sha256": "b8965211c05eb06a3d1f3085c7cd141cc1c7e2b1565cf716927cdae052d9c5cb"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Reserve native tasks and inspect active ticket reservations on a paired local service",
+      "summary": "Gate the actions on the three advertised operations. Bind edits to the current reservation and task version. Recheck changes against the host and cover history restoration, concurrent tabs, expiry, partial replies and timeouts.",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "c975fb76971d43238c9f2cea73843fad7d21a0c52629537c73e5f714319d3f92",
+          "previous_sha256": "eaeef71f190c8ae6f7331d515069c4f5593885202d8859790ec5884f31563a8b"
+        },
+        {
+          "path": "README_de.md",
+          "sha256": "2f1f062841c2f2036cecb00bd3df71f54b7ee603bb37a5f0b648ba8725c4b252",
+          "previous_sha256": "2049ad5f31b81561ecb820f92ebf05821ddae26facfb557e5fea1a7763975c20"
+        },
+        {
+          "path": "public/page-reads.v1.json",
+          "sha256": "0848d2fbbd08bfa4db354d6f4221356452b93bf138c848b268a7323dd1d2fde2",
+          "previous_sha256": "32f2e178a9e185c4474926eab73c14fae79df625222575ed512c5d1066922ff6"
+        },
+        {
+          "path": "src/components/Mile201Tasks.astro",
+          "sha256": "fae4cb4be44225f4d1e18c68315e4162305eb6b8a9bc8141a0d173ae66dd84d7",
+          "previous_sha256": "0738888b1861c2b35ec0d08fbd8d134b1998ac50d6617501537f39f8c5243e9f"
+        },
+        {
+          "path": "src/lib/mile201-task-leases.mjs",
+          "sha256": "15688f42c848060ac7c4a3eb57e72363ca890640609c46830cd9b620185e22b6"
+        },
+        {
+          "path": "src/lib/mile201-task-reservations.mjs",
+          "sha256": "c73cd81a0a58a8caee0dfa0380ff57db668cb90d835a7dc3f50a06dc36785b44"
+        },
+        {
+          "path": "src/lib/mile201-tasks.mjs",
+          "sha256": "dacb186739291011869d00567a69a280805b0b70fd08bdcba354387c29d7041a",
+          "previous_sha256": "840e7352ef64a0255d0e899a8e0abe637f2a9d668aeb556467edf8573b32f908"
+        },
+        {
+          "path": "src/styles/mile201-tasks.css",
+          "sha256": "2d45a0c07d1696f9a14619236453ebd94f99fc59d4558bbccf7b7344600cebba",
+          "previous_sha256": "2dcf74c478301d43d181a040e64b90ec623758d40275cce00d95899a731afa51"
+        },
+        {
+          "path": "tests/fixtures/mile201-routes.v1.json",
+          "sha256": "54fe02e3467a37437e35380ee71f642f9d9e1a5c991260181111996d270be24c",
+          "previous_sha256": "aa4849358269b44f85572a4cbb7f094f70e5792377f56f6f09a102e45a352d80"
+        },
+        {
+          "path": "tests/fixtures/workspace-browser.mjs",
+          "sha256": "be09e2810c6ef2ed691f97cc35cff052d6fb2cc6cf1133157afc347ceb55578c",
+          "previous_sha256": "c88736734b4e09fe03d2c183efc4639984acb3ee4d537f6311ee65526abddccb"
+        },
+        {
+          "path": "tests/mile201-task-leases.test.mjs",
+          "sha256": "d342618fa3ebc71882c9844f851c909969a1779bb6d645fff67a213948f1a829"
+        },
+        {
+          "path": "tests/route-contract.test.mjs",
+          "sha256": "7766f8167aa2de2c67a258f0f20efee4373244013e89ee3bc6558e15f4f11d35",
+          "previous_sha256": "f52ffe5803db4973af44c37ab8bf2173b60f55b9766f28369b0b6fc1fd91e5bc"
+        },
+        {
+          "path": "tests/task-reservations.browser.test.mjs",
+          "sha256": "15f5453713e4809c632ed13a1ef8bddff4b0b9e83b7a4cff1c646dd3f580a6b3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Require current task data after browser history restoration",
+      "summary": "Invalidate pending reads and writes when a document leaves the active tab. Preserve drafts and reject stale successes and failures for task edits, reservation checks and ticket pages.",
+      "files": [
+        {
+          "path": "src/components/Mile201Tasks.astro",
+          "sha256": "caedb7ee3142d57ffd458dcaaae81614c4ce44b84e39cde52c9201c88ad5a3d3",
+          "previous_sha256": "fae4cb4be44225f4d1e18c68315e4162305eb6b8a9bc8141a0d173ae66dd84d7"
+        },
+        {
+          "path": "src/lib/mile201-task-reservations.mjs",
+          "sha256": "37128475ff92b53907c7a5f357e50261c5c37194ff8486c5de79f5c7855c40df",
+          "previous_sha256": "c73cd81a0a58a8caee0dfa0380ff57db668cb90d835a7dc3f50a06dc36785b44"
+        },
+        {
+          "path": "tests/task-reservations.browser.test.mjs",
+          "sha256": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
+          "previous_sha256": "15f5453713e4809c632ed13a1ef8bddff4b0b9e83b7a4cff1c646dd3f580a6b3"
         }
       ]
     }

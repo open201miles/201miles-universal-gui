@@ -28,9 +28,10 @@ test.before(async () => {
 });
 test.after(async () => { await browser?.close(); });
 
-export async function open(t, route = '/', {width = 1440, height = 900, preset = 'standard', scope = 'compact', theme = 'dark', host, calls = [], endpoints = [], blockedStorage = false, javaScriptEnabled = true} = {}) {
-  const page = await browser.newPage({locale: 'de-DE', javaScriptEnabled, viewport: {width, height}, reducedMotion: 'reduce'});
-  await silenceBrowser(page.context());
+export async function open(t, route = '/', {width = 1440, height = 900, preset = 'standard', scope = 'compact', theme = 'dark', host, calls = [], endpoints = [], blockedStorage = false, javaScriptEnabled = true, context} = {}) {
+  const page = context ? await context.newPage() : await browser.newPage({locale: 'de-DE', javaScriptEnabled, viewport: {width, height}, reducedMotion: 'reduce'});
+  if (context) await page.setViewportSize({width, height});
+  else await silenceBrowser(page.context());
   page.setDefaultTimeout(30_000);
   t.after(() => page.close());
   await page.addInitScript(({preset, scope, theme, blockedStorage}) => {

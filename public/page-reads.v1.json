@@ -471,6 +471,27 @@
   ],
   "/tasks": [
    {
+    "method": "POST",
+    "path": "/api/tasks/{id}/lease",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-task-leases.mjs#changeTaskLease"
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks/{id}/lease/renew",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-task-leases.mjs#changeTaskLease"
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks/{id}/lease/release",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-task-leases.mjs#changeTaskLease"
+   },
+   {
     "method": "GET",
     "path": "/api/tasks",
     "required": true
@@ -628,6 +649,27 @@
    }
   ],
   "/life": [
+   {
+    "method": "POST",
+    "path": "/api/tasks/{id}/lease",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-task-leases.mjs#changeTaskLease"
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks/{id}/lease/renew",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-task-leases.mjs#changeTaskLease"
+   },
+   {
+    "method": "POST",
+    "path": "/api/tasks/{id}/lease/release",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/mile201-task-leases.mjs#changeTaskLease"
+   },
    {
     "method": "GET",
     "path": "/api/agenda",

@@ -16,6 +16,14 @@ mile201 und mile200 verwenden denselben statischen Webaufbau. Der lokale Dienst 
 
 Ein einmaliger Lesezugriff setzt ein passendes Angebot des Dienstes voraus. Die Anzeige vergleicht das bestätigte Angebot mit der Rückmeldung und dem späteren Beleg. Bleibt die Bestätigung aus, prüfe das Profil erneut, bevor Du den Vorgang wiederholst.
 
+## Eine Aufgabe reservieren
+
+Wenn der gekoppelte lokale mile201-Dienst alle drei Aktionen von `mile201.task-lease.v1` anbietet, öffne unter **Aufgaben** eine freie Aufgabe. Wähle **30 Minuten reservieren**. Du kannst im selben Tab verlängern, ohne Deinen Entwurf zu verlieren. Speichere Änderungen vor dem **Freigeben**. Wenn Du die Aufgabe abschließt oder einem Agenten zuweist, endet die Reservierung.
+
+Lass diesen Tab geöffnet. Der Nachweis gehört zu diesem Tab, auch wenn ein weiterer Tab dasselbe Gerät nutzt. Kopiere nach Fristablauf, bei Konflikten oder nach einer unbestätigten Antwort zuerst Deinen ungespeicherten Text. Beim Laden des aktuellen Stands wird der Entwurf verworfen.
+
+Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen des Ticket-Masters am selben lokalen Dienst. Mit **Aktualisieren** liest Du die neuesten Fristen. Die Liste enthält keine Ticketinhalte und bleibt in der persönlichen Ansicht verborgen. Getrennte lokale Installationen können einander keine Arbeit reservieren.
+
 ## Bei fehlenden Angaben
 
 - **Rollenquelle fehlt**. Prüfe Installation und Version der Rolle. Lies den vorhandenen Verlauf, bevor Du eine neue Quelle übernimmst.

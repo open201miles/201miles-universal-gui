@@ -453,3 +453,70 @@
     font-size: 0.875rem;
   }
 }
+
+.mile-ticket-leases,
+.mile-reservation {
+  margin-block: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.mile-ticket-leases summary {
+  font-weight: 600;
+  min-block-size: 1.75rem;
+  cursor: pointer;
+}
+
+.mile-ticket-leases ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mile-ticket-leases li {
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.mile-ticket-leases p,
+.mile-reservation p {
+  margin-block: 0.35rem;
+}
+
+.mile-ticket-leases .mile-tasks-actions,
+.mile-reservation .mile-tasks-actions:not(:empty) {
+  margin-block-start: 0.5rem;
+}
+
+.mile-reservation[data-owner="tab"] {
+  border-inline-start: 3px solid var(--accent-blue-text);
+}
+
+.mile-reservation .mile-tasks-actions:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
+.mile-task-row .mile-lease-label {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  color: var(--accent-blue-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mile-task-dialog [data-task-result]:not([hidden]),
+.mile-task-dialog [data-report]:not([hidden]) {
+  margin-block-start: 0.75rem;
+}
+
+@container mile-task-board (max-width: 24rem) {
+  .mile-ticket-leases .btn,
+  .mile-reservation .btn {
+    flex: 1 1 100%;
+  }
+}
