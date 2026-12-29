@@ -45,6 +45,10 @@ Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss 
 
 ## Ein Webpaket vorbereiten
 
+In **0.2.52** siehst du unter **Aufgaben** auf einem gekoppelten Gerät, ob eine Aufgabe reserviert ist. Reserviere sie vor der Bearbeitung. Brauchst du mehr Zeit, kannst du die Reservierung verlängern. Gib die Aufgabe wieder frei, wenn du aufhörst. Andere Sitzungen am selben lokalen Dienst sehen die Reservierung und können die Aufgabe nach der Freigabe oder dem Ablauf übernehmen. Getrennte Installationen teilen sich diese Reservierungen nicht. Den optionalen Ticket-Master-Adapter richtest du separat ein.
+
+Wenn dein Host ein MCP-Verzeichnis bereitstellt, zeigt ein Direktlink zu einem früheren Servernamen das zugehörige Paket. Widersprechen sich Name und Kennung, prüfe die Einstellungen im Client. Die Übersicht startet dabei keinen Server und zeigt die Konfiguration unabhängig vom Verbindungsstatus an.
+
 Ab **0.2.51** kannst du in der Agentenbibliothek nach Modul oder installiertem Skill filtern. Die Vorschau zeigt, warum eine Rolle zu deiner Anfrage passt. Ist ein Katalog angebunden, kannst du dort weitere Skills entdecken. Für einen Entwurf aus dem Katalog muss die Rolle installiert sein. Die PingPong-Statusprüfung ist standardmäßig aus. Jede einzelne Abfrage erfordert deine Bestätigung.
 
 Im Bereich **Life** von mile201 siehst du deine Aufgaben getrennt von den Aufgaben deiner Agenten. Auf einem dafür freigegebenen Gerät kannst du eingerichtete lokale Übersichten ansehen und die Agenda exportieren. Wenn der Dienst dafür eingerichtet ist, kannst du einmal den Zugriff auf Postfach oder Kalender prüfen oder eine private Meldung zum nächsten Termin erlauben. Vor der Bestätigung siehst du Empfänger, Text und Gültigkeitsdauer. Die gemeinsame Pluginseite zeigt die zuletzt gelesenen Einstellungen. Das Gedächtnisdiagramm öffnet sich in allen zehn Sprachen. Notizen passen jetzt auch auf schmale Bildschirme. Wenn du eine Aufgabenansicht schließt, bleibt sie beim Neuladen der Seite geschlossen.

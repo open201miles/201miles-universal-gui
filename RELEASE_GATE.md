@@ -1,6 +1,16 @@
 # Release gate: ellmos-system-gui
 
-## Release preparation 0.2.51 — 2026-12-28
+## Release preparation 0.2.52 — 2026-12-29
+
+On a paired local host, reserve a task in one tab and confirm that another tab cannot take it over or save an older edit. Renew, save, release, reload and repeat with an expired reservation. Test restored tabs and interrupted requests. Check the optional Ticket Master adapter in isolated sessions only. Keep the default credentials and networking unchanged.
+
+On a host with an MCP inventory, open each historical server link and verify the corresponding current package. Check for a localized warning without a package recommendation when identifiers disagree. Reload with consistent data. A host without this capability must explain why it is unavailable.
+
+Check the calendar download before and after reopening a mirrored appointment. Preserve independent copies, cancellations and event IDs. Confirm the role library keeps existing drafts after a role is withdrawn and that PingPong status checks are off by default. Repeat the checks below on the final commit, distribution and downloaded archive.
+
+## Release 0.2.51 — 2026-12-28
+
+[Tag and ZIP](https://github.com/open201miles/201miles-universal-gui/releases/tag/v0.2.51) from `25f2cfe45e817ad17b5ec111d56b92132453a514` passed independent review in #313, 1,892 source tests and six distribution tests. The downloaded archive matched SHA-256 `2907c99f475383beeb086ac203d5c690e59a5ca363f1a85affc18a6300cd6909`. The distribution manifest digest is `75385a5893d92e967f5f06dbe79a868dd42cd772678ad9db6a0b98c7a428e2be`. The deployed host served 468 page visits in German, English and Arabic, with 1,917 successful API reads. Neither note view overflowed at 320 pixels.
 
 Check notes at 320 pixels. In the shared plugin view, compare observed and unknown states before and after a refresh. Open the memory diagram in every language on both hosts. Close a task, reload immediately and switch between tasks on both the task board and the Life page. In the agent library, compare installed roles with the read-only catalog. Follow a selected role into the draft and verify which agent and source actually ran. Check the default with no PingPong reader, then review and confirm a single status read with an explicitly configured test reader. Verify separate devices, a pending read, cancellation and a changed source.
 

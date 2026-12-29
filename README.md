@@ -48,6 +48,10 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
+In **0.2.52**, open **Tasks** on a paired mile201 device to see whether a task is reserved. Reserve it before editing, extend the reservation if you need more time, or release it when you leave. Another session using the same local service can see the reservation and must wait for release or expiry. Separate installations do not share these reservations. The optional Ticket Master adapter needs its own configuration.
+
+On hosts that provide an MCP inventory, a direct link to a historical server name shows the corresponding package. If the name and identifier disagree, check the client settings. The board does not start the server or claim a live connection.
+
 Version **0.2.51** helps you choose a role for an agent. In the library, filter by module or installed skill and check which source matched your request. A connected catalog also shows skills you can discover. To use a catalog role as a draft, install it first. A PingPong status check is off by default and requires separate confirmation each time.
 
 On mile201, the Life page now distinguishes your tasks from work assigned to agents. An authorized device can display configured local summaries and export the agenda. A configured host can offer a one-time mailbox or calendar check and a private notice for the next scheduled run. Check the recipient, message and expiry before you confirm. The shared plugin page shows the last observed settings. The memory diagram opens in all ten languages. Notes also fit narrow screens. Close a task and it stays closed when you reload the page.
