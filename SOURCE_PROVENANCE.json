@@ -233,7 +233,7 @@
     "src/assets/ticket-symbols/topics_uni.svg": "45b565524ec66eff4b5f87a12729afc958d5ff2027af337f8472ecde0fe1bd19",
     "src/assets/ticket-symbols/usr.svg": "33e53da93147ad81a3b26822669ac7465866736b500ac47ea6ef9f849dd2383c",
     "src/assets/ticket-symbols/wissen.svg": "285d15efe9cafd98d3faf5a138b088c4ea39593568e6681cf623e8eb0329011c",
-    "src/components/CapabilityBoard.astro": "e82bb2a7fd3b43513effb5824febf189ca1ee57600b4db9f314b8f3d5507cc00",
+    "src/components/CapabilityBoard.astro": "3c74a2419f8f0081ed5569f8aea9c276e30ea11cc32c4e54afd938c891003c27",
     "src/components/GitHubReviewEvidence.astro": "b0164d20568df90691b687646da2f76d4b94a435c42919ff12ecd5186eeb4d2d",
     "src/components/Header.astro": "7d0b60d4c5d90cae897ff26b3bcda19f8366e2212016387100f2f7af1a654a7a",
     "src/components/LegacyRouteFallback.astro": "a8b7b51b41a5311dd3daec06f475419b468765412ed15159161340e96ca52ca5",
@@ -245,7 +245,7 @@
     "src/components/WorkerLeaseCountdown.astro": "c60b7c2e33e83d833ffdd85066c1aed3d18144108af9ffb0ef09c8960f33c52d",
     "src/components/WorkerPolicySettings.astro": "46f83fdcbf13e8f8bd6ab3111a10d4f692cbfec11b0696b403d7f76e6ba45533",
     "src/config/nav_config.json": "86bfdc4707b80b730eafb8b45f23e0a572926f9471be9cd1ffbdf9ac36c5635d",
-    "src/i18n/world.json": "3b9be8f0ddc440a6d26eb8c5a2fdd8fee5a88c643e47abecb855d06b1b09ff04",
+    "src/i18n/world.json": "f5e156c50f864cce9b099fc6a9b7d5add7deac849bb74fc71192ba4c39868fa7",
     "src/layouts/BachLayout.astro": "ee21259268aec68b18d3a6e4ce76996bd65c95d265b53b37741bc5395095fa7e",
     "src/lib/agent-avatar-browser.mjs": "02b51e85852532af3549dbecd1b4c1b1bf7bf48eda7340f23523c7597ec44abf",
     "src/lib/agent-avatar-catalog.mjs": "6da91323ab28c22ddbe8555a3f59497c61c1d406bcd692fcd5bfb26643a82fc0",
@@ -254,7 +254,7 @@
     "src/lib/agent-overview.mjs": "577beec1bb33f98cbf81d54a39f5d8b9a4e4b95671081d5061381e7e75712738",
     "src/lib/blueprint-revisions.mjs": "ea60d3c623a607fa53308a46e068622b35d85bd5a1c09f10b9d2672814fb5413",
     "src/lib/capability-board-client.mjs": "30b9bde81b2d57c6cf111c8ff6c9caa52f9639a7174865e3a5180f9d2deaca16",
-    "src/lib/capability-board-ui.mjs": "5101dbcf17a18c2eee6103d3a05c0b80b9b4a0d8470233a8c9c6419b8f498584",
+    "src/lib/capability-board-ui.mjs": "5c397017e92c9eb983d0452f440fcac6a8473cf1c5b21ff50a44f3ecb505db45",
     "src/lib/consumer-api-auth.mjs": "4f5db10953296d0bf94e2e9e2c01a6ab71c8c1790f0e17c648da591a8044809a",
     "src/lib/domain-pins.mjs": "0e2eea8defe1f3056b771668ff6a6c91e06376636fb3341c4a36c3d265c42a8c",
     "src/lib/domain-routes.mjs": "854117bebf6b0324edadf3a212ba4d0a692603b3f95ff4569f1e61f91e802a00",
@@ -419,8 +419,8 @@
     "src/lib/ocean-system-ui.mjs": "1ee0d9e21aa55e3a206844cb8bf25fdcd716e6ee5cf17a2dd7ba7292e9d04ef7",
     "src/lib/ocean-system.mjs": "4f9cef774c6d8515659518bb86a0a61bcf2fa75f53fdf3e92337e4b6a889df41",
     "src/lib/ui-icons.mjs": "b9017b2797772417bcf1bfe90874d0b32c2d24c07dd41eb81976e1fb59186d4b",
-    "tests/capability-board-mcp-list.browser.test.mjs": "c50c3e18094c6671651fbb1babcbb444b406761f556b40de42a0947a7857a999",
-    "tests/capability-board-mcp-list.test.mjs": "73a2000f222f4e51622c4007fda879c923c065e58649c8df818aafdeb67b91be",
+    "tests/capability-board-mcp-list.browser.test.mjs": "ffd88ad81c86bf5bb8d7fab10bed90533c25501c1571b98de315800604339f75",
+    "tests/capability-board-mcp-list.test.mjs": "cc13d28b2eae02cab3894528fc1e95f9efe4d6c8e6a0d2c202a2a4ac36cad9c9",
     "tests/gui-nav-memory-domains-maintenance.test.mjs": "4e0cd2fc85d8fe9d776d339cda6a8c9183aeac84887397c6adf4e59eeab89ecb",
     "tests/katex-compatibility.test.mjs": "c73e398075e83bb907217bc7408a296fe1f3df276436d188c18743a0bb522d16",
     "tests/learning-confidence.test.mjs": "cfbb33e3d22efbe4e90bb2a06b762cd30ceb8432185eb127c5c198d5b3094600",
@@ -574,7 +574,8 @@
     "src/lib/mile201-task-leases.mjs": "15688f42c848060ac7c4a3eb57e72363ca890640609c46830cd9b620185e22b6",
     "src/lib/mile201-task-reservations.mjs": "37128475ff92b53907c7a5f357e50261c5c37194ff8486c5de79f5c7855c40df",
     "tests/mile201-task-leases.test.mjs": "d342618fa3ebc71882c9844f851c909969a1779bb6d645fff67a213948f1a829",
-    "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef"
+    "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
+    "src/lib/mcp-aliases.mjs": "3927e359f60796224a5039095cf88c558156a2854bc25df4bcefde9825825f09"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14537,6 +14538,42 @@
           "path": "tests/task-reservations.browser.test.mjs",
           "sha256": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
           "previous_sha256": "15f5453713e4809c632ed13a1ef8bddff4b0b9e83b7a4cff1c646dd3f580a6b3"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "scope": "Match historical MCP aliases to their current packages",
+      "summary": "Use the same four package names in the migration list and the linked client record. Keep configuration separate from runtime state and avoid suggesting a package when the identifiers disagree.",
+      "files": [
+        {
+          "path": "src/components/CapabilityBoard.astro",
+          "previous_sha256": "e82bb2a7fd3b43513effb5824febf189ca1ee57600b4db9f314b8f3d5507cc00",
+          "sha256": "3c74a2419f8f0081ed5569f8aea9c276e30ea11cc32c4e54afd938c891003c27"
+        },
+        {
+          "path": "src/i18n/world.json",
+          "previous_sha256": "3b9be8f0ddc440a6d26eb8c5a2fdd8fee5a88c643e47abecb855d06b1b09ff04",
+          "sha256": "f5e156c50f864cce9b099fc6a9b7d5add7deac849bb74fc71192ba4c39868fa7"
+        },
+        {
+          "path": "src/lib/capability-board-ui.mjs",
+          "previous_sha256": "5101dbcf17a18c2eee6103d3a05c0b80b9b4a0d8470233a8c9c6419b8f498584",
+          "sha256": "5c397017e92c9eb983d0452f440fcac6a8473cf1c5b21ff50a44f3ecb505db45"
+        },
+        {
+          "path": "src/lib/mcp-aliases.mjs",
+          "sha256": "3927e359f60796224a5039095cf88c558156a2854bc25df4bcefde9825825f09"
+        },
+        {
+          "path": "tests/capability-board-mcp-list.browser.test.mjs",
+          "previous_sha256": "c50c3e18094c6671651fbb1babcbb444b406761f556b40de42a0947a7857a999",
+          "sha256": "ffd88ad81c86bf5bb8d7fab10bed90533c25501c1571b98de315800604339f75"
+        },
+        {
+          "path": "tests/capability-board-mcp-list.test.mjs",
+          "previous_sha256": "73a2000f222f4e51622c4007fda879c923c065e58649c8df818aafdeb67b91be",
+          "sha256": "cc13d28b2eae02cab3894528fc1e95f9efe4d6c8e6a0d2c202a2a4ac36cad9c9"
         }
       ]
     }

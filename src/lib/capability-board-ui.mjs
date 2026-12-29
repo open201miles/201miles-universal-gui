@@ -7,17 +7,10 @@ import {catalogMatches, publicationLabel, safePublicationUrl} from './software-c
 import {plugCableElement} from './plugin-plug-ui.mjs';
 import {plugSummaryText} from './plugin-plug-state.mjs';
 import {prependIcon} from './icons.mjs';
-
-const LEGACY_BACH_MCP_IDS = new Set([
-  'bach-codecommander',
-  'bach-filecommander',
-  'bach-servercommander',
-  'bach-homebase',
-]);
+import {legacyAliases, mcpPackages} from './mcp-aliases.mjs';
 
 export function isLegacyBachMcp(item) {
-  return [item?.id, item?.name].some(value =>
-    typeof value === 'string' && LEGACY_BACH_MCP_IDS.has(value.trim().toLowerCase()));
+  return legacyAliases(item).length > 0;
 }
 
 export function filterMcpStandardItems(items, requestedComponentId = '') {
@@ -73,7 +66,14 @@ if (board) document.addEventListener('bach:page-connected', () => {
     return element;
   };
   const badge = text => node('span', text, 'badge');
-  const flag = value => value === true ? 'Aktivierung eingestellt' : value === false ? 'Deaktivierung eingestellt' : 'Aktivierung nicht erfasst';
+  const mcpLabel = (key, fallback) => {
+    const label = node('span', window.bachI18n?.t(key, document.documentElement.lang, fallback) ?? fallback);
+    label.dataset.i18n = key;
+    return label;
+  };
+  const flag = value => value === true ? mcpLabel('mcp.enabled', 'Aktivierung eingestellt')
+    : value === false ? mcpLabel('mcp.disabled', 'Deaktivierung eingestellt')
+    : mcpLabel('mcp.unspecified', 'Aktivierung nicht erfasst');
   let items = [], inventoryGeneration = 0, fetchedAt = new Date();
   let skillsLoaded = false;
   let inventoryRequest = null;
@@ -125,7 +125,7 @@ if (board) document.addEventListener('bach:page-connected', () => {
     byId('board-count').textContent = visible.length + ' / ' + listItems.length + ' Einträge';
     for (const item of visible) {
       const isControlCenterMcp = kind === 'mcp' && /controlcenter/i.test(`${item.id || ''} ${item.name || ''}`);
-      const isDeprecatedBachMcp = kind === 'mcp' && isLegacyBachMcp(item);
+      const aliases = kind === 'mcp' ? legacyAliases(item) : [];
       const card = node('article', null, 'capability-card' + (isControlCenterMcp ? ' mcp-primary-card' : ''));
       card.dataset.id = item.id;
       const headRow = node('div', null, 'card-head-row');
@@ -143,17 +143,32 @@ if (board) document.addEventListener('bach:page-connected', () => {
       } else {
         if (item.consumer) meta.append(badge(item.consumer));
         if (isControlCenterMcp) meta.append(prependIcon(badge('Bündelt alle MCP-Werkzeuge'), 'star', {size: 12}));
-        if (isDeprecatedBachMcp) meta.append(prependIcon(badge('veraltet · ersetzt durch ellmos-*commander'), 'alert-triangle', {size: 12}));
+        if (aliases.length) {
+          const warning = badge(null);
+          warning.classList.add('mcp-legacy-badge');
+          warning.append(mcpLabel('mcp.legacy', 'Veralteter mile200-Servername'));
+          meta.append(prependIcon(warning, 'alert-triangle', {size: 12}));
+        }
         card.append(meta);
         let plug = null; // appended after the source details, so the plug always sits at the bottom of the tile
         if (kind === 'plugins') {
           card.append(node('p', item.code_present ? 'Plugin-Dateien vorhanden' : 'Installationsverweis ohne erreichbare Dateien'));
           plug = plugCableElement(item, fetchedAt);
         } else if (kind === 'mcp') {
-          card.append(node('p', 'Im Client konfiguriert · ' + item.transport));
-          if (isDeprecatedBachMcp) card.append(node('p', 'Veralteter mile200-Servername — bitte auf den entsprechenden ellmos-*commander umstellen.', 'card-caption'));
+          const configuration = node('p');
+          configuration.append(mcpLabel('mcp.configured', 'Im Client konfiguriert'), ' · ' + item.transport);
+          card.append(configuration);
+          // A conflicting ID and name cannot select a single package.
+          if (aliases.length === 1) {
+            const [alias] = aliases;
+            const hint = node('p', alias + ' → ' + mcpPackages[alias], 'card-caption');
+            hint.dir = 'ltr';
+            card.append(hint);
+          }
           if (item.command_name || item.hostname) card.append(node('p', item.command_name || item.hostname, 'card-caption'));
-          card.append(node('p', flag(item.enabled_in_client), 'card-caption'));
+          const setting = node('p', null, 'card-caption');
+          setting.append(flag(item.enabled_in_client));
+          card.append(setting);
         } else if (kind === 'software') {
           if (item.category) meta.append(badge(item.category));
           card.append(node('p', 'Im Anwendungskatalog erfasst'));

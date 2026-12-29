@@ -9,6 +9,12 @@ import {sharedDist} from './fixtures/shared-dist.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const legacyIds = ['bach-codecommander', 'bach-filecommander', 'bach-servercommander', 'bach-homebase'];
+const replacements = {
+  'bach-codecommander': 'ellmos-codecommander-mcp',
+  'bach-filecommander': 'ellmos-filecommander-mcp',
+  'bach-servercommander': 'ellmos-servercommander-mcp',
+  'bach-homebase': 'ellmos-homebase-mcp',
+};
 const currentIds = [
   'ellmos-codecommander-mcp',
   'ellmos-filecommander-mcp',
@@ -57,13 +63,13 @@ test.after(async () => {
   if (server) await new Promise(done => server.close(done));
 });
 
-async function openMcp(path = '/skills/mcp') {
+async function openMcp(path = '/skills/mcp', rows = items) {
   const context = await browser.newContext({locale: 'de-DE'});
   await silenceBrowser(context);
   await context.route('**/api/**', route => {
     const pathname = new URL(route.request().url()).pathname;
     const data = pathname === '/api/capabilities/mcp/connections'
-      ? {items, sources: [], errors: []}
+      ? {items: rows, sources: [], errors: []}
       : pathname === '/api/capabilities/mcp/cookbooks'
         ? {cookbooks: []}
         : {detail: 'Scratch-Fixture'};
@@ -86,10 +92,9 @@ test('MCP board shows current entries only and keeps legacy aliases in the migra
 
     await page.locator('#mcp-legacy-aliases summary').click();
     const migrationText = await page.locator('#mcp-legacy-aliases').innerText();
-    for (const id of legacyIds) assert.ok(migrationText.includes(id), `${id} remains discoverable`);
-    assert.ok(migrationText.includes('ellmos-codecommander-mcp'));
-    assert.ok(migrationText.includes('ellmos-filecommander-mcp'));
-    assert.ok(migrationText.includes('ellmos-homebase-mcp'));
+    for (const [id, name] of Object.entries(replacements)) {
+      assert.ok(migrationText.includes(`${id} → ${name}`), id);
+    }
   } finally { await context.close(); }
 });
 
@@ -103,11 +108,53 @@ test('existing direct component links still focus each configured legacy alias',
       await card.waitFor({state: 'visible'});
       assert.equal(await card.getAttribute('data-targeted'), 'true', `${id} receives the direct-link focus`);
       assert.equal(await card.getAttribute('aria-label'), 'Verknüpfte Komponente');
-      assert.ok((await card.innerText()).includes('Veralteter mile200-Servername'));
+      const text = await card.innerText();
+      assert.ok(text.includes('Veralteter mile200-Servername'));
+      assert.ok(text.includes(`${id} → ${replacements[id]}`), id);
+      assert.ok(!text.includes('*commander'));
       if (id === 'bach-codecommander') {
         await card.locator('details summary').click();
         assert.ok((await card.innerText()).includes('/legacy/bach-codecommander'));
       }
     }
+  } finally { await context.close(); }
+});
+
+test('a configured name with a client-specific ID has one stable migration hint across locales', async t => {
+  if (!browser) return t.skip(browserFailure);
+  const id = 'Claude:bach-homebase:a11223344556';
+  const rows = [
+    {id, name: 'bach-homebase', transport: 'stdio', enabled_in_client: false},
+    {id: 'Gemini:bach-homebase:ab12', name: 'bach-homebase', transport: 'stdio'},
+    {id: 'Codex:other:ef34', name: 'Other', transport: 'http'},
+  ];
+  const {context, page} = await openMcp('/skills/mcp?component_id=' + encodeURIComponent(id), rows);
+  try {
+    const card = page.locator('#board-items [data-targeted="true"]');
+    assert.equal(await card.getAttribute('data-id'), id);
+    assert.equal(await page.locator('#board-items .capability-card').count(), 2);
+    await page.setViewportSize({width: 320, height: 750});
+    await page.locator('#mcp-legacy-aliases summary').click();
+    for (const lang of ['en', 'ar', 'de']) {
+      await page.evaluate(code => window.bachI18n.setLocale(code, false), lang);
+      assert.equal(await card.locator('[data-i18n="mcp.legacy"]').innerText(),
+        await page.evaluate(code => window.bachI18n.t('mcp.legacy', code), lang));
+      assert.ok((await card.innerText()).includes('bach-homebase → ellmos-homebase-mcp'));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, lang);
+    }
+    assert.ok((await card.innerText()).includes('Deaktivierung eingestellt'));
+    assert.equal(await card.locator('button').count(), 0);
+  } finally { await context.close(); }
+});
+
+test('conflicting historical ID and name do not recommend a package', async t => {
+  if (!browser) return t.skip(browserFailure);
+  const {context, page} = await openMcp('/skills/mcp?component_id=bach-homebase',
+    [{id: 'bach-homebase', name: 'bach-servercommander', transport: 'stdio'}]);
+  try {
+    const card = page.locator('#board-items [data-targeted="true"]');
+    const text = await card.innerText();
+    assert.ok(text.includes('Veralteter mile200-Servername'));
+    assert.doesNotMatch(text, /ellmos-|→/);
   } finally { await context.close(); }
 });

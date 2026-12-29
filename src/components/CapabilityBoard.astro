@@ -1,6 +1,7 @@
 ---
 import {TICKET_SYMBOL_URLS} from '../lib/ticket-symbol-assets.mjs';
 import Icon from './Icon.astro';
+import {mcpPackages} from '../lib/mcp-aliases.mjs';
 import '../styles/ticket-symbols.css';
 interface Props { board: 'skills' | 'plugins' | 'mcp' | 'software' | 'ocean' }
 const {board} = Astro.props;
@@ -49,13 +50,11 @@ const descriptions = {
           Zentraler Meta-Server für Capability-Discovery (<code>controlcenter_find_capability</code>, <code>controlcenter_find_skill</code>), Profile, Tool-Bundles, Locks und Governance. Die Standardliste zeigt aktuelle MCP-Namen; historische mile200-Aliasse werden ausgeblendet.
         </p>
         <details id="mcp-legacy-aliases" class="mcp-legacy-aliases">
-          <summary>Historische mile200-Namen und Migration</summary>
-          <p>Diese Aliasnamen sind nicht Teil der MCP-Standardliste. Bestehende Direktverweise mit ihrer Komponenten-ID zeigen den Eintrag weiterhin an.</p>
+          <summary data-i18n="mcp.aliases">Frühere MCP-Namen und heutige Pakete</summary>
+          <p data-i18n="mcp.aliasHint">Direktlinks zeigen auch frühere Namen an. Vergleiche das Paket mit deiner Client-Konfiguration.</p>
           <ul>
-            <li><code>bach-codecommander</code> → <code>ellmos-codecommander-mcp</code></li>
-            <li><code>bach-filecommander</code> → <code>ellmos-filecommander-mcp</code></li>
-            <li><code>bach-homebase</code> → <code>ellmos-homebase-mcp</code></li>
-            <li><code>bach-servercommander</code> → aktuelle Zuordnung in der Liste prüfen</li>
+            {Object.entries(mcpPackages).map(([alias, name]) =>
+              <li><bdi dir="ltr"><code>{alias}</code> → <code>{name}</code></bdi></li>)}
           </ul>
         </details>
       </div>
@@ -198,6 +197,8 @@ const descriptions = {
   .board-grid :global(.plug-evidence summary:focus-visible) {outline:2px solid var(--accent);outline-offset:2px}
   .board-grid :global(.plug-evidence p) {margin:.3rem 0 0;color:var(--text-muted)}
   .board-grid :global(.card-head-row) {display:flex;justify-content:space-between;align-items:flex-start;gap:.65rem;min-height:2.6rem}
+  .mcp-legacy-aliases {overflow-wrap:anywhere}
+  .board-grid :global(.badge.mcp-legacy-badge) {text-transform:none;white-space:normal;overflow-wrap:anywhere}
   .board-grid :global(.capability-card.mcp-primary-card) {border-color:var(--accent-text);box-shadow:0 0 0 1px var(--accent)}
 </style>
 <style is:global>
