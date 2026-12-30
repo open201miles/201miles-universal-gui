@@ -258,3 +258,15 @@ test('same name and minute cannot collapse two agent identities', () => {
   assert.equal(who(3).name, 'Elif (Agent 3)');
   assert.equal(who(41).name, 'Elif (Agent 41)');
 });
+
+test('model handoff updates the same run in history and ignores stale or unrecognized phases', async () => {
+  const active = phase => run(1, {state: 'running', ended_at: null, reason_code: null, model_phase: phase});
+  const first = await loadMile201Runs({}, answer(body([active('waiting')])));
+  assert.equal(describeMile201Run(first.runs[0]).state.label, 'Wartet auf Modell');
+  const after = mergeMile201Runs(first, await loadMile201Runs({}, answer(body([active('resumed')]))));
+  assert.equal(after.runs.length, 1);
+  assert.equal(after.runs[0].run, first.runs[0].run);
+  assert.equal(describeMile201Run(after.runs[0]).state.label, 'Wieder aufgenommen');
+  assert.equal(describeMile201Run(active('unrecognized')).state.label, 'Arbeitet gerade');
+  assert.equal(describeMile201Run(run(1, {model_phase: 'resumed'})).state.label, 'Gescheitert');
+});

@@ -1561,3 +1561,41 @@ test('device reply flags do not trigger a write from an existing Stop button', a
     assert.deepEqual(writes, []);
   }
 });
+
+test('model handoff keeps the active generation and stop action on the dashboard and agent page', async () => {
+  const {loadDashboardAgents} = await import('../src/lib/mile201-agents.mjs');
+  const revisions = new Set();
+  for (const [phase, label, pattern] of [
+    ['waiting', 'Wartet auf Modell', /wartet auf das Modell/],
+    ['resumed', 'Wieder aufgenommen', /arbeitet weiter/],
+    [undefined, 'Arbeitet gerade', /arbeitet gerade/],
+  ]) {
+    const row = agent({last_run: run('running', {model_phase: phase})});
+    const {state, action} = describeMile201Agent(row);
+    assert.equal(state.label, label);
+    assert.equal(action, 'stop');
+    const card = await loadDashboardAgents({endpoints: [coreRead]}, answer(snapshot([row], 'running')));
+    assert.equal(card.generation, RUN);
+    assert.equal(card.interval, 4000);
+    assert.match(card.message(false), pattern);
+    assert.ok(card.message(false).includes('Protokollhilfe'));
+    revisions.add(card.revision);
+  }
+  assert.equal(revisions.size, 3);
+  const unknown = describeMile201Agent(agent({last_run: run('running', {model_phase: '<other>'})}));
+  assert.equal(unknown.action, 'stop');
+  assert.equal(unknown.state.label, 'Arbeitet gerade');
+});
+
+test('a waiting worker that lost authority has a usable receipt and a specific reason', async () => {
+  for (const code of ["agent_run_task_changed","agent_run_model_wait_timeout","agent_run_model_wait_unavailable","agent_run_auto_disabled","agent_schedule_inactive","agent_run_binding_changed"]) {
+    const data = snapshot([agent({last_run: run('blocked', {task_status: 'blocked', error_code: code})})]);
+    const list = await loadMile201Agents(answer(url => url === corePath ? data : {blueprints: []}));
+    const item = list.agents[0];
+    assert.equal(item.unverified, false, code);
+    const detail = describeMile201Agent(item);
+    const note = detail.rows.find(row => row.label === 'Zuletzt').note;
+    assert.doesNotMatch(note, /internen Fehler|internal error/);
+    assert.match(note, /Aufgabe|Modell|Bearbeitung|Zeitplan|Gerät/);
+  }
+});

@@ -20,7 +20,7 @@ import Icon from './Icon.astro';
 </section>
 </div>
 <script>
-  import {agentNumber, mile201AgentMessage} from '../lib/mile201-agents.mjs';
+  import {agentNumber, mile201AgentMessage, runningBadge} from '../lib/mile201-agents.mjs';
   import {describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs} from '../lib/mile201-runs.mjs';
   import {badge, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {readMile201TaskLink} from '../lib/mile201-tasks.mjs';
@@ -45,8 +45,11 @@ import Icon from './Icon.astro';
     return item;
   }
 
-  function agentRow(agent) {
+  function agentRow(agent, runs) {
+    const current = agent.status === 'running' && runs.find(run =>
+      run.agent_id === agent.agent_id && !run.own && run.state === 'running');
     const [id, label, icon] = states[agent.status];
+    if (current) return entry(node('h3', '', agent.agent_name), runningBadge(current), [], agent.agent_id, agentNumber(agent.agent_id));
     return entry(node('h3', '', agent.agent_name), {id, label, icon}, [], agent.agent_id, agentNumber(agent.agent_id));
   }
 
@@ -92,7 +95,7 @@ import Icon from './Icon.astro';
       const signature = JSON.stringify([data, pageLanguage()]);
       if (signature !== drawn) {
         const others = task ? [] : agents.filter(agent => !agent.own);
-        replaceRows(el('agents'), others.map(agentRow));
+        replaceRows(el('agents'), others.map(agent => agentRow(agent, runs)));
         replaceRows(el('list'), runs.map(runRow));
         el('others').hidden = !others.length;
         drawn = signature;

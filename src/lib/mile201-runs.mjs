@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // All agents and runs of this host, also those another paired device controls. Reading only.
 import {assignmentFacts, roleAssignment} from './role-assignment.mjs';
-import {agentDisplayLabel, request, runReason, when} from './mile201-agents.mjs';
+import {agentDisplayLabel, request, runReason, runningBadge, when} from './mile201-agents.mjs';
 import {workspaceCopy} from './workspace-copy.mjs';
 
 export function hostListsRuns(capabilities) {
@@ -69,7 +69,7 @@ export function describeMile201Run(row) {
     {label: 'Beginn', text: when(row.started_at), note: row.attempt > 1 ? 'Versuch ' + row.attempt : ''}];
   const assignment = row.own === true && roleAssignment(row.role_assignment);
   if (assignment) rows.push(...assignmentFacts(assignment));
-  if (row.state === 'running') return {state: {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}, rows};
+  if (row.state === 'running') return {state: runningBadge(row), rows};
   rows.push({label: 'Ende', text: when(row.ended_at)});
   if (row.state === 'completed') {
     const label = row.task_status === 'review' ? 'Fertig, wartet auf Prüfung' : 'Fertig';

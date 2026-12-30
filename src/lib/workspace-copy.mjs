@@ -195,7 +195,7 @@ export const english = new Map([
   ["Prüfe den bisherigen Verlauf. Dein Entwurf ist erhalten.", "Check the chat history. Your draft has been kept."],
   ["Ohne gespeicherten Verlauf bleibt die Zustellung unklar. Dein Entwurf ist erhalten.", "Delivery cannot be confirmed without saved history. Your draft has been kept."],
   ["Die Nachricht darf höchstens 16.000 Zeichen enthalten.", "Messages are limited to 16,000 characters."],
-  ["Das lokale Modell antwortet …", "The local model is responding…"],
+  ["Warte auf die Antwort des lokalen Modells …", "Waiting for the local model to reply…"],
   ["Antwort empfangen.", "Reply received."],
   ["Das Senden konnte nicht bestätigt werden.", "Delivery could not be confirmed."],
   ["Die Rollenquelle wurde entfernt.", "The role source has been removed."],
