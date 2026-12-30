@@ -6,11 +6,12 @@ import "../styles/native-agent-slots.css";
 <details class="native-agent-slots-panel" data-native-agent-slots>
   <summary><Icon name="settings" size={18} /> Systemplätze</summary>
   <div class="native-agent-slots-note">
-    <p>Feste Plätze dieses Hosts, zum Beispiel für den Chat. Hier musst du nichts einstellen.</p>
+    <p data-workspace-copy>Die Liste zeigt gespeicherte Einstellungen. Ob ein Dienst läuft, lässt sich daran nicht erkennen.</p>
     <button class="native-agent-slots-refresh" type="button" data-slots-retry aria-disabled="true">
       <Icon name="refresh" /> <span>Aktualisieren</span>
     </button>
   </div>
+  <div class="native-slot-source" data-slots-source role="status" hidden></div>
   <p class="native-agent-slots-status" data-slots-status role="status"><Icon name="clock" /> <span>Systemplätze werden geladen …</span></p>
   <div class="native-agent-slots-columns" data-slots-columns aria-hidden="true" hidden>
     <span>Platz</span><span>Backend und Modell</span><span>Konfiguration</span>
@@ -21,7 +22,8 @@ import "../styles/native-agent-slots.css";
 <script>
   import { getWorkspace } from "../lib/workspace-host.mjs";
   import { hostRunsAgents } from "../lib/mile201-agents.mjs";
-  import { parseNativeAgentSlots } from "../lib/native-agent-slots.mjs";
+  import { bindConsumerDevice } from "../lib/consumer-api-auth.mjs";
+  import { offersChatSource, parseNativeAgentSlots, slotChatSource } from "../lib/native-agent-slots.mjs";
   import { createIconElement } from "../lib/icons.mjs";
   import { pair, workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
 
@@ -31,7 +33,78 @@ import "../styles/native-agent-slots.css";
   const status = view.querySelector<HTMLElement>("[data-slots-status]")!;
   const retry = view.querySelector<HTMLButtonElement>("[data-slots-retry]")!;
   const retryLabel = retry.querySelector("span")!;
-  let pending = false, agentsListed = false;
+  const source = view.querySelector<HTMLElement>("[data-slots-source]")!;
+  const device = bindConsumerDevice();
+  let pending = false, agentsListed = false, denied = false;
+  let readProvider = false, writeProvider = false;
+
+  function stillHere() {
+    return !denied && view.isConnected && (!device || device.current()) &&
+      !document.getElementById("bach-device-login-needed");
+  }
+
+  function clearSource() {
+    source.hidden = true;
+    source.replaceChildren();
+  }
+
+  function deny() {
+    denied = true;
+    showLoadFailure("Für die Systemplätze ist eine Anmeldung erforderlich.");
+    retry.hidden = true;
+    list.setAttribute("aria-busy", "false");
+  }
+
+  function renderSource(info: ReturnType<typeof slotChatSource>) {
+    const title = document.createElement("strong");
+    writeCopy(title, "Chatmodell laut Host");
+    const verdict = document.createElement("span");
+    source.replaceChildren(title);
+    if (info && "model" in info) {
+      const selection = document.createElement("bdi");
+      selection.textContent = info.name + " · " + info.model;
+      source.append(selection);
+    }
+    const labels: Record<string, string> = {
+      ready: "Modell verfügbar",
+      unavailable: "Gewähltes Modell ist nicht verfügbar.",
+      missing: "Die Chat-Komponente fehlt.",
+      auth: "Die lokale Anmeldung ist nicht eingerichtet.",
+      empty: "Kein Chatmodell ausgewählt.",
+    };
+    writeCopy(verdict, info ? labels[info.state] : "Chatmodell nicht bestätigt. Bitte aktualisieren.");
+    source.append(verdict);
+    if (info?.fixed) {
+      const fixed = document.createElement("span");
+      writeCopy(fixed, "Der Startbefehl legt das Modell fest.");
+      source.append(fixed);
+    } else if (info && writeProvider && info.state !== "auth" && info.state !== "missing") {
+      const link = document.createElement("a");
+      link.href = "/settings?tab=connections#chat-model";
+      writeCopy(link, "Zur Modellauswahl");
+      source.append(link);
+    }
+    source.hidden = false;
+  }
+
+  async function loadSource() {
+    if (!readProvider || !device || !window.bachDeviceFetchInstalled || !view.open) return;
+    if (!stillHere()) return deny();
+    try {
+      const response = await fetch("/api/chat-provider", {
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
+      });
+      if (response.status === 401 || response.status === 403) return deny();
+      if (response.status !== 200 || response.headers.get("X-GUI-Auth-Mode") !== "device" ||
+        response.headers.get("Cache-Control") !== "no-store") throw new Error("Unconfirmed provider");
+      const answer = await response.json();
+      if (!stillHere()) return deny();
+      if (view.open) renderSource(slotChatSource(answer));
+    } catch {
+      if (!stillHere()) return deny();
+      if (view.open) renderSource(null);
+    }
+  }
 
   function message(icon: string, text: string) {
     const graphic = createIconElement(document, icon, { size: 16 });
@@ -44,7 +117,8 @@ import "../styles/native-agent-slots.css";
     const row = document.createElement("li");
     const identity = document.createElement("div");
     const name = document.createElement("strong");
-    name.textContent = slot.name;
+    if (["assistant_primary", "worker_background", "voice_relay"].includes(slot.id)) writeCopy(name, slot.name);
+    else name.textContent = slot.name;
     identity.append(name);
     if (slot.name !== slot.id) {
       const identifier = document.createElement("code");
@@ -54,7 +128,8 @@ import "../styles/native-agent-slots.css";
 
     const binding = document.createElement("div");
     const backend = document.createElement("span");
-    if (slot.backend) backend.textContent = slot.backend;
+    if (slot.backend === "Lokal") writeCopy(backend, slot.backend);
+    else if (slot.backend) backend.textContent = slot.backend;
     else writeCopy(backend, "Backend nicht angegeben");
     const model = document.createElement("code");
     if (slot.model) model.textContent = slot.model;
@@ -66,7 +141,8 @@ import "../styles/native-agent-slots.css";
     const icon = createIconElement(document, slot.enabled === null ? "help-circle" : "settings", { size: 14 });
     if (icon) enabled.append(icon);
     const enabledLabel = document.createElement("span");
-    writeCopy(enabledLabel, slot.enabled === true ? "Aktiviert" : slot.enabled === false ? "Deaktiviert" : "Unbekannt");
+    writeCopy(enabledLabel, slot.enabled === true ? "Als eingeschaltet gespeichert"
+      : slot.enabled === false ? "Als ausgeschaltet gespeichert" : "Einstellung unbekannt");
     enabled.append(enabledLabel);
     const mode = document.createElement("span");
     writeCopy(mode, (en: boolean) => slot.mode ? pair("Modus {0}", "Mode {0}", en, slot.mode) : workspaceCopy("Modus nicht angegeben", en));
@@ -77,13 +153,18 @@ import "../styles/native-agent-slots.css";
   }
 
   async function loadSlots() {
-    if (pending) return;
+    if (pending || denied) return;
+    if (!stillHere()) return deny();
     pending = true;
+    clearSource();
+    list.replaceChildren();
+    columns.hidden = true;
     retry.setAttribute("aria-disabled", "true");
     list.setAttribute("aria-busy", "true");
     message("clock", "Systemplätze werden geladen …");
     try {
       const response = await fetch("/api/slots", {cache: "no-store", redirect: "error"});
+      if (!stillHere()) return deny();
       if (!response.ok) {
         const unavailable = response.status === 404 || response.status === 501;
         const signedOut = response.status === 401 || response.status === 403;
@@ -97,13 +178,16 @@ import "../styles/native-agent-slots.css";
       // The agents of the user have their own list above.
       const slots = parseNativeAgentSlots(await response.json())
         .filter(slot => !agentsListed || !slot.id.startsWith("system-blueprint-"));
+      if (!stillHere()) return deny();
       list.replaceChildren(...slots.map(slotRow));
       columns.hidden = slots.length === 0;
       writeCopy(retryLabel, "Aktualisieren");
       const text = slots.length === 0 ? "Dieser Host hat keine Systemplätze gemeldet."
         : slots.length === 1 ? "1 Systemplatz" : slots.length + " Systemplätze";
       message("robot", text);
+      await loadSource();
     } catch {
+      if (!stillHere()) return deny();
       showLoadFailure("Systemplätze konnten nicht geladen werden.");
     } finally {
       pending = false;
@@ -113,6 +197,7 @@ import "../styles/native-agent-slots.css";
   }
 
   function showLoadFailure(text: string) {
+    clearSource();
     list.replaceChildren();
     columns.hidden = true;
     writeCopy(retryLabel, "Erneut laden");
@@ -123,6 +208,12 @@ import "../styles/native-agent-slots.css";
     const {host, capabilities} = await getWorkspace();
     if (host !== "mile201") return;
     agentsListed = hostRunsAgents(capabilities);
+    readProvider = offersChatSource(capabilities?.endpoints);
+    writeProvider = offersChatSource(capabilities?.endpoints, "PUT");
+    if (device) {
+      window.addEventListener("storage", event => { if (device.affectedBy(event)) deny(); });
+      for (const event of ["focus", "pageshow"]) window.addEventListener(event, () => { if (!stillHere()) deny(); });
+    }
     retry.addEventListener("click", loadSlots);
     view.addEventListener("toggle", () => { if (view.open) void loadSlots(); });
     view.open = !agentsListed;  // Without agents these places are all there is to see.

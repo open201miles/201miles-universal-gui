@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parseNativeAgentSlots } from "../src/lib/native-agent-slots.mjs";
+import { parseNativeAgentSlots, slotChatSource } from "../src/lib/native-agent-slots.mjs";
 
 test("native slots describe saved settings without claiming runtime activity", () => {
   const slots = parseNativeAgentSlots({
@@ -67,4 +67,41 @@ test("native slots use a read while the shared startup and lazy timeline follow 
   assert.match(component, /if \(host !== "mile201"\) return/);
   assert.match(component, /await fetch\("\/api\/slots", \{cache: "no-store", redirect: "error"\}\)/);
   assert.doesNotMatch(component, /method:\s*"POST"/);
+});
+
+const provider = {
+  schema: 'mile201.chat-provider.v1', available: true, reason_code: null, editable: false,
+  selected: {backend: 'ollama', model: 'sample/team:4'},
+  backends: [{id: 'ollama', reachable: true, models: ['sample/team:4']}],
+};
+
+test("a live source needs a unique, reachable offer and a consistent host verdict", () => {
+  const ready = {state: 'ready', name: 'Ollama', model: 'sample/team:4', fixed: true};
+  assert.deepEqual(slotChatSource(provider), ready);
+  assert.deepEqual(slotChatSource({...provider, editable: true}), {...ready, fixed: false});
+  assert.deepEqual(slotChatSource({...provider, available: false, reason_code: 'gui_chat_model_unavailable',
+    backends: [{id: 'ollama', reachable: false, models: []}]}), {...ready, state: 'unavailable'});
+  assert.deepEqual(slotChatSource({...provider, available: false, reason_code: 'gui_chat_library_unavailable'}),
+    {...ready, state: 'missing'});
+  assert.deepEqual(slotChatSource({...provider, editable: true, selected: null, available: false,
+    reason_code: 'gui_chat_provider_not_configured'}), {state: 'empty', fixed: false});
+});
+
+test("saved slots, unconfirmed sources and invalid identifiers never imply live availability", () => {
+  const offer = provider.backends[0];
+  assert.equal(slotChatSource({ok: true, slots: {}}), null);
+  const bad = [
+    null, {schema: 'unknown'}, {available: 1}, {selected: null},
+    {selected: {backend: ['ollama'], model: 'sample/team:4'}}, {backends: [{...offer, id: ['ollama']}]},
+    {reason_code: 'gui_chat_model_unavailable'}, {available: false}, {available: false, reason_code: 'unknown'},
+    {backends: []}, {backends: [offer, offer]}, {backends: [{...offer, models: []}]},
+    {backends: [{...offer, models: ['sample/team:4', 'sample/team:4']}]},
+    {backends: [{...offer, reachable: false}]},
+  ];
+  for (const model of ['https://example.test/x', '', '\t', 'a\nb', 'x'.repeat(201), '<tag>', 'a\u202eb']) {
+    bad.push({selected: {backend: 'ollama', model}, backends: [{...offer, models: [model]}]});
+  }
+  for (const override of bad) {
+    assert.equal(slotChatSource(override && {...provider, ...override}), null, JSON.stringify(override));
+  }
 });

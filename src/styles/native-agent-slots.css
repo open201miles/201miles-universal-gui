@@ -114,6 +114,24 @@
   font-size: .875rem;
 }
 
+.native-slot-source {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  margin: .75rem var(--slot-inset) 0;
+  padding: .8rem 1rem;
+  color: var(--shell-text);
+  background: var(--shell-sidebar);
+  border-inline-start: .2rem solid var(--shell-accent);
+  border-radius: var(--radius-sm);
+  font-size: .9rem;
+}
+
+.native-slot-source > * { min-width: 0; overflow-wrap: anywhere; }
+.native-slot-source bdi { font-family: var(--font-mono, monospace); }
+.native-slot-source a { color: var(--accent-blue-text); text-decoration: underline; }
+
 .native-agent-slots-status:has(> :is([data-agents-status], [data-agents-error]):empty) {
   margin: 0;
 }
