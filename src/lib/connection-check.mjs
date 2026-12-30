@@ -1,6 +1,7 @@
 import {bindConsumerDevice} from "./consumer-api-auth.mjs";
 import {getWorkspace} from "./workspace-host.mjs";
 import {pair} from "./workspace-copy.mjs";
+import {offersDeviceEndpoint, offersScheduledNotice} from "./schedule-capabilities.mjs";
 
 const choices = {
   mail: () => pair("E-Mail", "Email"),
@@ -14,7 +15,8 @@ const result = {
   internal_calendar_only: ["calendar", () => pair("Das interne Kalendermodul ist verfügbar. Externe Kalenderkonten lassen sich hier noch nicht einrichten.", "The internal calendar module is available. External calendar accounts cannot be set up here yet."), "/life"],
   calendar_module_missing: ["calendar", () => pair("Das Kalendermodul fehlt. Prüfe assistant-core unter Module.", "The calendar module is missing. Check assistant-core under Modules."), "/modules"],
   messaging_module_missing: ["telegram", () => pair("Das Nachrichtenmodul fehlt oder ist deaktiviert. Prüfe connectors unter Module.", "The messaging module is missing or disabled. Check connectors under Modules."), "/modules"],
-  delivery_setup_blocked: ["telegram", () => pair("Das Nachrichtenmodul ist vorhanden. Telegram-Versand ist gesperrt. Der Host unterstützt noch keine sichere Freigabe des Ziels.", "The messaging module is present. Telegram delivery is blocked. This host cannot securely authorize a destination yet.")],
+  delivery_setup_blocked: ["telegram", () => pair("Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.",
+    "The messaging module is present. No one-time notice is offered for this device. Telegram access has not been checked.")],
   scheduler_module_missing: ["briefing", () => pair("Der Zeitplandienst fehlt oder ist inkompatibel. Prüfe den Scheduler unter Module.", "The scheduling service is missing or incompatible. Check the scheduler under Modules."), "/modules"],
   schedule_execution_blocked: ["briefing", () => pair("Zeitpläne können derzeit nicht zuverlässig ausgeführt werden. Prüfe den Dienst unter Zeitpläne.", "Schedules cannot run reliably right now. Check the service under Schedules."), "/routinen"],
   briefing_template_available: ["briefing", () => pair("Öffne unter Zeitpläne die Vorlage Morgenbriefing. Prüfe Agent, Uhrzeit und Zeitzone. Für die Aufgabenliste brauchen Agent und Zeitplan deine Freigabe. Schließe die Vorschau ohne Speichern, um keinen Zeitplan anzulegen.", "Open the morning briefing template under Schedules. Review the agent, time and time zone. Both the agent and schedule need your permission to use the task list. Close without saving to preview only."), "/routinen"],
@@ -34,13 +36,6 @@ const messages = {
   pending: () => pair("Prüfung läuft …", "Checking…"),
   failed: () => pair("Die lokale Prüfung ist fehlgeschlagen. Versuche es erneut.", "The local check failed. Try again."),
 };
-
-function offers(endpoints, path, method, kind) {
-  if (!Array.isArray(endpoints)) return false;
-  const matches = endpoints.filter(row => row?.path === path && row.method === method);
-  return matches.length === 1 && matches[0].kind === kind &&
-    matches[0].auth === "device-bearer" && matches[0].available === true;
-}
 
 function confirmed(response) {
   return response.status === 200 && response.headers.get("X-GUI-Auth-Mode") === "device" &&
@@ -70,8 +65,10 @@ export async function mountConnectionCheck() {
     shared.hidden = false;
     return;
   }
-  const offered = offers(capabilities?.endpoints, "/api/connections/check", "GET", "read");
-  const canCheck = offers(capabilities?.endpoints, "/api/connections/read-status", "POST", "action");
+  const offered = offersDeviceEndpoint(capabilities?.endpoints, "/api/connections/check", "GET", "read");
+  const canCheck = offersDeviceEndpoint(capabilities?.endpoints, "/api/connections/read-status", "POST", "action");
+  // A device can be allowed a single scheduled notice without general Telegram access.
+  const scheduledNotice = offersScheduledNotice(capabilities?.endpoints);
   const title = document.getElementById("connections-title");
   title.removeAttribute("style");
   panel.prepend(title);
@@ -123,7 +120,10 @@ export async function mountConnectionCheck() {
     button.textContent = pair("Lokal prüfen", "Check locally");
     select.disabled = busy || ["denied", "unavailable"].includes(state);
     button.disabled = select.disabled || !select.value;
-    const entry = result[state];
+    const entry = state === "delivery_setup_blocked" && scheduledNotice
+      ? ["telegram", () => pair("Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.",
+        "The messaging module is present. Under Schedules, you can preview and explicitly allow one Telegram notice for an active schedule. Access has not been checked."), "/routinen"]
+      : result[state];
     status.textContent = entry ? entry[1]() : messages[state]?.() ?? "";
     if (outcome) {
       status.textContent = outcome.service === "mail"

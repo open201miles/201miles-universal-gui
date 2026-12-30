@@ -93,6 +93,8 @@
     "Notizen": "ノート",
     "Zeitplan": "スケジュール",
     "Zeitpläne": "スケジュール",
+    "Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.": "メッセージモジュールは利用可能です。この端末では単発通知を利用できません。Telegram へのアクセスは未確認です。",
+    "Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.": "メッセージモジュールは利用可能です。「スケジュール」で有効な予定の Telegram 通知をプレビューし、1 回だけ明示的に許可できます。アクセスは未確認です。",
     "Deine Agenten": "あなたのエージェント",
     "Deine Agenten · Living & Running": "あなたのエージェント",
     "Agenten-Bibliothek · Vorlagen": "エージェントライブラリ · テンプレート",

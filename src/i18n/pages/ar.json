@@ -93,6 +93,8 @@
     "Notizen": "الملاحظات",
     "Zeitplan": "جدول",
     "Zeitpläne": "الجداول",
+    "Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.": "وحدة الرسائل متوفرة. لا يتوفر إشعار لمرة واحدة على هذا الجهاز. لم يُفحص الوصول إلى Telegram.",
+    "Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.": "وحدة الرسائل متوفرة. في «الجداول» يمكنك معاينة إشعار Telegram لمرة واحدة لجدول نشط والسماح به صراحةً. لم يُفحص الوصول.",
     "Deine Agenten": "وكلاؤك",
     "Deine Agenten · Living & Running": "وكلاؤك",
     "Agenten-Bibliothek · Vorlagen": "مكتبة الوكلاء · القوالب",

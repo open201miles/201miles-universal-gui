@@ -93,6 +93,8 @@
     "Notizen": "Notes",
     "Zeitplan": "Planification",
     "Zeitpläne": "Planifications",
+    "Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.": "Le module de messagerie est disponible. Aucune notification ponctuelle n’est proposée sur cet appareil. L’accès à Telegram n’a pas été vérifié.",
+    "Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.": "Le module de messagerie est disponible. Dans « Planifications », vous pouvez prévisualiser et autoriser explicitement une seule notification Telegram pour une planification active. L’accès n’a pas été vérifié.",
     "Deine Agenten": "Vos agents",
     "Deine Agenten · Living & Running": "Vos agents",
     "Agenten-Bibliothek · Vorlagen": "Bibliothèque d’agents · Modèles",

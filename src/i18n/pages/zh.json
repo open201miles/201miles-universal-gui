@@ -93,6 +93,8 @@
     "Notizen": "笔记",
     "Zeitplan": "计划",
     "Zeitpläne": "计划",
+    "Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.": "消息模块可用。此设备不提供单次通知。尚未检查 Telegram 访问权限。",
+    "Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.": "消息模块可用。在“计划”中，你可以预览并明确允许为启用的计划发送一次 Telegram 通知。尚未检查访问权限。",
     "Deine Agenten": "你的智能体",
     "Deine Agenten · Living & Running": "你的智能体",
     "Agenten-Bibliothek · Vorlagen": "智能体库 · 模板",

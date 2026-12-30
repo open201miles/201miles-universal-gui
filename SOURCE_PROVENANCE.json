@@ -494,14 +494,14 @@
     "tests/mile201-schedules.test.mjs": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
-    "src/i18n/pages/ar.json": "2a36dbf43bf1873b61f0514167511515a02aaf2e0f8fdd31cbb5da27a2bf02a2",
-    "src/i18n/pages/es.json": "b1ef95d377622f32e1060e3cba9451737abe9c266daf0d455cfe83a7ad511c9b",
-    "src/i18n/pages/fr.json": "7711066574bd8fdfb8d295779a24106ccdf814d797ea02b24b3656a131be6ec5",
-    "src/i18n/pages/hi.json": "c90be23b33b09d88cdb57a2675aeaad1fa2f9f3a54b89f856655365a7f0ef08f",
-    "src/i18n/pages/ja.json": "7e41f61af7aa94bdcdadb1e54026dd8c7f8a54011082c5eb39d6762432ba1553",
-    "src/i18n/pages/pt.json": "cf0bb96f9f0aafb96d659d9e3de09820cc29852aa2a416e4bfda15cc6647c979",
-    "src/i18n/pages/ru.json": "a76f77885728463e5b32e76ce397b2195109c4a2487eb5561ec225190e09317b",
-    "src/i18n/pages/zh.json": "d1b76588d8ffd92ef0b7ac74f051dde05ebe49e55fea59624000c12a92039b81",
+    "src/i18n/pages/ar.json": "a26a3699ec0d2bcf9b980ff3ac6dca8bf2a7fd45f40402c60bcf99110d5157c5",
+    "src/i18n/pages/es.json": "4b7ba25b4367c8305ca648d43c5d61e00d63b06fc2bda7d8ad29b9635bc9a277",
+    "src/i18n/pages/fr.json": "d7e05182ce2c9d0ae024e901caf5f9f9d3dee54a178318cbafd704997f999fa4",
+    "src/i18n/pages/hi.json": "1d8d778a6fe36a88fb470fa932bd4a0ee464adf539cff332a142ef4d183866e0",
+    "src/i18n/pages/ja.json": "46eb957b686a0ded572f0978dd4d11c619dbe9bd64a22a8ac01d0c3b1e101db4",
+    "src/i18n/pages/pt.json": "9c4506e7d0c15472302069424a584ef2753be30f9964c11d7cd40655a85bd8e8",
+    "src/i18n/pages/ru.json": "500b54e3bf5e0b881880cc955e1899fe059b76f1ad2c9b4d096436d9c0b58822",
+    "src/i18n/pages/zh.json": "38578a1f7525248df7a82daf2846302768b09df6d373d80244dbabe6e227218d",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "a5655b82ead46ebca01fccdf9388dbd4f1075bc10d3701e02cc3c902df1ea507",
@@ -542,8 +542,8 @@
     "tests/agent-library.browser.test.mjs": "9d862beba2b08a3023fd9caa5fd65f92539f98280afc97b9b68da3230003ba68",
     "src/lib/agent-profile.mjs": "ba49ca27a502b0b35bc3ac20e585950bdb607d355d028778198f6c343ff18206",
     "tests/agent-profile.browser.test.mjs": "eba5d700595dacbf7ce06e04b871fbc0b6468de06b732382502c34fb65d4d316",
-    "src/lib/connection-check.mjs": "a55aa5aefbca799d7f43cac3b890c9df57504333572da6c52d5a8e3a533860b6",
-    "tests/connection-check.browser.test.mjs": "27e5b693e3aa4300d91b6f16e75e763f58487cb7fd34e60f22b67a7200e41c0a",
+    "src/lib/connection-check.mjs": "ed33d1e8723356c3049f306a2b4767c66d1a8aa45f1f0ea92966677db2e57529",
+    "tests/connection-check.browser.test.mjs": "653db0704b89b7221fbd7260387eeac77291eb6ba8ce97e26e0e59a4fbdfd694",
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
     "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22",
     "tests/personal-summaries.browser.test.mjs": "041a2bcaaee90279d847759df5ee9f00114ee35b9357b7799f6241e2344f890a",
@@ -568,14 +568,15 @@
     "src/lib/public-skills.mjs": "810d3095f8607c7633f8759c56e85df9282471d1eb41dade351b4f83a88c9365",
     "tests/public-skills.browser.test.mjs": "c340422f85300e6870e3a351a41c79f20737825c7e4630f3b5731b9904e1848b",
     "src/lib/installed-roles.mjs": "5a3b1bd9bed8bf8d86ce5c3967ab8100461997efb5e6e270f98d91c47c978f49",
-    "src/lib/routine-notice.mjs": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
-    "tests/routine-notice.browser.test.mjs": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d",
+    "src/lib/routine-notice.mjs": "d1bafd8291bc60de15d1642cd690a80fba4b742e1e2e09ebea96b7351dd6768b",
+    "tests/routine-notice.browser.test.mjs": "82cf7b9fc7a9925a5ef63c7946141674e00c42b58d1c5c0f83800279eee2dcbc",
     "tests/plugin-status.browser.test.mjs": "7b53ba4a04d59b83683f22cc64f7d601a8853821f9da877e6bada588e4bcfbd3",
     "src/lib/mile201-task-leases.mjs": "15688f42c848060ac7c4a3eb57e72363ca890640609c46830cd9b620185e22b6",
     "src/lib/mile201-task-reservations.mjs": "37128475ff92b53907c7a5f357e50261c5c37194ff8486c5de79f5c7855c40df",
     "tests/mile201-task-leases.test.mjs": "d342618fa3ebc71882c9844f851c909969a1779bb6d645fff67a213948f1a829",
     "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
-    "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f"
+    "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f",
+    "src/lib/schedule-capabilities.mjs": "2bb040692f1a5aeb9feb970a21074f12ae69d8cd8bcaa66e3015e339de1e7770"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14860,6 +14861,89 @@
           "path": "tests/life-agenda-calendar.test.mjs",
           "previous_sha256": "f636ce92b6b147ed31eb8f9f3006943d6d62cbd130c60054b75b6ea26270b9ca",
           "sha256": "a5655b82ead46ebca01fccdf9388dbd4f1075bc10d3701e02cc3c902df1ea507"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Explain the difference between Telegram access and a one-time notice",
+      "summary": "Offer the schedules link only for devices with the full capability set. No access checks, reads from the notice service or delivery are performed by the local check.",
+      "files": [
+        {
+          "path": "src/i18n/pages/ar.json",
+          "previous_sha256": "2a36dbf43bf1873b61f0514167511515a02aaf2e0f8fdd31cbb5da27a2bf02a2",
+          "sha256": "a26a3699ec0d2bcf9b980ff3ac6dca8bf2a7fd45f40402c60bcf99110d5157c5"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "previous_sha256": "b1ef95d377622f32e1060e3cba9451737abe9c266daf0d455cfe83a7ad511c9b",
+          "sha256": "4b7ba25b4367c8305ca648d43c5d61e00d63b06fc2bda7d8ad29b9635bc9a277"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "previous_sha256": "7711066574bd8fdfb8d295779a24106ccdf814d797ea02b24b3656a131be6ec5",
+          "sha256": "d7e05182ce2c9d0ae024e901caf5f9f9d3dee54a178318cbafd704997f999fa4"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "previous_sha256": "c90be23b33b09d88cdb57a2675aeaad1fa2f9f3a54b89f856655365a7f0ef08f",
+          "sha256": "1d8d778a6fe36a88fb470fa932bd4a0ee464adf539cff332a142ef4d183866e0"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "previous_sha256": "7e41f61af7aa94bdcdadb1e54026dd8c7f8a54011082c5eb39d6762432ba1553",
+          "sha256": "46eb957b686a0ded572f0978dd4d11c619dbe9bd64a22a8ac01d0c3b1e101db4"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "previous_sha256": "cf0bb96f9f0aafb96d659d9e3de09820cc29852aa2a416e4bfda15cc6647c979",
+          "sha256": "9c4506e7d0c15472302069424a584ef2753be30f9964c11d7cd40655a85bd8e8"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "previous_sha256": "a76f77885728463e5b32e76ce397b2195109c4a2487eb5561ec225190e09317b",
+          "sha256": "500b54e3bf5e0b881880cc955e1899fe059b76f1ad2c9b4d096436d9c0b58822"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "d1b76588d8ffd92ef0b7ac74f051dde05ebe49e55fea59624000c12a92039b81",
+          "sha256": "38578a1f7525248df7a82daf2846302768b09df6d373d80244dbabe6e227218d"
+        },
+        {
+          "path": "src/lib/connection-check.mjs",
+          "previous_sha256": "a55aa5aefbca799d7f43cac3b890c9df57504333572da6c52d5a8e3a533860b6",
+          "sha256": "792da7dcec6a95482157016b877f51786cfa533a3bbe95fd9a9927a0f37e80ad"
+        },
+        {
+          "path": "tests/connection-check.browser.test.mjs",
+          "previous_sha256": "27e5b693e3aa4300d91b6f16e75e763f58487cb7fd34e60f22b67a7200e41c0a",
+          "sha256": "653db0704b89b7221fbd7260387eeac77291eb6ba8ce97e26e0e59a4fbdfd694"
+        },
+        {
+          "path": "tests/routine-notice.browser.test.mjs",
+          "previous_sha256": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d",
+          "sha256": "82cf7b9fc7a9925a5ef63c7946141674e00c42b58d1c5c0f83800279eee2dcbc"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Share the scheduled notice capability check",
+      "summary": "Keep the connection check and schedules consistent. Inspect the same device snapshot without requesting data or changing the page read contract.",
+      "files": [
+        {
+          "path": "src/lib/connection-check.mjs",
+          "previous_sha256": "792da7dcec6a95482157016b877f51786cfa533a3bbe95fd9a9927a0f37e80ad",
+          "sha256": "ed33d1e8723356c3049f306a2b4767c66d1a8aa45f1f0ea92966677db2e57529"
+        },
+        {
+          "path": "src/lib/routine-notice.mjs",
+          "previous_sha256": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
+          "sha256": "d1bafd8291bc60de15d1642cd690a80fba4b742e1e2e09ebea96b7351dd6768b"
+        },
+        {
+          "path": "src/lib/schedule-capabilities.mjs",
+          "sha256": "2bb040692f1a5aeb9feb970a21074f12ae69d8cd8bcaa66e3015e339de1e7770"
         }
       ]
     }
