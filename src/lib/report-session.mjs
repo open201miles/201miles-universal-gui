@@ -29,11 +29,33 @@ export const PRIVACY_REASONS = Object.freeze({
   },
 });
 
+// Der Dienst liefert Dateiname und Begründung zusammen. Auch Doppelpunkte im Namen
+// gehören zum Text. Nur der vorangestellte Marker kennzeichnet eine verarbeitete Datei.
+export function reportWarnings(warnings) {
+  const view = {complete: Array.isArray(warnings), skipped: [], review: []};
+  if (!view.complete) return view;
+  const marker = 'Bitte prüfen:';
+  for (const raw of warnings) {
+    const line = typeof raw === 'string' ? raw.trim() : '';
+    const review = line.startsWith(marker);
+    const text = review ? line.slice(marker.length).trim() : line;
+    if (!text) view.complete = false;
+    else (review ? view.review : view.skipped).push(text);
+  }
+  return view;
+}
+
+// Older responses omit this flag. Only an explicit false can clear a supplied block.
+function privacyBlocked(data) {
+  return data != null && Object.hasOwn(data, 'privacy_block') && data.privacy_block !== false;
+}
+
 // null bei Erfolg; sonst {blocked, code, title, text, next, detail}. detail ist die Servermeldung (ohne Werte).
 export function reasonView(data) {
-  if (data && data.success === true) return null;
+  const blocked = privacyBlocked(data);
+  if (!blocked && data?.success === true) return null;
   const detail = typeof data?.error === 'string' ? data.error : '';
-  if (data?.privacy_block !== true)
+  if (!blocked)
     return {blocked: false, code: '', title: 'Schritt fehlgeschlagen', text: detail || 'Das Backend hat keinen Grund genannt.', next: '', detail: ''};
   const code = typeof data.error_code === 'string' && data.error_code ? data.error_code : 'unbekannt';
   const known = Object.hasOwn(PRIVACY_REASONS, code) ? PRIVACY_REASONS[code] : null;
@@ -105,6 +127,7 @@ const READINESS_UNKNOWN = {blocked: true, code: 'readiness_unknown', title: 'Ber
 export async function loadReadiness({signal} = {}) {
   let data;
   try { data = await call('/api/report/readiness', {method: 'GET', signal}); } catch (_error) { return {cloudReady: false, reason: READINESS_UNKNOWN}; }
+  if (privacyBlocked(data)) return {cloudReady: false, reason: reasonView(data)};
   if (data?.success === true && data.cloud_ready === true) return {cloudReady: true, reason: null};
   if (data?.success === true && data.cloud_ready === false)
     return {cloudReady: false, reason: reasonView({success: false, privacy_block: true, error_code: data.error_code, error: data.error})};

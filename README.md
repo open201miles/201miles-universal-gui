@@ -18,6 +18,12 @@ Keep the tab open. The receipt belongs to this tab, even if another tab uses the
 
 **Tasks → Reserved tickets** lists active reservations managed by Ticket Master on the same local service. Select **Refresh** to read the latest deadlines. The list omits ticket contents and stays out of the personal view. Separate local installations cannot reserve work for one another.
 
+## Check the files before copying a report prompt
+
+In the report profile, enter all known names and spellings, including siblings, teachers and therapists. Review the prompt before copying it.
+
+When the connected service supports this workflow, the page lists omitted files and their reasons separately from processed files that still need review. Only an explicitly empty list confirms that all files were read. Copying places just the prompt on the clipboard. The final step shows the warnings returned with the completed report. The controls stay disabled until the service confirms readiness.
+
 ## Development and verification
 
 Build prerequisites: Node `>=22.23.4` and npm `>=9.6.5`; the release packager and release tests also require Python 3.9 or newer. Astro is pinned to `7.5.0`; the lock includes `http-cache-semantics 4.3.0` and `sharp 0.35.5`. The previous Astro 5 lock reported security advisories. Text files use LF consistently so provenance hashes remain stable across Windows and Unix checkouts.

@@ -197,10 +197,11 @@ test('a delayed prompt is discarded after the case changes and a new readiness c
     await page.locator('#report-new-case').click();
     await page.locator('#report-reason:not([hidden])').waitFor();
     const response = page.waitForResponse(item => item.url().endsWith('/prompt'));
-    oldPrompt.resolve({success: true, prompt: 'PROMPT_OLD_CASE', prompt_length: 15});
+    oldPrompt.resolve({success: true, prompt: 'PROMPT_OLD_CASE', prompt_length: 15, warnings: ['Alt.pdf (leer)']});
     await (await response).finished();
     await page.evaluate(() => new Promise(requestAnimationFrame));
     assert.equal(await page.locator('#report-prompt').inputValue(), '');
+    assert.equal(await page.locator('#report-prompt-notices').textContent(), '');
     assert.equal(await page.locator('#report-prompt-box').isHidden(), true);
     assert.equal(await page.locator('#report-cloud-steps').evaluate(fieldset => fieldset.disabled), true);
     assert.match(await page.locator('#report-reason-title').textContent(), /Namenserkennung fehlt/);
@@ -251,6 +252,81 @@ test('the birth date is required as TT.MM.JJJJ: empty or other forms send no pro
   } finally { await context.close(); }
 });
 
+test('file feedback precedes copying, stays local and is refreshed separately for the final report', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const prompt = 'Anonymisierter Testtext';
+  const skipped = 'Nicht berücksichtigt: <b>Reise</b>.eml (E-Mail mit Anhang)';
+  const unreadable = 'Nicht lesbar und deshalb ausgelassen: ' + 'Z'.repeat(180) + '.pdf (kein Text lesbar)';
+  const review = 'Aus Post.eml wurde 1 eingebettetes Bild entfernt.';
+  const reportNote = 'Aus Termin.eml wurden 2 Bilder entfernt.';
+  let result = {success: true, output_path: 'Bericht.docx', warnings: ['Bitte prüfen: ' + reportNote]};
+  const {page, context, errors} = await open({readiness: READY, width: 320, handle(url) {
+    if (url.pathname.endsWith('/prompt'))
+      return {success: true, prompt, prompt_length: prompt.length, warnings: [skipped, 'Bitte prüfen: ' + review, unreadable]};
+    if (url.pathname.endsWith('/generate')) return result;
+  }});
+  try {
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: {
+      writeText: async text => { window.copiedForTest = text; },
+    }}));
+    const promptNotes = page.locator('#report-prompt-notices');
+    const reportNotes = page.locator('#report-generate-notices');
+    await page.locator('#report-prompt-form button[type="submit"]').click();
+    await promptNotes.waitFor({timeout: 5000});
+    assert.deepEqual(await promptNotes.locator('h3').allTextContents(), ['Ausgelassene Dateien', 'Verarbeitet, aber bitte prüfen']);
+    assert.deepEqual(await promptNotes.locator('li').allTextContents(), [skipped, unreadable, review]);
+    assert.equal(await promptNotes.locator('b').count(), 0);
+    assert.ok(await promptNotes.evaluate(node => node.getBoundingClientRect().bottom
+      <= document.getElementById('report-copy').getBoundingClientRect().top));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.match(await page.locator('#report-names-hint').innerText(), /alle bekannten Namen.*Geschwister.*Lehrkräfte.*Therapeuten/s);
+    await page.locator('#report-copy').click();
+    assert.equal(await page.evaluate(() => window.copiedForTest), prompt);
+    await page.locator('#report-response').fill('{"text":"Test"}');
+    await page.locator('#report-generate-form button[type="submit"]').click();
+    await reportNotes.waitFor({timeout: 5000});
+    assert.deepEqual(await reportNotes.locator('li').allTextContents(), [reportNote]);
+    assert.deepEqual(await reportNotes.locator('h3').allTextContents(), ['Verarbeitet, aber bitte prüfen']);
+    assert.deepEqual(await promptNotes.locator('li').allTextContents(), [skipped, unreadable, review]);
+    result = IDENTITY_BLOCK;
+    await page.locator('#report-generate-form button[type="submit"]').click();
+    await page.locator('#report-reason:not([hidden])').waitFor();
+    assert.equal(await reportNotes.textContent(), '');
+    assert.ok(await reportNotes.isHidden());
+    await page.locator('#report-new-case').click();
+    assert.equal(await promptNotes.textContent(), '');
+    assert.ok(await promptNotes.isHidden());
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('only an explicitly empty file list confirms that all files were read', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  const ok = {success: true, prompt: 'Test', prompt_length: 4};
+  let result = {...ok, warnings: []};
+  const {page, context, errors} = await open({readiness: READY, handle(url) {
+    if (url.pathname.endsWith('/prompt')) return result;
+  }});
+  try {
+    const notes = page.locator('#report-prompt-notices');
+    const submit = page.locator('#report-prompt-form button[type="submit"]');
+    await submit.click();
+    await notes.getByText('Alle Dateien wurden gelesen.').waitFor({timeout: 5000});
+    result = ok;
+    await submit.click();
+    await notes.getByText(/nicht bestätigt/).waitFor({timeout: 5000});
+    assert.doesNotMatch(await notes.innerText(), /Alle Dateien wurden gelesen/);
+    assert.equal(await page.locator('#report-prompt').inputValue(), 'Test');
+    result = IDENTITY_BLOCK;
+    await submit.click();
+    await page.locator('#report-reason:not([hidden])').waitFor();
+    assert.ok(await notes.isHidden());
+    assert.equal(await notes.textContent(), '');
+    assert.ok(await page.locator('#report-prompt-box').isHidden());
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test('contrast: reason panel and mode panel reach 4.5:1 in every theme', async t => {
   if (!browser) return t.skip('kein Playwright-Browser installiert');
   for (const theme of THEMES) {
@@ -274,5 +350,66 @@ test('phone width: no horizontal overflow', async t => {
     await page.locator('#report-reason:not([hidden])').waitFor();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 0, `overflows by ${overflow}px`);
+  } finally { await context.close(); }
+});
+
+const contradictory = {...IDENTITY_BLOCK, success: true, session_id: 'unsafe', prompt: 'Blocked test',
+  prompt_length: 12, output_path: 'blocked.docx', warnings: []};
+
+for (const stage of ['start', 'prompt', 'generate']) {
+  test('a privacy block wins over success during ' + stage + ' and hides any previous prompt', async t => {
+    if (!browser) return t.skip('kein Playwright-Browser installiert');
+    const {page, context, requests, errors} = await open({readiness: READY, handle(url) {
+      if (url.pathname.endsWith('/' + stage)) return contradictory;
+      if (url.pathname.endsWith('/prompt')) return {success: true, prompt: 'previous', prompt_length: 8, warnings: []};
+    }});
+    try {
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async text => { window.copiedForTest = text; },
+      }}));
+      await page.locator('#report-prompt-form button[type="submit"]').click();
+      if (stage === 'generate') {
+        await page.locator('#report-copy').waitFor();
+        await page.locator('#report-response').fill('{"text":"Test"}');
+        await page.locator('#report-generate-form button[type="submit"]').click();
+      }
+      const step = stage === 'generate' ? 'generate' : 'prompt';
+      await page.waitForFunction(id => {
+        const text = document.getElementById(id).textContent;
+        return text && text !== 'Läuft …';
+      }, 'report-' + step + '-status', {timeout: 5000});
+      assert.match(await page.locator('#report-' + step + '-status').innerText(), /Gesperrt/);
+      assert.equal(await page.locator('#report-reason').getAttribute('data-blocked'), 'true');
+      if (stage === 'start') assert.equal(requests.some(r => r.endsWith('/prompt')), false);
+      assert.equal(await page.locator('#report-prompt').inputValue(), '');
+      assert.ok(await page.locator('#report-prompt-box').isHidden());
+      for (const key of ['prompt', 'generate']) {
+        assert.ok(await page.locator('#report-' + key + '-notices').isHidden());
+        assert.equal(await page.locator('#report-' + key + '-notices').textContent(), '');
+      }
+      await page.locator('#report-copy').evaluate(button => button.click());
+      assert.equal(await page.evaluate(() => window.copiedForTest), undefined);
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  });
+}
+
+test('generating a report requires an actual output path before displaying file success', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  let output;
+  const {page, context, errors} = await open({readiness: READY, handle(url) {
+    if (url.pathname.endsWith('/generate')) return {success: true, output_path: output, warnings: []};
+  }});
+  try {
+    await page.locator('#report-response').fill('{"text":"Test"}');
+    for (output of [undefined, '', '  ', 42, null, {}]) {
+      const submit = page.locator('#report-generate-form button[type="submit"]');
+      await Promise.all([page.waitForResponse(r => r.url().endsWith('/generate')), submit.click()]);
+      await page.waitForFunction(() => !document.getElementById('report-cloud-steps').disabled);
+      assert.equal(await page.locator('#report-generate-status').innerText(), 'Fehlgeschlagen');
+      assert.match(await page.locator('#report-reason-text').innerText(), /Ausgabepfad/);
+      assert.ok(await page.locator('#report-generate-notices').isHidden());
+    }
+    assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

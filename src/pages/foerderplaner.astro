@@ -26,7 +26,7 @@ const status = 'font-size:0.8rem;color:var(--text-muted);';
   <section aria-label="Modus" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem;margin:0 0 1.25rem 0;">
     <article id="report-mode-cloud" class="card" style={card + 'display:grid;gap:0.4rem;'}>
       <h2 style="margin:0;font-size:1rem;"><Icon name="cloud" size={17} /> Modus Cloud (pseudonymisiert)</h2>
-      <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">Diese Seite. Namen, Daten, Adressen und Namen anderer Personen werden vor dem Kopieren durch Tarnwerte ersetzt; eine Datenschutz-Sperre prüft den ganzen Prompt.</p>
+      <p style="margin:0;font-size:0.85rem;color:var(--text-muted);">Der Dienst ersetzt erkannte Angaben durch Tarnwerte und prüft den Prompt. Prüfe vor dem Kopieren selbst, ob noch Namen oder andere persönliche Angaben enthalten sind.</p>
       <p id="report-mode-cloud-state" role="status" style="margin:0;font-size:0.85rem;font-weight:600;color:var(--text);">Bereitschaft wird geprüft …</p>
     </article>
     <article id="report-mode-local" class="card" style={card + 'display:grid;gap:0.4rem;'}>
@@ -73,7 +73,11 @@ const status = 'font-size:0.8rem;color:var(--text-muted);';
           <label style={label}>Geburtsdatum (TT.MM.JJJJ, Pflicht) <input id="report-birthdate" type="text" required pattern="\d{1,2}\.\d{1,2}\.\d{4}" placeholder="TT.MM.JJJJ" title="Geburtsdatum im Format TT.MM.JJJJ, z. B. 03.07.2014" autocomplete="off" style={field} /></label>
           <label style={label}>Eltern (ein Name pro Zeile) <textarea id="report-parents" rows="2" style={field}></textarea></label>
           <label style={label}>Adresse (Straße Nr, PLZ Ort) <input id="report-address" type="text" autocomplete="off" style={field} /></label>
-          <label style={label}>Begriffsliste: weitere Namen und Schreibweisen (einer pro Zeile) <textarea id="report-terms" rows="3" style={field}></textarea></label>
+          <p id="report-names-hint" style="margin:0;color:var(--text);font-size:0.9rem;">
+            <strong>Trage alle bekannten Namen ein.</strong> Denk auch an Geschwister, Lehrkräfte, Therapeutinnen und Therapeuten.
+            Die automatische Erkennung kann Namen übersehen.
+          </p>
+          <label style={label}>Begriffsliste für weitere Namen und Schreibweisen (einer pro Zeile) <textarea id="report-terms" rows="3" aria-describedby="report-names-hint" style={field}></textarea></label>
           <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary btn-sm">Profil anlegen</button>
             <span id="report-profile-status" role="status" style={status}></span>
@@ -92,11 +96,12 @@ const status = 'font-size:0.8rem;color:var(--text-muted);';
             <span id="report-prompt-status" role="status" style={status}></span>
           </div>
         </form>
+        <div id="report-prompt-notices" class="report-notices" role="status" aria-atomic="true" hidden></div>
         <div id="report-prompt-box" hidden style="margin-top:0.75rem;">
           <div style="display:grid;gap:0.5rem;">
             <textarea id="report-prompt" rows="8" readonly style={field + 'font-family:var(--font-mono, monospace);font-size:0.78rem;'}></textarea>
             <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-              <button type="button" id="report-copy" class="btn btn-secondary btn-sm">Prompt kopieren</button>
+              <button type="button" id="report-copy" aria-describedby="report-prompt-notices" class="btn btn-secondary btn-sm">Prompt kopieren</button>
               <span id="report-copy-status" role="status" style={status}></span>
             </div>
           </div>
@@ -112,9 +117,26 @@ const status = 'font-size:0.8rem;color:var(--text-muted);';
             <span id="report-generate-status" role="status" style={status}></span>
           </div>
         </form>
+        <div id="report-generate-notices" class="report-notices" role="status" aria-atomic="true" hidden></div>
       </section>
     </div>
   </fieldset>
 
+  <style>
+    .report-notices {
+      margin-block-start: 0.75rem;
+      padding: 0.85rem;
+      border-inline-start: 4px solid var(--accent-text);
+      border-radius: 6px;
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+    .report-notices :global(h3) { margin: 0.65rem 0 0.3rem; font-size: 1rem; }
+    .report-notices :global(h3:first-child) { margin-block-start: 0; }
+    .report-notices :global(ul) { margin: 0; padding-inline-start: 1.25rem; }
+    .report-notices :global(li + li) { margin-block-start: 0.35rem; }
+  </style>
   <script>import '../scripts/foerderplaner-page.mjs';</script>
 </BachLayout>

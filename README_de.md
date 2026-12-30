@@ -24,6 +24,12 @@ Lass diesen Tab geöffnet. Der Nachweis gehört zu diesem Tab, auch wenn ein wei
 
 Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen des Ticket-Masters am selben lokalen Dienst. Mit **Aktualisieren** liest Du die neuesten Fristen. Die Liste enthält keine Ticketinhalte und bleibt in der persönlichen Ansicht verborgen. Getrennte lokale Installationen können einander keine Arbeit reservieren.
 
+## Dateien vor dem Kopieren prüfen
+
+Öffne im Förderplaner das Profil und trage alle bekannten Namen und Schreibweisen ein. Achte auch auf Geschwister, Lehrkräfte und behandelnde Personen. Prüfe den Prompt selbst, bevor du ihn kopierst.
+
+Wenn der verbundene Dienst den Berichtsweg unterstützt, zeigt die Seite vor dem Kopieren die ausgelassenen Dateien mit Grund und die Hinweise zu verarbeiteten Dateien getrennt an. Nur eine ausdrücklich leere Hinweisliste bestätigt, dass alle Dateien gelesen wurden. Beim Kopieren gelangt allein der Prompt in die Zwischenablage. Hinweise zum fertigen Bericht stehen beim letzten Schritt. Fehlt die Freigabe des Dienstes, bleiben die Schritte gesperrt.
+
 ## Bei fehlenden Angaben
 
 - **Rollenquelle fehlt**. Prüfe Installation und Version der Rolle. Lies den vorhandenen Verlauf, bevor Du eine neue Quelle übernimmst.

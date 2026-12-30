@@ -4,12 +4,24 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {
   PRIVACY_REASONS, buildPrompt, createProfile, generateReport, importFolder, loadReadiness, profileBody, promptBody,
-  reasonView, startSession,
+  reasonView, reportWarnings, startSession,
 } from '../src/lib/report-session.mjs';
 import {DOMAIN_WORKBENCH_ROUTES, domainWorkbenchRoute} from '../src/lib/domain-routes.mjs';
 
 const root = process.cwd();
 const read = path => readFileSync(join(root, path), 'utf8');
+
+test('file notices group the two kinds of feedback without rewriting a file name or reason', () => {
+  const skipped = 'Nicht berücksichtigt: Schule (2).eml (E-Mail mit Anhang)';
+  const review = 'Aus Post.eml wurde 1 eingebettetes Bild entfernt.';
+  const mixed = reportWarnings([skipped, 'Bitte prüfen: ' + review, 'Datei Bitte prüfen: Blatt.pdf (leer)']);
+  assert.deepEqual(mixed, {complete: true, skipped: [skipped, 'Datei Bitte prüfen: Blatt.pdf (leer)'], review: [review]});
+  assert.deepEqual(reportWarnings([]), {complete: true, skipped: [], review: []});
+  for (const missing of [undefined, null, {}, 'Text', [''], ['Bitte prüfen: '], [false]])
+    assert.deepEqual(reportWarnings(missing), {complete: false, skipped: [], review: []});
+  assert.deepEqual(reportWarnings([null, '  ' + skipped, {}, ' Bitte prüfen:  ' + review]),
+    {complete: false, skipped: [skipped], review: [review]});
+});
 
 function stubFetch(handler) {
   const calls = [];
@@ -198,4 +210,19 @@ test('the Förderplaner domain card and its sidebar pin open the page', () => {
   assert.ok(DOMAIN_WORKBENCH_ROUTES.includes('/foerderplaner'));
   assert.equal(domainWorkbenchRoute('/foerderplaner'), '/foerderplaner');
   assert.doesNotMatch(read('src/lib/domain-routes.mjs'), /foerderplaner currently falls back/);
+});
+
+test('privacy blocks take precedence over success, session readiness and malformed flags', async () => {
+  for (const flag of [true, 'true', 'false', 0, null]) {
+    const data = {...block('identity_terms_in_prompt'), success: true, cloud_ready: true, privacy_block: flag};
+    assert.equal(reasonView(data)?.blocked, true);
+    const stub = stubFetch(() => json(200, data));
+    try {
+      const result = await loadReadiness();
+      assert.equal(result.cloudReady, false);
+      assert.equal(result.reason.blocked, true);
+    } finally { stub.restore(); }
+  }
+  assert.equal(reasonView({success: true, privacy_block: false}), null);
+  assert.equal(reasonView({success: true}), null);
 });
