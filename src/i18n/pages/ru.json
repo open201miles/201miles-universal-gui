@@ -93,6 +93,8 @@
     "Notizen": "Заметки",
     "Zeitplan": "Расписание",
     "Zeitpläne": "Расписания",
+    "Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.": "Модуль сообщений доступен. Для этого устройства разовое уведомление недоступно. Доступ к Telegram не проверялся.",
+    "Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.": "Модуль сообщений доступен. В разделе «Расписания» можно просмотреть и явно разрешить одно уведомление Telegram для активного расписания. Доступ не проверялся.",
     "Deine Agenten": "Ваши агенты",
     "Deine Agenten · Living & Running": "Ваши агенты",
     "Agenten-Bibliothek · Vorlagen": "Библиотека агентов · Шаблоны",

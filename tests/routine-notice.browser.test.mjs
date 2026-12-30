@@ -85,7 +85,22 @@ async function fixture(t, options = {}) {
     if (state.state === 'waiting' && options.again) return report({...state, ...options.again});
     return report(state);
   });
-  await page.goto(origin + '/routinen');
+  if (options.fromConnections) {
+    await page.route(origin + '/api/connections/check*', route => route.fulfill({headers, json: {
+      scope: 'local_capabilities', service: 'telegram', reason: 'delivery_setup_blocked', account_verified: false,
+    }}));
+    await page.goto(origin + '/connectors', {waitUntil: 'networkidle'});
+    const check = page.locator('#connection-check');
+    await check.locator('select').selectOption('telegram');
+    await check.locator('button').first().click();
+    const link = check.getByRole('link');
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'), '/routinen');
+    assert.ok(await check.evaluate(node => node.scrollWidth <= node.clientWidth));
+    assert.deepEqual(calls, []);
+    await link.click();
+    await page.waitForURL(origin + '/routinen');
+  } else await page.goto(origin + '/routinen');
   await page.locator('[data-schedules-list] li').first().waitFor();
   const panel = page.locator('[data-routine-notice]');
   const part = name => panel.locator('[data-notice-' + name + ']');
@@ -289,3 +304,19 @@ test('an expired receipt requires an elapsed deadline even after the appointment
   await part('error').waitFor();
   assert.equal(await part('status').count(), 0);
 });
+for (const [lang, width] of [['de', 320], ['en', 1440], ['ar', 390]]) {
+  test('connection check opens the one-time schedule notice without granting it: ' + lang, async t => {
+    if (!browser) return t.skip('Chromium unavailable');
+    const endpoints = [...policy, ...['/api/connections/check', '/api/scheduler/status']
+      .map(path => ({...policy[0], path}))];
+    const {calls, part, expand} = await fixture(t, {lang, width, policy: endpoints, fromConnections: true});
+    assert.deepEqual(calls, []);
+    await expand();
+    await part('schedule').waitFor();
+    assert.deepEqual(calls, ['GET']);
+    assert.equal(await part('schedule').locator('option').count(), 1);
+    assert.match(await part('schedule').innerText(), /briefing/);
+    assert.ok(await part('preview').isVisible());
+    assert.equal(await part('allow').isVisible(), false);
+  });
+}

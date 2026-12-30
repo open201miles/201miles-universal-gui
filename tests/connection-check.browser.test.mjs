@@ -57,7 +57,7 @@ test('local connection check: ' + mode, async t => {
   if (mode === 'invalid') return;
   const en = mode === 'en';
   for (const [service, expected, href] of [
-    ['telegram', en ? /delivery is blocked/ : /Versand ist gesperrt/, null],
+    ['telegram', en ? /No one-time notice/ : /keine Einzelmeldung/, null],
     ['calendar', en ? /internal calendar/ : /Kalendermodul/, '/life'],
     ['briefing', en ? /without saving/ : /ohne Speichern/, '/routinen'],
   ]) {
@@ -254,4 +254,50 @@ test('forget confirmations and late status on ' + mode, async t => {
   assert.equal(await confirm.isVisible(), false);
   assert.equal(await remote.isVisible(), false);
   assert.deepEqual(writes, [['POST', origin + remotePath]]);
+});
+
+const noticeRead = {...grant, path: '/api/routines/notice'};
+const noticeAction = {...noticeRead, method: 'POST', kind: 'action'};
+const scheduleRead = {...grant, path: '/api/scheduler/status'};
+for (const [mode, extra, linked] of [
+  ['de', [noticeRead, noticeAction, scheduleRead], true],
+  ['en', [noticeRead, noticeAction, scheduleRead], true],
+  ['missing module', [noticeRead, noticeAction, scheduleRead], false],
+  ['no schedule page', [noticeRead, noticeAction], false],
+  ['read only', [noticeRead, scheduleRead], false],
+  ['wrong auth', [noticeRead, {...noticeAction, auth: 'none'}, scheduleRead], false],
+  ['ambiguous', [noticeRead, noticeAction, noticeAction, scheduleRead], false],
+]) test('Telegram local check distinguishes a scheduled notice: ' + mode, async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', endpoints: [grant, ...extra], width: 320});
+  await page.addInitScript(lang => {
+    localStorage.setItem('bach_device_token', 'fictional-a');
+    localStorage.setItem('bach-lang', lang);
+  }, mode === 'en' ? 'en' : 'de');
+  const reached = [];
+  page.on('request', request => {
+    if (request.method() !== 'GET' || !request.url().startsWith(origin + '/') ||
+        request.url().startsWith(origin + noticeRead.path)) reached.push(request.method());
+  });
+  const reason = mode === 'missing module' ? 'messaging_module_missing' : reasons.telegram;
+  await page.route(origin + path + '*', r => r.fulfill({headers,
+    json: {scope: 'local_capabilities', service: 'telegram', reason, account_verified: false}}));
+  await page.goto(origin + '/connectors', {waitUntil: 'networkidle'});
+  const panel = page.locator('#connection-check');
+  await panel.locator('select').selectOption('telegram');
+  await panel.locator('button').first().click();
+  const status = panel.getByRole('status');
+  const link = panel.locator('a');
+  if (mode === 'missing module') {
+    await panel.getByText(/Nachrichtenmodul fehlt/).waitFor();
+    assert.equal(await link.getAttribute('href'), '/modules');
+  } else {
+    await panel.getByText(mode === 'en' ? /Access has not been checked/ : /nicht geprüft/).waitFor();
+    assert.match(await status.innerText(), linked ? /ausdrücklich freigeben|explicitly allow/ : /keine Einzelmeldung/);
+    assert.equal(await link.getAttribute('href'), linked ? '/routinen' : null);
+    assert.ok(await panel.evaluate(node => node.scrollWidth <= node.clientWidth));
+  }
+  await panel.locator('select').selectOption('mail');
+  assert.equal(await link.getAttribute('href'), null);
+  assert.deepEqual(reached, []);
 });

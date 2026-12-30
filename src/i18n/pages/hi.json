@@ -93,6 +93,8 @@
     "Notizen": "नोट",
     "Zeitplan": "शेड्यूल",
     "Zeitpläne": "शेड्यूल",
+    "Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.": "संदेश मॉड्यूल उपलब्ध है। इस डिवाइस पर एक बार की सूचना का विकल्प नहीं है। Telegram की पहुँच की जाँच नहीं हुई है।",
+    "Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.": "संदेश मॉड्यूल उपलब्ध है। “शेड्यूल” में आप किसी सक्रिय शेड्यूल के लिए एक Telegram सूचना का पूर्वावलोकन करके उसे स्पष्ट अनुमति दे सकते हैं। पहुँच की जाँच नहीं हुई है।",
     "Deine Agenten": "आपके एजेंट",
     "Deine Agenten · Living & Running": "आपके एजेंट",
     "Agenten-Bibliothek · Vorlagen": "एजेंट लाइब्रेरी · टेम्पलेट",

@@ -93,6 +93,8 @@
     "Notizen": "Notas",
     "Zeitplan": "Programación",
     "Zeitpläne": "Programaciones",
+    "Das Nachrichtenmodul ist vorhanden. Für dieses Gerät wird keine Einzelmeldung angeboten. Der Telegram-Zugang wurde nicht geprüft.": "El módulo de mensajes está disponible. Este dispositivo no ofrece avisos únicos. No se ha comprobado el acceso a Telegram.",
+    "Das Nachrichtenmodul ist vorhanden. Unter Zeitpläne kannst du für einen aktiven Zeitplan eine einzelne Telegram-Meldung prüfen und ausdrücklich freigeben. Der Zugang wurde nicht geprüft.": "El módulo de mensajes está disponible. En «Programaciones» puedes revisar y autorizar expresamente un único aviso de Telegram para una programación activa. No se ha comprobado el acceso.",
     "Deine Agenten": "Tus agentes",
     "Deine Agenten · Living & Running": "Tus agentes",
     "Agenten-Bibliothek · Vorlagen": "Biblioteca de agentes · Plantillas",
