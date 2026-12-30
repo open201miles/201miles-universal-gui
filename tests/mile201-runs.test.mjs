@@ -20,7 +20,7 @@ test('a list of runs that breaks the contract is refused', async () => {
   const load = (runs, changes) => loadMile201Runs({}, answer(body(runs, changes)));
   assert.deepEqual(await load([run(1)]), {agents: [agent()], runs: [run(1)], hasMore: false});
   assert.equal((await load([run(1, {task_title: null, task_status: null})])).runs.length, 1);
-  assert.equal((await load([run(1, {state: 'running', ended_at: null, reason_code: null})])).runs.length, 1);
+  assert.equal((await load([run(1, {state: 'running', ended_at: null, reason_code: null})], {agents: [agent({status: 'running'})]})).runs.length, 1);
   for (const broken of [{state: 'lost'}, {agent_name: null}, {own: 'yes'}, {task_id: '8'}, {ended_at: null}, {next_attempt_at: 'bald'}]) {
     await assert.rejects(load([run(1, broken)]), JSON.stringify(broken));
   }
@@ -171,8 +171,8 @@ test('a returned task leads to its run, and an imported one says where it came f
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const task = (number, changes) => ({id: number, version: 1, title: 'Titel ' + number, description: '', status: 'blocked',
     priority: 'normal', assignee: '', metadata: {}, ...changes});
-  const data = {latest: body([run(8, {state: 'running', ended_at: null})], {has_more: true}),
-    older: body([run(7, {task_title: 'Früher'})]), tasks: [
+  const data = {latest: activeList([waitingRun(8)], {has_more: true}),
+    older: activeList([run(7, {task_title: 'Früher'})]), tasks: [
     task(8, {has_agent_run: true}), task(7, {has_agent_run: false, metadata: {mile200: {id: 7}}}), task(6, {})]};
   const {page, runs} = await visit(t, '/tasks', data);
   await page.locator('[data-list] .mile-task-origin').first().waitFor();
@@ -261,12 +261,97 @@ test('same name and minute cannot collapse two agent identities', () => {
 
 test('model handoff updates the same run in history and ignores stale or unrecognized phases', async () => {
   const active = phase => run(1, {state: 'running', ended_at: null, reason_code: null, model_phase: phase});
-  const first = await loadMile201Runs({}, answer(body([active('waiting')])));
+  const first = await loadMile201Runs({}, answer(activeList([active('waiting')])));
   assert.equal(describeMile201Run(first.runs[0]).state.label, 'Wartet auf Modell');
-  const after = mergeMile201Runs(first, await loadMile201Runs({}, answer(body([active('resumed')]))));
+  const after = mergeMile201Runs(first, await loadMile201Runs({}, answer(activeList([active('resumed')]))));
   assert.equal(after.runs.length, 1);
   assert.equal(after.runs[0].run, first.runs[0].run);
   assert.equal(describeMile201Run(after.runs[0]).state.label, 'Wieder aufgenommen');
   assert.equal(describeMile201Run(active('unrecognized')).state.label, 'Arbeitet gerade');
   assert.equal(describeMile201Run(run(1, {model_phase: 'resumed'})).state.label, 'Gescheitert');
+});
+
+const waitingRun = (n, changes) => run(n, {state: 'running', task_status: 'in_progress', reason_code: null,
+  ended_at: null, model_phase: 'waiting', ...changes});
+const activeList = (runs, fields) => body(runs, {agents: [agent({status: 'running'})], ...fields});
+
+test('phase evidence needs a confirmed response and one consistent active run', async () => {
+  const wait = waitingRun(8), resume = waitingRun(7, {model_phase: 'resumed'});
+  const load = list => loadMile201Runs({}, answer(list));
+  for (const fields of [{ok: false}, {success: false}, {success: 'true'}]) {
+    await assert.rejects(load(activeList([wait], fields)));
+    await assert.rejects(load(activeList([{...wait, ...fields}])));
+  }
+  for (const invalid of [[wait, resume], [resume, wait], [wait, wait], [run(8), run(8)]]) {
+    await assert.rejects(load(activeList(invalid)));
+  }
+  for (const fields of [{reason_code: 'agent_run_timeout'}, {terminal: true}, {error_code: 'agent_run_stopped'},
+    {finished_at: wait.started_at}, {next_attempt_at: wait.started_at}]) {
+    await assert.rejects(load(activeList([{...wait, ...fields}])));
+  }
+  await assert.rejects(load(activeList([wait], {agents: [agent({status: 'running', own: true})]})));
+  await assert.rejects(load(activeList([wait], {agents: [agent(), agent({status: 'running'})]})));
+  const valid = await load(activeList([resume]));
+  assert.equal(describeMile201Run(valid.runs[0]).state.label, 'Wieder aufgenommen');
+});
+
+test('a complete refresh removes the old tail, its phase and its pagination cursor', () => {
+  const latest = {agents: [agent()], runs: [run(8)], hasMore: false};
+  const shown = {agents: [agent({status: 'running'})], runs: [run(8), waitingRun(7)], hasMore: true};
+  assert.deepEqual(mergeMile201Runs(shown, latest), latest);
+  // A partial page cannot confirm the state of an active run in the old tail.
+  const partial = {...latest, hasMore: true};
+  assert.deepEqual(mergeMile201Runs(shown, partial), partial);
+  const completed = {...shown, runs: [run(8), run(7)]};
+  assert.deepEqual(mergeMile201Runs(completed, latest), latest);
+});
+
+test('history refresh clears a withdrawn waiting row and refuses conflicting phases in either order', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const wait = waitingRun(7, {task_title: 'Wartender Auftrag'}), resume = waitingRun(6, {model_phase: 'resumed'});
+  const data = {latest: activeList([run(8), wait], {has_more: true})};
+  const {page, runs} = await visit(t, '/agenten/running', data);
+  const list = runs.locator('[data-runs-list]'), more = runs.locator('[data-runs-more]');
+  const refresh = async latest => {
+    data.latest = latest;
+    await Promise.all([page.waitForResponse(r => r.url().includes('/api/agent-studio/runs?')),
+      page.locator('[data-agents-refresh]').click()]);
+  };
+  await list.getByText('Wartet auf Modell', {exact: true}).first().waitFor();
+  assert(await more.isVisible());
+  await refresh(body([run(8, {task_title: 'Aktuell'})]));
+  await list.getByRole('heading', {name: 'Aktuell'}).waitFor();
+  assert.equal(await list.locator('li').count(), 1);
+  assert.equal(await more.isVisible(), false);
+  for (const pair of [[wait, resume], [resume, wait]]) {
+    await refresh(activeList(pair));
+    await runs.locator('[data-runs-status]').waitFor();
+    assert.equal(await list.locator('li').count(), 0);
+    assert.equal(await runs.locator('[data-runs-agents] li').count(), 0);
+    assert.equal(await more.isVisible(), false);
+    await refresh(activeList([wait]));
+    await list.getByText('Wartet auf Modell', {exact: true}).first().waitFor();
+  }
+  assert.equal(await runs.getByRole('button', {name: 'Anhalten'}).count(), 0);
+});
+
+test('older pages cannot reintroduce a run or contradict a retained active run', async () => {
+  const {appendMile201Runs} = await import('../src/lib/mile201-runs.mjs');
+  const load = list => loadMile201Runs({}, answer(list));
+  const first = await load(activeList([waitingRun(8), run(7)], {has_more: true}));
+  const until = first.runs.at(-1).run;
+  assert.throws(() => appendMile201Runs(first, first, until));
+  const second = await load(activeList([run(6)]));
+  assert.throws(() => appendMile201Runs(first, second, id(8)));
+  assert.throws(() => appendMile201Runs(first, {...second, agents: [agent()]}, until));
+  assert.throws(() => appendMile201Runs(first, {...second, runs: [waitingRun(6)]}, until));
+  const both = appendMile201Runs(first, second, until);
+  assert.deepEqual(both.runs.map(r => r.run), [id(8), id(7), id(6)]);
+  assert.equal(both.hasMore, false);
+  assert.throws(() => appendMile201Runs(both, second, id(6)));
+  await assert.rejects(load(activeList([waitingRun(1, {run: [id(1)]})])));
+  await assert.rejects(load(activeList([waitingRun(1, {agent_id: ['system-blueprint-3']})])));
+  await assert.rejects(load(activeList([waitingRun(1)], {agents: [agent()]})));
+  await assert.rejects(load(activeList([waitingRun(1)], {agents: [agent({status: 'running', success: false})]})));
+  assert.equal((await load(body([run(3)], {agents: []}))).runs.length, 1);
 });

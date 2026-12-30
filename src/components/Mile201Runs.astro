@@ -21,7 +21,7 @@ import Icon from './Icon.astro';
 </div>
 <script>
   import {agentNumber, mile201AgentMessage, runningBadge} from '../lib/mile201-agents.mjs';
-  import {describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs} from '../lib/mile201-runs.mjs';
+  import {appendMile201Runs, describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs} from '../lib/mile201-runs.mjs';
   import {badge, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {readMile201TaskLink} from '../lib/mile201-tasks.mjs';
   import {pageLanguage, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
@@ -45,9 +45,8 @@ import Icon from './Icon.astro';
     return item;
   }
 
-  function agentRow(agent, runs) {
-    const current = agent.status === 'running' && runs.find(run =>
-      run.agent_id === agent.agent_id && !run.own && run.state === 'running');
+  function agentRow(agent, active) {
+    const current = agent.status === 'running' && active?.agent_id === agent.agent_id && !active.own ? active : null;
     const [id, label, icon] = states[agent.status];
     if (current) return entry(node('h3', '', agent.agent_name), runningBadge(current), [], agent.agent_id, agentNumber(agent.agent_id));
     return entry(node('h3', '', agent.agent_name), {id, label, icon}, [], agent.agent_id, agentNumber(agent.agent_id));
@@ -95,7 +94,8 @@ import Icon from './Icon.astro';
       const signature = JSON.stringify([data, pageLanguage()]);
       if (signature !== drawn) {
         const others = task ? [] : agents.filter(agent => !agent.own);
-        replaceRows(el('agents'), others.map(agent => agentRow(agent, runs)));
+        const [active] = runs.filter(run => run.state === 'running');
+        replaceRows(el('agents'), others.map(agent => agentRow(agent, active)));
         replaceRows(el('list'), runs.map(runRow));
         el('others').hidden = !others.length;
         drawn = signature;
@@ -112,13 +112,15 @@ import Icon from './Icon.astro';
       clearTimeout(timer);
       let next = null, failure = null;
       try {
-        next = await loadMile201Runs({before, taskId: task || undefined});
+        const page = await loadMile201Runs({before, taskId: task || undefined});
+        if (current !== version) return;
+        next = before ? appendMile201Runs(data, page, before) : mergeMile201Runs(data, page);
       } catch (caught) {
         failure = caught;
       }
       if (current !== version) return;
       // After an error nothing old stays on the page: the device may have lost its access.
-      data = !next ? null : before ? {...next, runs: [...data.runs, ...next.runs]} : mergeMile201Runs(data, next);
+      data = next;
       error = failure;
       show();
       if (!arrived) {
@@ -130,7 +132,9 @@ import Icon from './Icon.astro';
       }
     }
 
-    older.addEventListener('click', () => void load(data.runs.at(-1).run));
+    older.addEventListener('click', () => {
+      if (data?.hasMore) void load(data.runs.at(-1).run);
+    });
     document.querySelector('[data-agents-refresh]')?.addEventListener('click', () => void load());
     window.addEventListener('mile201-agents-changed', () => void load());
     window.addEventListener('bach-locale-change', show);

@@ -1599,3 +1599,25 @@ test('a waiting worker that lost authority has a usable receipt and a specific r
     assert.match(note, /Aufgabe|Modell|Bearbeitung|Zeitplan|Gerät/);
   }
 });
+
+test('agent and dashboard discard conflicting evidence inside a successful reply', async () => {
+  const {loadDashboardAgents, runningBadge} = await import('../src/lib/mile201-agents.mjs');
+  const current = run('running', {model_phase: 'waiting'});
+  for (const conflict of [{ok: false}, {success: false}, {terminal: true}, {ended_at: current.started_at},
+    {reason_code: 'agent_run_timeout'}, {error_code: 'agent_run_timeout'}, {next_attempt_at: current.started_at}]) {
+    const bad = {...current, ...conflict};
+    assert.equal(runningBadge(bad).label, 'Arbeitet gerade');
+    const rows = [agent({last_run: bad})];
+    if ('ok' in conflict || 'success' in conflict) rows.push(agent({...conflict, last_run: current}));
+    for (const row of rows) {
+      const data = snapshot([row], 'running');
+      const list = await loadMile201Agents(answer(url => url === corePath ? data : {blueprints: []}));
+      assert.equal(list.agents[0].unverified, true);
+      assert.equal(list.agents[0].last_run, null);
+      assert.notEqual(describeMile201Agent(list.agents[0]).action, 'stop');
+      const card = await loadDashboardAgents({endpoints: [coreRead]}, answer(data));
+      assert.ok(!card.generation);
+      assert.equal(card.message, 'Laufstatus unbestätigt');
+    }
+  }
+});

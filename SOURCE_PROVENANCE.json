@@ -440,8 +440,8 @@
     "src/lib/ocean-host-status.mjs": "62cba7a89c5745db9776b9ff859902bf7eee546c567c40bfe199dec99c42135c",
     "tests/ocean-host-status.test.mjs": "632b2ea63610e5baff2407efb5978863789249f0f436c555bb0bd6f11d34034b",
     "src/components/Mile201Agents.astro": "c181e55ee873b8fc6baf2c04bb814cfa8429af582d595f31de665781e6737b6a",
-    "src/lib/mile201-agents.mjs": "90547c0e69cc78aa54a427f5f8c4b860cd6dbedee51593b5bd5e5a5dca0df16d",
-    "tests/mile201-agents.test.mjs": "d22a9eab2223e4e2a2fcd84c0a9c06e7c8b9bea093377b43c6f246c4bae004dc",
+    "src/lib/mile201-agents.mjs": "4e68172c2d2e08113aa1ff90b54bb411b88f3f7850f3ee6501cd34746bd97f00",
+    "tests/mile201-agents.test.mjs": "c4ceb4e7d17f12081f7e96a805c25a46d85af03d675fb48bfee6341d5427db6f",
     "src/lib/agent-memory.mjs": "fc3645587e17d4abcb15f639f372413a7cf34f93f3d444ff82fd8822cda3a2a0",
     "src/lib/workspace-host.mjs": "b56bea961c3d5e87ae89080532dc7a6aaab82ba658c90dc768a2203d53733d3e",
     "tests/agent-memory.test.mjs": "d9426c642787e54bd32c3ea00a8d3fe8bd74950c09d8bb6af42de29032220160",
@@ -477,10 +477,10 @@
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "f1a445dbbf85be54f5afa21326ea7ddb1e86cb5cd59912c1488332545e73a429",
     "tests/fixtures/page-text.mjs": "d559d7eabf657d718839798d47c56de59b3c22464f5cedc9f2616fe3f9b53c48",
-    "src/components/Mile201Runs.astro": "d95c1605fd94b69d0a945b3f902c1939220a7224694d66269787bb26bfc85929",
-    "src/lib/mile201-runs.mjs": "e66937db9533dfa304f9057c18a8035d2369fc03fff76d336e8ac96362768af6",
+    "src/components/Mile201Runs.astro": "edde9d068d2f878f6d08436eaf504f1b834b3a2d7ddd7df8cc9b20ddcef5b415",
+    "src/lib/mile201-runs.mjs": "f152cb3e7ba1d13a587ce9ba75436715179df15f5ed0228f1dbe455d87a34a7e",
     "src/lib/mile201-tasks.mjs": "dacb186739291011869d00567a69a280805b0b70fd08bdcba354387c29d7041a",
-    "tests/mile201-runs.test.mjs": "af6b759e00a9c74e4cabc5f4f9d1f9d2fa1321dd9eb36a4d3e15e40e6576f55c",
+    "tests/mile201-runs.test.mjs": "6e17518970463a0b3bfb5ca9b891037be1efbe6c092c1b67ad8ba3be16100c40",
     "src/components/UnconnectedNotice.astro": "097f08457159e52a071cdd63d8da07e29034ce1c0585e09cd1587019db9b0bc4",
     "src/lib/unconnected-pages.mjs": "560021c2013500d2685125d8284e3ea2ab41ebd348555fcb910ca69f15c54b96",
     "tests/unconnected-pages.test.mjs": "ecaab55aeb2bb2795ba84a6193ddbcff5938fc20e91f77c63f173715696f9a53",
@@ -15041,6 +15041,38 @@
           "path": "tests/workspace-pages.browser.test.mjs",
           "previous_sha256": "deb2511bb281566c5a79a678b0390596c6d1fc859e682424d0cedb9c27e33a09",
           "sha256": "41bd5d3e0018d032b198390bfaf674a7dd77eecd540a7222bb924521e7cbd3ae"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Confirm agent phases and replace withdrawn runs when refreshing history",
+      "summary": "Use only a consistent current run and matching profile. Reject conflicts and stale cursors. Keep older completed entries on a partial refresh when the pages still meet.",
+      "files": [
+        {
+          "path": "src/components/Mile201Runs.astro",
+          "previous_sha256": "d95c1605fd94b69d0a945b3f902c1939220a7224694d66269787bb26bfc85929",
+          "sha256": "edde9d068d2f878f6d08436eaf504f1b834b3a2d7ddd7df8cc9b20ddcef5b415"
+        },
+        {
+          "path": "src/lib/mile201-agents.mjs",
+          "previous_sha256": "90547c0e69cc78aa54a427f5f8c4b860cd6dbedee51593b5bd5e5a5dca0df16d",
+          "sha256": "4e68172c2d2e08113aa1ff90b54bb411b88f3f7850f3ee6501cd34746bd97f00"
+        },
+        {
+          "path": "src/lib/mile201-runs.mjs",
+          "previous_sha256": "e66937db9533dfa304f9057c18a8035d2369fc03fff76d336e8ac96362768af6",
+          "sha256": "f152cb3e7ba1d13a587ce9ba75436715179df15f5ed0228f1dbe455d87a34a7e"
+        },
+        {
+          "path": "tests/mile201-agents.test.mjs",
+          "previous_sha256": "d22a9eab2223e4e2a2fcd84c0a9c06e7c8b9bea093377b43c6f246c4bae004dc",
+          "sha256": "c4ceb4e7d17f12081f7e96a805c25a46d85af03d675fb48bfee6341d5427db6f"
+        },
+        {
+          "path": "tests/mile201-runs.test.mjs",
+          "previous_sha256": "af6b759e00a9c74e4cabc5f4f9d1f9d2fa1321dd9eb36a4d3e15e40e6576f55c",
+          "sha256": "6e17518970463a0b3bfb5ca9b891037be1efbe6c092c1b67ad8ba3be16100c40"
         }
       ]
     }

@@ -156,12 +156,12 @@ function matchesRuntime(agent) {
 // The list already includes the device-scoped run. Never fetch task results to render status.
 function hasRunEvidence(agent, profile) {
   const run = agent.last_run;
-  if (!profile || !matchesRuntime(agent)) return false;
+  if (!profile || !confirmedAgentReply(agent) || !matchesRuntime(agent)) return false;
   if (run === null) return true;
-  if (run?.blueprint_id !== agent.blueprint_id ||
+  if (!confirmedAgentReply(run) || run.blueprint_id !== agent.blueprint_id ||
       typeof run.generation !== 'string' || !/^[a-f0-9]{32}$/.test(run.generation) ||
       !Number.isSafeInteger(run.task_id) || run.task_id < 1 || !when(run.started_at)) return false;
-  if (run.state === 'running') return run.error_code === null && run.finished_at === null;
+  if (run.state === 'running') return isLiveRun(run) && run.error_code === null && run.finished_at === null;
   const consistent = (run.state === 'completed' && run.error_code === null) ||
     (run.state === 'interrupted' && interruptedCodes.includes(run.error_code)) ||
     (run.state === 'blocked' && (blockedCodes.includes(run.error_code) || Boolean(dispatchProblem(run.error_code))));
@@ -446,10 +446,16 @@ export function when(value) {
     : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
-// The optional phase refines a verified live run. A missing or unfamiliar phase
-// must never hide the stop action or change the identity of a running agent.
+// Core snapshots and history use different names for terminal fields.
+export function isLiveRun(run) {
+  return confirmedAgentReply(run) && run.state === 'running'
+    && run.reason_code == null && run.error_code == null && run.finished_at == null && run.ended_at == null
+    && run.next_attempt_at == null && (!Object.hasOwn(run, 'terminal') || run.terminal === false);
+}
+
+// Unknown phases are compatible with older hosts and keep the usual stop action.
 function modelPhase(run) {
-  return run?.state === 'running' && ['waiting', 'resumed'].includes(run.model_phase) ? run.model_phase : '';
+  return isLiveRun(run) && ['waiting', 'resumed'].includes(run.model_phase) ? run.model_phase : '';
 }
 
 export function runningBadge(run) {

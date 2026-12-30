@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // All agents and runs of this host, also those another paired device controls. Reading only.
+import {confirmedAgentReply} from './agent-permissions.mjs';
 import {assignmentFacts, roleAssignment} from './role-assignment.mjs';
-import {agentDisplayLabel, request, runReason, runningBadge, when} from './mile201-agents.mjs';
+import {agentDisplayLabel, isLiveRun, request, runReason, runningBadge, when} from './mile201-agents.mjs';
 import {workspaceCopy} from './workspace-copy.mjs';
 
 export function hostListsRuns(capabilities) {
@@ -9,14 +10,27 @@ export function hostListsRuns(capabilities) {
     && capabilities.endpoints.some(entry => entry?.method === 'GET' && entry.path === '/api/agent-studio/runs');
 }
 
-const isOwned = row => /^system-blueprint-[1-9]\d*$/.test(row?.agent_id) && typeof row.agent_name === 'string'
-  && typeof row.own === 'boolean';
+const isOwned = row => confirmedAgentReply(row) && typeof row.agent_id === 'string'
+  && /^system-blueprint-[1-9]\d*$/.test(row.agent_id) && typeof row.agent_name === 'string' && typeof row.own === 'boolean';
 const isAgent = row => isOwned(row) && ['running', 'ready', 'configured'].includes(row.status);
-const isRun = row => isOwned(row) && /^[a-f0-9]{32}$/.test(row.run) && Number.isSafeInteger(row.task_id) && row.task_id > 0
+const isRun = row => isOwned(row) && typeof row.run === 'string' && /^[a-f0-9]{32}$/.test(row.run)
+  && Number.isSafeInteger(row.task_id) && row.task_id > 0
   && ['running', 'completed', 'blocked', 'interrupted'].includes(row.state)
   && [row.task_title, row.task_status].every(value => value === null || typeof value === 'string')
-  && !!when(row.started_at) && (row.state === 'running' ? row.ended_at === null : !!when(row.ended_at))
+  && !!when(row.started_at) && (row.state === 'running' ? row.ended_at === null && isLiveRun(row) : !!when(row.ended_at))
   && (row.next_attempt_at === null || !!when(row.next_attempt_at));
+
+// The host has one execution slot. History can include deleted profiles, but
+// a current run must agree with the live profile on this device.
+function consistent(agents, runs) {
+  if (new Set(agents.map(row => row.agent_id)).size !== agents.length
+      || new Set(runs.map(row => row.run)).size !== runs.length) return false;
+  const busy = agents.filter(row => row.status === 'running');
+  const current = runs.filter(row => row.state === 'running');
+  if (busy.length > 1 || current.length > 1) return false;
+  return !current.length || (busy.length === 1 && busy[0].agent_id === current[0].agent_id
+    && busy[0].own === current[0].own);
+}
 
 /** One page of runs, the newest first. `before` is the last run already read. */
 export async function loadMile201Runs({before = '', limit = 20, taskId} = {}, fetchImpl = fetch) {
@@ -26,8 +40,9 @@ export async function loadMile201Runs({before = '', limit = 20, taskId} = {}, fe
     query.set('task_id', String(taskId));
   }
   const list = await request(signal => fetchImpl('/api/agent-studio/runs?' + query, {cache: 'no-store', redirect: 'error', signal}));
-  if (list?.schema !== 'mile201.agent-runs.v1' || !Array.isArray(list.agents) || !list.agents.every(isAgent)
-    || !Array.isArray(list.runs) || !list.runs.every(isRun) || typeof list.has_more !== 'boolean') {
+  if (!confirmedAgentReply(list) || list.schema !== 'mile201.agent-runs.v1' || !Array.isArray(list.agents) || !list.agents.every(isAgent)
+    || !Array.isArray(list.runs) || !list.runs.every(isRun) || typeof list.has_more !== 'boolean'
+    || !consistent(list.agents, list.runs)) {
     throw new Error('invalid list of runs');
   }
   // An older host may silently ignore a filter or cursor. Never show another task's runs.
@@ -36,12 +51,25 @@ export async function loadMile201Runs({before = '', limit = 20, taskId} = {}, fe
   return {agents: list.agents, runs: list.runs, hasMore: list.has_more};
 }
 
-/** Put a fresh first page before the older runs already shown. */
+/** A completed first page replaces the whole list, including its cursor. */
 export function mergeMile201Runs(shown, fresh) {
+  if (!fresh.hasMore) return fresh;
   const last = fresh.runs.at(-1)?.run;
   const at = shown?.runs.findIndex(row => row.run === last) ?? -1;
   if (at < 0 || at === shown.runs.length - 1) return fresh;
-  return {...fresh, runs: [...fresh.runs, ...shown.runs.slice(at + 1)], hasMore: shown.hasMore};
+  const tail = shown.runs.slice(at + 1);
+  // A refresh cannot confirm an old running state outside its own window.
+  if (tail.some(row => row.state === 'running')) return fresh;
+  const runs = [...fresh.runs, ...tail];
+  return consistent(fresh.agents, runs) ? {...fresh, runs, hasMore: shown.hasMore} : fresh;
+}
+
+/** Join only consecutive pages with a consistent view of the execution slot. */
+export function appendMile201Runs(shown, next, before) {
+  if (!shown?.hasMore || !before || shown.runs.at(-1)?.run !== before) throw new Error('invalid run cursor');
+  const runs = [...shown.runs, ...next.runs];
+  if (!consistent(next.agents, runs)) throw new Error('invalid run history');
+  return {...next, runs};
 }
 
 const afterReturn = Object.freeze({
