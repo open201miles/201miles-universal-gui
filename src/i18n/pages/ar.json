@@ -442,7 +442,7 @@
     "Jede Stunde": "كل ساعة",
     "Jede Minute": "كل دقيقة",
     "Nicht geplant": "غير مجدول",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "الوكيل يخص جهازًا آخر أو أُزيل. يمكنك هنا حذف الجدول فقط.",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "هذا الوكيل مرتبط بجهاز آخر أو تمت إزالته. لا يمكن استئناف الجدول إلا على جهاز الوكيل.",
     "Du hast noch keinen Zeitplan.": "ليس لديك جدول بعد.",
     "1 Zeitplan": "جدول واحد",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "لا يستطيع المضيف تنفيذ الجداول الآن. سيواصل المحاولة.",

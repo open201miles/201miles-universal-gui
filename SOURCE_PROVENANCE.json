@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "79470c6f5f41f225dd291060ca9e0fd8d4c59d094511b64f069dd4ce61ed8d96",
+    "README.md": "8ea6983c37d3340c2bb1b36db6202bff242177c3eb3ae995d91537742104e68a",
     "RELEASE_GATE.md": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
@@ -468,11 +468,11 @@
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
-    "src/components/Mile201Schedules.astro": "b7f295694a115930c342c829ed4a5d20f2dc405375eab1a45780ad975ebbdd28",
+    "src/components/Mile201Schedules.astro": "b7ca5af71b38a443599dd5af5a803443807dd8a5c64137f986af5cff231bd03d",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "81f6413686fce0a41b9f432fdeeadf4aa360ef5933cbd14d6c8407e5da46a533",
     "src/lib/mile201-schedules.mjs": "c1f7a650483d758e64eb14da7787c339d746094f2cdc77b18c00596202dc8711",
-    "src/lib/workspace-copy-pages.mjs": "6d9507d64bd86dd2d76b1cac2a7f78b58ce5be5e9222d9898347484699e32432",
+    "src/lib/workspace-copy-pages.mjs": "6a335f3164c3d5f13f1cc6a890ca73b65141b541eeb467344fc794995c8ecaab",
     "src/lib/workspace-modules.mjs": "c7827d61e3fa69666b61d73e5cd47aec95a8779548ef4f93830b1f0cca5c141c",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "f1a445dbbf85be54f5afa21326ea7ddb1e86cb5cd59912c1488332545e73a429",
@@ -494,14 +494,14 @@
     "tests/mile201-schedules.test.mjs": "70cae11aba1b358dc65e381d9b9d4f486657e188de21c44f4e0765e489731279",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
-    "src/i18n/pages/ar.json": "8d9fb565ab8365184e8378f9ec3e2b81d6563074fc6c7147d3356850884b2a51",
-    "src/i18n/pages/es.json": "fb067738e338b3744ee4d6c9fc743d5211487661c588e201faa56e84fe4975cc",
-    "src/i18n/pages/fr.json": "c32f471393ee762cada4a0485e34db6c221209975416c6b5990f785cb1159611",
-    "src/i18n/pages/hi.json": "894afed73fae4c9f589730feabca79df1a300630f36d1467e7ba0443460976da",
-    "src/i18n/pages/ja.json": "fbbdc6b07c5120e07e0ba20a37b4d2babdf7c20296236c3b654a1e5c26636dc6",
-    "src/i18n/pages/pt.json": "b245e058bebe7e7696e00d963fe43380633e64bfd91be01323d09ad485bb33e6",
-    "src/i18n/pages/ru.json": "e2e0081c8cdf9260b46ae68971b2f625e0019651ca20a3a1f23826550315c517",
-    "src/i18n/pages/zh.json": "683efacf82a70d84bfb904007ed80a685bebb34d0ddc02dbfe15fbb8579a256b",
+    "src/i18n/pages/ar.json": "962feac4abd879c7fef5b120256a11f4fbd8531af347f45358d6941736c92dc5",
+    "src/i18n/pages/es.json": "53f78662cbb8591a80af235cda3f5534ed439ca98c6ff51b5a1f7d961fcde538",
+    "src/i18n/pages/fr.json": "c4bb04d5d9aa2c6174703c6d697830e24a8d056280dba22d3d5b4f5319ade927",
+    "src/i18n/pages/hi.json": "19caf5b04ea39000b73065aa6c0a71537ca9e74f0ac55dd91ddace8cbb84f4d0",
+    "src/i18n/pages/ja.json": "e00596adb6dd1d02cbc431be59cec091848c6e983992b365acc913fb29baa3b8",
+    "src/i18n/pages/pt.json": "17d8aefbc7809366b3f1f7263449382b3f908c526a8bdf9e0a5bd25750baa06f",
+    "src/i18n/pages/ru.json": "f30708d524954f09df301573a1b9d77379eacfb503a20d335e45d7e0740110df",
+    "src/i18n/pages/zh.json": "fab244e9c99a78412ca6b230be4a8d2deed0535f98728eef34b877fc23abfdbc",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "a5655b82ead46ebca01fccdf9388dbd4f1075bc10d3701e02cc3c902df1ea507",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "1d3f3b07f61e90e4a59a8ffb27121ad94f5125e09240832bb63e2d6faf402600",
+    "README_de.md": "d6916b4dcb832bf8b17b7d1acd0a7e4501437350d795be468d4d4bc1444af0c5",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -577,7 +577,7 @@
     "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
     "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f",
     "src/lib/schedule-capabilities.mjs": "f400b240039c9d9a403191756e3dd653dc9b8dad71757bd72ffc2ca5af1f7870",
-    "tests/agent-schedules.browser.test.mjs": "f0f825b893781afc6f6c29dd0f43d7824cb01d89d08c8530403060e62722d3c5"
+    "tests/agent-schedules.browser.test.mjs": "965d4524afc573a439773c94ddab4d0a6acdb503dff7ad039d0f4fc111b35a6d"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -15100,6 +15100,78 @@
           "path": "tests/page-reads.test.mjs",
           "previous_sha256": "323e15e0a9128a50a576e92f64b7478374efc0cffb58dab00496bddc18923f1b",
           "sha256": "9c5bfb0bf73a75cbe838470dfecbf761811e01377d7bfb86e802734b28fd1349"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Pause shared agent schedules on a second paired device",
+      "summary": "Offer the existing pause action on both pages. Keep editing and resuming on the agent device. Explain shared visibility in both guides.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "79470c6f5f41f225dd291060ca9e0fd8d4c59d094511b64f069dd4ce61ed8d96",
+          "sha256": "8ea6983c37d3340c2bb1b36db6202bff242177c3eb3ae995d91537742104e68a"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "1d3f3b07f61e90e4a59a8ffb27121ad94f5125e09240832bb63e2d6faf402600",
+          "sha256": "d6916b4dcb832bf8b17b7d1acd0a7e4501437350d795be468d4d4bc1444af0c5"
+        },
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "b7f295694a115930c342c829ed4a5d20f2dc405375eab1a45780ad975ebbdd28",
+          "sha256": "b7ca5af71b38a443599dd5af5a803443807dd8a5c64137f986af5cff231bd03d"
+        },
+        {
+          "path": "src/i18n/pages/ar.json",
+          "previous_sha256": "8d9fb565ab8365184e8378f9ec3e2b81d6563074fc6c7147d3356850884b2a51",
+          "sha256": "962feac4abd879c7fef5b120256a11f4fbd8531af347f45358d6941736c92dc5"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "previous_sha256": "fb067738e338b3744ee4d6c9fc743d5211487661c588e201faa56e84fe4975cc",
+          "sha256": "53f78662cbb8591a80af235cda3f5534ed439ca98c6ff51b5a1f7d961fcde538"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "previous_sha256": "c32f471393ee762cada4a0485e34db6c221209975416c6b5990f785cb1159611",
+          "sha256": "c4bb04d5d9aa2c6174703c6d697830e24a8d056280dba22d3d5b4f5319ade927"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "previous_sha256": "894afed73fae4c9f589730feabca79df1a300630f36d1467e7ba0443460976da",
+          "sha256": "19caf5b04ea39000b73065aa6c0a71537ca9e74f0ac55dd91ddace8cbb84f4d0"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "previous_sha256": "fbbdc6b07c5120e07e0ba20a37b4d2babdf7c20296236c3b654a1e5c26636dc6",
+          "sha256": "e00596adb6dd1d02cbc431be59cec091848c6e983992b365acc913fb29baa3b8"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "previous_sha256": "b245e058bebe7e7696e00d963fe43380633e64bfd91be01323d09ad485bb33e6",
+          "sha256": "17d8aefbc7809366b3f1f7263449382b3f908c526a8bdf9e0a5bd25750baa06f"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "previous_sha256": "e2e0081c8cdf9260b46ae68971b2f625e0019651ca20a3a1f23826550315c517",
+          "sha256": "f30708d524954f09df301573a1b9d77379eacfb503a20d335e45d7e0740110df"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "683efacf82a70d84bfb904007ed80a685bebb34d0ddc02dbfe15fbb8579a256b",
+          "sha256": "fab244e9c99a78412ca6b230be4a8d2deed0535f98728eef34b877fc23abfdbc"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "6d9507d64bd86dd2d76b1cac2a7f78b58ce5be5e9222d9898347484699e32432",
+          "sha256": "6a335f3164c3d5f13f1cc6a890ca73b65141b541eeb467344fc794995c8ecaab"
+        },
+        {
+          "path": "tests/agent-schedules.browser.test.mjs",
+          "previous_sha256": "f0f825b893781afc6f6c29dd0f43d7824cb01d89d08c8530403060e62722d3c5",
+          "sha256": "965d4524afc573a439773c94ddab4d0a6acdb503dff7ad039d0f4fc111b35a6d"
         }
       ]
     }

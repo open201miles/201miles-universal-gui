@@ -442,7 +442,7 @@
     "Jede Stunde": "Cada hora",
     "Jede Minute": "Cada minuto",
     "Nicht geplant": "Sin programar",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "El agente pertenece a otro dispositivo o se ha quitado. Aquí solo puedes eliminar la programación.",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "El agente pertenece a otro dispositivo o se ha eliminado. Solo se puede reanudar la programación en el dispositivo del agente.",
     "Du hast noch keinen Zeitplan.": "Aún no tienes ninguna programación.",
     "1 Zeitplan": "1 programación",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "El host no puede ejecutar programaciones ahora mismo. Lo sigue intentando.",

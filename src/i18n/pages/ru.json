@@ -442,7 +442,7 @@
     "Jede Stunde": "Каждый час",
     "Jede Minute": "Каждую минуту",
     "Nicht geplant": "Не запланировано",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "Агент принадлежит другому устройству или был убран. Здесь расписание можно только удалить.",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "Агент связан с другим устройством или удалён. Возобновить расписание можно только на устройстве агента.",
     "Du hast noch keinen Zeitplan.": "У вас пока нет расписаний.",
     "1 Zeitplan": "1 расписание",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "Хост сейчас не может выполнять расписания. Он продолжает попытки.",

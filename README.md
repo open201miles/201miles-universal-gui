@@ -24,6 +24,10 @@ Open **Schedules** on the agents page to add, change, pause or resume a schedule
 number to tell agents with identical names apart. Choose **Agents** to return to the list.
 **Routines** opens the same schedules.
 
+All paired devices can read schedules. Only include titles and instructions you intend to share.
+You can pause an active schedule on a second device. To edit or resume it, use the device on
+which you set up the agent.
+
 A saved change refreshes the other open tab. An open draft stays in place for comparison. If another
 tab has saved a change, close the draft and check the latest version before entering your changes again.
 If the connection drops during a save, keep the draft open. Trying again checks for the same ID

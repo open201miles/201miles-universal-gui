@@ -403,7 +403,7 @@ export const pages = [
   ['Jede Stunde', 'Every hour'],
   ['Jede Minute', 'Every minute'],
   ['Nicht geplant', 'Not scheduled'],
-  ['Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.', 'The agent belongs to another device or was removed. You can only delete the schedule here.'],
+  ['Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.', 'The agent belongs to another device or was removed. Only the agent’s own device can resume the schedule.'],
   ['Du hast noch keinen Zeitplan.', 'You do not have a schedule yet.'],
   ['1 Zeitplan', '1 schedule'],
   ['Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.', 'The host cannot run schedules right now. It keeps trying.'],

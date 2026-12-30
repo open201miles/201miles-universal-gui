@@ -30,6 +30,10 @@ Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen 
 fortsetzen. Bei gleichen Anzeigenamen unterscheidest du deine Agenten an der Nummer. Mit **Agenten**
 kommst du zurück zur Liste. Unter **Routinen** bearbeitest du denselben Zeitplan.
 
+Alle gekoppelten Geräte sehen die Zeitpläne. Nutze für Titel und Auftrag nur Inhalte, die du
+teilen möchtest. Du kannst einen aktiven Zeitplan auch auf einem zweiten Gerät pausieren.
+Bearbeiten und fortsetzen kannst du ihn auf dem Gerät, auf dem du den Agenten eingerichtet hast.
+
 Eine gespeicherte Änderung wird im anderen offenen Tab nachgeladen. Ein bereits geöffneter Entwurf
 bleibt zum Vergleichen stehen. Wenn jemand inzwischen gespeichert hat, schließe den Entwurf und prüfe
 die aktuelle Fassung, bevor du deine Änderung erneut einträgst.

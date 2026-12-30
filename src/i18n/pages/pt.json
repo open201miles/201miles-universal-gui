@@ -442,7 +442,7 @@
     "Jede Stunde": "A cada hora",
     "Jede Minute": "A cada minuto",
     "Nicht geplant": "Não agendado",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "O agente pertence a outro dispositivo ou foi removido. Aqui você só pode excluir o agendamento.",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "O agente pertence a outro dispositivo ou foi removido. Só é possível retomar o agendamento no dispositivo do agente.",
     "Du hast noch keinen Zeitplan.": "Você ainda não tem nenhum agendamento.",
     "1 Zeitplan": "1 agendamento",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "O host não consegue executar agendamentos agora. Ele continua tentando.",

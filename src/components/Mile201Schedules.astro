@@ -253,7 +253,7 @@ const {embedded = false} = Astro.props;
       body.append(node('p', 'mile-agent-reason', workspaceCopy(why)));
     } else if (trigger.executor === 'agent' && !agent) {
       body.append(node('p', 'mile-agent-reason',
-        workspaceCopy('Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.')));
+        workspaceCopy('Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.')));
     } else if (agent?.runtime_reason_code && trigger.enabled) {
       body.append(node('p', 'mile-agent-reason', mile201AgentMessage({code: agent.runtime_reason_code})));
     }
@@ -273,7 +273,8 @@ const {embedded = false} = Astro.props;
     } else if (agent || trigger.executor !== 'agent') {
       actions.append(button('edit' + trigger.id, 'Bearbeiten', 'pencil', () => open(trigger)));
     }
-    if ((agent || (care && trigger.enabled)) && state.id !== 'ended') {
+    // Any paired device may pause an agent schedule. Only the agent's device can resume it.
+    if ((agent || (trigger.enabled && (care || trigger.executor === 'agent'))) && state.id !== 'ended') {
       actions.append(button('pause' + trigger.id, trigger.enabled ? 'Pausieren' : 'Fortsetzen', trigger.enabled ? 'player-pause' : 'player-play',
         () => change(() => schedules.update(trigger, {enabled: !trigger.enabled}), en => trigger.enabled
           ? pair('{0} ist pausiert.', '{0} is paused.', en, title) : pair('{0} läuft wieder.', '{0} is running again.', en, title))));

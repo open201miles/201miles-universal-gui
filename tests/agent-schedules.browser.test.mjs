@@ -263,6 +263,36 @@ for (const stage of ['POST', 'readback', 'list']) {
   });
 }
 
+for (const path of ['/routinen', '/agenten/running']) {
+  test('a second paired device can pause a shared schedule without restarting it on ' + path, async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    const {state, errors, page} = await setup(t);
+    const id = 'other-device';
+    state.saved = {id, agent_id: 'system-blueprint-5', executor: 'agent', version: 3, revision: 3,
+      enabled: true, deleted: false, authorities: [], schedule: {kind: 'daily', time: '07:00', timezone: 'UTC'},
+      payload: {title: 'Gemeinsamer Zeitplan', text: 'Erster Entwurf', include_tasks: false}};
+    state.records.set(id, state.saved);
+    const a = await page(path, 320);
+    if (path !== '/routinen') await a.toggle.click();
+    const row = a.view.locator('[data-schedules-list] li').filter({hasText: 'Gemeinsamer Zeitplan'}).first();
+    await row.waitFor();
+    assert.equal(await row.getByRole('button', {name: 'Bearbeiten'}).count(), 0);
+    const pause = row.getByRole('button', {name: 'Pausieren'});
+    assert.equal(await pause.count(), 1, 'a shared running schedule needs a reversible action');
+    assert.doesNotMatch(await row.innerText(), /nur löschen/);
+    await pause.click();
+    await pause.waitFor({state: 'detached'});
+    assert.equal(state.saved.enabled, false);
+    assert.deepEqual(state.writes, [['PUT', id, 3]]);
+    assert.equal(await row.getByRole('button', {name: 'Fortsetzen'}).count(), 0);
+    assert.equal(await row.getByRole('button', {name: 'Bearbeiten'}).count(), 0);
+    assert.equal(await row.getByRole('button', {name: 'Löschen'}).count(), 1);
+    assert.equal(await a.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(state.invalid, []);
+    assert.deepEqual(errors, []);
+  });
+}
+
 test('an edit in the other tab cannot replace an open draft or overwrite a newer revision', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const {state, errors, page} = await setup(t);
