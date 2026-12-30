@@ -22,6 +22,8 @@ Wenn der gekoppelte mile201-Dienst die Übergabe unterstützt, wähle unter eine
 
 Der Chat bleibt privat. Gekoppelte Geräte können Titel, Details und ungeschützte Ergebnisse sehen. Über den Aufgabenlink öffnest Du den Laufverlauf. Das Ergebnis dieses Laufs erscheint bei der zugehörigen Chatantwort, auch nach erneutem Laden. Bleibt die Bestätigung aus, prüfe mit **Gespräch neu laden**, was angekommen ist. Ältere Ergebnisse kannst Du mit **Lauf prüfen** abrufen. Auch nach Abschluss des Laufs kannst Du die Aufgabe noch prüfen.
 
+Bei einem automatischen Folgeversuch zeigt der Chat den Grund für den ersten Abbruch und das jüngste bestätigte Ergebnis. Startest Du die Aufgabe von Hand, weist sie neu zu oder änderst Aufgabe oder Profil, bleiben spätere Versuche im Laufverlauf der Aufgabe.
+
 ## Eine Aufgabe reservieren
 
 Wenn der gekoppelte lokale mile201-Dienst alle drei Aktionen von `mile201.task-lease.v1` anbietet, öffne unter **Aufgaben** eine freie Aufgabe. Wähle **30 Minuten reservieren**. Du kannst im selben Tab verlängern, ohne Deinen Entwurf zu verlieren. Speichere Änderungen vor dem **Freigeben**. Wenn Du die Aufgabe abschließt oder einem Agenten zuweist, endet die Reservierung.

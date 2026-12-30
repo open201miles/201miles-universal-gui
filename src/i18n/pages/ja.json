@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "初回の試行 · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "自動再試行が予定されています。",
+    "Folgeversuch": "再試行",
     "Agenten beauftragen": "エージェントに依頼",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "引き渡しを確認できません。会話を再読み込みしてください。",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "タイトル、詳細、保護されていない結果はペアリング済みの端末に表示されます。チャットは非公開のままです。",

@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "首次尝试 · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "已计划自动重试。",
+    "Folgeversuch": "重试",
     "Agenten beauftragen": "委托给智能体",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "尚未确认任务是否已交接。请重新加载对话。",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "已配对的设备可以看到标题、详情和未受保护的结果。聊天内容仍然保密。",

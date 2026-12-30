@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "8182cbdd93643adee877e75fa11858ad34facdea03735a4db3f94fe2f653054f",
+    "README.md": "10f54f6d5228ba1c7f9c259e37f1c5d545f4197a2a052a2956bd4881faf4cbf5",
     "RELEASE_GATE.md": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
@@ -449,7 +449,7 @@
     "src/lib/mile201-dom.mjs": "18e662f47d437114961a2f105aa3c228eccf6fd9658c97a9c100377cdd39543b",
     "src/scripts/mile201-chat-page.mjs": "123a2c93827c409675da2b97d3d1abae5deb4ae4eb310a1b8f4a166071aae001",
     "src/styles/native-agent-slots.css": "76cb02601cbdaea84b774106fb5a45a389001b3789cc7d3963104464ef7f28c2",
-    "tests/workspace-pages.browser.test.mjs": "a53ae2f60e60d29ec7cb71d2b6be229d78e850657bd73e21c4758d5e30cfdb3b",
+    "tests/workspace-pages.browser.test.mjs": "73250366a95c11f93f44866291c41890c2d9771d3f014e773dfe19f77851e714",
     "src/components/Mile201Tasks.astro": "caedb7ee3142d57ffd458dcaaae81614c4ce44b84e39cde52c9201c88ad5a3d3",
     "src/lib/agent-permission-dialogs.mjs": "daf6b4ed0b91755201f936d2ff32d8843f18840546bc7d25b942fd2e4ee2013d",
     "src/lib/agent-permissions.mjs": "e6a540e96ac241f6021da87ca215d30bc02404a683e64aa28e3a65d362cf32d5",
@@ -494,14 +494,14 @@
     "tests/mile201-schedules.test.mjs": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
-    "src/i18n/pages/ar.json": "d1b5f7785fdc1d8e36f95052f4931000aa706ea717dd78d4f48efb024771500f",
-    "src/i18n/pages/es.json": "08700a9b8a11b7e52fa7bf164db88a62d8e0786feed9fe5d94bea8671ed0d91d",
-    "src/i18n/pages/fr.json": "5f658195578a0dce90296540ebc2bc8feb7810949e63aba9ee3123cf9ce50f8c",
-    "src/i18n/pages/hi.json": "f2db02fc2a70a641a3cee97af56bf31865327155842950109e4400da79b637dc",
-    "src/i18n/pages/ja.json": "3aadb88e21f4a67408af0940c5e96603dfbadc3ee068821fd30d9b97ccf80f08",
-    "src/i18n/pages/pt.json": "5fa513bdcec0e5184dbeca1f7981014cd521fa8601a9cb1c48b63acc42657db8",
-    "src/i18n/pages/ru.json": "9724d28fe28af9b7f98acf28c08ae469daedabecc3c2f0e4c183c98027739c1d",
-    "src/i18n/pages/zh.json": "0f066bb5282d41560ed5ed9708e06da1427b16b2b079270d55eaee0e9e7cc6a0",
+    "src/i18n/pages/ar.json": "95f1b6cd560d9341e589460683f354bdc368def03df52820e77aac10d96a8a73",
+    "src/i18n/pages/es.json": "43c49d178ce330d09e761d26da655011faa8382a5b6f3609cad8f3119caf69a2",
+    "src/i18n/pages/fr.json": "c1020344631da30b1c6fa354a4918730a0776ca086ac48ac454fcfa2c77ab6c9",
+    "src/i18n/pages/hi.json": "bc2a63f926bf89299888582240c467ba7c89ddcaaddda8bf7320d4e347129aef",
+    "src/i18n/pages/ja.json": "cae35595af075e9f01e663266ac62cbac36b68381496c42197967b763020e0fe",
+    "src/i18n/pages/pt.json": "2108f319545fd792cdfad03762ca78a7c3ffc0940d633c9c4c8718b9be2efc50",
+    "src/i18n/pages/ru.json": "f0fe796185fc6126dbc03653d9ee772ab57cdc5fa06dae95644e83f9bbac87b8",
+    "src/i18n/pages/zh.json": "c79f4c808f91375199b01048f2bbc45f78db33891fb283de870496bbe355c85e",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "a5655b82ead46ebca01fccdf9388dbd4f1075bc10d3701e02cc3c902df1ea507",
@@ -536,7 +536,7 @@
     "tests/personal-views.browser.test.mjs": "c42e61fe713599ff04ac0e3016e585250605c14ac1c2c15b2a1f97579c450055",
     "tests/personal-views.test.mjs": "fb7dfb8237c433d8136a330743296ceca1b297b63340eb383a0c58214733486d",
     "tests/mile201-tasks.test.mjs": "830ca90f769141257d153b3c254c4bb4d5fff241c64fdefa9a60346220e75196",
-    "src/lib/mile201-chat.mjs": "573461eebb0643dc8320bc24ce021a1cb4033c16b5a5e2635d3613db04c32b55",
+    "src/lib/mile201-chat.mjs": "87133f2160d653869e19f755188d596a887805516a9be1ad1ede681bf87760de",
     "src/scripts/agent-library.mjs": "d0e42e10daf2b7e93e7e6a62e50aee23d24a6675a5ffc844ac87b34fbcb547f9",
     "src/styles/agent-library.css": "375d907ac099a6af388485626b01ac4c00e20c238bc5b3948bf15c44bd5cb18f",
     "tests/agent-library.browser.test.mjs": "9d862beba2b08a3023fd9caa5fd65f92539f98280afc97b9b68da3230003ba68",
@@ -553,12 +553,12 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "6461bdd213463a080c6441c64557d885fb89ae3688e806b3081a5de4946eb093",
+    "README_de.md": "12b2592ea24c972d4b69a304ee735d410cb48ee432e365c99ebdae0c7d8e3df0",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "b088c58ea5b730ed5340954f802b13a74d287d74a53b0eebdd57bb3d49f5099e",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
     "docs/GUI_031_AGENT_THUMBNAIL_PLAN.md": "193fc2d16d87b540819297ab787873a2fed90057ea56520929697cba777cfe08",
-    "tests/mile201-chat.test.mjs": "df0ef674ee1daa0906b745485f9bed34dcb22f57f84f84ca247af56f4023b01b",
+    "tests/mile201-chat.test.mjs": "729f74f4db089dc2a0098c0de1e0ff7f1df7781391feae44adf8bacf8539ad0e",
     "src-tauri/src/local_tool.rs": "29cb8ea046fd4b032b46f7d9822e91396dc3125234ae1f55681e0ffe2bc46385",
     "tests/pb19-tauri-parity.test.mjs": "3cf9602d59a7269589ca5c47eb50240349f2241d8136376bfec3eed85d71bcdb",
     "src/styles/workspace-start.css": "b896932b32e07d458093601a4874b7687b877ccafcc7be1ecfad81e1c147cccf",
@@ -577,8 +577,8 @@
     "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
     "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f",
     "src/lib/schedule-capabilities.mjs": "2bb040692f1a5aeb9feb970a21074f12ae69d8cd8bcaa66e3015e339de1e7770",
-    "src/lib/chat-handoffs.mjs": "443feb82cd4414a60f13ab45be920474a6388d41f2ef78c50e0ec83cfd29d215",
-    "src/scripts/chat-handoff.mjs": "d96db235369d068d10dfe6f1fa9e9838e4fae9ff2b5672016fe7471af24ba86a"
+    "src/lib/chat-handoffs.mjs": "e9c3965131c390af601291d30df7bf2464a8c12020501424a0b466033c01ce83",
+    "src/scripts/chat-handoff.mjs": "c9bf74fb7402364f6e8b425a71f14c02d97fb13bb3b2768d05e2fcb25aa2dd88"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -15195,6 +15195,88 @@
           "path": "tests/workspace-pages.browser.test.mjs",
           "previous_sha256": "41bd5d3e0018d032b198390bfaf674a7dd77eecd540a7222bb924521e7cbd3ae",
           "sha256": "a53ae2f60e60d29ec7cb71d2b6be229d78e850657bd73e21c4758d5e30cfdb3b"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Follow automatic retries of confirmed tasks in chat",
+      "summary": "Keep the first attempt visible. Display the result only after the recorded retry and the original run confirm their association with the same task and agent.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "8182cbdd93643adee877e75fa11858ad34facdea03735a4db3f94fe2f653054f",
+          "sha256": "10f54f6d5228ba1c7f9c259e37f1c5d545f4197a2a052a2956bd4881faf4cbf5"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "6461bdd213463a080c6441c64557d885fb89ae3688e806b3081a5de4946eb093",
+          "sha256": "12b2592ea24c972d4b69a304ee735d410cb48ee432e365c99ebdae0c7d8e3df0"
+        },
+        {
+          "path": "src/i18n/pages/ar.json",
+          "previous_sha256": "d1b5f7785fdc1d8e36f95052f4931000aa706ea717dd78d4f48efb024771500f",
+          "sha256": "95f1b6cd560d9341e589460683f354bdc368def03df52820e77aac10d96a8a73"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "previous_sha256": "08700a9b8a11b7e52fa7bf164db88a62d8e0786feed9fe5d94bea8671ed0d91d",
+          "sha256": "43c49d178ce330d09e761d26da655011faa8382a5b6f3609cad8f3119caf69a2"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "previous_sha256": "5f658195578a0dce90296540ebc2bc8feb7810949e63aba9ee3123cf9ce50f8c",
+          "sha256": "c1020344631da30b1c6fa354a4918730a0776ca086ac48ac454fcfa2c77ab6c9"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "previous_sha256": "f2db02fc2a70a641a3cee97af56bf31865327155842950109e4400da79b637dc",
+          "sha256": "bc2a63f926bf89299888582240c467ba7c89ddcaaddda8bf7320d4e347129aef"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "previous_sha256": "3aadb88e21f4a67408af0940c5e96603dfbadc3ee068821fd30d9b97ccf80f08",
+          "sha256": "cae35595af075e9f01e663266ac62cbac36b68381496c42197967b763020e0fe"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "previous_sha256": "5fa513bdcec0e5184dbeca1f7981014cd521fa8601a9cb1c48b63acc42657db8",
+          "sha256": "2108f319545fd792cdfad03762ca78a7c3ffc0940d633c9c4c8718b9be2efc50"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "previous_sha256": "9724d28fe28af9b7f98acf28c08ae469daedabecc3c2f0e4c183c98027739c1d",
+          "sha256": "f0fe796185fc6126dbc03653d9ee772ab57cdc5fa06dae95644e83f9bbac87b8"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "0f066bb5282d41560ed5ed9708e06da1427b16b2b079270d55eaee0e9e7cc6a0",
+          "sha256": "c79f4c808f91375199b01048f2bbc45f78db33891fb283de870496bbe355c85e"
+        },
+        {
+          "path": "src/lib/chat-handoffs.mjs",
+          "previous_sha256": "443feb82cd4414a60f13ab45be920474a6388d41f2ef78c50e0ec83cfd29d215",
+          "sha256": "e9c3965131c390af601291d30df7bf2464a8c12020501424a0b466033c01ce83"
+        },
+        {
+          "path": "src/lib/mile201-chat.mjs",
+          "previous_sha256": "573461eebb0643dc8320bc24ce021a1cb4033c16b5a5e2635d3613db04c32b55",
+          "sha256": "87133f2160d653869e19f755188d596a887805516a9be1ad1ede681bf87760de"
+        },
+        {
+          "path": "src/scripts/chat-handoff.mjs",
+          "previous_sha256": "d96db235369d068d10dfe6f1fa9e9838e4fae9ff2b5672016fe7471af24ba86a",
+          "sha256": "c9bf74fb7402364f6e8b425a71f14c02d97fb13bb3b2768d05e2fcb25aa2dd88"
+        },
+        {
+          "path": "tests/mile201-chat.test.mjs",
+          "previous_sha256": "df0ef674ee1daa0906b745485f9bed34dcb22f57f84f84ca247af56f4023b01b",
+          "sha256": "729f74f4db089dc2a0098c0de1e0ff7f1df7781391feae44adf8bacf8539ad0e"
+        },
+        {
+          "path": "tests/workspace-pages.browser.test.mjs",
+          "previous_sha256": "a53ae2f60e60d29ec7cb71d2b6be229d78e850657bd73e21c4758d5e30cfdb3b",
+          "sha256": "73250366a95c11f93f44866291c41890c2d9771d3f014e773dfe19f77851e714"
         }
       ]
     }

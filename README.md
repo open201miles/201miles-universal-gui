@@ -16,6 +16,8 @@ When the paired mile201 service supports chat handoffs, choose **Assign to an ag
 
 The chat stays private. Paired devices can see the task title, details and unprotected results. The task link opens its run history. The reply in your conversation shows the result from that run, even after reloading. If the confirmation is lost, choose **Reload conversation** to check what arrived. Use **Check run** to refresh an older result. You can still review the task after the agent finishes.
 
+If the agent retries automatically, the chat shows what happened on the first attempt and the latest verified result. A manual start or a change to the task, its assignment or the agent profile ends the link for future attempts.
+
 ## Reserve a task
 
 When a paired local mile201 service advertises all three actions of `mile201.task-lease.v1`, open an eligible task under **Tasks** and select **Reserve for 30 minutes**. You can renew from that tab without losing your draft. Save changes before selecting **Release**. Completing a task or assigning it to an agent ends its reservation.

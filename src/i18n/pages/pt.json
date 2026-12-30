@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "Primeira tentativa · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "Uma nova tentativa automática está prevista.",
+    "Folgeversuch": "Nova tentativa",
     "Agenten beauftragen": "Atribuir a um agente",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "A entrega ainda não está confirmada. Recarregue a conversa.",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "O título, os detalhes e os resultados sem proteção ficam visíveis nos dispositivos vinculados. O chat permanece privado.",

@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "Première tentative · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "Une nouvelle tentative automatique est prévue.",
+    "Folgeversuch": "Nouvelle tentative",
     "Agenten beauftragen": "Confier à un agent",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "Le transfert reste incertain. Rechargez la conversation.",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "Le titre, les détails et les résultats non protégés sont visibles sur les appareils associés. La conversation reste privée.",

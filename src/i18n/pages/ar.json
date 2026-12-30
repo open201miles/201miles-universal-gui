@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "المحاولة الأولى · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "تم التخطيط لمحاولة تلقائية أخرى.",
+    "Folgeversuch": "محاولة أخرى",
     "Agenten beauftragen": "إسناد المهمة إلى وكيل",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "لم يتأكد تسليم المهمة. أعد تحميل المحادثة.",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "سيظهر العنوان والتفاصيل والنتائج غير المحمية على الأجهزة المقترنة. تظل المحادثة خاصة.",

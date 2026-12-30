@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "Первая попытка · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "Запланирована автоматическая повторная попытка.",
+    "Folgeversuch": "Повторная попытка",
     "Agenten beauftragen": "Поручить агенту",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "Передача не подтверждена. Загрузите беседу заново.",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "Заголовок, подробности и незащищённые результаты будут видны на сопряжённых устройствах. Чат останется личным.",

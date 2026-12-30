@@ -1027,3 +1027,27 @@ test('a chat order never renders an unverified result or an abandoned draft', as
   await result.getByText('Abgenommen <em>als Text</em>', {exact: true}).waitFor();
   assert.equal(calls.length, 1);
 });
+
+test('an automatic retry shows its own result beside the failed first attempt in chat', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, chat, visit, turn, receipt, calls, url} = await chatTaskPage(t);
+  const follow = {...receipt, run: '7'.repeat(32)};
+  turn.handoff = {...receipt, state: 'interrupted', reason_code: 'agent_run_interrupted', follow_up: follow};
+  const serve = row => route => route.fulfill({json: {
+    success: true, runtime_verified: true, execution: {
+      schema: 'bach.worker-execution.v1', worker_id: row.agent_id, task_id: row.task_id, generation: row.run,
+      state: row.state, error_code: row.reason_code, terminal: true, worker_thread_started: true,
+      service_instance: 'b'.repeat(32), start_request_id: 'd'.repeat(32),
+    }, started_at: '2026-12-30T06:00:00+00:00', finished_at: '2026-12-30T06:00:03+00:00',
+    ...(row === follow ? {handoff_origin: receipt.run, result: 'Neues Ergebnis'} : {follow_up: follow, result: 'Abbruch'}),
+  }});
+  await page.route(origin + url, serve(turn.handoff));
+  await page.route(origin + url.replace(receipt.run, follow.run), serve(follow));
+  await visit();
+  const panel = chat.locator('[data-handoff-result]');
+  await panel.getByText('Neues Ergebnis', {exact: true}).waitFor({timeout: 3500});
+  assert.equal(await panel.locator('[data-first-attempt]').count(), 1);
+  assert.match(await panel.locator('[data-first-attempt]').innerText(), /Erster Versuch/);
+  assert.equal(await panel.locator('a[href="/agenten/running?task=17"]').count(), 1);
+  assert.deepEqual(calls, []);
+});

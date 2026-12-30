@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "पहला प्रयास · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "अपने आप दोबारा कोशिश की जाएगी।",
+    "Folgeversuch": "अगला प्रयास",
     "Agenten beauftragen": "एजेंट को काम सौंपें",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "काम सौंपने की पुष्टि नहीं हुई। बातचीत फिर से लोड करें।",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "शीर्षक, विवरण और असुरक्षित नतीजे जुड़े हुए डिवाइस पर दिखाई देंगे। चैट निजी रहेगी।",

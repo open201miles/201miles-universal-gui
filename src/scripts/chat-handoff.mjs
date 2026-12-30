@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {pair, writeCopy} from '../lib/workspace-copy.mjs';
+import {pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
 import {agentDisplayLabel, agentNumber, chatTaskRecipients, runReason} from '../lib/mile201-agents.mjs';
 import {handoffReceipt, handoffsAvailable, postHandoff, readHandoff} from '../lib/chat-handoffs.mjs';
 
@@ -141,7 +141,8 @@ export function mountChatHandoffs(root, capabilities, reload) {
           display(true);
         });
       });
-    } else display(turn === chat.turns.at(-1) || turn.handoff?.state === 'running');
+    } else display(turn === chat.turns.at(-1) || turn.handoff?.state === 'running'
+      || turn.handoff?.follow_up?.state === 'running' || turn.handoff?.retry_pending);
 
     function display(loadNow) {
       const record = handoffReceipt(turn.handoff);
@@ -158,6 +159,10 @@ export function mountChatHandoffs(root, capabilities, reload) {
       const link = item(container, 'a', en => pair('Aufgabe {0} · {1}', 'Task {0} · {1}', en,
         record.task_id, agentNumber(record.agent_id)));
       link.href = '/agenten/running?task=' + record.task_id;
+      const first = item(container, 'small');
+      first.hidden = true;
+      const follow = item(container, 'strong', en => pair('Folgeversuch', 'Retry', en));
+      follow.hidden = true;
       const status = item(container, 'p');
       status.dir = 'auto';
       const refresh = action(container, en => pair('Lauf prüfen', 'Check run', en), inspect);
@@ -165,22 +170,32 @@ export function mountChatHandoffs(root, capabilities, reload) {
         if (refresh.disabled || !root.contains(container)) return;
         refresh.disabled = true;
         try {
-          const {receipt, result} = await readHandoff(record);
+          const {receipt, result} = await readHandoff(turn.handoff);
           if (!root.isConnected || !root.contains(container)) return;
           turn.handoff = receipt;
-          if (receipt.state === 'running') {
-            writeCopy(status, en => pair('Der Agent arbeitet an der Aufgabe.', 'The agent is working on the task.', en));
+          const current = receipt.follow_up ?? receipt;
+          follow.hidden = !receipt.follow_up;
+          first.hidden = !receipt.follow_up && !receipt.retry_pending;
+          if (!first.hidden) {
+            first.dataset.firstAttempt = '';
+            writeCopy(first, en => pair('Erster Versuch · {0}', 'First attempt · {0}', en,
+              workspaceCopy(runReason(receipt.reason_code), en)));
+          }
+          if (receipt.retry_pending || current.state === 'running') {
+            writeCopy(status, receipt.retry_pending ?
+              en => pair('Ein automatischer Folgeversuch ist vorgesehen.', 'An automatic retry is planned.', en) :
+              en => pair('Der Agent arbeitet an der Aufgabe.', 'The agent is working on the task.', en));
             const timer = setTimeout(() => {
               timers.delete(timer);
               refresh.disabled = false;
               void inspect();
-            }, 4000);
+            }, receipt.retry_pending ? 15000 : 4000);
             timers.add(timer);
             refresh.hidden = true;
             return;
           }
           if (result !== null) status.textContent = result;
-          else writeCopy(status, runReason(receipt.reason_code));
+          else writeCopy(status, runReason(current.reason_code));
           refresh.remove();
         } catch {
           if (!root.contains(container)) return;

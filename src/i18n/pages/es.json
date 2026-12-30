@@ -1,5 +1,8 @@
 {
   "texts": {
+    "Erster Versuch · {0}": "Primer intento · {0}",
+    "Ein automatischer Folgeversuch ist vorgesehen.": "Se ha previsto un reintento automático.",
+    "Folgeversuch": "Reintento",
     "Agenten beauftragen": "Encargar a un agente",
     "Die Übergabe ist ungeklärt. Lade das Gespräch erneut.": "No se ha podido confirmar la entrega. Vuelve a cargar la conversación.",
     "Titel, Details und ungeschützte Ergebnisse sind auf gekoppelten Geräten sichtbar. Der Chat bleibt privat.": "El título, los detalles y los resultados sin protección serán visibles en los dispositivos vinculados. El chat seguirá siendo privado.",
