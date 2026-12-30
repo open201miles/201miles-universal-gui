@@ -395,3 +395,49 @@ test('an older response cannot overwrite a later export or download after a cale
   assert.equal(createdAnchors.length, 1);
   assert.equal(elements['calendar-export-warning'].textContent, '');
 });
+
+for (const [label, raw, original] of [
+  ['known', JSON.stringify([pdfNotice]), 'Ж 会 议'],
+  ['unrecognized', JSON.stringify(['Keep <abc> verbatim']), 'Keep <abc> verbatim'],
+  ['invalid', 'broken', 'unreadable'],
+  ['missing', null, ''],
+]) test('calendar PDF warnings follow the selected language without another request: ' + label, async () => {
+  let fetches = 0;
+  const {context, elements, createdAnchors} = loadCalendarAndAgendaContext({
+    fetchImpl: async () => exportResponse(++fetches === 1 ? raw : null),
+  });
+  const start = page.indexOf("window.addEventListener('bach-locale-change'");
+  const end = page.indexOf('\n    });', start);
+  let onLocale;
+  assert.ok(start > 0 && end > start);
+  const scope = {
+    window: { addEventListener(name, fn) { assert.equal(name, 'bach-locale-change'); onLocale = fn; } },
+    setCalendarLanguage() {}, renderCalendarSiloButtons() {}, renderActiveCalendarView() {},
+    _siloActionRawId: null, _allPersonalRoutines: [],
+    renderCalendarWarning: context.renderCalendarWarning,
+  };
+  vm.runInNewContext(page.slice(start, end + 8), scope);
+  const warning = elements['calendar-export-warning'];
+  await context.exportCalendarReport('pdf');
+  const first = warning.textContent;
+  const german = context.lifeText;
+  context.lifeText = text => text.includes('„Blatt“') ? 'Open Sheet' :
+    text.startsWith('Die Hinweise') ? 'unreadable' : 'Missing characters';
+  onLocale();
+  if (raw === null) assert.equal(warning.textContent, '');
+  else {
+    assert.ok(warning.textContent.includes(original));
+    assert.match(warning.textContent, /Open Sheet/);
+    assert.doesNotMatch(warning.textContent, /Blatt|--format|broken/);
+    assert.equal(warning.children.length, 0);
+  }
+  context.lifeText = german;
+  onLocale();
+  assert.equal(warning.textContent, first);
+  assert.equal(fetches, 1);
+  assert.equal(createdAnchors.length, 1);
+  await context.exportCalendarReport('pdf');
+  onLocale();
+  assert.equal(warning.textContent, '');
+  assert.equal(fetches, 2);
+});

@@ -1176,24 +1176,35 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
 
     let calendarExportId = 0;
     let calendarExportScope = '';
+    let calendarWarnings = [];
     function calendarScope() {
       return JSON.stringify([_calView, localDateKey(_currentDate), _activeSilo || 'all']);
     }
 
-    function calendarPdfWarning(response) {
+    function readCalendarWarnings(response) {
       const raw = response.headers?.get?.('X-Mile201-Report-Warnings');
-      if (raw == null) return '';
-      const advice = lifeText('Öffne „Blatt“ (HTML) und drucke die Seite im Browser als PDF.');
-      let notes;
+      if (raw == null) return [];
       try {
-        notes = JSON.parse(raw);
+        const notes = JSON.parse(raw);
+        return Array.isArray(notes) && notes.every(note => typeof note === 'string' && note.trim()) ? notes : null;
       } catch {
-        notes = null;
+        return null;
       }
-      if (!Array.isArray(notes) || !notes.every(note => typeof note === 'string' && note.trim())) {
-        return lifeText('Die Hinweise zum PDF konnten nicht gelesen werden.') + ' ' + advice;
+    }
+
+    function renderCalendarWarning() {
+      const warning = document.getElementById('calendar-export-warning');
+      if (!warning) return;
+      const notes = calendarWarnings;
+      if (calendarExportScope !== calendarScope() || notes?.length === 0) {
+        warning.textContent = '';
+        return;
       }
-      if (!notes.length) return '';
+      const advice = lifeText('Öffne „Blatt“ (HTML) und drucke die Seite im Browser als PDF.');
+      if (notes === null) {
+        warning.textContent = lifeText('Die Hinweise zum PDF konnten nicht gelesen werden.') + ' ' + advice;
+        return;
+      }
       // Replace the calendar's command-line advice with the matching button in this language.
       // Keep other warnings verbatim and never treat document text as interface copy.
       const lines = notes.map(note => {
@@ -1202,15 +1213,15 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
         const more = match[2] ? ' (+' + match[2] + ')' : '';
         return lifeText('Im PDF fehlen Zeichen.') + ' \u2068' + match[1] + more + '\u2069';
       });
-      return [...lines, advice].join(' ');
+      warning.textContent = [...lines, advice].join(' ');
     }
 
     async function exportCalendarReport(format) {
       const id = ++calendarExportId;
       calendarExportScope = calendarScope();
       const current = () => id === calendarExportId && calendarExportScope === calendarScope();
-      const warning = document.getElementById('calendar-export-warning');
-      if (warning) warning.textContent = '';
+      calendarWarnings = [];
+      renderCalendarWarning();
       const dateStr = localDateKey(_currentDate);
       const calParam = encodeURIComponent(_activeSilo || 'all');
       const status = document.getElementById('calendar-load-status');
@@ -1223,7 +1234,7 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
         }
         const blob = await res.blob();
         if (!current()) return;
-        const hint = format === 'pdf' ? calendarPdfWarning(res) : '';
+        const notes = format === 'pdf' ? readCalendarWarnings(res) : [];
         const objUrl = URL.createObjectURL(blob);
         if (format === 'html') {
           window.open(objUrl, '_blank', 'noopener');
@@ -1236,7 +1247,9 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
           a.remove();
         }
         setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
-        if (warning) warning.textContent = hint;
+        if (!current()) return;
+        calendarWarnings = notes;
+        renderCalendarWarning();
         if (status) status.textContent = lifeText(`Kalender-Export (${format.toUpperCase()}) erstellt.`);
       } catch (_) {
         if (current() && status) status.textContent = lifeText('Kalender-Export derzeit nicht erreichbar.');
@@ -1506,8 +1519,8 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
       if (calendarExportScope && calendarScope() !== calendarExportScope) {
         ++calendarExportId;
         calendarExportScope = '';
-        const warning = document.getElementById('calendar-export-warning');
-        if (warning) warning.textContent = '';
+        calendarWarnings = [];
+        renderCalendarWarning();
       }
       try {
         const dateStr = localDateKey(_currentDate);
@@ -2749,6 +2762,7 @@ import Mile201Tasks from "../components/Mile201Tasks.astro";
 
     window.addEventListener('bach-locale-change', () => {
       setCalendarLanguage();
+      renderCalendarWarning();
       renderCalendarSiloButtons();
       renderActiveCalendarView();
       if (_siloActionRawId) {
