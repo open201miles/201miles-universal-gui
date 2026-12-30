@@ -16,6 +16,12 @@ mile201 und mile200 verwenden denselben statischen Webaufbau. Der lokale Dienst 
 
 Ein einmaliger Lesezugriff setzt ein passendes Angebot des Dienstes voraus. Die Anzeige vergleicht das bestätigte Angebot mit der Rückmeldung und dem späteren Beleg. Bleibt die Bestätigung aus, prüfe das Profil erneut, bevor Du den Vorgang wiederholst.
 
+## Einen Agenten aus dem privaten Chat beauftragen
+
+Wenn der gekoppelte mile201-Dienst die Übergabe unterstützt, wähle unter einer gespeicherten Antwort **Agenten beauftragen**. Wähle Deinen Agenten anhand von Name und Nummer. Hat er mehrere Fachrollen, wähle eine davon aus. Die Rollenkennung erscheint im gemeinsamen Titel. Gib nur den Text ein, den Du teilen möchtest. Prüfe Deine Auswahl, setze das Häkchen und wähle **Teilen und starten**.
+
+Der Chat bleibt privat. Gekoppelte Geräte können Titel, Details und ungeschützte Ergebnisse sehen. Über den Aufgabenlink öffnest Du den Laufverlauf. Das Ergebnis dieses Laufs erscheint bei der zugehörigen Chatantwort, auch nach erneutem Laden. Bleibt die Bestätigung aus, prüfe mit **Gespräch neu laden**, was angekommen ist. Ältere Ergebnisse kannst Du mit **Lauf prüfen** abrufen. Auch nach Abschluss des Laufs kannst Du die Aufgabe noch prüfen.
+
 ## Eine Aufgabe reservieren
 
 Wenn der gekoppelte lokale mile201-Dienst alle drei Aktionen von `mile201.task-lease.v1` anbietet, öffne unter **Aufgaben** eine freie Aufgabe. Wähle **30 Minuten reservieren**. Du kannst im selben Tab verlängern, ohne Deinen Entwurf zu verlieren. Speichere Änderungen vor dem **Freigeben**. Wenn Du die Aufgabe abschließt oder einem Agenten zuweist, endet die Reservierung.

@@ -373,3 +373,78 @@
     transform: rotate(-90deg);
   }
 }
+
+.mile-chat [data-handoff-dialog] {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 1.5rem));
+  max-height: 92dvh;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  margin: auto;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.mile-chat [data-handoff-dialog]::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+.mile-chat [data-handoff-dialog] :is(form, label),
+.mile-chat .chat-order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.mile-chat [data-handoff-dialog] :is(h2, p),
+.mile-chat .chat-order p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mile-chat [data-handoff-dialog] h2 { font-size: 1.25rem; }
+.mile-chat [data-handoff-dialog] label { font-weight: 600; }
+.mile-chat [data-handoff-dialog] .order-consent {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.mile-chat [data-handoff-dialog] :is(select, input:not([type=checkbox]), textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 0.625rem;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: normal;
+}
+
+.mile-chat .order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.mile-chat .chat-order {
+  justify-items: start;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 0.625rem;
+  margin-block-start: 0.375rem;
+  overflow-wrap: anywhere;
+}
+
+.mile-chat .chat-order a { color: var(--accent-blue-text); text-decoration: underline; }
+.mile-chat :is(.order-actions, .chat-order) button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

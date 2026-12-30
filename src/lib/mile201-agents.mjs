@@ -172,11 +172,14 @@ const isAgent = agent => Number.isInteger(agent?.blueprint_id) && agent.blueprin
   && agent.id === 'system-blueprint-' + agent.blueprint_id
   && typeof agent.name === 'string' && isTask(agent.next_task);
 
-async function loadCoreAgents(fetchImpl, requireDeviceSchema = false) {
+async function loadCoreAgents(fetchImpl, requireDeviceSchema = false, forHandoff = false) {
   const core = await request(signal => fetchImpl('/api/system/core-agents', {cache: 'no-store', redirect: 'error', signal}));
   if (!confirmedAgentReply(core) || (requireDeviceSchema && core.schema !== 'bach.core-system-agents.v1')) {
     throw new Error('invalid device snapshot');
   }
+  if (forHandoff && (core.runtime_verified !== true || core.runtime_reason_code !== null ||
+      core.run_slot !== 'free' || typeof core.configuration_version !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(core.configuration_version))) throw new Error('handoff unavailable');
   if (!Array.isArray(core?.agents) || !core.agents.every(isAgent)
     || new Set(core.agents.map(agent => agent.id)).size !== core.agents.length ||
        typeof core.configuration_version !== 'string' || !core.configuration_version.trim()) throw new Error('invalid agent list');
@@ -351,6 +354,29 @@ async function loadRoles(fetchImpl) {
 }
 
 /** The agents of this device together with the roles they were set up from. */
+function verifiedChoices(agent) {
+  if (!Object.hasOwn(agent, 'role_bindings')) return true;
+  const roles = agent.role_bindings;
+  return Array.isArray(roles) && roles.length > 0 && roles.length <= 16
+    && roles.every(role => typeof role?.id === 'string' && /^[a-zA-Z0-9._:-]{1,255}$/.test(role.id)
+      && typeof role.source_revision === 'string' && /^[a-f0-9]{40}$/.test(role.source_revision)
+      && ['neutral', 'brief', 'steps', 'detailed'].includes(role.style))
+    && new Set(roles.map(role => role.id)).size === roles.length;
+}
+
+/** Only device-owned, materialized agents can receive an explicit chat task. */
+export async function chatTaskRecipients(fetchImpl = fetch) {
+  const {agents, configurationVersion} = await loadCoreAgents(fetchImpl, true, true);
+  if (agents.some(agent => agent.unverified || agent.status === 'running' || !verifiedChoices(agent))) {
+    throw new Error('unconfirmed agent list');
+  }
+  return {
+    configurationVersion,
+    agents: agents.filter(agent => agent.status === 'ready' && agent.enabled === true && agent.mode === 'safe'
+      && agent.runtime_verified === true && positiveId(agent.blueprint_version) && agent.name.trim()),
+  };
+}
+
 export async function loadMile201Agents(fetchImpl = fetch) {
   // Propagate denial immediately from either source. Defer other core failures
   // until the concurrent, time-bounded role read can no longer report a denial.

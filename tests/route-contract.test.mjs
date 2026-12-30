@@ -15,6 +15,7 @@ const native = JSON.parse(readFileSync(resolve(root, 'tests/fixtures/mile201-rou
 const nativeRoutes = new Set([...native.routes, ...native.local_contract_additions]);
 // A native handler never satisfies a missing call in a shared-only page.
 const nativeCallers = new Map([
+  ['src/lib/chat-handoffs.mjs', new Set(['POST /api/chat-control/handoffs', 'GET /api/agent-studio/blueprints/{}/runs/{}'])],
   ['src/scripts/blueprint-studio.mjs', new Set(['POST /api/agent-studio/route-preview'])],
   ['src/pages/life.astro', new Set(['POST /api/calendar/events/{}/complete', 'POST /api/calendar/events/{}/reopen',
     'GET /api/agenda', 'GET /api/agenda/export'])],
@@ -95,6 +96,9 @@ test('native endpoints are bound to their consumers and do not mask shared route
   assert.equal(hasNativeRoute('POST /api/connections/read-status', 'src/lib/connection-check.mjs'), true);
   assert.equal(hasNativeRoute('POST /api/modules/skill-catalog', 'src/lib/public-skills.mjs'), false);
   assert.equal(hasNativeRoute('GET /api/modules/skill-catalog', 'src/components/WorkspaceModules.astro'), false);
+  assert.equal(hasNativeRoute('POST /api/chat-control/handoffs', 'src/lib/chat-handoffs.mjs'), true);
+  assert.equal(hasNativeRoute('GET /api/chat-control/handoffs', 'src/lib/chat-handoffs.mjs'), false);
+  assert.equal(hasNativeRoute('POST /api/chat-control/handoffs', 'src/scripts/chat-page.mjs'), false);
   assert.equal(nativeRoutes.has('GET /api/chat-control/history'), true);
   assert.equal(nativeRoutes.has('POST /api/chat/send'), false);
 });
