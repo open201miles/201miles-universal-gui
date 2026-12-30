@@ -211,3 +211,18 @@ test('the Förderplaner domain card and its sidebar pin open the page', () => {
   assert.equal(domainWorkbenchRoute('/foerderplaner'), '/foerderplaner');
   assert.doesNotMatch(read('src/lib/domain-routes.mjs'), /foerderplaner currently falls back/);
 });
+
+test('privacy blocks take precedence over success, session readiness and malformed flags', async () => {
+  for (const flag of [true, 'true', 'false', 0, null]) {
+    const data = {...block('identity_terms_in_prompt'), success: true, cloud_ready: true, privacy_block: flag};
+    assert.equal(reasonView(data)?.blocked, true);
+    const stub = stubFetch(() => json(200, data));
+    try {
+      const result = await loadReadiness();
+      assert.equal(result.cloudReady, false);
+      assert.equal(result.reason.blocked, true);
+    } finally { stub.restore(); }
+  }
+  assert.equal(reasonView({success: true, privacy_block: false}), null);
+  assert.equal(reasonView({success: true}), null);
+});

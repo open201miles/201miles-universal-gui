@@ -405,11 +405,11 @@
     "tests/abort-notice-settings.browser.test.mjs": "5cdf34ad1656efa2618ae4f7847a7545837e2e0b3396d502d38b93d589be061f",
     "tests/help-audit.test.mjs": "101729b85eaaf52c57ff68f124889cd27a5d2f1421227bf26804721f33af367a",
     "tests/life-finance-summary.test.mjs": "c87ed0a461c0830d4356fdb7799adb97cdabc49ac24182db506ffff2a338bc5e",
-    "src/lib/report-session.mjs": "c1d53bff0053711a8edc98ddf47e1890c27b016568709f93cd2e39fbcbaf6784",
-    "src/scripts/foerderplaner-page.mjs": "cc8e792eac8826af58a858acae4bd63c83589fad1e6e10264b43eb5d65cfd266",
+    "src/lib/report-session.mjs": "2893f04f0b7163b02c7bf3c5d17c9a9aff5c08785760027614d9d5c86c5603a5",
+    "src/scripts/foerderplaner-page.mjs": "e40dedda28b8d22fd6ab65e1dff90b6b8184674b3445c22418f8106fcb0fc106",
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
-    "tests/foerderplaner.browser.test.mjs": "0bb221c95ff0604fea37518aaef5cb895c654c1c9b8c8f5356ebae7458544519",
-    "tests/report-session.test.mjs": "4bf5292155c31c2bb1fa53904f2df45da1991d4e01105548a82cb3388779cf86",
+    "tests/foerderplaner.browser.test.mjs": "cf61b90e804ef094093637f08d7b29aa43cf50a9dea5eda62eed046415a05339",
+    "tests/report-session.test.mjs": "3b0789dbf7afe4366af92528bd4c59edd749a1f68955729e0693c7ed8692fa43",
     "src/pages/system/ocean.astro": "da344cc500b50f1ac15e63eb91c0db95f38284813edcbb8a16f519c89f5c3259",
     "THIRD_PARTY_LICENSES.md": "db35fe873011615db906f1e756849e8468c8679d1828616c1c2be2d6e057897f",
     "src/components/MemoryModelDiagram.astro": "ed3855f3aa03ec90eca3a37f8623a9f2da7068182dd46c2b98279d0a5f812c60",
@@ -14744,6 +14744,33 @@
           "path": "tests/report-session.test.mjs",
           "previous_sha256": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
           "sha256": "4bf5292155c31c2bb1fa53904f2df45da1991d4e01105548a82cb3388779cf86"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Respect privacy blocks throughout a report session",
+      "summary": "Give privacy blocks priority over success, clear any previously displayed prompt, and require a nonempty output path before confirming generation.",
+      "files": [
+        {
+          "path": "src/lib/report-session.mjs",
+          "previous_sha256": "c1d53bff0053711a8edc98ddf47e1890c27b016568709f93cd2e39fbcbaf6784",
+          "sha256": "2893f04f0b7163b02c7bf3c5d17c9a9aff5c08785760027614d9d5c86c5603a5"
+        },
+        {
+          "path": "src/scripts/foerderplaner-page.mjs",
+          "previous_sha256": "cc8e792eac8826af58a858acae4bd63c83589fad1e6e10264b43eb5d65cfd266",
+          "sha256": "e40dedda28b8d22fd6ab65e1dff90b6b8184674b3445c22418f8106fcb0fc106"
+        },
+        {
+          "path": "tests/foerderplaner.browser.test.mjs",
+          "previous_sha256": "0bb221c95ff0604fea37518aaef5cb895c654c1c9b8c8f5356ebae7458544519",
+          "sha256": "cf61b90e804ef094093637f08d7b29aa43cf50a9dea5eda62eed046415a05339"
+        },
+        {
+          "path": "tests/report-session.test.mjs",
+          "previous_sha256": "4bf5292155c31c2bb1fa53904f2df45da1991d4e01105548a82cb3388779cf86",
+          "sha256": "3b0789dbf7afe4366af92528bd4c59edd749a1f68955729e0693c7ed8692fa43"
         }
       ]
     }

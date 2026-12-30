@@ -352,3 +352,64 @@ test('phone width: no horizontal overflow', async t => {
     assert.ok(overflow <= 0, `overflows by ${overflow}px`);
   } finally { await context.close(); }
 });
+
+const contradictory = {...IDENTITY_BLOCK, success: true, session_id: 'unsafe', prompt: 'Blocked test',
+  prompt_length: 12, output_path: 'blocked.docx', warnings: []};
+
+for (const stage of ['start', 'prompt', 'generate']) {
+  test('a privacy block wins over success during ' + stage + ' and hides any previous prompt', async t => {
+    if (!browser) return t.skip('kein Playwright-Browser installiert');
+    const {page, context, requests, errors} = await open({readiness: READY, handle(url) {
+      if (url.pathname.endsWith('/' + stage)) return contradictory;
+      if (url.pathname.endsWith('/prompt')) return {success: true, prompt: 'previous', prompt_length: 8, warnings: []};
+    }});
+    try {
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: {
+        writeText: async text => { window.copiedForTest = text; },
+      }}));
+      await page.locator('#report-prompt-form button[type="submit"]').click();
+      if (stage === 'generate') {
+        await page.locator('#report-copy').waitFor();
+        await page.locator('#report-response').fill('{"text":"Test"}');
+        await page.locator('#report-generate-form button[type="submit"]').click();
+      }
+      const step = stage === 'generate' ? 'generate' : 'prompt';
+      await page.waitForFunction(id => {
+        const text = document.getElementById(id).textContent;
+        return text && text !== 'Läuft …';
+      }, 'report-' + step + '-status', {timeout: 5000});
+      assert.match(await page.locator('#report-' + step + '-status').innerText(), /Gesperrt/);
+      assert.equal(await page.locator('#report-reason').getAttribute('data-blocked'), 'true');
+      if (stage === 'start') assert.equal(requests.some(r => r.endsWith('/prompt')), false);
+      assert.equal(await page.locator('#report-prompt').inputValue(), '');
+      assert.ok(await page.locator('#report-prompt-box').isHidden());
+      for (const key of ['prompt', 'generate']) {
+        assert.ok(await page.locator('#report-' + key + '-notices').isHidden());
+        assert.equal(await page.locator('#report-' + key + '-notices').textContent(), '');
+      }
+      await page.locator('#report-copy').evaluate(button => button.click());
+      assert.equal(await page.evaluate(() => window.copiedForTest), undefined);
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  });
+}
+
+test('generating a report requires an actual output path before displaying file success', async t => {
+  if (!browser) return t.skip('kein Playwright-Browser installiert');
+  let output;
+  const {page, context, errors} = await open({readiness: READY, handle(url) {
+    if (url.pathname.endsWith('/generate')) return {success: true, output_path: output, warnings: []};
+  }});
+  try {
+    await page.locator('#report-response').fill('{"text":"Test"}');
+    for (output of [undefined, '', '  ', 42, null, {}]) {
+      const submit = page.locator('#report-generate-form button[type="submit"]');
+      await Promise.all([page.waitForResponse(r => r.url().endsWith('/generate')), submit.click()]);
+      await page.waitForFunction(() => !document.getElementById('report-cloud-steps').disabled);
+      assert.equal(await page.locator('#report-generate-status').innerText(), 'Fehlgeschlagen');
+      assert.match(await page.locator('#report-reason-text').innerText(), /Ausgabepfad/);
+      assert.ok(await page.locator('#report-generate-notices').isHidden());
+    }
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});

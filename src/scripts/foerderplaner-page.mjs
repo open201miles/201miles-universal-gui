@@ -78,7 +78,7 @@ async function withSession(reportCase, action) {
   if (!reportCase.sessionId) {
     const started = await startSession({signal});
     if (reportCase !== activeCase) return;
-    if (!started || started.success !== true) return started;
+    if (reasonView(started)) return started;
     if (typeof started.session_id !== 'string' || !started.session_id.trim()) {
       throw new Error('mile201 hat keine Sitzung bestätigt.');
     }
@@ -100,6 +100,7 @@ async function step(statusId, action, describe) {
     if (reportCase !== activeCase) return;
     const view = reasonView(data);
     if (view) {
+      if (view.blocked) hidePrompt();
       showReason(view);
       setStatus(statusId, view.blocked ? 'Gesperrt, nichts gesendet' : 'Fehlgeschlagen');
       return null;
@@ -175,6 +176,9 @@ $('report-generate-form')?.addEventListener('submit', event => {
   const response = value('report-response');
   step('report-generate-status', (id, options) => generateReport(id, response, options),
     data => {
+      if (typeof data.output_path !== 'string' || !data.output_path.trim()) {
+        throw new Error('mile201 hat keinen Ausgabepfad für den Bericht bestätigt.');
+      }
       showNotices('report-generate-notices', data.warnings);
       return `Bericht erstellt: ${data.output_path}`;
     });
