@@ -64,7 +64,9 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
-In **0.2.52**, open **Tasks** on a paired mile201 device to see whether a task is reserved. Reserve it before editing, extend the reservation if you need more time, or release it when you leave. Another session using the same local service can see the reservation and must wait for release or expiry. Separate installations do not share these reservations. The optional Ticket Master adapter needs its own configuration.
+In **0.2.53**, check the calendar after downloading a PDF. If your host reports characters that the PDF cannot display, use **Sheet** to open the HTML version. On hosts that provide report prompts, review skipped files and files that need attention before copying. The Telegram connection check distinguishes a one-time notice on this device from general access. Opening **Schedules** does not send a message.
+
+On **0.2.52** and later, open **Tasks** on a paired mile201 device to see whether a task is reserved. Reserve it before editing, extend the reservation if you need more time, or release it when you leave. Another session using the same local service can see the reservation and must wait for release or expiry. Separate installations do not share these reservations. The optional Ticket Master adapter needs its own configuration.
 
 On hosts that provide an MCP inventory, a direct link to a historical server name shows the corresponding package. If the name and identifier disagree, check the client settings. The board does not start the server or claim a live connection.
 
