@@ -468,7 +468,7 @@
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
-    "src/components/Mile201Schedules.astro": "b7ca5af71b38a443599dd5af5a803443807dd8a5c64137f986af5cff231bd03d",
+    "src/components/Mile201Schedules.astro": "81887d15807974b1195f25a7ea6cc79efc3ae99c91ef16174e4432ce8b66a49d",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "81f6413686fce0a41b9f432fdeeadf4aa360ef5933cbd14d6c8407e5da46a533",
     "src/lib/mile201-schedules.mjs": "c1f7a650483d758e64eb14da7787c339d746094f2cdc77b18c00596202dc8711",
@@ -577,7 +577,7 @@
     "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
     "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f",
     "src/lib/schedule-capabilities.mjs": "f400b240039c9d9a403191756e3dd653dc9b8dad71757bd72ffc2ca5af1f7870",
-    "tests/agent-schedules.browser.test.mjs": "965d4524afc573a439773c94ddab4d0a6acdb503dff7ad039d0f4fc111b35a6d"
+    "tests/agent-schedules.browser.test.mjs": "28ae98d8ec24838f9858ee9facb407b7643c214a83be694a1de624e726a9d8a3"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -15172,6 +15172,23 @@
           "path": "tests/agent-schedules.browser.test.mjs",
           "previous_sha256": "f0f825b893781afc6f6c29dd0f43d7824cb01d89d08c8530403060e62722d3c5",
           "sha256": "965d4524afc573a439773c94ddab4d0a6acdb503dff7ad039d0f4fc111b35a6d"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Keep schedule controls in sync with pending changes",
+      "summary": "Disable the affected controls during confirmation and return keyboard focus to the updated action when appropriate.",
+      "files": [
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "b7ca5af71b38a443599dd5af5a803443807dd8a5c64137f986af5cff231bd03d",
+          "sha256": "81887d15807974b1195f25a7ea6cc79efc3ae99c91ef16174e4432ce8b66a49d"
+        },
+        {
+          "path": "tests/agent-schedules.browser.test.mjs",
+          "previous_sha256": "965d4524afc573a439773c94ddab4d0a6acdb503dff7ad039d0f4fc111b35a6d",
+          "sha256": "28ae98d8ec24838f9858ee9facb407b7643c214a83be694a1de624e726a9d8a3"
         }
       ]
     }

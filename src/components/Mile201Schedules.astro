@@ -189,6 +189,7 @@ const {embedded = false} = Astro.props;
     form.reset();
     field('agent').replaceChildren();
     agents = [];
+    opener = null;
     draftId = draftSnapshot = '';
     edited = chosen = permissions = available = null;
     status.textContent = error.textContent = formError.textContent = '';
@@ -291,10 +292,39 @@ const {embedded = false} = Astro.props;
   }
 
   let drawn: {triggers: any[], now: any} | null = null;
+  function updateButtons() {
+    if (toggle) toggle.disabled = busy;
+    for (const control of view.querySelectorAll<HTMLButtonElement>(
+      '[data-schedules-return], [data-schedules-refresh], [data-schedules-new] button, [data-schedules-list] button, [data-schedules-care-actions] button',
+    )) control.disabled = busy;
+  }
+
+  let opener: Element | null = null;
+  function beginWrite(from: Element | null) {
+    const source = from instanceof HTMLButtonElement && view.contains(from) ? from : null;
+    const index = source ? [...list.children].findIndex(row => row.contains(source)) : -1;
+    busy = true;
+    ++sequence;
+    list.setAttribute('aria-busy', 'true');
+    updateButtons();
+    return () => {
+      busy = false;
+      list.removeAttribute('aria-busy');
+      updateButtons();
+      // A disabled button loses focus. Do not steal it if the user moved elsewhere.
+      if (!source || !current() || view.hidden || dialog.open || document.activeElement !== document.body) return;
+      const key = source.dataset.key;
+      const same = key ? view.querySelector<HTMLButtonElement>(`button[data-key="${CSS.escape(key)}"]`) : source;
+      const next = index < 0 ? null : list.children[Math.min(index, list.children.length - 1)]?.querySelector('button');
+      (same ?? next ?? el('refresh')).focus();
+    };
+  }
+
   function show() {
     if (view.hidden || !current()) return;
     showOffer();
     if (drawn) replaceRows(list, drawn.triggers.map(trigger => row(trigger, drawn!.now.appointments[trigger.id])));
+    if (busy) updateButtons();
   }
 
   async function load() {
@@ -346,9 +376,7 @@ const {embedded = false} = Astro.props;
   async function change(action: () => Promise<unknown>, done: (en: boolean) => string) {
     if (!current()) return forget();
     if (view.hidden || busy) return;
-    busy = true;
-    ++sequence;
-    list.setAttribute('aria-busy', 'true');
+    const finish = beginWrite(document.activeElement);
     try {
       await action();
       channel?.postMessage('changed');
@@ -356,8 +384,7 @@ const {embedded = false} = Astro.props;
     } catch (caught) {
       if (await load()) writeCopy(error, (caught as Error).message);
     } finally {
-      busy = false;
-      list.removeAttribute('aria-busy');
+      finish();
     }
   }
 
@@ -379,6 +406,7 @@ const {embedded = false} = Astro.props;
   function open(trigger: any, template: any = {title: '', text: '', include_tasks: false}, offer: any = null, enable = false) {
     if (!current()) return forget();
     if (view.hidden || busy || dialog.open || (trigger?.executor === 'maintenance' && !offer)) return;
+    opener = document.activeElement;
     edited = trigger;
     chosen = offer;
     activating = enable;
@@ -448,8 +476,7 @@ const {embedded = false} = Astro.props;
     event.preventDefault();
     if (!current()) return forget();
     if (view.hidden || busy || !dialog.open || !draftCurrent()) return;
-    busy = true;
-    ++sequence;
+    const finish = beginWrite(opener);
     formError.hidden = true;
     const fields = el<HTMLFieldSetElement>('fields');
     el<HTMLButtonElement>('close').disabled = true;
@@ -477,7 +504,7 @@ const {embedded = false} = Astro.props;
       fields.disabled = false;
       el<HTMLButtonElement>('close').disabled = false;
       submit.disabled = !draftCurrent();
-      busy = false;
+      finish();
     }
   });
   field('kind').addEventListener('change', showWhen);
@@ -487,7 +514,10 @@ const {embedded = false} = Astro.props;
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   recheck.addEventListener('click', () => { if (!checking && !busy && dialog.open) void load(); });
   // Saving loads the list itself. This event comes a frame later, so only the dialog can tell why it closed.
-  dialog.addEventListener('close', () => { if (dialog.returnValue !== 'saved') void load(); });
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) opener = null;
+    if (dialog.returnValue !== 'saved') void load();
+  });
   el('add').addEventListener('click', () => open(null));
   el('briefing').addEventListener('click', () => open(null, morningBriefing()));
   el('refresh').addEventListener('click', load);

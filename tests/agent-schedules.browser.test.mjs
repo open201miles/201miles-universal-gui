@@ -293,6 +293,45 @@ for (const path of ['/routinen', '/agenten/running']) {
   });
 }
 
+test('navigation and schedule actions stay disabled until a pause has been read back', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {state, errors, page} = await setup(t);
+  const a = await page('/agenten/running', 320);
+  await a.toggle.click();
+  await a.view.locator('[data-schedules-briefing]').click();
+  await a.form.locator('[name=title]').fill('Kleine Runde');
+  await a.form.locator('[type=submit]').click();
+  const pause = a.view.getByRole('button', {name: 'Pausieren'});
+  const back = a.view.locator('[data-schedules-return]');
+  const controls = [a.toggle, back, a.view.locator('[data-schedules-refresh]'), a.view.locator('[data-schedules-add]'),
+    a.view.locator('[data-schedules-briefing]'), a.view.getByRole('button', {name: 'Bearbeiten'})];
+  await pause.waitFor();
+  let entered, release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const blocked = new Promise(resolve => { entered = resolve; });
+  await a.p.route(origin + '/api/scheduler/status', async r => {
+    entered();
+    await gate;
+    await r.fallback();
+  }, {times: 1});
+  await pause.focus();
+  try {
+    await pause.press('Enter');
+    await blocked;
+    assert.equal(state.saved.enabled, false);
+    assert.equal(await back.isDisabled(), true, 'the return control cannot yet close the panel');
+    for (const control of [...controls, pause]) assert.equal(await control.isDisabled(), true);
+  } finally { release(); }
+  const resume = a.view.getByRole('button', {name: 'Fortsetzen'});
+  await resume.waitFor();
+  for (const control of [...controls, resume]) assert.equal(await control.isDisabled(), false);
+  assert.equal(await resume.evaluate(e => e === document.activeElement), true);
+  await back.click();
+  assert.equal(await a.toggle.evaluate(e => e === document.activeElement), true);
+  assert.deepEqual(state.writes.map(row => row[0]), ['POST', 'PUT']);
+  assert.deepEqual(errors, []);
+});
+
 test('an edit in the other tab cannot replace an open draft or overwrite a newer revision', async t => {
   if (!browser) return t.skip('Playwright Chromium is unavailable');
   const {state, errors, page} = await setup(t);
