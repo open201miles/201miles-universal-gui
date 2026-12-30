@@ -145,7 +145,9 @@ for (const language of ['de', 'en']) {
     const context = await browser.newContext({locale: 'de-DE', viewport: {width: 1360, height: 900}});
     await silenceBrowser(context);
     await context.addInitScript(code => { localStorage.setItem('bach-lang', code); }, language);
+    let reads = 0;
     await context.route('**/api/capabilities/catalog', route => {
+      reads++;
       const body = catalogBody();
       body.items.find(item => item.id === 'alpha-core').description_i18n = {de: 'Deutscher Kurztext', en: 'English short text'};
       return route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(body)});
@@ -164,6 +166,31 @@ for (const language of ['de', 'en']) {
       await gamma.locator('summary').focus();
       await page.keyboard.press('Enter');
       assert.equal(await gamma.locator('.os-module-description').innerText(), 'Verbindet lokale Dienste.');
+      // Both previously opened rows, including the fallback, must stay in place.
+      const switchTo = async code => {
+        await page.locator('#lang-switcher').selectOption(code);
+        await page.waitForFunction(value => document.documentElement.lang === value, code);
+        const expected = code === 'en' ? 'English short text' : 'Deutscher Kurztext';
+        assert.equal(await alpha.locator('details[open]').count(), 1);
+        assert.equal(await alpha.locator('.os-module-description').innerText(), expected);
+        assert.equal(await alpha.locator('summary').getAttribute('title'), expected);
+      };
+      const other = language === 'en' ? 'de' : 'en';
+      await switchTo(other);
+      assert.equal(await gamma.locator('details[open]').count(), 1);
+      assert.equal(await gamma.locator('.os-module-description').innerText(), 'Verbindet lokale Dienste.');
+      assert.equal(await gamma.locator('summary').getAttribute('title'), 'Verbindet lokale Dienste.');
+      const filter = page.locator('select[aria-label="Funktionsgruppe filtern"]');
+      await filter.selectOption('memory');
+      const search = page.locator('.os-module-list-toolbar input[type=search]');
+      await search.fill('Alpha');
+      await alpha.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      await switchTo(language);
+      assert.equal(await filter.inputValue(), 'memory');
+      assert.equal(await search.inputValue(), 'Alpha');
+      assert.equal(await page.locator('.os-module-row').count(), 1);
+      assert.equal(reads, 1);
     } finally { await context.close(); }
   });
 }

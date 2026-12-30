@@ -143,6 +143,7 @@ test('native chat opens a stored conversation and continues it with the original
   await input.fill('Wie weiter?');
   await chat.locator('[data-send]').click();
   await chat.locator('[data-log]').getByText('Zweite Antwort').waitFor();
+  assert.equal(await chat.locator('.chat-order, [data-handoff-dialog]').count(), 0);
   assert.deepEqual(sent, [{chat_id: chatId, prompt: 'Wie weiter?'}]);
   assert.equal(await chat.locator('[data-log] [data-message]').count(), 4);
   assert.equal(await input.inputValue(), '');
@@ -864,4 +865,189 @@ test('model handoff leaves the draft visible and makes no claim about inference 
   await page.waitForFunction(() => !document.querySelector('[data-mile201-chat] [data-input]').disabled);
   assert.equal(await input.inputValue(), 'Same task');
   assert.equal(attempts, 1);
+});
+
+async function chatTaskPage(t, {lost = false, many = false} = {}) {
+  const chatId = 'slot:buddha_chat:' + 'b'.repeat(32);
+  const routes = [
+    ['GET', '/api/chat-control/history'], ['POST', '/api/chat-control/handoffs'],
+    ['GET', '/api/system/core-agents'], ['GET', '/api/agent-studio/blueprints/{id}/runs/{run}'],
+    ['GET', '/api/agent-studio/runs'],
+  ];
+  const endpoints = routes.map(([method, path]) => ({method, path, kind: method === 'POST' ? 'action' : 'read',
+      auth: 'device-bearer', available: true, reason_code: null}));
+  const page = await nativePage(t, {endpoints, width: 320});
+  const agent = n => ({
+    ...(many && n === 7 ? {role_bindings: ['writer', 'reader'].map(name =>
+      ({id: 'task:' + name, source_revision: 'c'.repeat(40), style: 'brief'}))} : {}),
+    id: 'system-blueprint-' + n, blueprint_id: n, blueprint_version: 1, profile_version: 2,
+    name: 'Elif', next_task: null, status: 'ready', enabled: true, running: false, last_run: null,
+    runtime_verified: true, runtime_reason_code: null, mode: 'safe',
+  });
+  const calls = [], reads = [];
+  const generation = 'e'.repeat(32), config = 'c'.repeat(64), task_id = 17;
+  const receipt = {task_id, run: generation, agent_id: agent(7).id, state: 'completed', reason_code: null};
+  const turn = {sequence: 11, prompt: 'Private Frage', answer: 'Privater Entwurf'};
+  const url = '/api/agent-studio/blueprints/7/runs/' + generation;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {
+    schema: 'bach.core-system-agents.v1', agents: [agent(5), agent(7)], configuration_version: config,
+    run_slot: 'free', runtime_verified: true, runtime_reason_code: null,
+  }}));
+  await page.route(origin + url, route => {
+    reads.push(route.request().method());
+    return route.fulfill({json: {
+      success: true, runtime_verified: true, execution: {schema: 'bach.worker-execution.v1', state: 'completed',
+        terminal: true, error_code: null, generation, task_id, worker_id: receipt.agent_id,
+        worker_thread_started: true, service_instance: 'f'.repeat(32), start_request_id: 'a'.repeat(32)},
+      started_at: '2026-12-30T06:00:00+00:00', finished_at: '2026-12-30T06:00:02+00:00',
+      result: 'Abgenommen <em>als Text</em>',
+    }});
+  });
+  await page.route(origin + '/api/chat-control/**', route => {
+    const req = route.request(), {pathname, searchParams} = new URL(req.url());
+    const chat_id = searchParams.get('chat_id');
+    if (pathname === routes[0][1]) {
+      return route.fulfill({json: chat_id ? {ok: true, chat_id, has_more: false, turns: [turn]}
+        : {ok: true, has_more: false, sessions: [{chat_id: chatId, title: 'Rückfragen', turn_count: 1}]}});
+    }
+    if (pathname === '/api/chat-control/readiness') {
+      return route.fulfill({json: {ok: true, chat_id, readiness_state: 'ready', load_required: false}});
+    }
+    if (pathname !== routes[1][1] || req.method() !== 'POST') return route.abort();
+    calls.push(req.postDataJSON());
+    turn.handoff = receipt;
+    if (lost) return route.abort();
+    return route.fulfill({json: {ok: true, chat_id: chatId, sequence: 11, handoff: receipt}});
+  });
+  const chat = page.locator('[data-mile201-chat]');
+  async function visit() {
+    await page.goto(origin + '/chat');
+    const historyPanel = chat.locator('[data-history]');
+    if (!await historyPanel.evaluate(el => el.open)) await historyPanel.locator('summary').click();
+    await chat.locator('[data-sessions]').getByText('Rückfragen', {exact: true}).click();
+    await chat.getByText('Privater Entwurf', {exact: true}).waitFor();
+  }
+  await visit();
+  const openTask = chat.getByRole('button', {name: 'Agenten beauftragen', exact: true});
+  return {page, chat, openTask, calls, reads, visit, chatId, config, url, turn, receipt};
+}
+
+test('an explicit chat task targets one same-named agent and restores its own receipt after reload', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, chat, openTask, calls, reads, visit, chatId, config} = await chatTaskPage(t);
+  await openTask.click({timeout: 3000});
+  const dialog = chat.locator('[data-handoff-dialog]');
+  const pick = dialog.locator('select[data-recipient]');
+  await pick.getByText('Elif (Agent 7)', {exact: true}).waitFor({state: 'attached'});
+  assert.equal(await pick.inputValue(), '');
+  await pick.selectOption('system-blueprint-7');
+  assert.equal(await dialog.locator('[data-order-title]').inputValue(), '');
+  await dialog.locator('[data-order-title]').fill('Gliederung prüfen');
+  await dialog.locator('[data-order-details]').fill('Nur die Überschriften.');
+  const send = dialog.locator('[data-confirm-order]');
+  assert.equal(await send.isEnabled(), false);
+  assert.deepEqual(calls, []);
+  await dialog.getByRole('checkbox').check();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await send.click();
+  const result = chat.locator('[data-handoff-result]');
+  await result.getByText('Abgenommen <em>als Text</em>', {exact: true}).waitFor();
+  assert.equal(await result.locator('em').count(), 0);
+  assert.deepEqual(calls, [{chat_id: chatId, sequence: 11, blueprint_id: 7, blueprint_version: 1,
+    configuration_version: config, title: 'Gliederung prüfen', description: 'Nur die Überschriften.',
+    confirm_shared_task: true}]);
+  assert.equal(await chat.locator('a[href="/agenten/running?task=17"]').count(), 1);
+  assert.equal(await openTask.count(), 0);
+  await visit();
+  await result.getByText('Abgenommen <em>als Text</em>', {exact: true}).waitFor();
+  assert.equal(await openTask.count(), 0);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(reads, ['GET', 'GET']);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+});
+
+test('a lost chat handoff response requires a readback, not a second order', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {chat, openTask, calls, reads} = await chatTaskPage(t, {lost: true, many: true});
+  await openTask.click();
+  const dialog = chat.locator('[data-handoff-dialog]');
+  const check = dialog.getByRole('checkbox');
+  const send = dialog.locator('[data-confirm-order]');
+  await dialog.locator('[data-recipient]').selectOption('system-blueprint-7');
+  await dialog.locator('[data-order-title]').fill('Gliederung');
+  await check.check();
+  assert.equal(await send.isEnabled(), false);
+  await dialog.locator('[data-order-role]').selectOption('task:reader');
+  assert.equal(await check.isChecked(), false);
+  await check.check();
+  await dialog.locator('[data-order-title]').fill('Prüfen');
+  assert.equal(await check.isChecked(), false);
+  await check.check();
+  await send.click();
+  const result = chat.locator('[data-handoff-result]');
+  const reload = result.getByRole('button', {name: 'Gespräch neu laden'});
+  await reload.waitFor();
+  assert.equal(await openTask.count(), 0);
+  assert.equal(await result.locator('a').count(), 0);
+  assert.deepEqual(reads, []);
+  assert.equal(calls[0].title, '@task:reader Prüfen');
+  await reload.click();
+  await result.getByText('Abgenommen <em>als Text</em>', {exact: true}).waitFor();
+  assert.equal(await openTask.count(), 0);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(reads, ['GET']);
+});
+
+test('a chat order never renders an unverified result or an abandoned draft', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, chat, openTask, calls, url} = await chatTaskPage(t);
+  const dialog = chat.locator('[data-handoff-dialog]');
+  const title = dialog.locator('[data-order-title]');
+  await openTask.click();
+  await title.fill('Entwurf allein');
+  await dialog.getByRole('button', {name: 'Abbrechen'}).click();
+  await dialog.waitFor({state: 'detached'});
+  assert.equal(calls.length, 0);
+  await openTask.click();
+  assert.equal(await title.inputValue(), '');
+  await dialog.locator('[data-recipient]').selectOption('system-blueprint-5');
+  await title.fill('Antrag');
+  await dialog.getByRole('checkbox').check();
+  await dialog.locator('[data-recipient]').selectOption('system-blueprint-7');
+  assert.equal(await dialog.getByRole('checkbox').isChecked(), false);
+  await dialog.getByRole('checkbox').check();
+  await page.route(origin + url, route => route.fulfill({json: {
+    success: false, runtime_verified: true, result: 'Fremder Text',
+  }}), {times: 1});
+  await dialog.locator('[data-confirm-order]').click();
+  const result = chat.locator('[data-handoff-result]');
+  await result.getByText('Das Ergebnis konnte nicht bestätigt werden.').waitFor();
+  assert.equal((await chat.textContent()).includes('Fremder Text'), false);
+  await result.getByRole('button', {name: 'Lauf prüfen'}).click();
+  await result.getByText('Abgenommen <em>als Text</em>', {exact: true}).waitFor();
+  assert.equal(calls.length, 1);
+});
+
+test('an automatic retry shows its own result beside the failed first attempt in chat', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, chat, visit, turn, receipt, calls, url} = await chatTaskPage(t);
+  const follow = {...receipt, run: '7'.repeat(32)};
+  turn.handoff = {...receipt, state: 'interrupted', reason_code: 'agent_run_interrupted', follow_up: follow};
+  const serve = row => route => route.fulfill({json: {
+    success: true, runtime_verified: true, execution: {
+      schema: 'bach.worker-execution.v1', worker_id: row.agent_id, task_id: row.task_id, generation: row.run,
+      state: row.state, error_code: row.reason_code, terminal: true, worker_thread_started: true,
+      service_instance: 'b'.repeat(32), start_request_id: 'd'.repeat(32),
+    }, started_at: '2026-12-30T06:00:00+00:00', finished_at: '2026-12-30T06:00:03+00:00',
+    ...(row === follow ? {handoff_origin: receipt.run, result: 'Neues Ergebnis'} : {follow_up: follow, result: 'Abbruch'}),
+  }});
+  await page.route(origin + url, serve(turn.handoff));
+  await page.route(origin + url.replace(receipt.run, follow.run), serve(follow));
+  await visit();
+  const panel = chat.locator('[data-handoff-result]');
+  await panel.getByText('Neues Ergebnis', {exact: true}).waitFor({timeout: 3500});
+  assert.equal(await panel.locator('[data-first-attempt]').count(), 1);
+  assert.match(await panel.locator('[data-first-attempt]').innerText(), /Erster Versuch/);
+  assert.equal(await panel.locator('a[href="/agenten/running?task=17"]').count(), 1);
+  assert.deepEqual(calls, []);
 });

@@ -1,3 +1,4 @@
+import {confirmedAgentReply} from './agent-permissions.mjs';
 import {dispatchProblem, roleAssignment} from './role-assignment.mjs';
 import {newChatId} from './chat-client.mjs';
 
@@ -7,7 +8,45 @@ export const MILE201_CHAT_HISTORY_PAGE = 30;
 const rolePattern = /^(?:module-role-[1-9][0-9]{0,9}-v[1-9][0-9]{0,9}|library-[a-f0-9]{64})$/;
 const chatIdPattern = /^slot:([A-Za-z0-9_-]{1,80}):[a-f0-9]{32}$/;
 const validSlot = slot => slot === 'buddha_chat' || typeof slot === 'string' && rolePattern.test(slot);
-const validChatId = id => typeof id === 'string' && (id === 'gui-web' || validSlot(chatIdPattern.exec(id)?.[1]));
+export const validChatId = id => typeof id === 'string' && (id === 'gui-web' || validSlot(chatIdPattern.exec(id)?.[1]));
+
+/** A transcript never supplies an agent result. It can only link a checked run. */
+function singleAttempt(value) {
+  if (!confirmedAgentReply(value)) return null;
+  const {agent_id, task_id, run, state, reason_code} = value;
+  const id = typeof agent_id === 'string' && /^system-blueprint-([1-9]\d*)$/.exec(agent_id);
+  if (!id || Number(id[1]) > 2147483647 || !Number.isSafeInteger(task_id) || task_id < 1 ||
+      typeof run !== 'string' || !/^[a-f0-9]{32}$/.test(run)) return null;
+  if (state === 'completed' || state === 'running') {
+    if (reason_code !== null) return null;
+  } else if (state === 'interrupted') {
+    if (!['agent_run_stopped', 'agent_run_interrupted'].includes(reason_code)) return null;
+  } else if (state !== 'blocked' || typeof reason_code !== 'string' || !reason_code.trim()) return null;
+  return {agent_id, task_id, run, state, reason_code};
+}
+
+function retryable(row) {
+  return row.state === 'interrupted' ? row.reason_code === 'agent_run_interrupted'
+    : row.state === 'blocked' && ['agent_run_model_failed', 'agent_run_timeout', 'agent_run_not_started'].includes(row.reason_code);
+}
+
+export function handoffReceipt(value) {
+  const root = singleAttempt(value);
+  if (!root) return null;
+  if (Object.hasOwn(value, 'follow_up')) {
+    const next = singleAttempt(value.follow_up);
+    if (!retryable(root) || !next || next.agent_id !== root.agent_id || next.task_id !== root.task_id
+      || next.run === root.run || Object.hasOwn(value.follow_up, 'follow_up') || Object.hasOwn(value.follow_up, 'retry_pending')) {
+      return null;
+    }
+    root.follow_up = next;
+  }
+  if (Object.hasOwn(value, 'retry_pending')) {
+    if (value.retry_pending !== true || !retryable(root.follow_up ?? root)) return null;
+    root.retry_pending = true;
+  }
+  return root;
+}
 
 export function mile201RoleSlot(search) {
   const values = new URLSearchParams(search).getAll('role');
@@ -105,11 +144,13 @@ export async function sendMile201Chat(chatId, prompt, {fetchImpl = fetch, onSend
     throw new Mile201ChatError('network_error', 0, true);
   }
   const result = await chatResponse(response, {write: true});
-  if (result.ok !== true || result.chat_id !== chatId || typeof result.answer !== 'string' || !result.answer.trim()) {
+  if (!confirmedAgentReply(result) || result.ok !== true || result.chat_id !== chatId || typeof result.answer !== 'string' || !result.answer.trim()) {
     throw new Mile201ChatError('invalid_response', response.status, true);
   }
   const labels = chatEvidence(chatId, readiness.role?.sources, result);
-  return {ready: true, answer: result.answer, ...labels};
+  const raw = response.headers?.get?.('X-Mile201-Chat-Sequence');
+  const sequence = raw && /^[1-9]\d*$/.test(raw) && Number(raw) <= 2147483647 ? Number(raw) : null;
+  return {ready: true, answer: result.answer, ...labels, ...(sequence ? {sequence} : {})};
 }
 
 // A copied module role has no selectable sources. Direct library slots
@@ -149,7 +190,7 @@ export async function readMile201ChatHistory({chatId, slot = 'buddha_chat', offs
   }
   const response = await fetchImpl('/api/chat-control/history?' + query, {cache: 'no-store', redirect: 'error', signal});
   const result = await chatResponse(response);
-  if (result.ok !== true || typeof result.has_more !== 'boolean') throw new Mile201ChatError('invalid_response');
+  if (!confirmedAgentReply(result) || result.ok !== true || typeof result.has_more !== 'boolean') throw new Mile201ChatError('invalid_response');
   if (chatId) {
     if (result.chat_id !== chatId || !Array.isArray(result.turns) || !result.turns.every((turn, index) =>
       Number.isSafeInteger(turn?.sequence) && turn.sequence > (result.turns[index - 1]?.sequence ?? 0)
@@ -157,8 +198,10 @@ export async function readMile201ChatHistory({chatId, slot = 'buddha_chat', offs
       throw new Mile201ChatError('invalid_response');
     }
     // Never let extra archive fields impersonate a fresh dispatch receipt.
-    const turns = result.turns.map(({sequence, prompt, answer, created_at}) => ({
-      sequence, prompt, answer, created_at: typeof created_at === 'string' ? created_at : null,
+    const turns = result.turns.map(turn => ({
+      sequence: turn.sequence, prompt: turn.prompt, answer: turn.answer,
+      created_at: typeof turn.created_at === 'string' ? turn.created_at : null,
+      ...(Object.hasOwn(turn, 'handoff') ? {handoff: confirmedAgentReply(turn) ? handoffReceipt(turn.handoff) : null} : {}),
     }));
     return {turns, hasMore: result.has_more};
   }

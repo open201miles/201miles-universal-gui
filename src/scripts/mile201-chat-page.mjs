@@ -1,6 +1,7 @@
 import {pair, writeCopy} from '../lib/workspace-copy.mjs';
 import {assignmentFacts} from '../lib/role-assignment.mjs';
 import {mountAiReport} from '../lib/ai-report.mjs';
+import {mountChatHandoffs} from './chat-handoff.mjs';
 import {
   checkMile201Chat, MILE201_CHAT_LIMIT, mile201ChatHasHistory, mile201ChatMessage, mile201ChatNeedsModelChoice, mile201ChatTitle,
   mile201RoleSlot, newMile201ChatId, readMile201ChatHistory, sendMile201Chat,
@@ -68,6 +69,7 @@ export function mountMile201Chat(root, capabilities) {
     return;
   }
   const hasArchive = mile201ChatHasHistory(capabilities);
+  const orders = mountChatHandoffs(root, capabilities, chat => loadTranscript(chat, {appendOlder: false}));
   const el = (name) => root.querySelector('[data-' + name + ']');
   const historyPanel = el('history');
   const sessionList = el('sessions');
@@ -197,6 +199,7 @@ export function mountMile201Chat(root, capabilities) {
       report.remove();
     }
     target.append(item);
+    return item;
   }
 
   const openReport = mountAiReport(el('report-dialog'));
@@ -222,10 +225,12 @@ export function mountMile201Chat(root, capabilities) {
   function renderTranscript({preserveScroll = false} = {}) {
     followLatest = !preserveScroll;
     const position = scroll.scrollHeight - scroll.scrollTop;
+    orders?.reset();
     const rows = document.createDocumentFragment();
     for (const turn of active.turns) {
       appendMessage(rows, 'user', turn.prompt);
-      appendMessage(rows, 'assistant', turn.answer, turn.assignment);
+      const reply = appendMessage(rows, 'assistant', turn.answer, turn.assignment);
+      orders?.attach(reply, active, turn);
     }
     if (pendingPrompt) appendMessage(rows, 'user', pendingPrompt);
     log.replaceChildren(rows);
@@ -413,7 +418,7 @@ export function mountMile201Chat(root, capabilities) {
         status(mile201ChatMessage(result), true);
         return;
       }
-      chat.turns.push({prompt, answer: result.answer, assignment: result.assignment});
+      chat.turns.push({prompt, answer: result.answer, assignment: result.assignment, sequence: result.sequence});
       if (chat.historyOffset) chat.historyOffset += 1;
       if (!chat.title) chat.title = mile201ChatTitle(prompt);
       input.value = '';

@@ -5,9 +5,11 @@ import {assignmentFacts, roleAssignment} from './role-assignment.mjs';
 import {agentDisplayLabel, isLiveRun, request, runReason, runningBadge, when} from './mile201-agents.mjs';
 import {workspaceCopy} from './workspace-copy.mjs';
 
+export const RUN_HISTORY_PATH = '/api/agent-studio/runs';
+
 export function hostListsRuns(capabilities) {
   return Array.isArray(capabilities?.endpoints)
-    && capabilities.endpoints.some(entry => entry?.method === 'GET' && entry.path === '/api/agent-studio/runs');
+    && capabilities.endpoints.some(entry => entry?.method === 'GET' && entry.path === RUN_HISTORY_PATH);
 }
 
 const isOwned = row => confirmedAgentReply(row) && typeof row.agent_id === 'string'

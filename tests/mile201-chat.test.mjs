@@ -176,3 +176,146 @@ test('history only admits recorded fields, never transient source or coordinatio
     assert.deepEqual(history.turns, [turn]);
   }
 });
+
+test('chat tasks require an unambiguous device route and one verified execution result', async () => {
+  const {handoffsAvailable, handoffReceipt, readHandoff, postHandoff} = await import('../src/lib/chat-handoffs.mjs');
+  const endpoints = [['GET', '/api/chat-control/history'], ['POST', '/api/chat-control/handoffs'],
+    ['GET', '/api/system/core-agents'], ['GET', '/api/agent-studio/blueprints/{id}/runs/{run}'],
+    ['GET', '/api/agent-studio/runs']].map(([method, path]) => ({method, path, kind: method === 'POST' ? 'action' : 'read',
+      auth: 'device-bearer', available: true, reason_code: null}));
+  assert.equal(handoffsAvailable({endpoints}), true);
+  for (const row of endpoints) {
+    for (const change of [{available: false}, {auth: 'none'}, {available: 1}, {method: 'X'}, {kind: 'unknown'},
+      {reason_code: 'unavailable'}, {ok: false}, {success: false}]) {
+      assert.equal(handoffsAvailable({endpoints: endpoints.map(r => r === row ? {...row, ...change} : r)}), false);
+    }
+    assert.equal(handoffsAvailable({endpoints: endpoints.concat(row)}), false);
+  }
+  const task_id = 29, agent_id = 'system-blueprint-9', run = '2'.repeat(32);
+  const proof = {agent_id, task_id, run, state: 'completed', reason_code: null};
+  const execution = {schema: 'bach.worker-execution.v1', worker_id: agent_id, task_id, generation: run,
+    state: 'completed', terminal: true, error_code: null, worker_thread_started: true,
+    service_instance: '4'.repeat(32), start_request_id: '9'.repeat(32)};
+  const answer = {success: true, runtime_verified: true, execution, result: 'Nur dieses Ergebnis',
+    started_at: '2026-12-30T06:00:00+00:00', finished_at: '2026-12-30T06:00:02+00:00'};
+  const get = json => readHandoff(proof, async () => Response.json(json));
+  assert.equal((await get(answer)).result, answer.result);
+  for (const delta of [{ok: false}, {success: false}, {state: 'running'}, {task_id: 28}, {worker_id: 'system-blueprint-5'},
+    {generation: '3'.repeat(32)}, {terminal: false}, {error_code: 'agent_run_timeout'}]) {
+    await assert.rejects(get({...answer, execution: {...execution, ...delta}}));
+  }
+  for (const delta of [{ok: false}, {runtime_verified: false}, {finished_at: null}, {result: 123}]) {
+    await assert.rejects(get({...answer, ...delta}));
+  }
+  for (const bad of [{agent_id: [agent_id]}, {ok: false}, {run: [run]}, {reason_code: 'conflict'}, {task_id: -1}]) {
+    assert.equal(handoffReceipt({...proof, ...bad}), null);
+  }
+  const chat_id = 'slot:buddha_chat:' + 'b'.repeat(32);
+  const body = {chat_id, sequence: 3, blueprint_id: 9, blueprint_version: 1, title: 'Freigabe',
+    description: '', confirm_shared_task: true, configuration_version: 'a'.repeat(64)};
+  const confirmed = {ok: true, chat_id, sequence: 3, handoff: proof};
+  for (const changed of [{sequence: 4}, {ok: false}, {success: false}, {chat_id: 'another'},
+    {handoff: {...proof, agent_id: 'system-blueprint-4'}}]) {
+    let count = 0;
+    await assert.rejects(postHandoff(body, async () => {
+      count++;
+      return Response.json({...confirmed, ...changed});
+    }));
+    assert.equal(count, 1);
+  }
+  let sent = false;
+  await assert.rejects(postHandoff({...body, confirm_shared_task: false}, async () => { sent = true; }));
+  assert.equal(sent, false);
+});
+
+test('chat recipients cannot invent routing choices from an inconsistent profile', async () => {
+  const {chatTaskRecipients} = await import('../src/lib/mile201-agents.mjs');
+  const role = {id: 'task:reader', source_revision: 'c'.repeat(40), style: 'brief'};
+  const agent = {
+    id: 'system-blueprint-9', blueprint_id: 9, name: 'Elif', next_task: null, profile_version: 2,
+    blueprint_version: 1, status: 'ready', enabled: true, mode: 'safe', running: false,
+    runtime_verified: true, runtime_reason_code: null, last_run: null,
+  };
+  const load = (fields, extra = {}) => chatTaskRecipients(async () => Response.json({
+    schema: 'bach.core-system-agents.v1', agents: [{...agent, ...fields}], configuration_version: 'a'.repeat(64),
+    runtime_verified: true, runtime_reason_code: null, run_slot: 'free', ...extra,
+  }));
+  assert.equal((await load({role_bindings: [role]})).agents.length, 1);
+  assert.equal((await load({})).agents.length, 1);
+  for (const role_bindings of [null, {}, [], [role, role], [null], [{...role, source_revision: 'invalid'}],
+    [{...role, id: 'role without source'}], [{...role, style: 'tools'}]]) {
+    await assert.rejects(load({role_bindings}));
+  }
+  for (const extra of [{run_slot: 'running'}, {runtime_verified: false}, {configuration_version: 'old'},
+    {agents: [agent, agent]}, {ok: false}]) await assert.rejects(load({}, extra));
+});
+
+test('only the confirmed automatic retry can supply the result for a saved chat turn', async () => {
+  const {handoffReceipt, readHandoff} = await import('../src/lib/chat-handoffs.mjs');
+  const first = {run: '4'.repeat(32), agent_id: 'system-blueprint-8', task_id: 17,
+    state: 'interrupted', reason_code: 'agent_run_interrupted'};
+  const follow = {...first, run: '5'.repeat(32), state: 'completed', reason_code: null};
+  const linked = {...first, follow_up: follow};
+  const reply = (record, extra) => Response.json({
+    success: true, runtime_verified: true, execution: {
+      schema: 'bach.worker-execution.v1', worker_id: record.agent_id, task_id: record.task_id,
+      generation: record.run, state: record.state, error_code: record.reason_code, terminal: true,
+      worker_thread_started: true, service_instance: 'f'.repeat(32), start_request_id: 'a'.repeat(32),
+    }, started_at: '2026-12-30T06:00:00+00:00', finished_at: '2026-12-30T06:00:05+00:00',
+    result: record === first ? 'Interruption' : 'Correct retry', ...extra,
+  });
+  const calls = [];
+  const read = (proof, origin, extra = {}) => readHandoff(proof, async path => {
+    calls.push(path);
+    return path.endsWith(first.run)
+      ? reply(first, {follow_up: follow}) : reply(follow, {handoff_origin: origin, ...extra});
+  });
+  assert.deepEqual(handoffReceipt(linked), linked);
+  const resumed = await read(first, first.run);
+  assert.deepEqual(resumed, {receipt: linked, result: 'Correct retry'});
+  assert.deepEqual(calls, [first, follow].map(row => '/api/agent-studio/blueprints/8/runs/' + row.run));
+  for (const origin of [undefined, null, follow.run, '8'.repeat(32)]) await assert.rejects(read(linked, origin));
+  await assert.rejects(read(linked, first.run, {follow_up: follow}));
+  await assert.rejects(read(linked, first.run, {retry_pending: true}));
+  await assert.rejects(readHandoff(linked, async () => reply(first, {})));
+  for (const delta of [{ok: false}, {task_id: 9}, {agent_id: 'system-blueprint-5'}, {run: first.run},
+    {follow_up: follow}, {retry_pending: true}, {state: 'blocked'}]) {
+    assert.equal(handoffReceipt({...first, follow_up: {...follow, ...delta}}), null);
+  }
+  for (const delta of [{state: 'completed', reason_code: null}, {reason_code: 'agent_run_stopped'}, {retry_pending: true}]) {
+    assert.equal(handoffReceipt({...linked, ...delta}), null);
+  }
+  const pending = await readHandoff(first, async () => reply(first, {retry_pending: true}));
+  assert.deepEqual(pending, {receipt: {...first, retry_pending: true}, result: null});
+  for (const reason_code of ['agent_run_stopped', 'agent_run_retry_expired']) {
+    const current = {...first, state: reason_code === 'agent_run_stopped' ? 'interrupted' : 'blocked', reason_code};
+    assert.deepEqual(await readHandoff(pending.receipt, async () => reply(current, {})), {receipt: current, result: null});
+  }
+
+  // A retry can fail after reading its parent. Read the parent once more
+  // before reporting a terminal result or losing an upcoming retry.
+  const second = {...follow, state: 'blocked', reason_code: 'agent_run_model_failed'};
+  const third = {...follow, run: '6'.repeat(32)};
+  const race = async (after, last) => {
+    const queue = [
+      [first, {follow_up: {...follow, state: 'running'}}],
+      [second, {handoff_origin: first.run}],
+      [first, after],
+      [last, {handoff_origin: first.run}],
+    ];
+    const result = await readHandoff(first, async path => {
+      const [row, extra] = queue.shift();
+      assert.equal(path, '/api/agent-studio/blueprints/8/runs/' + row.run);
+      return reply(row, extra);
+    });
+    assert.equal(queue.length, 0);
+    return result;
+  };
+  const again = {follow_up: second, retry_pending: true};
+  assert.deepEqual(await race(again, second), {receipt: {...first, ...again}, result: null});
+  assert.deepEqual(await race({follow_up: third}, third), {receipt: {...first, follow_up: third}, result: 'Correct retry'});
+  await assert.rejects(race({follow_up: {...third, state: 'running'}},
+    {...third, state: 'blocked', reason_code: 'agent_run_timeout'}), /retry changed/);
+  // A final result cannot be silently replaced by a later attempt.
+  await assert.rejects(readHandoff(linked, async () => reply(first, {follow_up: third})), /inconsistent retry/);
+});

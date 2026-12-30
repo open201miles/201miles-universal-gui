@@ -60,5 +60,23 @@ import '../styles/mile201-chat.css';
   <template data-message-template>
     <li><span data-author></span><p data-message></p><button data-workspace-copy type="button" class="ai-report" data-report>Antwort melden</button></li>
   </template>
+  <template data-order-template>
+    <dialog data-handoff-dialog aria-labelledby="order-heading" aria-describedby="order-sharing">
+      <form autocomplete="off">
+        <h2 id="order-heading"></h2>
+        <p id="order-sharing"></p>
+        <label><span data-recipient-label></span><select data-recipient required autofocus></select></label>
+        <label hidden><span data-role-label></span><select data-order-role></select></label>
+        <label><span data-title-label></span><input data-order-title required maxlength="500" dir="auto" /></label>
+        <label><span data-details-label></span><textarea data-order-details maxlength="12000" rows="4" dir="auto"></textarea></label>
+        <label class="order-consent"><input type="checkbox" required /><span data-consent></span></label>
+        <p role="status"></p>
+        <div class="order-actions">
+          <button type="button" class="btn" data-cancel-order></button>
+          <button class="btn btn-primary" type="submit" data-confirm-order disabled></button>
+        </div>
+      </form>
+    </dialog>
+  </template>
   <AiReportDialog />
 </section>
