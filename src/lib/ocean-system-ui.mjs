@@ -8,8 +8,28 @@ const SVG = 'http://www.w3.org/2000/svg';
 const el = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text !== undefined && text !== null) n.textContent = text; return n; };
 const clear = n => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
 const part = id => root.querySelector('[data-part="' + id + '"]');
-// Short description in the UI language (html lang) when the manifest provides description_i18n, else the single default text.
-const describe = item => (item.descriptionI18n && item.descriptionI18n[pageEnglish() ? 'en' : 'de']) || item.description;
+// Module descriptions are catalog data. A language change must leave filters,
+// focus and open details intact, even when the catalog arrived before the header.
+const descriptions = new WeakMap();
+function description(tag, className, item, fallback, summary) {
+  const node = el(tag, className);
+  const update = () => {
+    const language = pageEnglish() ? 'en' : 'de';
+    const text = (item.descriptionI18n?.[language] || item.description)?.trim();
+    node.textContent = text || fallback;
+    if (summary && text) summary.title = text;
+  };
+  if (item.descriptionI18n) {
+    node.dataset.catalogDescription = '';
+    descriptions.set(node, update);
+  }
+  update();
+  return node;
+}
+
+function refreshDescriptions() {
+  for (const node of root.querySelectorAll('[data-catalog-description]')) descriptions.get(node)?.();
+}
 const badge = (text, tone) => el('span', 'os-badge' + (tone ? ' os-' + tone : ''), text);
 
 function archiveLink(url) {
@@ -140,7 +160,7 @@ function panelFor(model) {
   const meta = el('div', 'os-meta');
   meta.append(badge(STATUS_LABEL[mod.status] + (mod.statusRaw ? ' (' + mod.statusRaw + ')' : '')), badge(mod.visibility), badge(mod.version ? 'v' + mod.version : 'Version unbekannt', mod.version ? '' : 'unknown'));
   if (mod.publicArchiveUrl) meta.append(archiveLink(mod.publicArchiveUrl));
-  body.append(meta, el('p', 'os-desc', describe(mod) || 'Keine Beschreibung im Katalog.'));
+  body.append(meta, description('p', 'os-desc', mod, 'Keine Beschreibung im Katalog.'));
   body.append(el('h5', null, 'Gemessen (Installation/Laufzeit)'), el('p', mod.measured.measured ? 'os-desc' : 'os-muted', mod.measured.text));
   body.append(el('h5', null, 'Git-Snapshot (Host)'), el('p', mod.git.known && mod.git.dated ? 'os-desc' : 'os-muted', mod.git.text));
   const links = (title, rows, kind) => {
@@ -260,11 +280,9 @@ function renderModulliste(host) {
       const details = el('details', 'os-module-details');
       const summary = el('summary', 'os-module-summary');
       summary.append(el('span', 'os-module-name', module.name), badge(module.installationLabel, 'install-' + module.installationState));
-      const shortDescription = describe(module)?.trim();
-      if (shortDescription) summary.title = shortDescription;
       details.append(summary);
       const body = el('div', 'os-module-detail-body');
-      body.append(el('p', 'os-module-description', shortDescription || 'Keine Kurzbeschreibung im Katalog.'));
+      body.append(description('p', 'os-module-description', module, 'Keine Kurzbeschreibung im Katalog.', summary));
       const meta = el('p', 'os-muted os-module-meta');
       meta.append(el('span', null, module.categoryLabel), ' · ', el('code', null, module.id));
       if (module.publicArchiveUrl) meta.append(' · ', badge(module.visibility), ' ', archiveLink(module.publicArchiveUrl));
@@ -328,7 +346,7 @@ function renderSatelliten(host) {
   const thead = el('thead'); thead.append(head); table.append(thead);
   const tbody = el('tbody');
   for (const r of model.rows) {
-    const tr = el('tr'); const name = el('td'); name.append(el('strong', null, r.name), el('div', 'os-muted', describe(r) || 'Keine Beschreibung.'));
+    const tr = el('tr'); const name = el('td'); name.append(el('strong', null, r.name), description('div', 'os-muted', r, 'Keine Beschreibung.'));
     tr.append(name, el('td', null, r.org || 'unbekannt'), el('td', null, r.domain || 'unbekannt'), el('td', null, r.visibility));
     tr.append(el('td', null, (r.provenance || 'Herkunft unbekannt') + (r.upstream ? ' · ' + r.upstream : '')));
     const git = el('td'); git.append(badge(r.gitState === 'unknown' ? 'Git unbekannt' : r.gitState === 'dirty' ? 'Änderungen offen' : 'Clean', r.gitState === 'unknown' || !r.git.dated ? 'unknown' : r.gitState === 'dirty' ? 'bad' : ''));
@@ -368,6 +386,8 @@ async function load() {
 }
 
 if (root) {
+  window.addEventListener('bach-locale-change', refreshDescriptions);
+  document.addEventListener('bach:workspace-host-ready', refreshDescriptions);
   part('refresh').addEventListener('click', load);
   window.addEventListener('popstate', () => { view = viewFromSearch(location.search); syncModuleListPageMode(); render(); });
   window.addEventListener('resize', () => { if (catalog && view === 'schaltplan' && redraw) requestAnimationFrame(redraw); });

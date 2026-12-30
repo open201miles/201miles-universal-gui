@@ -416,7 +416,7 @@
     "src/components/OceanSystem.astro": "e607bb6852e816aaf28833795ca45bc60f0714fa11d6b354bba4fdaac1ba0a4e",
     "src/components/SkillKeeper.astro": "cb6f19ac0fb1a7d39484535ae0a47453f1d8e1b5e5d66c2baa644050d12f481d",
     "src/components/UiIcon.astro": "0e815529f741eef157184d755aad70f867fa46268dc0c7a1e2054190a4642ab9",
-    "src/lib/ocean-system-ui.mjs": "1ee0d9e21aa55e3a206844cb8bf25fdcd716e6ee5cf17a2dd7ba7292e9d04ef7",
+    "src/lib/ocean-system-ui.mjs": "c28470a154f3095afdb1e32d371abc25629ae2bde1e9826118f7c7b3c9d7ad25",
     "src/lib/ocean-system.mjs": "4f9cef774c6d8515659518bb86a0a61bcf2fa75f53fdf3e92337e4b6a889df41",
     "src/lib/ui-icons.mjs": "b9017b2797772417bcf1bfe90874d0b32c2d24c07dd41eb81976e1fb59186d4b",
     "tests/capability-board-mcp-list.browser.test.mjs": "74346ee9d7e125d000afc4c124c6edb00951334b53e657f6c3cc1ef24977f675",
@@ -578,7 +578,8 @@
     "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f",
     "src/lib/schedule-capabilities.mjs": "2bb040692f1a5aeb9feb970a21074f12ae69d8cd8bcaa66e3015e339de1e7770",
     "src/lib/chat-handoffs.mjs": "e9c3965131c390af601291d30df7bf2464a8c12020501424a0b466033c01ce83",
-    "src/scripts/chat-handoff.mjs": "c9bf74fb7402364f6e8b425a71f14c02d97fb13bb3b2768d05e2fcb25aa2dd88"
+    "src/scripts/chat-handoff.mjs": "c9bf74fb7402364f6e8b425a71f14c02d97fb13bb3b2768d05e2fcb25aa2dd88",
+    "tests/ocean-module-list-variants.browser.test.mjs": "efa98be8e56e5cf493cf3cfa14a0bb6a3d7cb86a2359af7c35d9eafafdd83a85"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -15277,6 +15278,23 @@
           "path": "tests/workspace-pages.browser.test.mjs",
           "previous_sha256": "a53ae2f60e60d29ec7cb71d2b6be229d78e850657bd73e21c4758d5e30cfdb3b",
           "sha256": "73250366a95c11f93f44866291c41890c2d9771d3f014e773dfe19f77851e714"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Refresh module descriptions when the interface language changes",
+      "summary": "Update each bilingual catalog description and matching tooltip in place, keeping expanded details and the active search and filters.",
+      "files": [
+        {
+          "path": "src/lib/ocean-system-ui.mjs",
+          "previous_sha256": "1ee0d9e21aa55e3a206844cb8bf25fdcd716e6ee5cf17a2dd7ba7292e9d04ef7",
+          "sha256": "c28470a154f3095afdb1e32d371abc25629ae2bde1e9826118f7c7b3c9d7ad25"
+        },
+        {
+          "path": "tests/ocean-module-list-variants.browser.test.mjs",
+          "previous_sha256": "ace6e748033e2e08b972cc4e7183d1fa7f6a46c540f0e92713e88aeb025e7211",
+          "sha256": "efa98be8e56e5cf493cf3cfa14a0bb6a3d7cb86a2359af7c35d9eafafdd83a85"
         }
       ]
     }
