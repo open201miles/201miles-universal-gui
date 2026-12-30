@@ -1,8 +1,8 @@
 import {bindConsumerDevice} from './consumer-api-auth.mjs';
 import {getWorkspace} from './workspace-host.mjs';
 import {pageEnglish, pair} from './workspace-copy.mjs';
+import {offersRoutineNotice} from './schedule-capabilities.mjs';
 
-const path = '/api/routines/notice';
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const version = value => Number.isSafeInteger(value) && value > 0;
 const date = value => typeof value === 'string' &&
@@ -43,13 +43,7 @@ function requireTrue(condition) {
 }
 
 function available(snapshot) {
-  const endpoints = snapshot.capabilities?.endpoints;
-  return snapshot.host === 'mile201' && Array.isArray(endpoints) &&
-    ['GET', 'POST'].every(method => {
-      const match = endpoints.filter(row => row?.path === path && row.method === method);
-      return match.length === 1 && match[0].auth === 'device-bearer' && match[0].available === true &&
-        match[0].kind === (method === 'GET' ? 'read' : 'action');
-    });
+  return snapshot.host === 'mile201' && offersRoutineNotice(snapshot.capabilities?.endpoints);
 }
 
 function valid(receipt, preview = false) {

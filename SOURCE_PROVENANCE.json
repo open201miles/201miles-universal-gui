@@ -542,7 +542,7 @@
     "tests/agent-library.browser.test.mjs": "9d862beba2b08a3023fd9caa5fd65f92539f98280afc97b9b68da3230003ba68",
     "src/lib/agent-profile.mjs": "ba49ca27a502b0b35bc3ac20e585950bdb607d355d028778198f6c343ff18206",
     "tests/agent-profile.browser.test.mjs": "eba5d700595dacbf7ce06e04b871fbc0b6468de06b732382502c34fb65d4d316",
-    "src/lib/connection-check.mjs": "792da7dcec6a95482157016b877f51786cfa533a3bbe95fd9a9927a0f37e80ad",
+    "src/lib/connection-check.mjs": "ed33d1e8723356c3049f306a2b4767c66d1a8aa45f1f0ea92966677db2e57529",
     "tests/connection-check.browser.test.mjs": "653db0704b89b7221fbd7260387eeac77291eb6ba8ce97e26e0e59a4fbdfd694",
     "src/lib/routine-export.mjs": "3cc9b6b85e370543027e2deadd723f97a6faf94ed86f6373498e39eeedaa181e",
     "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22",
@@ -568,14 +568,15 @@
     "src/lib/public-skills.mjs": "810d3095f8607c7633f8759c56e85df9282471d1eb41dade351b4f83a88c9365",
     "tests/public-skills.browser.test.mjs": "c340422f85300e6870e3a351a41c79f20737825c7e4630f3b5731b9904e1848b",
     "src/lib/installed-roles.mjs": "5a3b1bd9bed8bf8d86ce5c3967ab8100461997efb5e6e270f98d91c47c978f49",
-    "src/lib/routine-notice.mjs": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
+    "src/lib/routine-notice.mjs": "d1bafd8291bc60de15d1642cd690a80fba4b742e1e2e09ebea96b7351dd6768b",
     "tests/routine-notice.browser.test.mjs": "82cf7b9fc7a9925a5ef63c7946141674e00c42b58d1c5c0f83800279eee2dcbc",
     "tests/plugin-status.browser.test.mjs": "7b53ba4a04d59b83683f22cc64f7d601a8853821f9da877e6bada588e4bcfbd3",
     "src/lib/mile201-task-leases.mjs": "15688f42c848060ac7c4a3eb57e72363ca890640609c46830cd9b620185e22b6",
     "src/lib/mile201-task-reservations.mjs": "37128475ff92b53907c7a5f357e50261c5c37194ff8486c5de79f5c7855c40df",
     "tests/mile201-task-leases.test.mjs": "d342618fa3ebc71882c9844f851c909969a1779bb6d645fff67a213948f1a829",
     "tests/task-reservations.browser.test.mjs": "2b9d3d79c1b903e78115b443ce85129be2af6ed835d8db1be573fe79757b50ef",
-    "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f"
+    "src/lib/mcp-aliases.mjs": "f87f9847ebed7d302d596a4148c6fd4e4e52bdfc3188f8111494cc277aa5de8f",
+    "src/lib/schedule-capabilities.mjs": "2bb040692f1a5aeb9feb970a21074f12ae69d8cd8bcaa66e3015e339de1e7770"
   },
   "current_frontend_authority": "open201miles/201miles-universal-gui",
   "post_extraction_shared_changes": [
@@ -14922,6 +14923,27 @@
           "path": "tests/routine-notice.browser.test.mjs",
           "previous_sha256": "3a24e9bcf54764e81ad55310bb001282722fe8e6a7fca53ccd4067ffb5767d7d",
           "sha256": "82cf7b9fc7a9925a5ef63c7946141674e00c42b58d1c5c0f83800279eee2dcbc"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Share the scheduled notice capability check",
+      "summary": "Keep the connection check and schedules consistent. Inspect the same device snapshot without requesting data or changing the page read contract.",
+      "files": [
+        {
+          "path": "src/lib/connection-check.mjs",
+          "previous_sha256": "792da7dcec6a95482157016b877f51786cfa533a3bbe95fd9a9927a0f37e80ad",
+          "sha256": "ed33d1e8723356c3049f306a2b4767c66d1a8aa45f1f0ea92966677db2e57529"
+        },
+        {
+          "path": "src/lib/routine-notice.mjs",
+          "previous_sha256": "cb06742ade063c4f7e551d15f7c3f382b01367e2978699725924635bb745f935",
+          "sha256": "d1bafd8291bc60de15d1642cd690a80fba4b742e1e2e09ebea96b7351dd6768b"
+        },
+        {
+          "path": "src/lib/schedule-capabilities.mjs",
+          "sha256": "2bb040692f1a5aeb9feb970a21074f12ae69d8cd8bcaa66e3015e339de1e7770"
         }
       ]
     }

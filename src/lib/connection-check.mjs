@@ -1,6 +1,7 @@
 import {bindConsumerDevice} from "./consumer-api-auth.mjs";
 import {getWorkspace} from "./workspace-host.mjs";
 import {pair} from "./workspace-copy.mjs";
+import {offersDeviceEndpoint, offersScheduledNotice} from "./schedule-capabilities.mjs";
 
 const choices = {
   mail: () => pair("E-Mail", "Email"),
@@ -36,13 +37,6 @@ const messages = {
   failed: () => pair("Die lokale Prüfung ist fehlgeschlagen. Versuche es erneut.", "The local check failed. Try again."),
 };
 
-function offers(endpoints, path, method, kind) {
-  if (!Array.isArray(endpoints)) return false;
-  const matches = endpoints.filter(row => row?.path === path && row.method === method);
-  return matches.length === 1 && matches[0].kind === kind &&
-    matches[0].auth === "device-bearer" && matches[0].available === true;
-}
-
 function confirmed(response) {
   return response.status === 200 && response.headers.get("X-GUI-Auth-Mode") === "device" &&
     response.headers.get("Cache-Control") === "no-store";
@@ -71,12 +65,10 @@ export async function mountConnectionCheck() {
     shared.hidden = false;
     return;
   }
-  const offered = offers(capabilities?.endpoints, "/api/connections/check", "GET", "read");
-  const canCheck = offers(capabilities?.endpoints, "/api/connections/read-status", "POST", "action");
+  const offered = offersDeviceEndpoint(capabilities?.endpoints, "/api/connections/check", "GET", "read");
+  const canCheck = offersDeviceEndpoint(capabilities?.endpoints, "/api/connections/read-status", "POST", "action");
   // A device can be allowed a single scheduled notice without general Telegram access.
-  const scheduledNotice = offers(capabilities?.endpoints, "/api/routines/notice", "GET", "read") &&
-    offers(capabilities?.endpoints, "/api/routines/notice", "POST", "action") &&
-    offers(capabilities?.endpoints, "/api/scheduler/status", "GET", "read");
+  const scheduledNotice = offersScheduledNotice(capabilities?.endpoints);
   const title = document.getElementById("connections-title");
   title.removeAttribute("style");
   panel.prepend(title);
