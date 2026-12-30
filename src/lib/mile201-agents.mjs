@@ -15,6 +15,12 @@ const errorMessages = Object.freeze({
   blueprint_role_prompt_exceeds_chat_context: 'Der Rollentext ist für das Modell zu lang. Kürze ihn in der Rolle.',
 });
 const runReasons = Object.freeze({
+  agent_run_task_changed: 'Die Aufgabe oder die Zuordnung hat sich geändert.',
+  agent_run_model_wait_timeout: 'Die Wartezeit auf das Modell ist abgelaufen.',
+  agent_run_model_wait_unavailable: 'Der Zugriff auf das Modell ist fehlgeschlagen.',
+  agent_run_auto_disabled: 'Die automatische Bearbeitung wurde ausgeschaltet.',
+  agent_schedule_inactive: 'Der Zeitplan wurde geändert oder pausiert.',
+  agent_run_binding_changed: 'Prüfe das Gerät und die Rolle.',
   get agent_run_legacy_task_list_ambiguous() {
     return pair('Eine ältere Aufgabenliste ließ sich nicht sicher vom Auftrag trennen. Das Modell hat keine Daten erhalten.',
       'An older task list could not be separated from the assignment. Nothing was sent to the model.');
@@ -134,7 +140,8 @@ function utcKey(value) {
 const interruptedCodes = ['agent_run_stopped', 'agent_run_interrupted'];
 const blockedCodes = [...sourceReasons, 'agent_run_failed', 'agent_run_not_started', 'agent_run_task_too_long',
   'agent_run_model_requested_tools', 'agent_run_model_failed', 'agent_run_timeout', 'agent_run_memory_unavailable',
-  'agent_run_legacy_task_list_ambiguous'];
+  'agent_run_legacy_task_list_ambiguous', 'agent_run_task_changed', 'agent_run_auto_disabled', 'agent_schedule_inactive',
+  'agent_run_model_wait_timeout', 'agent_run_model_wait_unavailable', 'agent_run_binding_changed'];
 
 // BlueprintStore.agents keeps the active run visible even if the provider goes away.
 function matchesRuntime(agent) {
@@ -149,12 +156,12 @@ function matchesRuntime(agent) {
 // The list already includes the device-scoped run. Never fetch task results to render status.
 function hasRunEvidence(agent, profile) {
   const run = agent.last_run;
-  if (!profile || !matchesRuntime(agent)) return false;
+  if (!profile || !confirmedAgentReply(agent) || !matchesRuntime(agent)) return false;
   if (run === null) return true;
-  if (run?.blueprint_id !== agent.blueprint_id ||
+  if (!confirmedAgentReply(run) || run.blueprint_id !== agent.blueprint_id ||
       typeof run.generation !== 'string' || !/^[a-f0-9]{32}$/.test(run.generation) ||
       !Number.isSafeInteger(run.task_id) || run.task_id < 1 || !when(run.started_at)) return false;
-  if (run.state === 'running') return run.error_code === null && run.finished_at === null;
+  if (run.state === 'running') return isLiveRun(run) && run.error_code === null && run.finished_at === null;
   const consistent = (run.state === 'completed' && run.error_code === null) ||
     (run.state === 'interrupted' && interruptedCodes.includes(run.error_code)) ||
     (run.state === 'blocked' && (blockedCodes.includes(run.error_code) || Boolean(dispatchProblem(run.error_code))));
@@ -273,7 +280,7 @@ export async function loadDashboardAgents(capabilities, fetchImpl = fetch, curre
     runSlot === 'running' || runSlot === 'standby' || pending ||
     agents.some(agent => agent.deviceProfile && agent.auto_work === true) ? 10000 : 0;
   const revision = JSON.stringify([runSlot, stale, snapshot.configurationVersion, agents.map(agent => [
-    agent.id, agent.name, agent.unverified, agent.last_run?.generation, agent.last_run?.state,
+    agent.id, agent.name, agent.unverified, agent.last_run?.generation, agent.last_run?.state, modelPhase(agent.last_run),
     agent.last_run?.task_id, agent.last_run?.task_title, agent.pending_replies, agent.model_source,
     agent.active_execution?.model, agent.active_execution?.backend, agent.auto_work,
   ])]);
@@ -287,7 +294,7 @@ export async function loadDashboardAgents(capabilities, fetchImpl = fetch, curre
     const run = agent.last_run;
     return {...base, agentId: agent.id, generation: run.generation, model: executionModel(execution), backend: executionBackend(execution),
       taskId: run.task_id, taskTitle: typeof run.task_title === 'string' ? run.task_title.trim() : '',
-      message: en => pair('{0} arbeitet gerade.', '{0} is working right now.', en, label)};
+      message: currentActivity(run, label)};
   }
   if (stale || agents.some(agent => agent.unverified)) return {...base, message: unknown};
   if (runSlot === 'standby') return {...base, message: en => pair(
@@ -439,6 +446,32 @@ export function when(value) {
     : date.toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'});
 }
 
+// Core snapshots and history use different names for terminal fields.
+export function isLiveRun(run) {
+  return confirmedAgentReply(run) && run.state === 'running'
+    && run.reason_code == null && run.error_code == null && run.finished_at == null && run.ended_at == null
+    && run.next_attempt_at == null && (!Object.hasOwn(run, 'terminal') || run.terminal === false);
+}
+
+// Unknown phases are compatible with older hosts and keep the usual stop action.
+function modelPhase(run) {
+  return isLiveRun(run) && ['waiting', 'resumed'].includes(run.model_phase) ? run.model_phase : '';
+}
+
+export function runningBadge(run) {
+  const phase = modelPhase(run);
+  if (phase === 'waiting') return {id: 'running', label: 'Wartet auf Modell', icon: 'clock'};
+  if (phase === 'resumed') return {id: 'running', label: 'Wieder aufgenommen', icon: 'activity'};
+  return {id: 'running', label: 'Arbeitet gerade', icon: 'activity'};
+}
+
+export function currentActivity(run, label) {
+  const phase = modelPhase(run);
+  if (phase === 'waiting') return en => pair('{0} wartet auf das Modell.', '{0} is waiting for the model.', en, label);
+  if (phase === 'resumed') return en => pair('{0} arbeitet weiter.', '{0} has resumed work.', en, label);
+  return en => pair('{0} arbeitet gerade.', '{0} is working right now.', en, label);
+}
+
 export function runReason(code) {
   const issue = dispatchProblem(code);
   if (issue) return issue;
@@ -524,7 +557,7 @@ export function describeMile201Agent(agent) {
       ? pair('Ein anderer Agent belegt gerade den Laufplatz.', 'Another agent is using the run slot.')
       : pair('Dieser Host kann gerade keinen Lauf übernehmen.', 'This host cannot start a run right now.'),
   };
-  const state = running ? {id: 'running', label: 'Arbeitet gerade', icon: 'activity'}
+  const state = running ? runningBadge(run)
     : reason ? {id: 'unavailable', label: 'Nicht startbar', icon: 'alert-circle'}
     : {id: 'ready', label: 'Bereit', icon: 'circle-check'};
   return {

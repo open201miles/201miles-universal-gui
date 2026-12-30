@@ -829,3 +829,39 @@ for (const lang of ['de', 'en']) test('verified module help in ' + lang + ' open
   assert.equal(await guide.evaluate(() => window.opener), null);
   await guide.close();
 });
+
+test('model handoff leaves the draft visible and makes no claim about inference while waiting', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await nativePage(t, {width: 390, height: 760});
+  let release;
+  const wait = new Promise(resolve => { release = resolve; });
+  let attempts = 0;
+  await page.route(origin + '/api/chat-control/**', async route => {
+    const req = route.request();
+    const {pathname, searchParams} = new URL(req.url());
+    if (pathname === '/api/chat-control/readiness') return route.fulfill({json: {
+      ok: true, chat_id: searchParams.get('chat_id'), readiness_state: 'ready', load_required: false,
+    }});
+    if (pathname !== '/api/chat-control/chat' || req.method() !== 'POST') return route.abort();
+    attempts++;
+    await wait;
+    return route.fulfill({status: 502, json: {detail: 'gui_chat_model_failed'}});
+  });
+  await page.goto(origin + '/chat');
+  const chat = page.locator('[data-mile201-chat]');
+  const input = chat.locator('[data-input]');
+  const send = chat.locator('[data-send]');
+  await input.fill('Same task');
+  try {
+    await Promise.all([page.waitForRequest(origin + '/api/chat-control/chat'), send.click()]);
+    const status = chat.locator('[data-status-text]');
+    assert.match(await status.innerText(), /Warte auf die Antwort/);
+    assert.ok(await send.isDisabled());
+    await page.locator('#lang-switcher').selectOption('en');
+    await status.filter({hasText: 'Waiting for the local model'}).waitFor();
+    assert.equal(attempts, 1);
+  } finally { release(); }
+  await page.waitForFunction(() => !document.querySelector('[data-mile201-chat] [data-input]').disabled);
+  assert.equal(await input.inputValue(), 'Same task');
+  assert.equal(attempts, 1);
+});

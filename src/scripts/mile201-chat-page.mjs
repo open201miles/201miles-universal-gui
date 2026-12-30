@@ -405,7 +405,7 @@ export function mountMile201Chat(root, capabilities) {
           posting = true;
           pendingPrompt = prompt;
           renderTranscript();
-          status('Das lokale Modell antwortet …');
+          status('Warte auf die Antwort des lokalen Modells …');
         },
       });
       if (!result.ready) {

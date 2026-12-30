@@ -70,7 +70,7 @@ import '../styles/mile201-tasks.css';
   import {createMemoryDialog, hostKeepsAgentMemory, memoryUnavailableReason} from '../lib/agent-memory.mjs';
   import {
     agentDisplayLabel, agentNumber, autoWorkHint, createProfileGuard, createRunIdentifier, preserveRunDisclosure, describeMile201Agent, hostRunsAgents, loadMile201Agents, mile201AgentMessage, setMile201AutoWork, startMile201Agent,
-    stopMile201Agent,
+    currentActivity, stopMile201Agent,
   } from '../lib/mile201-agents.mjs';
   import {badge, button, fact, link, node, replaceRows, toggle} from '../lib/mile201-dom.mjs';
   import {pageLanguage, pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
@@ -252,7 +252,7 @@ import '../styles/mile201-tasks.css';
       : !next.stale && next.runSlot === 'running' && !running.length
       ? (en: boolean) => pair('Der Laufplatz ist gerade belegt.', 'The run slot is in use.', en)
       : agents.length === 0 ? next.stale ? 'Laufstatus unbestätigt' : 'Du hast noch keinen Agenten.'
-      : running.length ? (en: boolean) => pair('{0} arbeitet gerade.', '{0} is working right now.', en, agentDisplayLabel(running[0].id, running[0].name))
+      : running.length ? currentActivity(running[0].last_run, agentDisplayLabel(running[0].id, running[0].name))
       : agents.some(agent => agent.unverified) ? 'Der Laufstatus ist nicht vollständig bestätigt.'
       : 'Gerade arbeitet kein Agent.';
     announce(text);
