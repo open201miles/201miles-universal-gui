@@ -29,6 +29,22 @@ export const PRIVACY_REASONS = Object.freeze({
   },
 });
 
+// Der Dienst liefert Dateiname und Begründung zusammen. Auch Doppelpunkte im Namen
+// gehören zum Text. Nur der vorangestellte Marker kennzeichnet eine verarbeitete Datei.
+export function reportWarnings(warnings) {
+  const view = {complete: Array.isArray(warnings), skipped: [], review: []};
+  if (!view.complete) return view;
+  const marker = 'Bitte prüfen:';
+  for (const raw of warnings) {
+    const line = typeof raw === 'string' ? raw.trim() : '';
+    const review = line.startsWith(marker);
+    const text = review ? line.slice(marker.length).trim() : line;
+    if (!text) view.complete = false;
+    else (review ? view.review : view.skipped).push(text);
+  }
+  return view;
+}
+
 // null bei Erfolg; sonst {blocked, code, title, text, next, detail}. detail ist die Servermeldung (ohne Werte).
 export function reasonView(data) {
   if (data && data.success === true) return null;

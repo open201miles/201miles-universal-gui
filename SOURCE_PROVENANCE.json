@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "d4f00e3752b22d879be3d5552ab25faa1c7d2852f9b0c428834a7e6a62d57298",
+    "README.md": "b95167ba3360f34ebd5aebd4ae533becbbdada0e7a06f631602401929fd03920",
     "RELEASE_GATE.md": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
@@ -21,7 +21,7 @@
     "docs/model-residency-access.md": "b106d1177e1c160761585046ea4c76aff6968d41922d7b0c6498f25eaab7f40d",
     "docs/task-hindrances.md": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
     "ellmos-module.v2.json": "87fe6ee92f0af75709b2de27940cdf211c359afbaa2b6c202e94aec598a42755",
-    "package-lock.json": "7c7c8467a7d28acbf2155a8e6f1ee8c5bd2f822d8574e809b78713f59e777815",
+    "package-lock.json": "67a36e9238c62fdffb6f565730db2cb0d9c8f4ae281f7cceaa6cf3a3fcc0288d",
     "package.json": "860177de79ad36b413ebee08b8b161b0859a274b3638dc7662245a0dc67942c5",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "0848d2fbbd08bfa4db354d6f4221356452b93bf138c848b268a7323dd1d2fde2",
@@ -405,11 +405,11 @@
     "tests/abort-notice-settings.browser.test.mjs": "5cdf34ad1656efa2618ae4f7847a7545837e2e0b3396d502d38b93d589be061f",
     "tests/help-audit.test.mjs": "101729b85eaaf52c57ff68f124889cd27a5d2f1421227bf26804721f33af367a",
     "tests/life-finance-summary.test.mjs": "c87ed0a461c0830d4356fdb7799adb97cdabc49ac24182db506ffff2a338bc5e",
-    "src/lib/report-session.mjs": "f2d82019df3a9e074763f548b6f616c6652f2e16fbf4414f8a101560e87a7fa1",
-    "src/scripts/foerderplaner-page.mjs": "726bbd73216d12906652ccad09ba603d03e403d7e83ac83ea52bebd0e946ce4e",
+    "src/lib/report-session.mjs": "c1d53bff0053711a8edc98ddf47e1890c27b016568709f93cd2e39fbcbaf6784",
+    "src/scripts/foerderplaner-page.mjs": "cc8e792eac8826af58a858acae4bd63c83589fad1e6e10264b43eb5d65cfd266",
     "tests/fixtures/shared-dist.mjs": "444793d2356200461a80774835cf31dcc3e270fcbf19d69fed5c31030d3ee14b",
-    "tests/foerderplaner.browser.test.mjs": "4481e1308cf8b7055a99828cfc2f0f74abf4e07cb3f750e088bf6b30902abf72",
-    "tests/report-session.test.mjs": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
+    "tests/foerderplaner.browser.test.mjs": "0bb221c95ff0604fea37518aaef5cb895c654c1c9b8c8f5356ebae7458544519",
+    "tests/report-session.test.mjs": "4bf5292155c31c2bb1fa53904f2df45da1991d4e01105548a82cb3388779cf86",
     "src/pages/system/ocean.astro": "da344cc500b50f1ac15e63eb91c0db95f38284813edcbb8a16f519c89f5c3259",
     "THIRD_PARTY_LICENSES.md": "db35fe873011615db906f1e756849e8468c8679d1828616c1c2be2d6e057897f",
     "src/components/MemoryModelDiagram.astro": "ed3855f3aa03ec90eca3a37f8623a9f2da7068182dd46c2b98279d0a5f812c60",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "e24f2f2766558c3230f5afb3a6ee631922a99cb27e71fff2a00708f3977dea83",
+    "README_de.md": "b7fc3199c02b7c45ff6089e248e75755caa02439fc06aa0a13538fe3238bc066",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -14697,6 +14697,53 @@
           "path": "package.json",
           "previous_sha256": "f278990e47934756c7d2d29d53ffbae2b65ca37c4bd4305c02ec858fb6f55f67",
           "sha256": "860177de79ad36b413ebee08b8b161b0859a274b3638dc7662245a0dc67942c5"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Show file omissions and review notices before copying report prompts",
+      "summary": "Keep notices separate from the prompt, distinguish missing feedback from an empty list and advise entering all known names. Refresh the indirect es-toolkit dependency to 1.54.0. The report page base includes the local tool note (167cebf) and the icon update (e2381b2) since its last recorded hash.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "d4f00e3752b22d879be3d5552ab25faa1c7d2852f9b0c428834a7e6a62d57298",
+          "sha256": "b95167ba3360f34ebd5aebd4ae533becbbdada0e7a06f631602401929fd03920"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "e24f2f2766558c3230f5afb3a6ee631922a99cb27e71fff2a00708f3977dea83",
+          "sha256": "b7fc3199c02b7c45ff6089e248e75755caa02439fc06aa0a13538fe3238bc066"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "7c7c8467a7d28acbf2155a8e6f1ee8c5bd2f822d8574e809b78713f59e777815",
+          "sha256": "67a36e9238c62fdffb6f565730db2cb0d9c8f4ae281f7cceaa6cf3a3fcc0288d"
+        },
+        {
+          "path": "src/lib/report-session.mjs",
+          "previous_sha256": "f2d82019df3a9e074763f548b6f616c6652f2e16fbf4414f8a101560e87a7fa1",
+          "sha256": "c1d53bff0053711a8edc98ddf47e1890c27b016568709f93cd2e39fbcbaf6784"
+        },
+        {
+          "path": "src/pages/foerderplaner.astro",
+          "previous_sha256": "03565653c56ce2c143b23532f770542a7cd058019d3d22829cb9f132f4bedfa1",
+          "sha256": "7a3d596e8f58c894b8d436a9a7ff30b5d7699beaf1e2ba9c4460d2d84915377c"
+        },
+        {
+          "path": "src/scripts/foerderplaner-page.mjs",
+          "previous_sha256": "726bbd73216d12906652ccad09ba603d03e403d7e83ac83ea52bebd0e946ce4e",
+          "sha256": "cc8e792eac8826af58a858acae4bd63c83589fad1e6e10264b43eb5d65cfd266"
+        },
+        {
+          "path": "tests/foerderplaner.browser.test.mjs",
+          "previous_sha256": "4481e1308cf8b7055a99828cfc2f0f74abf4e07cb3f750e088bf6b30902abf72",
+          "sha256": "0bb221c95ff0604fea37518aaef5cb895c654c1c9b8c8f5356ebae7458544519"
+        },
+        {
+          "path": "tests/report-session.test.mjs",
+          "previous_sha256": "c5cdce29e3ed181ba85a91caae4f8fca9a5e5fd5864e4f7288374199e92b9dea",
+          "sha256": "4bf5292155c31c2bb1fa53904f2df45da1991d4e01105548a82cb3388779cf86"
         }
       ]
     }
