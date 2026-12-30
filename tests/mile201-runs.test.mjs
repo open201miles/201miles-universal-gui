@@ -121,7 +121,9 @@ test('Living shows agents of other devices without controls, and all runs', asyn
   const data = {
     latest: body([run(9, {agent_name: 'Fertig', task_title: 'Offen'}), run(8, {own: true, agent_id: 'system-blueprint-4', agent_name: 'Eigener'})],
       {has_more: true, agents: [agent({agent_name: 'Fertig'}), agent({agent_id: 'system-blueprint-4', agent_name: 'Eigener', own: true})]}),
-    older: body([run(7, {task_title: null, task_status: null})]),
+    older: body([run(7, {task_title: null, task_status: null})], {
+      agents: [agent({agent_name: 'Fertig'}), agent({agent_id: 'system-blueprint-4', agent_name: 'Eigener', own: true})],
+    }),
   };
   const {page, runs} = await visit(t, '/agenten/running', data);
   await runs.locator('[data-runs-list] li').first().waitFor();
@@ -139,6 +141,7 @@ test('Living shows agents of other devices without controls, and all runs', asyn
   // Names stay as people wrote them, also when they equal a text of the interface.
   await page.locator('#lang-switcher').selectOption('en');
   await runs.getByText('What went wrong').first().waitFor();
+  assert.deepEqual(data.asked, [null, id(8)]);
   assert.equal(await runs.locator('[data-runs-list] h3').first().textContent(), 'Offen');
   assert.deepEqual(await runs.locator('[data-runs-agents] h3').allTextContents(), ['Fertig']);
   await page.setViewportSize({width: 320, height: 640});
@@ -224,7 +227,7 @@ test('a run shows only complete role assignments belonging to this device', () =
 test('the runs page displays a verified role as text without exposing the other device', async t => {
   if (!browser) return t.skip('Chromium unavailable');
   const data = {latest: body([
-    run(9, {own: true, role_assignment: {...assignment, model: '<b>local</b>', source_ref: 'q'.repeat(230)}}),
+    run(9, {own: true, agent_id: 'system-blueprint-4', role_assignment: {...assignment, model: '<b>local</b>', source_ref: 'q'.repeat(230)}}),
     run(8, {role_assignment: {...assignment, model: 'foreign-model'}}),
   ])};
   const {page, runs} = await visit(t, '/agenten/running', data);
@@ -354,4 +357,111 @@ test('older pages cannot reintroduce a run or contradict a retained active run',
   await assert.rejects(load(activeList([waitingRun(1)], {agents: [agent()]})));
   await assert.rejects(load(activeList([waitingRun(1)], {agents: [agent({status: 'running', success: false})]})));
   assert.equal((await load(body([run(3)], {agents: []}))).runs.length, 1);
+});
+
+// Start evidence belongs to a single attempt. The title, the current schedule and the role cannot supply it.
+const timed = (kind = 'routine', changes = {}) => ({kind, trigger_id: 'briefing-98', trigger_revision: 7,
+  scheduled_for: '2032-03-28T01:30:45.123000+00:00', ...changes});
+
+test('each start needs a canonical receipt from the owning device', () => {
+  const view = (start_cause, changes) => describeMile201Run(run(9, {own: true, start_cause, ...changes})).rows;
+  const labels = [['manual', 'Manuell'], ['automatic', 'Selbstständig'], ['chat_handoff', 'Aus dem Chat']];
+  for (const [kind, label] of labels) {
+    assert.equal(view({kind}).find(row => row.label === 'Startart')?.text, label);
+  }
+  for (const [kind, label] of [['appointment', 'Termin'], ['routine', 'Routine']]) {
+    const rows = view(timed(kind));
+    assert.equal(rows.find(row => row.label === 'Startart')?.text, label);
+    assert.equal(rows.find(row => row.label === 'Zeitplan')?.name, 'briefing-98 · Version 7');
+    assert.ok(rows.find(row => row.label === 'Geplanter Start')?.text);
+    assert.equal(view(timed(kind, {scheduled_for: '2030-07-12T08:01:00+00:00'})).find(row => row.label === 'Startart')?.text, label);
+  }
+  for (const value of [undefined, null, [], {}, {kind: 'event'}, {kind: 'constructor'}, {kind: ['manual']},
+    {kind: 'manual', title: 'unverified'}, {kind: 'chat_handoff', text: 'private'}, {kind: 'routine'},
+    timed('manual'), timed('routine', {trigger_revision: true}), timed('appointment', {trigger_revision: 0}),
+    timed('appointment', {trigger_id: ' <script> '}), timed('appointment', {trigger_id: 'x'.repeat(129)}),
+    timed('appointment', {scheduled_for: '2030-02-31T12:01:00+00:00'}),
+    timed('routine', {scheduled_for: '2030-01-03T13:00:00.000000+00:00'}),
+    timed('routine', {scheduled_for: '2030-01-03T13:00:00Z'}), timed('routine', {extra: 'private'})]) {
+    assert.deepEqual(view(value), view(undefined));
+  }
+  for (const denied of [{own: false}, {own: 1}, {ok: false}, {success: 0}]) {
+    assert.deepEqual(view(timed(), denied), view(undefined, denied));
+  }
+});
+
+test('an ownership conflict cannot keep private receipts on older pages', async () => {
+  const {appendMile201Runs} = await import('../src/lib/mile201-runs.mjs');
+  const owned = n => run(n, {own: true, start_cause: timed(), role_assignment: assignment});
+  const list = (runs, agents, has_more) => loadMile201Runs({}, answer(body(runs, {agents, has_more})));
+  await assert.rejects(list([owned(3)], [agent()], false));
+  await assert.rejects(list([owned(3), run(2)], [], false));
+  const shown = await list([owned(3), owned(2)], [agent({own: true})], true);
+  const next = await list([run(1)], [agent()], false);
+  assert.throws(() => appendMile201Runs(shown, next, id(2)));
+  const fresh = await list([run(4), run(3)], [agent()], true);
+  assert.deepEqual(mergeMile201Runs(shown, fresh), fresh);
+  assert.equal((await list([owned(3)], [], false)).runs.length, 1); // Agent no longer listed.
+});
+
+test('group by the actual start, filter loaded runs, keep the task and return to chronological order', async t => {
+  if (!browser) return t.skip('Chromium unavailable');
+  const agents = [agent({own: true}), agent({agent_id: 'system-blueprint-4'})];
+  const a = (n, start_cause, extra) => run(n, {own: true, start_cause, task_title: 'Arbeitsgang ' + n, ...extra});
+  const other = {...assignment, source_ref: 'task-master:writer', backend: 'ollama'};
+  const data = {latest: body([
+    a(8, {kind: 'manual'}, {role_assignment: assignment}), a(7, timed(), {role_assignment: other}),
+    a(6, {kind: 'manual'}), a(5, timed('appointment')), a(4, {kind: 'chat_handoff'}), a(3, {kind: 'automatic'}),
+    run(2, {agent_id: 'system-blueprint-4', start_cause: timed('routine', {trigger_id: 'private-peer'}),
+      role_assignment: {...other, source_ref: 'private-peer'}}), a(1, undefined),
+  ], {agents, has_more: true}), older: body([a(0, timed(), {role_assignment: {...assignment, backend: 'ollama'}})], {agents})};
+  const {page, runs} = await visit(t, '/agenten/running?task=8', data);
+  await page.setViewportSize({width: 320, height: 840});
+  const list = runs.locator('[data-runs-list]'), toggle = runs.locator('[data-runs-group]');
+  const starts = list.locator('[data-run-group] > h3'), titles = list.locator('a[data-key]');
+  const role = runs.locator('[data-runs-role]'), access = runs.locator('[data-runs-access]');
+  await titles.first().waitFor();
+  assert.equal(await toggle.isVisible(), true);
+  assert.equal(await toggle.isChecked(), true);
+  assert.deepEqual(await starts.allTextContents(), ['Manuell', 'Routine', 'Termin', 'Aus dem Chat', 'Selbstständig', 'Unbekannt']);
+  assert.deepEqual(await titles.allTextContents(), [8, 6, 7, 5, 4, 3].map(n => 'Arbeitsgang ' + n).concat('Notizen ordnen', 'Arbeitsgang 1'));
+  assert.equal(await titles.first().getAttribute('href'), '/tasks?task=8');
+  assert.doesNotMatch(await runs.textContent(), /private-peer/);
+  assert.match(await list.innerText(), /briefing-98 · Version 7/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  await toggle.uncheck();
+  assert.equal(await starts.count(), 0);
+  assert.deepEqual((await titles.allTextContents()).slice(0, 3), ['Arbeitsgang 8', 'Arbeitsgang 7', 'Arbeitsgang 6']);
+  await role.selectOption(assignment.source_ref);
+  assert.deepEqual(await titles.allTextContents(), ['Arbeitsgang 8']);
+  await access.selectOption('ollama');
+  assert.equal(await titles.count(), 0);
+  assert.match(await runs.locator('[data-runs-status]').innerText(), /Keine passenden Läufe geladen/);
+  assert.deepEqual(data.asked, [null]);
+  await runs.locator('[data-runs-older]').click();
+  await titles.first().waitFor();
+  assert.deepEqual(await titles.allTextContents(), ['Arbeitsgang 0']);
+  assert.deepEqual(data.asked, [null, id(1)]);
+  await page.locator('#lang-switcher').selectOption('en');
+  await runs.getByText('Group by start type', {exact: true}).first().waitFor();
+  assert.equal(await toggle.isChecked(), false);
+  assert.equal(await role.inputValue(), assignment.source_ref);
+  assert.equal(await access.inputValue(), 'ollama');
+  assert.match(await list.innerText(), /briefing-98 · Version 7/);
+  assert.deepEqual(data.asked, [null, id(1)]);
+  await toggle.check();
+  assert.deepEqual(await starts.allTextContents(), ['Routine']);
+  data.latest = body([a(9, {kind: 'manual'})], {agents});
+  await page.evaluate(() => window.dispatchEvent(new Event('mile201-agents-changed')));
+  await list.getByText('Arbeitsgang 9').waitFor();
+  assert.equal(await role.isVisible(), false);
+  assert.equal(await access.isVisible(), false);
+  assert.equal(await role.inputValue(), '');
+  assert.equal(await access.inputValue(), '');
+  assert.doesNotMatch(await runs.textContent(), /pingpong|briefing-98|task-master/);
+  data.denied = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('mile201-agents-changed')));
+  await titles.first().waitFor({state: 'detached'});
+  assert.equal(await toggle.isVisible(), false);
+  assert.equal(await starts.count(), 0);
 });

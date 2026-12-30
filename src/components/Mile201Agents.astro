@@ -233,7 +233,7 @@ import '../styles/mile201-tasks.css';
 
   let requestVersion = 0;
 
-  function show(next: NonNullable<typeof state>) {
+  function show(next: NonNullable<typeof state>, notifyChanges = true) {
     if (sensitive && !sensitive.matches(next)) invalidateDialogs();
     state = next;
     const {agents} = next;
@@ -243,7 +243,7 @@ import '../styles/mile201-tasks.css';
       const restore = preserveRunDisclosure(list);
       replaceRows(list, agents.map(agentRow));
       restore();
-      if (shown) window.dispatchEvent(new Event('mile201-agents-changed'));
+      if (shown && notifyChanges) window.dispatchEvent(new Event('mile201-agents-changed'));
       shown = signature;
     }
     empty.hidden = agents.length > 0 || !!next.stale;
@@ -367,7 +367,8 @@ import '../styles/mile201-tasks.css';
 
   window.addEventListener('pagehide', invalidateDialogs);
   window.addEventListener('bach-locale-change', () => {
-    if (state) show(state);
+    // Translating the same profile must not reload the history or discard a filtered page.
+    if (state) show(state, false);
   });
   void openAgents();
 </script>
