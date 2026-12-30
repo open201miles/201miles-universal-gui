@@ -24,6 +24,14 @@ Lass diesen Tab geöffnet. Der Nachweis gehört zu diesem Tab, auch wenn ein wei
 
 Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen des Ticket-Masters am selben lokalen Dienst. Mit **Aktualisieren** liest Du die neuesten Fristen. Die Liste enthält keine Ticketinhalte und bleibt in der persönlichen Ansicht verborgen. Getrennte lokale Installationen können einander keine Arbeit reservieren.
 
+## Ein Kalenderblatt mit allen Zeichen drucken
+
+Öffne unter `/life` den Kalender und wähle **PDF-Kalenderblatt**.
+Falls die PDF-Schrift Zeichen aus den Terminen nicht darstellen kann,
+zeigt der Kalender sie unter den Exportknöpfen an. Wähle dann **Blatt**,
+um die HTML-Fassung zu öffnen, und drucke sie im Browser als PDF.
+Prüfe die Druckvorschau. Ältere Server liefern keine Hinweise zu fehlenden Zeichen.
+
 ## Dateien vor dem Kopieren prüfen
 
 Öffne im Förderplaner das Profil und trage alle bekannten Namen und Schreibweisen ein. Achte auch auf Geschwister, Lehrkräfte und behandelnde Personen. Prüfe den Prompt selbst, bevor du ihn kopierst.

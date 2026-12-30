@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "b95167ba3360f34ebd5aebd4ae533becbbdada0e7a06f631602401929fd03920",
+    "README.md": "60ed7d3c9ab8f68c928892376000babcb6e695c58a1df2b3ff1c7f65e054015e",
     "RELEASE_GATE.md": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
@@ -303,7 +303,7 @@
     "src/pages/inbox.astro": "6e251461f658d9af136df20dd4e22340f9b9f360e3fa9bfe6b6713f20a8ca46f",
     "src/pages/index.astro": "d0a3a1f9c4f2ed77b5775bfc632ea5897cf9c17b6bf59eafed662769f3604814",
     "src/pages/kontakte.astro": "4a68aae62ac68bca59b2fab3c31c2cf7874d36f25d8be0ab6c6e1deb9bc6e672",
-    "src/pages/life.astro": "47056eb867e4d4201c003d5685f084e4b8732d4e0b189eb97a00d2f7c583225c",
+    "src/pages/life.astro": "61c4255f97a4835e6e2630f2f9360568488954b4c37d3e85cee250f2deca77c7",
     "src/pages/maintenance.astro": "32ca48a8c9a58d8b73796ea0573aa336974f33f7e9bbecd0cf19196022435cd6",
     "src/pages/memory.astro": "e1a179806afb92056aeb6c45018f7b4a261d6fe35534649548fa3537748c8ec1",
     "src/pages/modules.astro": "0c4d05749a00751dcf93db9c6e52271a10c67dd848adfc9693f84eec13bd10f9",
@@ -472,7 +472,7 @@
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "81f6413686fce0a41b9f432fdeeadf4aa360ef5933cbd14d6c8407e5da46a533",
     "src/lib/mile201-schedules.mjs": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716",
-    "src/lib/workspace-copy-pages.mjs": "05c5a91a7e1260517dacc732e727ff7db5d2e73d25e903454a80780cc2916f0b",
+    "src/lib/workspace-copy-pages.mjs": "d84f6c8f8fac14e91b2d38babd61e782934d22e02a2de8c8f2d0556922456909",
     "src/lib/workspace-modules.mjs": "c7827d61e3fa69666b61d73e5cd47aec95a8779548ef4f93830b1f0cca5c141c",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "f1a445dbbf85be54f5afa21326ea7ddb1e86cb5cd59912c1488332545e73a429",
@@ -494,17 +494,17 @@
     "tests/mile201-schedules.test.mjs": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
-    "src/i18n/pages/ar.json": "99cf8f4bad800999d35792c0da98c4a7e52b251897d607b6774a0881238425f0",
-    "src/i18n/pages/es.json": "93ad796fcf29f366e1a361cca4ba707d7da053a0f816d097bbc74eb70db88d2f",
-    "src/i18n/pages/fr.json": "467b1d86abfc95b1257204bb140e1a89ce90fd031612d8a5cbfcb4ce4676c95d",
-    "src/i18n/pages/hi.json": "29d389d6b58c81786ec6ac42cf185f09ba003c68ab9253b07f24d1b63705fed3",
-    "src/i18n/pages/ja.json": "e8b07d09192ca447041272f30a9276547d38be4ccfe9694348cad1e8450b19ac",
-    "src/i18n/pages/pt.json": "a584c95d8a3f156dbdfe50167847885790accb0c1f58ff19a8b9b9d2b351a5f7",
-    "src/i18n/pages/ru.json": "c39cef4bf830b7dfd75a4ab2af17f20391e4bd7b7bb3cfdfce9a9851bde8207a",
-    "src/i18n/pages/zh.json": "3b2d3f8a03fdaf5fd92a9282149be4a1f9da44726bb3d0862755691ec7fc42ea",
+    "src/i18n/pages/ar.json": "2a36dbf43bf1873b61f0514167511515a02aaf2e0f8fdd31cbb5da27a2bf02a2",
+    "src/i18n/pages/es.json": "b1ef95d377622f32e1060e3cba9451737abe9c266daf0d455cfe83a7ad511c9b",
+    "src/i18n/pages/fr.json": "7711066574bd8fdfb8d295779a24106ccdf814d797ea02b24b3656a131be6ec5",
+    "src/i18n/pages/hi.json": "c90be23b33b09d88cdb57a2675aeaad1fa2f9f3a54b89f856655365a7f0ef08f",
+    "src/i18n/pages/ja.json": "7e41f61af7aa94bdcdadb1e54026dd8c7f8a54011082c5eb39d6762432ba1553",
+    "src/i18n/pages/pt.json": "cf0bb96f9f0aafb96d659d9e3de09820cc29852aa2a416e4bfda15cc6647c979",
+    "src/i18n/pages/ru.json": "a76f77885728463e5b32e76ce397b2195109c4a2487eb5561ec225190e09317b",
+    "src/i18n/pages/zh.json": "d1b76588d8ffd92ef0b7ac74f051dde05ebe49e55fea59624000c12a92039b81",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
-    "tests/life-agenda-calendar.test.mjs": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
+    "tests/life-agenda-calendar.test.mjs": "a5655b82ead46ebca01fccdf9388dbd4f1075bc10d3701e02cc3c902df1ea507",
     "tests/life-mile201.browser.test.mjs": "f8888ed78b9f8628603009959623b81b9a3f8759239de08d4adbb58f06866f41",
     "tests/fixtures/workspace-browser.mjs": "be09e2810c6ef2ed691f97cc35cff052d6fb2cc6cf1133157afc347ceb55578c",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "b7fc3199c02b7c45ff6089e248e75755caa02439fc06aa0a13538fe3238bc066",
+    "README_de.md": "e3463523573372b9a1c97cb462267851f446342e242d96d62f52b38f6e3230db",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -14771,6 +14771,95 @@
           "path": "tests/report-session.test.mjs",
           "previous_sha256": "4bf5292155c31c2bb1fa53904f2df45da1991d4e01105548a82cb3388779cf86",
           "sha256": "3b0789dbf7afe4366af92528bd4c59edd749a1f68955729e0693c7ed8692fa43"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Calendar PDF warnings on the paired workspace",
+      "summary": "Display the affected characters in a separate live region and offer the HTML sheet in all ten interface languages. Keep downloads with older servers and reject superseded responses.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "b95167ba3360f34ebd5aebd4ae533becbbdada0e7a06f631602401929fd03920",
+          "sha256": "60ed7d3c9ab8f68c928892376000babcb6e695c58a1df2b3ff1c7f65e054015e"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "b7fc3199c02b7c45ff6089e248e75755caa02439fc06aa0a13538fe3238bc066",
+          "sha256": "e3463523573372b9a1c97cb462267851f446342e242d96d62f52b38f6e3230db"
+        },
+        {
+          "path": "src/i18n/pages/ar.json",
+          "previous_sha256": "99cf8f4bad800999d35792c0da98c4a7e52b251897d607b6774a0881238425f0",
+          "sha256": "2a36dbf43bf1873b61f0514167511515a02aaf2e0f8fdd31cbb5da27a2bf02a2"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "previous_sha256": "93ad796fcf29f366e1a361cca4ba707d7da053a0f816d097bbc74eb70db88d2f",
+          "sha256": "b1ef95d377622f32e1060e3cba9451737abe9c266daf0d455cfe83a7ad511c9b"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "previous_sha256": "467b1d86abfc95b1257204bb140e1a89ce90fd031612d8a5cbfcb4ce4676c95d",
+          "sha256": "7711066574bd8fdfb8d295779a24106ccdf814d797ea02b24b3656a131be6ec5"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "previous_sha256": "29d389d6b58c81786ec6ac42cf185f09ba003c68ab9253b07f24d1b63705fed3",
+          "sha256": "c90be23b33b09d88cdb57a2675aeaad1fa2f9f3a54b89f856655365a7f0ef08f"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "previous_sha256": "e8b07d09192ca447041272f30a9276547d38be4ccfe9694348cad1e8450b19ac",
+          "sha256": "7e41f61af7aa94bdcdadb1e54026dd8c7f8a54011082c5eb39d6762432ba1553"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "previous_sha256": "a584c95d8a3f156dbdfe50167847885790accb0c1f58ff19a8b9b9d2b351a5f7",
+          "sha256": "cf0bb96f9f0aafb96d659d9e3de09820cc29852aa2a416e4bfda15cc6647c979"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "previous_sha256": "c39cef4bf830b7dfd75a4ab2af17f20391e4bd7b7bb3cfdfce9a9851bde8207a",
+          "sha256": "a76f77885728463e5b32e76ce397b2195109c4a2487eb5561ec225190e09317b"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "3b2d3f8a03fdaf5fd92a9282149be4a1f9da44726bb3d0862755691ec7fc42ea",
+          "sha256": "d1b76588d8ffd92ef0b7ac74f051dde05ebe49e55fea59624000c12a92039b81"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "05c5a91a7e1260517dacc732e727ff7db5d2e73d25e903454a80780cc2916f0b",
+          "sha256": "d84f6c8f8fac14e91b2d38babd61e782934d22e02a2de8c8f2d0556922456909"
+        },
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "47056eb867e4d4201c003d5685f084e4b8732d4e0b189eb97a00d2f7c583225c",
+          "sha256": "a462428c9c2e5662b083fc0786910cf4cab2639539d6269ba0bdcbee0baa383b"
+        },
+        {
+          "path": "tests/life-agenda-calendar.test.mjs",
+          "previous_sha256": "b50e45d623a23d928a623323ac705b5beae4221980659b2e06f1977d95ded2ad",
+          "sha256": "f636ce92b6b147ed31eb8f9f3006943d6d62cbd130c60054b75b6ea26270b9ca"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Refresh the calendar PDF hint on language changes",
+      "summary": "Render from the last successful export in the current calendar selection. Never re-fetch the file or re-use stale warnings.",
+      "files": [
+        {
+          "path": "src/pages/life.astro",
+          "previous_sha256": "a462428c9c2e5662b083fc0786910cf4cab2639539d6269ba0bdcbee0baa383b",
+          "sha256": "61c4255f97a4835e6e2630f2f9360568488954b4c37d3e85cee250f2deca77c7"
+        },
+        {
+          "path": "tests/life-agenda-calendar.test.mjs",
+          "previous_sha256": "f636ce92b6b147ed31eb8f9f3006943d6d62cbd130c60054b75b6ea26270b9ca",
+          "sha256": "a5655b82ead46ebca01fccdf9388dbd4f1075bc10d3701e02cc3c902df1ea507"
         }
       ]
     }
