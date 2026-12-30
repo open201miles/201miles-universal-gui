@@ -215,3 +215,157 @@ test('typed assignments distinguish people, agents and unresolved legacy matches
   assert.deepEqual(mile201TaskChanges(unknown, {...unknown, status: 'review'}), {status: 'review'});
   assert.deepEqual(mile201TaskChanges(unknown, {...unknown, assignee_kind: 'text'}), {assignee: 'Elif', assignee_kind: 'text'});
 });
+
+async function detailFixture(t, {life = false, callback} = {}) {
+  const endpoints = [{method: 'GET', path: '/api/tasks', available: true, assigned_to_filters: ['user']},
+    ...[['POST', '/api/tasks'], ['PATCH', '/api/tasks/{id}']].map(([method, path]) =>
+      ({method, path, available: true, assignee_kinds: ['agent', 'text']}))];
+  const page = await open(t, '/help', {host: 'mile201', endpoints, width: 320, height: 730});
+  const board = page.locator('[data-mile201-tasks]'), dialog = board.locator('[data-dialog]');
+  const fields = dialog.locator('[data-fields]'), status = fields.locator('[name="status"]');
+  const records = [fixtureTask(41, {title: 'Prüfauftrag', status: 'review', assignee: 'user', assignee_kind: 'text'}),
+    fixtureTask(42, {title: 'Rückfrage', status: 'blocked', assignee: 'user', assignee_kind: 'text'})];
+  const writes = [], errors = [];
+  const reads = [];
+  page.on('pageerror', e => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
+  await page.route(origin + '/api/tasks**', async route => {
+    const req = route.request(), path = new URL(req.url()).pathname;
+    if (path === '/api/tasks' && req.method() === 'GET') return route.fulfill({json: {ok: true, tasks: records, total: 2}});
+    const task = records.find(row => path === '/api/tasks/' + row.id);
+    if (req.method() !== 'GET') writes.push([req.method(), path]);
+    else reads.push(task?.id);
+    const reply = callback && await callback({method: req.method(), task, reads});
+    return route.fulfill(reply ?? {json: {ok: true, task}});
+  });
+  if (life) {
+    await page.route(origin + '/api/gui/capabilities', route => route.fulfill({json: {
+      schema: 'mile201.gui.capabilities.v1', system: {id: 'mile201'}, schema_version: 11, endpoints,
+      gui: {integrity_verified: true, release_pin_verified: true, files_verified: 46},
+      pages: [{path: '/life', status: 'configured'}],
+    }}));
+    await page.route(origin + '/api/calendar/**', route => route.fulfill({json: {profiles: [], events: []}}));
+  }
+  await page.goto(origin + (life ? '/life' : '/tasks'));
+  if (life) await page.locator('[data-tab="aufgaben"]').click();
+  const pick = id => board.locator('[data-task-link="' + id + '"]').click();
+  await board.locator('[data-task-link="41"]').waitFor();
+  return {page, dialog, fields, status, board, pick, writes, reads};
+}
+
+for (const life of [false, true]) {
+  test('existing task never shows the new task default while loading or on a failed read: ' + (life ? 'Life' : 'Tasks'), async t => {
+    if (!browser) return t.skip('Playwright Chromium is unavailable');
+    let release, started;
+    const delayed = new Promise(resolve => { release = resolve; });
+    const first = new Promise(resolve => { started = resolve; });
+    const {page, dialog, fields, status, board, pick, reads, writes} = await detailFixture(t, {life, callback: async ({reads}) => {
+      if (reads.length === 1) {
+        started();
+        await delayed;
+        return {status: 503, json: {detail: 'unavailable'}};
+      }
+      if (reads.length === 2) return {json: {ok: true, task: fixtureTask(72, {title: 'Wrong record'})}};
+    }});
+    await pick(41);
+    await first;
+    try {
+      await dialog.locator('[data-confirmation]').waitFor();
+      assert.equal(await status.isVisible(), false);
+      assert.equal(await dialog.locator('[data-save]').isVisible(), false);
+      assert.equal(await dialog.locator('[data-close]').isEnabled(), true);
+    } finally { release(); }
+    const error = dialog.locator('[data-detail-error]'), retry = dialog.locator('[data-reload]');
+    for (let i = 1; i <= 2; i++) {
+      await error.waitFor();
+      assert.equal(reads.length, i);
+      assert.equal(await fields.isVisible(), false);
+      assert.equal(await dialog.locator('[data-save]').isVisible(), false);
+      assert.equal(await retry.isEnabled(), true);
+      assert.equal(await fields.locator('[name="title"]').inputValue(), '');
+      await retry.click();
+    }
+    await fields.waitFor();
+    assert.equal(await status.inputValue(), 'review');
+    assert.equal(await fields.locator('[name="title"]').inputValue(), 'Prüfauftrag');
+    assert.equal(await error.isVisible(), false);
+    assert.equal(await retry.isVisible(), false);
+    assert.deepEqual(reads, [41, 41, 41]);
+    await dialog.locator('[data-close]').click();
+    await board.locator('[data-new]').click();
+    assert.equal(await status.inputValue(), 'open');
+    assert.equal(await status.isEnabled(), true);
+    assert.equal(await status.isVisible(), true);
+    assert.equal(await dialog.locator('[data-save]').isVisible(), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    assert.deepEqual(writes, []);
+  });
+}
+
+test('existing task can be closed and replaced before its delayed detail arrives', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  let release, started;
+  const delayed = new Promise(resolve => { release = resolve; });
+  const first = new Promise(resolve => { started = resolve; });
+  const {page, dialog, fields, status, pick, writes} = await detailFixture(t, {callback: async ({task}) => {
+    if (task.id === 41) { started(); await delayed; }
+  }});
+  await pick(41);
+  await first;
+  const response = page.waitForResponse(origin + '/api/tasks/41');
+  try {
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state: 'hidden'});
+    await pick(42);
+    await page.waitForFunction(() => document.querySelector('[data-fields] [name="status"]')?.value === 'blocked');
+  } finally { release(); }
+  await (await response).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await status.inputValue(), 'blocked');
+  assert.equal(await fields.locator('[name="title"]').inputValue(), 'Rückfrage');
+  assert.equal(await fields.isVisible(), true);
+  assert.deepEqual(writes, []);
+});
+
+test('existing task times out once and leaves an explicit reload instead of unconfirmed fields', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, dialog, fields, status, pick, writes} = await detailFixture(t);
+  await page.evaluate(() => {
+    const original = window.fetch, timeout = AbortSignal.timeout.bind(AbortSignal);
+    AbortSignal.timeout = ms => timeout(ms === 15000 ? 45 : ms);
+    window.detailCalls = 0;
+    window.fetch = (url, init) => {
+      if (String(url) !== '/api/tasks/41' || window.detailCalls++) return original(url, init);
+      return new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal.reason), {once: true}));
+    };
+  });
+  await pick(41);
+  await dialog.locator('[data-detail-error]').waitFor({timeout: 2600});
+  assert.equal(await fields.isVisible(), false);
+  assert.equal(await page.evaluate(() => window.detailCalls), 1);
+  await dialog.locator('[data-reload]').click();
+  await fields.waitFor();
+  assert.equal(await status.inputValue(), 'review');
+  assert.equal(await page.evaluate(() => window.detailCalls), 2);
+  assert.deepEqual(writes, []);
+});
+
+test('existing task keeps the edited draft after a conflict and a failed reload', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {dialog, fields, pick, writes} = await detailFixture(t, {callback: ({method, reads}) => {
+    if (method === 'PATCH') return {status: 409, json: {detail: 'version conflict'}};
+    if (reads.length === 2) return {status: 503, json: {detail: 'unavailable'}};
+  }});
+  await pick(41);
+  const title = fields.locator('[name="title"]');
+  await title.fill('Entwurf behalten');
+  await dialog.locator('[data-save]').click();
+  const retry = dialog.locator('[data-reload]');
+  await retry.click();
+  await dialog.locator('[data-detail-error]').waitFor();
+  assert.equal(await title.isVisible(), true);
+  assert.equal(await title.inputValue(), 'Entwurf behalten');
+  assert.equal(await title.isDisabled(), true);
+  assert.equal(await retry.isEnabled(), true);
+  assert.deepEqual(writes, [['PATCH', '/api/tasks/41']]);
+});

@@ -24,6 +24,10 @@ Lass diesen Tab geöffnet. Der Nachweis gehört zu diesem Tab, auch wenn ein wei
 
 Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen des Ticket-Masters am selben lokalen Dienst. Mit **Aktualisieren** liest Du die neuesten Fristen. Die Liste enthält keine Ticketinhalte und bleibt in der persönlichen Ansicht verborgen. Getrennte lokale Installationen können einander keine Arbeit reservieren.
 
+## Wenn das Öffnen einer Aufgabe länger dauert
+
+In **Aufgaben** und **Meine Aufgaben** siehst Du die Felder einer bestehenden Aufgabe erst, wenn der Dienst den angeforderten Eintrag bestätigt hat. Nach 15 Sekunden ohne Antwort kannst Du **Aktuellen Stand laden** wählen oder das Fenster schließen. Eine neue Aufgabe beginnt weiterhin mit „Offen“. Kopiere bei einem Speicherkonflikt eigene Änderungen, die Du behalten möchtest, vor dem erneuten Laden.
+
 ## Ein Kalenderblatt mit allen Zeichen drucken
 
 Öffne unter `/life` den Kalender und wähle **PDF-Kalenderblatt**.

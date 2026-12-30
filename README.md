@@ -18,6 +18,10 @@ Keep the tab open. The receipt belongs to this tab, even if another tab uses the
 
 **Tasks → Reserved tickets** lists active reservations managed by Ticket Master on the same local service. Select **Refresh** to read the latest deadlines. The list omits ticket contents and stays out of the personal view. Separate local installations cannot reserve work for one another.
 
+## When a task takes time to open
+
+In **Tasks** and **My tasks**, an existing task shows its fields only after the host confirms the requested record. After 15 seconds without a response, you can retry or close the dialog. A new task still starts as open. After a save conflict, copy any edits you want to keep before reloading the current version.
+
 ## Print a calendar with all its characters
 
 Open the calendar on `/life` and select **PDF sheet**. If the PDF font

@@ -430,6 +430,9 @@ const {personal = false} = Astro.props;
     }
 
     function fillForm(task) {
+      // Only a new task starts with the form defaults. A failed reload can keep a previous draft.
+      fields.hidden = detailId !== null && !task;
+      save.hidden = fields.hidden;
       form.reset();
       if (task) {
         for (const name of fieldNames) form.elements.namedItem(name).value = task[name];
@@ -470,7 +473,7 @@ const {personal = false} = Astro.props;
       writeCopy(confirmation, 'Aufgabe wird geladen …');
       try {
         const since = leaseTime();
-        const task = await getMile201Task(id);
+        const task = await getMile201Task(id, undefined, AbortSignal.timeout(15000));
         if (generation !== detailRequest) return;
         if (personal) requirePersonalTask(task);
         activeTask = task;
