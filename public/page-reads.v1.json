@@ -1687,6 +1687,44 @@
   ],
   "/agenten/running": [
    {
+    "method": "GET",
+    "path": "/api/agent-triggers",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/scheduler/status",
+    "required": false
+   },
+   {
+    "method": "GET",
+    "path": "/api/agent-triggers/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#get"
+   },
+   {
+    "method": "POST",
+    "path": "/api/agent-triggers",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#write"
+   },
+   {
+    "method": "PUT",
+    "path": "/api/agent-triggers/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#write"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/agent-triggers/{id}",
+    "required": false,
+    "dynamic": true,
+    "found_in": "src/lib/agent-triggers.mjs#write"
+   },
+   {
     "method": "POST",
     "path": "/api/agents/{id}/display-name",
     "required": false,

@@ -24,7 +24,7 @@ function envelope(data) {
     throw new TriggerError('unavailable', 'Triggerverwaltung ist nicht verfügbar');
   return data;
 }
-export function createTriggerClient(fetcher = globalThis.fetch) {
+export function createTriggerClient(fetcher = globalThis.fetch, {timeout = 0} = {}) {
   let transportKnown = false, csrfRequired = false, csrfToken = null;
   function transportHints(response) {
     const required = response.headers?.get?.('X-GUI-CSRF-Required') ?? null;
@@ -49,6 +49,7 @@ export function createTriggerClient(fetcher = globalThis.fetch) {
     }
     try {
       response = await fetcher(path, {method, redirect: 'error',
+        ...(timeout ? {signal: AbortSignal.timeout(timeout)} : {}),
         ...(body === undefined ? {} : {headers, body: JSON.stringify(body)})});
     } catch { throw new TriggerError('unavailable', 'Triggerverwaltung ist nicht erreichbar'); }
     if (!response.ok) {

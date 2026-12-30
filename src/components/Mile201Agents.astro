@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Mile201Runs from './Mile201Runs.astro';
+import Mile201Schedules from './Mile201Schedules.astro';
 import NativeAgentSlots from './NativeAgentSlots.astro';
 import portraitAtlas from '../assets/agent-portraits.png';
 import '../styles/native-agent-slots.css';
@@ -14,7 +15,8 @@ import '../styles/mile201-tasks.css';
     </div>
     <div class="native-agent-slots-links">
       <a href="/agenten/blueprints?tab=roles" class="btn"><Icon name="users" /> Rollen</a>
-      <a href="/routinen" class="btn"><Icon name="clock" /> Zeitpläne</a>
+      <button type="button" class="btn" data-agent-schedules-toggle hidden
+        aria-controls="agent-schedules" aria-expanded="false"><Icon name="clock" /> Zeitpläne</button>
       <a href="/tasks" class="btn"><Icon name="checklist" /> Aufgaben</a>
     </div>
   </header>
@@ -61,6 +63,8 @@ import '../styles/mile201-tasks.css';
     </div>
   </dialog>
 </section>
+
+<Mile201Schedules embedded />
 
 <script>
   import {validProfile, scopes} from '../lib/agent-permissions.mjs';

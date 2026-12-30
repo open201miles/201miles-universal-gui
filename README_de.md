@@ -24,6 +24,25 @@ Lass diesen Tab geöffnet. Der Nachweis gehört zu diesem Tab, auch wenn ein wei
 
 Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen des Ticket-Masters am selben lokalen Dienst. Mit **Aktualisieren** liest Du die neuesten Fristen. Die Liste enthält keine Ticketinhalte und bleibt in der persönlichen Ansicht verborgen. Getrennte lokale Installationen können einander keine Arbeit reservieren.
 
+## Einen Zeitplan bei den Agenten bearbeiten
+
+Öffne auf der Agentenseite **Zeitpläne**. Du kannst einen Zeitplan anlegen, ändern, pausieren oder
+fortsetzen. Bei gleichen Anzeigenamen unterscheidest du deine Agenten an der Nummer. Mit **Agenten**
+kommst du zurück zur Liste. Unter **Routinen** bearbeitest du denselben Zeitplan.
+
+Eine gespeicherte Änderung wird im anderen offenen Tab nachgeladen. Ein bereits geöffneter Entwurf
+bleibt zum Vergleichen stehen. Wenn jemand inzwischen gespeichert hat, schließe den Entwurf und prüfe
+die aktuelle Fassung, bevor du deine Änderung erneut einträgst.
+Bricht die Verbindung beim Speichern ab, lass den Entwurf geöffnet. Beim nächsten Versuch prüft die
+Oberfläche zuerst, ob der Zeitplan schon unter derselben Kennung vorliegt. Falls ja, schließe das
+Formular und prüfe den Eintrag in der Liste. Konnte die Liste nicht geladen werden, wähle im Formular
+**Aktualisieren**. Sobald die ursprüngliche Auswahl und die Version bestätigt sind, kannst du speichern.
+Hat sich etwas geändert, öffne das Formular neu.
+
+Ein Gerätewechsel verwirft den Entwurf.
+Die Schaltfläche auf der Agentenseite erscheint nur, wenn der Host die vollständige Zeitplanverwaltung
+für das gekoppelte Gerät anbietet. Ein Zeitplan erteilt keine zusätzlichen Zugriffsrechte.
+
 ## Eine Sicherung prüfen lassen
 
 Bietet dein Host **Sicherungsbelege prüfen** an, öffne **Zeitpläne** und wähle **Prüfung planen**.
