@@ -114,6 +114,19 @@ python scripts/package_release.py
 
 `ellmos-module.v2.json` registers only `gui.static.distribution` and `gui.same-origin.client`. It owns no runtime state. Authentication, backend adapters, task authority and worker execution belong to the consumer; installing this static distribution does not make those capabilities available.
 
+## Private Telegram inbox
+
+On the paired device for a locally enabled inbox, open **System slots** on the agents page.
+Under **Private Telegram inbox**, check the module and version. If two agents have the
+same name, use the identifier and role and profile versions to tell them apart. Select
+one agent, confirm the change and choose **Save assignment**. Check the saved selection
+after the host replies. If the reply is unclear, refresh before you make another change.
+
+Choose **Remove assignment** and confirm to leave the inbox idle. A paused assignment
+shows the reason. There is no automatic switch to another agent. This choice is for
+chat only. It grants no permissions, starts no service and sends no message. Hosts
+without this optional feature keep the existing system slots.
+
 ## Saved system slots and the chat model
 
 Open **System slots** on the agents page. The list shows the settings saved on the host.

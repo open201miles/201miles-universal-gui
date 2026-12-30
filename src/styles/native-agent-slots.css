@@ -484,3 +484,64 @@
     grid-column: 1 / -1;
   }
 }
+
+.native-inbox {
+  min-inline-size: 0;
+  display: grid;
+  gap: .6rem;
+  margin: .25rem var(--slot-inset, 1rem) 1rem;
+  padding: clamp(.85rem, 3vw, 1.25rem);
+  border: 1px solid var(--border);
+  border-inline-start: .22rem solid var(--shell-accent);
+  background: var(--bg-panel);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.native-inbox :is(h3, p, fieldset, legend) { margin: 0; }
+.native-inbox h3 { font-size: 1.025rem; font-weight: 650; }
+.native-inbox :is(p, small) { color: var(--text-muted); line-height: 1.5; }
+.native-inbox p { font-size: .9rem; }
+.native-inbox :is(bdi, small, code) { display: block; }
+.native-inbox bdi { font-weight: 600; }
+.native-inbox code { white-space: normal; font-size: .84rem; }
+.native-inbox [data-inbox-state=assigned] bdi { color: var(--accent-blue-text); }
+.native-inbox :is(form, fieldset, span, label) { min-width: 0; }
+.native-inbox fieldset {
+  display: grid;
+  gap: .45rem;
+  padding: .4rem 0 0;
+  border: 0;
+}
+.native-inbox legend { font-weight: 600; padding: 0; }
+.native-inbox label {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 44px;
+  padding: .5rem .65rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.native-inbox label:has(input[type=radio]) { border: 1px solid var(--border); }
+.native-inbox label:has(input:checked) { border-color: var(--shell-accent); background: var(--shell-sidebar); }
+.native-inbox input { width: 1.05rem; height: 1.05rem; margin: 0; flex: none; accent-color: var(--shell-accent); }
+.native-inbox button {
+  justify-self: start;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--shell-topbar);
+  color: var(--accent-blue-text);
+  font: inherit;
+  font-weight: 600;
+  white-space: normal;
+  cursor: pointer;
+}
+.native-inbox button:enabled:hover { border-color: var(--shell-accent); }
+.native-inbox button:disabled { color: var(--text-muted); cursor: default; }
+.native-inbox label:focus-within, .native-inbox button:focus-visible {
+  outline: 2px solid var(--accent-blue-text);
+  outline-offset: 2px;
+}

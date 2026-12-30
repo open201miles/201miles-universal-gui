@@ -951,3 +951,157 @@ test('system slots drop an outstanding model response on a device change', async
   assert.doesNotMatch(await page.locator('body').innerText(), /live\/team|saved-only/);
   assert.deepEqual(requests, ['GET slots', 'GET chat', 'GET slots', 'GET chat']);
 });
+
+const inboxWrite = {method: 'POST', path: '/api/slots', auth: 'device-bearer', kind: 'write', available: true};
+
+async function inboxPage(t, options = {}) {
+  const endpoints = options.endpoints || [inboxWrite];
+  const page = await nativePage(t, {endpoints, width: 320, height: 760});
+  await page.addInitScript(() => localStorage.setItem('bach_device_token', 'fictional-a'));
+  const choices = [1, 2].map(n => ({
+    name: 'Robin', agent_id: 'system-blueprint-' + n, chat_slot_id: 'module-role-' + n + '-v2',
+    role_version: 2, profile_version: 3, fingerprint: String(n).repeat(64),
+  }));
+  let view = {
+    schema: 'mile201.telegram-assignment.v1', state: 'unassigned', generation: '0'.repeat(32),
+    reason: null, choices, selected: null, source: {module_id: 'connectors', version: '1.2.2', commit: 'a'.repeat(40)},
+    ...options.view,
+  };
+  const writes = [], reads = [];
+  await page.route(origin + '/api/slots', async route => {
+    const req = route.request();
+    assert.equal(req.headers().authorization, 'Bearer fictional-a');
+    if (req.method() === 'GET') {
+      reads.push('slots');
+      return route.fulfill({headers: options.headers || deviceHeaders,
+        json: {ok: true, slots: {}, ...(!options.legacy && {telegram: view})}});
+    }
+    const body = req.postDataJSON();
+    writes.push(body);
+    if (options.write) return options.write(route, body, view);
+    const selected = body.updates.choice || null;
+    view = {...view, generation: String(writes.length).repeat(32), state: selected ? 'assigned' : 'unassigned', selected};
+    return route.fulfill({headers: deviceHeaders, json: {ok: true, slot_id: 'telegram_inbox', telegram: view}});
+  });
+  await page.goto(origin + '/agenten/running');
+  const panel = page.locator('[data-native-agent-slots]');
+  await panel.locator('[data-slots-list][aria-busy=false]').waitFor({state: 'attached'});
+  const area = panel.locator('[data-telegram-assignment]');
+  return {page, panel, area, choices, reads, writes, confirm: area.locator('input[type=checkbox]'),
+    save: area.locator('button'), radios: area.locator('input[type=radio]')};
+}
+
+test('private inbox requires a specific revision and confirmation before assignment or release', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, area, choices, reads, writes, confirm, save, radios} = await inboxPage(t);
+  assert.equal(await area.isVisible(), true);
+  assert.equal(await radios.count(), 2);
+  assert.match(await area.innerText(), /Robin.*#2/);
+  assert.match(await area.innerText(), /1\.2\.2/);
+  assert.equal(await save.isDisabled(), true);
+  await radios.nth(0).check();
+  await confirm.check();
+  await radios.nth(1).check();
+  assert.equal(await confirm.isChecked(), false);
+  assert.equal(await save.isDisabled(), true);
+  await confirm.check();
+  assert.equal(await save.isEnabled(), true);
+  await page.locator('#lang-switcher').selectOption('en');
+  await area.getByText('Private Telegram inbox', {exact: true}).waitFor();
+  assert.deepEqual(reads, ['slots']);
+  assert.deepEqual(writes, []);
+  assert.equal(await radios.nth(1).isChecked(), true);
+  await save.click();
+  await area.locator('[data-inbox-state=assigned]').waitFor();
+  assert.deepEqual(writes, [{slot_id: 'telegram_inbox', updates: {
+    action: 'assign', confirmed: true, choice: choices[1].fingerprint, expected_generation: '0'.repeat(32),
+  }}]);
+  assert.match(await area.innerText(), /Robin.*#2/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.equal(await confirm.isChecked(), false);
+  await area.locator('input[value=clear]').check();
+  await confirm.check();
+  await save.click();
+  await area.locator('[data-inbox-state=unassigned]').waitFor();
+  assert.equal(writes.length, 2);
+  assert.deepEqual(writes[1].updates, {action: 'clear', confirmed: true, expected_generation: '1'.repeat(32)});
+  assert.equal(reads.length, 3);
+});
+
+test('private inbox stays absent on older hosts and unsigned reads', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  for (const options of [{legacy:true}, {headers:{}}, {view:{schema:'unknown'}}]) {
+    const {area, writes} = await inboxPage(t, options);
+    assert.equal(await area.isVisible(), false);
+    assert.equal(writes.length, 0);
+  }
+});
+
+test('private inbox preserves a paused choice without an automatic replacement', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {area, save, radios, writes} = await inboxPage(t, {
+    view:{state:'paused', reason:'source', choices:[], source:null},
+  });
+  assert.match(await area.innerText(), /pausiert/);
+  assert.equal(await radios.count(), 1);
+  assert.equal(await radios.first().getAttribute('value'), 'clear');
+  assert.equal(await save.isDisabled(), true);
+  assert.deepEqual(writes, []);
+  const locked = await inboxPage(t, {endpoints:[inboxWrite,inboxWrite]});
+  assert.equal(await locked.area.locator('button, input').count(), 0);
+  assert.equal(await locked.area.isVisible(), true);
+});
+
+test('private inbox rejects a stale or unconfirmed write without retry', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  for (const status of [409, 200]) {
+    const {area, writes, confirm, save, radios} = await inboxPage(t, {
+      write: (route, body, telegram) => route.fulfill({status, headers: deviceHeaders, json: {
+        ok:true, slot_id:body.slot_id, telegram,
+      }}),
+    });
+    await radios.nth(0).check();
+    await confirm.check();
+    await save.click();
+    await area.locator('[data-inbox-error]').waitFor();
+    assert.equal(await area.locator('input, button').count(), 0);
+    assert.equal(writes.length, 1);
+  }
+});
+
+test('private inbox cannot reuse a confirmation after a device change', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, writes, confirm, save, radios} = await inboxPage(t);
+  await radios.nth(0).check();
+  await confirm.check();
+  await page.evaluate(() => localStorage.setItem('bach_device_token', 'fictional-b'));
+  await save.click();
+  assert.equal(writes.length, 0);
+});
+
+test('private inbox keeps release available beside long role titles', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const choices = ['Robin', 'w'.repeat(480), '👩'.repeat(160), 'خط\n\u202eTest\u2068'].map((name, index) => ({
+    name, agent_id: 'system-blueprint-' + (index + 1), chat_slot_id: 'module-role-' + (index + 1) + '-v2',
+    role_version: 2, profile_version: 3, fingerprint: String(index + 1).repeat(64),
+  }));
+  const {area, page, confirm, save, writes} = await inboxPage(t, {
+    view: {choices, selected: choices[0].fingerprint, state: 'assigned'},
+  });
+  assert.equal(await area.isVisible(), true);
+  assert.match(await area.innerText(), /Robin.*#1/);
+  const title = await area.locator('label bdi').allTextContents();
+  assert.equal(title.length, 3);
+  assert.match(title[0], /#2$/);
+  assert.match(title[1], /#3$/);
+  assert.match(title[2], /#4$/);
+  assert.doesNotMatch(title.join(''), /[\n\u202e\u2068]/u);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await area.locator('input[value=clear]').check();
+  await confirm.check();
+  await save.click();
+  await area.locator('[data-inbox-state=unassigned]').waitFor();
+  assert.deepEqual(writes.map(item => item.updates), [
+    {action: 'clear', confirmed: true, expected_generation: '0'.repeat(32)},
+  ]);
+});
