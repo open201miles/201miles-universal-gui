@@ -12,6 +12,14 @@ import Icon from './Icon.astro';
     <h2 id="mile201-runs-title" tabindex="-1"><Icon name="activity" size={20} /> <span data-runs-title>Läufe auf diesem Host</span></h2>
     <a class="btn" href="/agenten/running" data-runs-all hidden>Alle Läufe zeigen</a>
   </header>
+  <div class="mile-run-controls" data-runs-options hidden>
+    <label class="mile-run-group-by" hidden>
+      <input type="checkbox" data-runs-group checked /><span>Nach Startart gruppieren</span>
+    </label>
+    <label hidden><span>Fachrolle</span><select data-runs-role aria-describedby="mile-runs-hint"></select></label>
+    <label hidden><span>Modellzugang</span><select data-runs-access aria-describedby="mile-runs-hint"></select></label>
+    <small data-runs-hint id="mile-runs-hint" hidden>Die Filter gelten für die geladenen Läufe.</small>
+  </div>
   <p class="native-agent-slots-status" role="status" data-runs-status>Läufe werden geladen …</p>
   <ul class="mile-agents-list" aria-label="Läufe" data-runs-list></ul>
   <p class="native-agent-slots-status" data-runs-more hidden>
@@ -21,7 +29,7 @@ import Icon from './Icon.astro';
 </div>
 <script>
   import {agentNumber, mile201AgentMessage, runningBadge} from '../lib/mile201-agents.mjs';
-  import {appendMile201Runs, describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs} from '../lib/mile201-runs.mjs';
+  import {appendMile201Runs, describeMile201Run, hostListsRuns, loadMile201Runs, mergeMile201Runs, runFacets} from '../lib/mile201-runs.mjs';
   import {badge, fact, node, replaceRows} from '../lib/mile201-dom.mjs';
   import {readMile201TaskLink} from '../lib/mile201-tasks.mjs';
   import {pageLanguage, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
@@ -52,8 +60,8 @@ import Icon from './Icon.astro';
     return entry(node('h3', '', agent.agent_name), {id, label, icon}, [], agent.agent_id, agentNumber(agent.agent_id));
   }
 
-  function runRow(run) {
-    const title = node('h3'), {state, rows} = describeMile201Run(run);
+  function runRow(run, grouped = false) {
+    const title = node(grouped ? 'h4' : 'h3'), {state, rows} = describeMile201Run(run);
     if (run.task_title === null) title.textContent = workspaceCopy('Aufgabe ' + run.task_id);
     else {
       const target = document.createElement('a');
@@ -65,12 +73,44 @@ import Icon from './Icon.astro';
     return entry(title, state, rows, run.run);
   }
 
+  function runRows(rows, grouped) {
+    if (!grouped) return rows.map(({run}) => runRow(run));
+    // Keep newest first within each group. The first occurrence orders the groups.
+    const groups = new Map();
+    for (const {run, start} of rows) {
+      if (!groups.has(start)) groups.set(start, []);
+      groups.get(start).push(runRow(run, true));
+    }
+    return [...groups].map(([label, items], i) => {
+      const row = node('li'), title = node('h3', '', workspaceCopy(label)), list = node('ul', 'mile-agents-list');
+      row.dataset.runGroup = '';
+      title.id = 'mile-run-group-' + i;
+      list.setAttribute('aria-labelledby', title.id);
+      list.append(...items);
+      row.append(title, list);
+      return row;
+    });
+  }
+
+  function showFilter(select, values, all, format) {
+    const choices = [...new Set(values.filter(Boolean))];
+    const visible = choices.length > 1 || (choices.length === 1 && values.includes(''));
+    select.parentElement.hidden = !visible;
+    const previous = select.value;
+    select.replaceChildren();
+    if (!visible) return;
+    select.add(new Option(workspaceCopy(all), ''));
+    for (const key of choices) select.add(new Option(format(key), key));
+    if (choices.includes(previous)) select.value = previous;
+  }
+
   async function mountRuns() {
     const {host, capabilities} = await getWorkspace();
     const root = document.querySelector('[data-host-runs]');
     if (host !== 'mile201' || !root) return;
     const el = name => root.querySelector('[data-runs-' + name + ']');
     const status = el('status'), older = el('older');
+    const group = el('group'), role = el('role'), access = el('access');
     const {id: task, invalidId} = readMile201TaskLink(location.search);
     let data = null, error = null, drawn = '', version = 0, timer = 0, arrived = !task;
     root.hidden = false;
@@ -91,19 +131,30 @@ import Icon from './Icon.astro';
     function show() {
       if (!data && !error) return;
       const {agents = [], runs = [], hasMore = false} = data ?? {};
-      const signature = JSON.stringify([data, pageLanguage()]);
+      const rows = runs.map(run => ({run, ...runFacets(run)}));
+      const signature = JSON.stringify([data, pageLanguage(), group.checked, role.value, access.value]);
       if (signature !== drawn) {
         const others = task ? [] : agents.filter(agent => !agent.own);
         const [active] = runs.filter(run => run.state === 'running');
         replaceRows(el('agents'), others.map(agent => agentRow(agent, active)));
-        replaceRows(el('list'), runs.map(runRow));
         el('others').hidden = !others.length;
+        const canGroup = rows.some(row => row.start !== 'Unbekannt');
+        group.parentElement.hidden = !canGroup;
+        showFilter(role, rows.map(row => row.role), 'Alle Fachrollen', source => source);
+        showFilter(access, rows.map(row => row.access), 'Alle Modellzugänge', key =>
+          workspaceCopy('Lokal') + ' · ' + (key === 'ollama' ? 'Ollama' : 'LM Studio'));
+        el('hint').hidden = role.parentElement.hidden && access.parentElement.hidden;
+        el('options').hidden = !canGroup && el('hint').hidden;
+        const visible = rows.filter(row => (!role.value || role.value === row.role)
+          && (!access.value || access.value === row.access));
+        replaceRows(el('list'), runRows(visible, canGroup && group.checked));
         drawn = signature;
       }
       el('more').hidden = !hasMore;
       const empty = !task ? 'Auf diesem Host hat noch kein Agent gearbeitet.'
         : 'Zu dieser Aufgabe gibt es keinen Lauf.';
-      writeCopy(status, error ? mile201AgentMessage(error) : runs.length ? '' : empty);
+      const filtered = el('list').childElementCount ? '' : 'Keine passenden Läufe geladen.';
+      writeCopy(status, error ? mile201AgentMessage(error) : runs.length ? filtered : empty);
       status.hidden = !status.textContent;
     }
 
@@ -132,6 +183,7 @@ import Icon from './Icon.astro';
       }
     }
 
+    for (const field of [group, role, access]) field.addEventListener('change', show);
     older.addEventListener('click', () => {
       if (data?.hasMore) void load(data.runs.at(-1).run);
     });

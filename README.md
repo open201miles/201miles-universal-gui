@@ -10,6 +10,12 @@ The productive frontend at public mile200 commit `8884fcd2277f5db89e1a267a81042b
 
 This repository owns the shared frontend after the import. Consumer transition copies must be replaced by a verified pinned release; they do not become separate frontend authorities. An HTML installation alone does not provide mile201's missing backend adapters.
 
+## See how an agent started
+
+Open **Runs on this host**. On a host that provides start receipts, **Group by start type** separates manual starts, confirmed chat handoffs, automatic work, recurring schedules and one-off appointments. Turn it off for newest first across all runs. The scheduled start and original schedule revision stay with the attempt even when you change the schedule. The task title links to the shared task.
+
+Only the device that owns a run sees its start receipt and role assignment. The overview keeps unclassified entries visible. If the host supplies no start receipts, you get a chronological list. Where a selection narrows the loaded runs, you can filter by verified role or local model access. Load older runs to include more history.
+
 ## Assign a task from a private chat
 
 When the paired mile201 service supports chat handoffs, choose **Assign to an agent** below a saved reply. Select your agent by name and number. If the agent has several specialist roles, select one. The role ID appears in the shared title. Enter only the text you want to share. Review your selection, check the box and choose **Share and start**.

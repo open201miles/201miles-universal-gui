@@ -16,6 +16,12 @@ mile201 und mile200 verwenden denselben statischen Webaufbau. Der lokale Dienst 
 
 Ein einmaliger Lesezugriff setzt ein passendes Angebot des Dienstes voraus. Die Anzeige vergleicht das bestätigte Angebot mit der Rückmeldung und dem späteren Beleg. Bleibt die Bestätigung aus, prüfe das Profil erneut, bevor Du den Vorgang wiederholst.
 
+## So siehst Du, wie ein Agent gestartet ist
+
+Öffne **Läufe auf diesem Host**. Wenn der Host die Startart übermittelt, trennt **Nach Startart gruppieren** manuelle Starts, bestätigte Übergaben aus dem Chat, selbstständige Bearbeitung, Routinen und einmalige Termine. Schalte die Gruppierung aus, um alle Läufe zeitlich zu sortieren. Der neueste steht dann oben. Die geplante Startzeit und die ursprüngliche Version des Zeitplans bleiben beim jeweiligen Versuch erhalten. Über den Titel öffnest Du die gemeinsame Aufgabe.
+
+Nur das Gerät des Agenten sieht den Startbeleg und die zugewiesene Rolle. Läufe ohne eindeutige Startart bleiben sichtbar. Liefert der Host keine Startbelege, bleibt die Liste zeitlich sortiert. Wo die Auswahl die Liste eingrenzen kann, kannst Du nach belegter Fachrolle oder lokalem Modellzugang filtern. Lade ältere Läufe nach, um mehr vom Verlauf einzubeziehen.
+
 ## Einen Agenten aus dem privaten Chat beauftragen
 
 Wenn der gekoppelte mile201-Dienst die Übergabe unterstützt, wähle unter einer gespeicherten Antwort **Agenten beauftragen**. Wähle Deinen Agenten anhand von Name und Nummer. Hat er mehrere Fachrollen, wähle eine davon aus. Die Rollenkennung erscheint im gemeinsamen Titel. Gib nur den Text ein, den Du teilen möchtest. Prüfe Deine Auswahl, setze das Häkchen und wähle **Teilen und starten**.
