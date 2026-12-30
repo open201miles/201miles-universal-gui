@@ -468,10 +468,10 @@
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
-    "src/components/Mile201Schedules.astro": "7883a9b7ad26d7c7e5881c9c90810d86e3260163f2b30cc5622dc0de2e33d148",
+    "src/components/Mile201Schedules.astro": "b31c97565f5de5f6220fe849e59fbba2e400d1b207281b6ee31770f68d13d036",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "81f6413686fce0a41b9f432fdeeadf4aa360ef5933cbd14d6c8407e5da46a533",
-    "src/lib/mile201-schedules.mjs": "d3bba9ee383e2b097bb6dc92077feb86fca6b2c25456d47d8fc8b82e1a6f1962",
+    "src/lib/mile201-schedules.mjs": "31b80c3d74bc9594c3e43f25679dbe213dc22cd63dc8d8698bf47156f7394cb7",
     "src/lib/workspace-copy-pages.mjs": "6d9507d64bd86dd2d76b1cac2a7f78b58ce5be5e9222d9898347484699e32432",
     "src/lib/workspace-modules.mjs": "c7827d61e3fa69666b61d73e5cd47aec95a8779548ef4f93830b1f0cca5c141c",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
@@ -491,7 +491,7 @@
     "tests/personal-counts.browser.test.mjs": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109",
     "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
     "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
-    "tests/mile201-schedules.test.mjs": "dff7a1f3554c710dcc7529e070181afa924415524d403292cf26926e712214c0",
+    "tests/mile201-schedules.test.mjs": "70cae11aba1b358dc65e381d9b9d4f486657e188de21c44f4e0765e489731279",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
     "src/i18n/pages/ar.json": "8d9fb565ab8365184e8378f9ec3e2b81d6563074fc6c7147d3356850884b2a51",
@@ -15021,6 +15021,28 @@
           "path": "tests/mile201-schedules.test.mjs",
           "previous_sha256": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
           "sha256": "dff7a1f3554c710dcc7529e070181afa924415524d403292cf26926e712214c0"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Respect an unavailable source and exact appointment time",
+      "summary": "Hide the next run when the declared check cannot run. Keep the original instant, including the offset in a repeated local hour, on unchanged edits.",
+      "files": [
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "7883a9b7ad26d7c7e5881c9c90810d86e3260163f2b30cc5622dc0de2e33d148",
+          "sha256": "b31c97565f5de5f6220fe849e59fbba2e400d1b207281b6ee31770f68d13d036"
+        },
+        {
+          "path": "src/lib/mile201-schedules.mjs",
+          "previous_sha256": "d3bba9ee383e2b097bb6dc92077feb86fca6b2c25456d47d8fc8b82e1a6f1962",
+          "sha256": "31b80c3d74bc9594c3e43f25679dbe213dc22cd63dc8d8698bf47156f7394cb7"
+        },
+        {
+          "path": "tests/mile201-schedules.test.mjs",
+          "previous_sha256": "dff7a1f3554c710dcc7529e070181afa924415524d403292cf26926e712214c0",
+          "sha256": "70cae11aba1b358dc65e381d9b9d4f486657e188de21c44f4e0765e489731279"
         }
       ]
     }

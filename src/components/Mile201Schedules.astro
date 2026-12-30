@@ -193,7 +193,7 @@ import '../styles/mile201-tasks.css';
   const own = (trigger: any) => agents.find(agent => agent.id === trigger.agent_id);
 
   function row(trigger: any, appointment: any) {
-    const {title, state, rows} = describeTrigger(trigger, appointment, timezone);
+    const {title, state, rows} = describeTrigger(trigger, appointment, timezone, available);
     const care = trigger.executor === 'maintenance';
     const binding = care ? maintenanceBinding(trigger, available) : null;
     const agent = care ? null : own(trigger);
@@ -355,7 +355,7 @@ import '../styles/mile201-tasks.css';
     const schedule = scheduleFromForm({
       kind: value('kind'), time: value('time'), amount: value('amount'), unit: value('unit'), at: value('at'), expression: value('expression'),
       days: days.filter(day => day.checked).map(day => day.value),
-    }, zone());
+    }, zone(), edited?.schedule);
     const config = chosen ? maintenanceConfig(chosen, schedule, field('confirm_check').checked) : {agent_id: value('agent'), executor: 'agent', schedule, authorities: [],
       payload: {title: value('title').trim(), text: value('text').trim(), include_tasks: field('include_tasks').checked}};
     if (edited) await schedules.update(edited, {...config, enabled: activating || edited.enabled});

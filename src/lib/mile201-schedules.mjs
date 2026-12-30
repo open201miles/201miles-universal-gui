@@ -55,7 +55,7 @@ export function createSchedules(fetchImpl = fetch) {
 }
 
 /** The schedule a form describes. Throws a message for the person if a choice is missing. */
-export function scheduleFromForm({kind, time, days = [], amount, unit, at, expression}, timezone) {
+export function scheduleFromForm({kind, time, days = [], amount, unit, at, expression}, timezone, original = null) {
   if (kind === 'daily') return {kind, time, timezone};
   if (kind === 'weekly') {
     if (!days.length) throw new Error('Wähle mindestens einen Wochentag aus.');
@@ -68,6 +68,8 @@ export function scheduleFromForm({kind, time, days = [], amount, unit, at, expre
     return {kind, seconds};
   }
   if (kind === 'once') {
+    // datetime-local drops seconds and the offset, including which occurrence of a repeated hour was chosen.
+    if (original?.kind === 'once' && at === formFromSchedule(original).at && Date.parse(original.at) > Date.now()) return original;
     const moment = new Date(at);
     if (Number.isNaN(moment.getTime()) || moment.getTime() <= Date.now()) throw new Error('Wähle einen Zeitpunkt in der Zukunft.');
     return {kind, at: moment.toISOString()};
@@ -157,22 +159,24 @@ export function maintenanceConfig(offer, schedule, confirmed) {
       source_revision: offer.source_revision, confirm: true}};
 }
 
-function describeMaintenance(trigger, appointment, timezone) {
+function describeMaintenance(trigger, appointment, timezone, offer) {
+  const bound = maintenanceBinding(trigger, offer) === 'current';
   const {last, next_due_at: next} = appointment ?? {};
   const rows = [{label: 'Wann', text: describeSchedule(trigger.schedule, timezone)},
     {label: 'Herkunft', name: maintenanceSource(trigger.payload)}, {label: 'Art', text: 'Pflegeaufgabe ohne Modell'}];
-  if (trigger.enabled && next) rows.push({label: 'Als Nächstes', text: formatWhen(next) + ' Uhr'});
+  if (bound && trigger.enabled && next) rows.push({label: 'Als Nächstes', text: formatWhen(next) + ' Uhr'});
   if (last) rows.push({label: 'Zuletzt', note: formatWhen(last.due_at) + ' Uhr',
     text: last.checked === true && last.reason_code === null && last.task_id === null
       ? 'Alle geprüften Sicherungen sind aktuell.' : maintenanceReason(last.reason_code)});
   const state = !trigger.enabled ? {id: 'paused', label: 'Pausiert', icon: 'player-pause'}
+    : !bound ? {id: 'unavailable', label: 'Blockiert', icon: 'alert-circle'}
     : next ? {id: 'ready', label: 'Aktiv', icon: 'circle-check'} : {id: 'ended', label: 'Beendet', icon: 'check'};
   return {title: maintenanceTitle(), rows, state};
 }
 
 /** What the page says about one schedule. `rows` fit `fact` in mile201-dom.mjs. */
-export function describeTrigger(trigger, appointment, timezone) {
-  if (trigger.executor === 'maintenance') return describeMaintenance(trigger, appointment, timezone);
+export function describeTrigger(trigger, appointment, timezone, offer = null) {
+  if (trigger.executor === 'maintenance') return describeMaintenance(trigger, appointment, timezone, offer);
   const runs = trigger.executor === 'agent', last = appointment?.last;
   const rows = [{label: 'Wann', text: describeSchedule(trigger.schedule, timezone)}];
   if (runs && trigger.enabled && appointment?.next_due_at) rows.push({label: 'Als Nächstes', text: formatWhen(appointment.next_due_at) + ' Uhr'});

@@ -262,7 +262,7 @@ test('the maintenance job is distinct from a task and success requires a positiv
     [{reason_code: 'backup_receipt_invalid'}, /ungültig/], [{}, /bestätigt/],
     [{reason_code: 'unknown', checked: true}, /bestätigt/], [{reason_code: null, checked: 1}, /bestätigt/]]) {
     const {rows, state, title} = describeTrigger(trigger(draft),
-      {next_due_at: next, last: {due_at: next, task_id: null, ...result}}, ZONE);
+      {next_due_at: next, last: {due_at: next, task_id: null, ...result}}, ZONE, offer);
     assert.equal(state.id, 'ready');
     assert.match(title, /Sicherungsbelege/);
     assert.match(rows.at(-1).text, expected);
@@ -350,4 +350,43 @@ for (const en of [false, true]) test('maintenance from offer to confirmed rebind
   await offer.getByText(en ? /No backups/ : /keine Sicherung/).waitFor();
   assert.equal(await offer.locator('button').count(), 0);
   assert.equal(writes.length, 3);
+  await list.getByText(en ? 'Blocked' : 'Blockiert', {exact: true}).waitFor();
+  assert.equal(await list.getByText(en ? 'Active' : 'Aktiv', {exact: true}).count(), 0);
+  assert.equal(await list.getByText(en ? 'Next' : 'Als Nächstes', {exact: true}).count(), 0);
+  // A second device chose the later occurrence of 02:25 in Berlin, with sub-minute precision.
+  const original = {kind: 'once', at: '2040-10-28T02:25:37.123+01:00'};
+  saved[0] = {...saved[0], schedule: original, enabled: false};
+  available = careStatus({source_revision: 'c'.repeat(40)});
+  await refresh();
+  await list.locator('[data-key^=rebind]').click();
+  assert.equal(await confirm.isChecked(), false);
+  await confirm.check();
+  await save.click();
+  await list.locator('[data-key^=pause]').waitFor();
+  assert.equal(writes.length, 4);
+  assert.deepEqual(writes.at(-1).changes.schedule, original);
+});
+
+test('maintenance cannot promise a run between source loss and the next pause', () => {
+  const offer = maintenanceOffer(careStatus());
+  const draft = maintenanceConfig(offer, trigger().schedule, true);
+  const next = {next_due_at: '2026-12-30T06:00:00Z', last: null};
+  for (const other of [null, {...offer, source_revision: 'c'.repeat(40)}, {...offer, reason_code: 'backup_configuration_invalid'}]) {
+    const {rows, state} = describeTrigger(trigger(draft), next, ZONE, other);
+    assert.deepEqual([state.id, state.label], ['unavailable', 'Blockiert']);
+    assert.ok(!rows.some(row => row.label === 'Als Nächstes'));
+  }
+  assert.equal(describeTrigger(trigger(draft), next, ZONE, offer).state.id, 'ready');
+});
+
+test('a confirmed maintenance appointment keeps the original second and time offset unless edited', () => {
+  for (const at of ['2040-10-28T02:25:37.123+01:00', '2040-10-28T02:25:37.123+02:00', '2040-11-18T15:40:09Z']) {
+    const original = {kind: 'once', at};
+    const shown = formFromSchedule(original);
+    assert.deepEqual(scheduleFromForm(shown, ZONE, original), original);
+    const edited = {...shown, at: '2040-11-20T08:30'};
+    assert.deepEqual(scheduleFromForm(edited, ZONE, original), {kind: 'once', at: new Date(edited.at).toISOString()});
+  }
+  const elapsed = {kind: 'once', at: '2010-11-18T15:40:09Z'};
+  assert.throws(() => scheduleFromForm(formFromSchedule(elapsed), ZONE, elapsed));
 });
