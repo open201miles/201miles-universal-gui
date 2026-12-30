@@ -66,6 +66,7 @@ function loadCalendarAndAgendaContext({ fetchImpl, onOpen, onDownload } = {}) {
   const elements = {
     'cal-silo-filters': createDomNode('div'),
     'calendar-load-status': createDomNode('p'),
+    'calendar-export-warning': createDomNode('p'),
     'life-agenda-status': createDomNode('p'),
     'life-agenda-list': createDomNode('div'),
   };
@@ -313,4 +314,84 @@ test('#life-agenda-panel wiring handles horizon button clicks and ignores stale 
   assert.equal(elements['life-agenda-list'].children.length, 1);
   assert.ok(textDeep(elements['life-agenda-list'].children[0]).includes('Langfristiger Schwerpunkt'));
   assert.ok(!textDeep(elements['life-agenda-list']).includes('Veralteter Mid-Stand'));
+});
+
+const pdfNotice = 'Das PDF kann diese Zeichen nicht richtig zeigen: Ж 会 议. Vollständig ist der Bericht mit --format html; der Browser druckt ihn auch als PDF.';
+function exportResponse(value, kind = 'pdf') {
+  return {
+    ok: true,
+    headers: { get: key => key.toLowerCase() === 'x-mile201-report-warnings' ? value : null },
+    blob: async () => ({kind}),
+  };
+}
+
+test('PDF export identifies missing glyphs separately from calendar messages and points to HTML', async () => {
+  const downloaded = [];
+  const opened = [];
+  const {context, elements} = loadCalendarAndAgendaContext({
+    fetchImpl: async url => url.endsWith('format=html')
+      ? exportResponse(null, 'html') : exportResponse(JSON.stringify([pdfNotice])),
+    onDownload: a => downloaded.push(a.download),
+    onOpen: url => opened.push(url),
+  });
+  assert.match(page, /id="calendar-export-warning"[^>]+role="status"[^>]+aria-live="polite"/);
+  const warning = elements['calendar-export-warning'];
+  await context.exportCalendarReport('pdf');
+  elements['calendar-load-status'].textContent = 'Termine geladen';
+  assert.match(warning.textContent, /Ж 会 议/);
+  assert.match(warning.textContent, /„Blatt“ \(HTML\).*Browser/);
+  assert.doesNotMatch(warning.textContent, /--format/);
+  assert.equal(downloaded.length, 1);
+  await context.exportCalendarReport('html');
+  assert.equal(warning.textContent, '');
+  assert.deepEqual(opened, ['blob:test/html']);
+});
+
+test('calendar warnings stay text and malformed hints do not block downloads or outlive an error', async () => {
+  const header = JSON.stringify(['<img src=x>', pdfNotice.replace('议.', '议 und 4 weitere.')]);
+  const replies = [header, 'broken', '{"x":1}', '[]', JSON.stringify([pdfNotice]), null];
+  const {context, elements, createdAnchors} = loadCalendarAndAgendaContext({
+    fetchImpl: async () => replies.length ? exportResponse(replies.shift()) : {ok: false, status: 503},
+  });
+  const warning = elements['calendar-export-warning'];
+  await context.exportCalendarReport('pdf');
+  assert.match(warning.textContent, /<img src=x>/);
+  assert.equal(warning.children.length, 0);
+  assert.match(warning.textContent, /Ж 会 议.*\+4/);
+  for (let i = 0; i < 2; i++) {
+    await context.exportCalendarReport('pdf');
+    assert.match(warning.textContent, /nicht gelesen/);
+    assert.doesNotMatch(warning.textContent, /Ж|broken/);
+  }
+  await context.exportCalendarReport('pdf');
+  assert.equal(warning.textContent, '');
+  await context.exportCalendarReport('pdf');
+  assert.match(warning.textContent, /Ж/);
+  await context.exportCalendarReport('pdf');
+  assert.equal(warning.textContent, '');
+  warning.textContent = 'veraltet';
+  await context.exportCalendarReport('pdf');
+  assert.equal(warning.textContent, '');
+  assert.match(elements['calendar-load-status'].textContent, /503/);
+  assert.equal(createdAnchors.length, 6);
+});
+
+test('an older response cannot overwrite a later export or download after a calendar change', async () => {
+  let complete;
+  const {context, elements, createdAnchors} = loadCalendarAndAgendaContext({
+    fetchImpl: async url => url.endsWith('format=txt')
+      ? exportResponse(null, 'txt') : new Promise(resolve => { complete = resolve; }),
+  });
+  const old = context.exportCalendarReport('pdf');
+  await context.exportCalendarReport('txt');
+  complete(exportResponse(JSON.stringify([pdfNotice])));
+  await old;
+  assert.equal(createdAnchors.length, 1);
+  assert.match(elements['calendar-load-status'].textContent, /TXT/);
+  const switched = context.exportCalendarReport('pdf');
+  vm.runInContext("_activeSilo = 'user'", context);
+  complete(exportResponse(JSON.stringify([pdfNotice])));
+  await switched;
+  assert.equal(createdAnchors.length, 1);
+  assert.equal(elements['calendar-export-warning'].textContent, '');
 });

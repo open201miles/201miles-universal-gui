@@ -18,6 +18,14 @@ Keep the tab open. The receipt belongs to this tab, even if another tab uses the
 
 **Tasks → Reserved tickets** lists active reservations managed by Ticket Master on the same local service. Select **Refresh** to read the latest deadlines. The list omits ticket contents and stays out of the personal view. Separate local installations cannot reserve work for one another.
 
+## Print a calendar with all its characters
+
+Open the calendar on `/life` and select **PDF sheet**. If the PDF font
+cannot display characters in your appointments, look below the export buttons
+for the affected characters. Select **Sheet** to open the HTML version and
+print it to PDF from your browser. Check the print preview. Older servers
+do not provide missing-character warnings.
+
 ## Check the files before copying a report prompt
 
 In the report profile, enter all known names and spellings, including siblings, teachers and therapists. Review the prompt before copying it.
