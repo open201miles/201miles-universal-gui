@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  maintenanceBinding, maintenanceConfig, maintenanceOffer,
   createSchedules, describeSchedule, describeTrigger, formFromSchedule, loadScheduleStatus, morningBriefing, scheduleFromForm,
 } from '../src/lib/mile201-schedules.mjs';
 import {browser, open, origin} from './fixtures/workspace-browser.mjs';
@@ -215,4 +216,177 @@ test('the schedule form saves an order for an agent and shows it', async t => {
   assert.equal(posted.length, 5);
   assert.equal(posted.at(-1).changes.enabled, false);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+function careStatus(extra = {}) {
+  return {...status(), state: 'available', supported_executors: ['noop', 'agent', 'maintenance'],
+    maintenance: [{id: 'backup-receipts', label: 'Check local backup receipts', class: 'job', trigger: 'recurring',
+      interval_ref: 'routine:daily', module_id: 'mile201', source_version: '0.1.0', source_revision: 'a'.repeat(40),
+      requires_model: false, difficulty: 'low', requirements: ['local-backup-receipts'], reason_code: null, ...extra}]};
+}
+
+test('maintenance is opt-in and accepts a unique, available, typed host offer only', () => {
+  const available = careStatus();
+  const offer = maintenanceOffer(available);
+  assert.deepEqual(offer, available.maintenance[0]);
+  assert.equal(maintenanceOffer(status()), null);
+  for (const extra of [{state: 'unavailable'}, {execution_enabled: false}, {supported_executors: ['agent']},
+    {maintenance: [offer, offer]}, {maintenance: 'wrong'}, {execution_reason_code: 'scheduler_round_failed'}]) {
+    assert.equal(maintenanceOffer({...available, ...extra}), null);
+  }
+  for (const altered of [{id: 'other'}, {module_id: 'other'}, {requires_model: 0}, {class: 'agent-required'},
+    {trigger: 'event'}, {interval_ref: 'unknown'}, {reason_code: undefined}, {reason_code: 'unknown'},
+    {entrypoint: 'command'}, {source_revision: 'f'.repeat(39)}, {source_version: ''}, {requirements: []}]) {
+    assert.equal(maintenanceOffer(careStatus(altered)), null);
+  }
+  const offline = {...offer, reason_code: 'backup_provider_not_configured'};
+  assert.deepEqual(maintenanceOffer({...available, supported_executors: ['agent'], maintenance: [offline]}), offline);
+  for (const bad of [false, 1, undefined]) assert.throws(() => maintenanceConfig(offer, {kind: 'daily'}, bad));
+  assert.throws(() => maintenanceConfig(offline, {kind: 'daily'}, true));
+  assert.throws(() => maintenanceConfig({...offer, requires_model: true}, {kind: 'daily'}, true));
+});
+
+test('the maintenance job is distinct from a task and success requires a positive receipt', () => {
+  const offer = maintenanceOffer(careStatus());
+  const draft = maintenanceConfig(offer, trigger().schedule, true);
+  assert.deepEqual(draft, {executor: 'maintenance', agent_id: 'module:mile201', authorities: [], schedule: trigger().schedule,
+    payload: {action: 'backup-receipts', module_id: 'mile201', source_version: '0.1.0', source_revision: 'a'.repeat(40), confirm: true}});
+  assert.equal(maintenanceBinding(trigger(draft), offer), 'current');
+  assert.equal(maintenanceBinding(trigger(draft), null), 'missing');
+  assert.equal(maintenanceBinding(trigger(draft), {...offer, source_revision: 'b'.repeat(40)}), 'changed');
+  assert.equal(maintenanceBinding(trigger(draft), {...offer, source_version: '0.1.1'}), 'changed');
+  assert.equal(maintenanceBinding(trigger(draft), {...offer, reason_code: 'backup_configuration_invalid'}), 'unavailable');
+  const next = '2026-12-30T06:00:00Z';
+  for (const [result, expected] of [[{checked: true, reason_code: null}, /aktuell/],
+    [{reason_code: 'backup_receipt_stale'}, /48 Stunden/], [{reason_code: 'backup_receipt_missing'}, /fehlt/],
+    [{reason_code: 'backup_receipt_invalid'}, /ungültig/], [{}, /bestätigt/],
+    [{reason_code: 'unknown', checked: true}, /bestätigt/], [{reason_code: null, checked: 1}, /bestätigt/]]) {
+    const {rows, state, title} = describeTrigger(trigger(draft),
+      {next_due_at: next, last: {due_at: next, task_id: null, ...result}}, ZONE, offer);
+    assert.equal(state.id, 'ready');
+    assert.match(title, /Sicherungsbelege/);
+    assert.match(rows.at(-1).text, expected);
+    assert.ok(!rows.at(-1).task);
+  }
+  assert.equal(describeTrigger(trigger({...draft, enabled: false}), {}, ZONE).state.id, 'paused');
+});
+
+for (const en of [false, true]) test('maintenance from offer to confirmed rebind, without agents ' + (en ? 'EN' : 'DE'), async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const page = await open(t, '/help', {host: 'mile201', width: en ? 390 : 320, height: 680});
+  if (en) await page.addInitScript(() => localStorage.setItem('bach-lang', 'en'));
+  const saved = [], writes = [];
+  let available = careStatus(), last = null;
+  await page.route(origin + '/api/system/core-agents', route => route.fulfill({json: {configuration_version: 'v', agents: []}}));
+  await page.route(origin + '/api/agent-studio/**', route => route.fulfill({json: {blueprints: [], templates: [], tools: [], presets: []}}));
+  await page.route(origin + '/api/scheduler/status', route => route.fulfill({json: {...available,
+    appointments: Object.fromEntries(saved.map(item => [item.id, {next_due_at: '2026-12-31T06:00:00Z', last}]))}}));
+  await page.route(origin + '/api/agent-triggers**', route => {
+    const request = route.request();
+    const answer = fields => route.fulfill({json: {schema: 'bach.agent-triggers.v1', provider: 'ellmos-scheduler',
+      source: 'external_scheduler', state: 'available', ...fields}});
+    if (request.method() === 'GET') return answer(new URL(request.url()).pathname === '/api/agent-triggers'
+      ? {triggers: saved} : {trigger: saved[0]});
+    const {expected_version, ...body} = request.postDataJSON();
+    writes.push({expected_version, ...body});
+    saved[0] = {...(saved[0] ?? {}), ...(body.changes ?? body), version: writes.length, revision: writes.length, deleted: false};
+    return answer({trigger: saved[0], ack: {configuration_saved: true, readback_verified: true, worker_started: false}});
+  });
+  await page.goto(origin + '/routinen');
+  const view = page.locator('[data-mile201-schedules]'), offer = view.locator('[data-schedules-care]');
+  const list = view.locator('[data-schedules-list]'), form = view.locator('[data-schedules-form]');
+  const refresh = () => view.locator('[data-schedules-refresh]').click();
+  const confirm = form.locator('[name=confirm_check]'), save = form.locator('[type=submit]');
+  const fits = async box => assert.ok(await box.evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+  await offer.locator('button').waitFor({timeout: 6500});
+  assert.match(await offer.innerText(), en ? /Check backup receipts/ : /Sicherungsbelege prüfen/);
+  assert.match(await offer.innerText(), /mile201 · 0\.1\.0 · a{12}/);
+  await fits(offer);
+  await offer.locator('button').click();
+  assert.ok(!await form.locator('[name=agent]').isVisible() && !await form.locator('[name=text]').isVisible());
+  assert.equal(await form.locator('[name=kind]').inputValue(), 'daily');
+  assert.equal(await confirm.isChecked(), false);
+  await save.click();
+  assert.equal(writes.length, 0);
+  await view.locator('[data-schedules-close]').click();
+  await offer.locator('button').click();
+  await form.locator('[name=time]').fill('08:15');
+  await confirm.check();
+  await fits(form);
+  await save.click();
+  await list.locator('[data-key^=pause]').click();
+  await list.locator('[data-key^=resume]').waitFor();
+  assert.equal(writes.length, 2);
+  assert.deepEqual(writes[1], {expected_version: 1, changes: {enabled: false}});
+  assert.equal(writes[0].payload.source_revision, 'a'.repeat(40));
+  assert.equal(writes[0].executor, 'maintenance');
+  assert.equal(writes[0].schedule.time, '08:15');
+  assert.equal(writes[0].payload.confirm, true);
+  assert.equal(writes[0].payload.title, undefined);
+  available = status();
+  await refresh();
+  await list.getByText(en ? /Source removed/ : /Herkunft entfernt/).waitFor();
+  assert.equal(await list.locator('button').count(), 1);
+  assert.equal(await offer.isVisible(), false);
+  available = careStatus({source_revision: 'b'.repeat(40)});
+  await refresh();
+  await list.locator('[data-key^=rebind]').click();
+  assert.equal(await confirm.isChecked(), false);
+  assert.match(await form.innerText(), /a{12}/);
+  assert.match(await form.innerText(), /b{12}/);
+  assert.equal(await form.locator('[name=time]').inputValue(), '08:15');
+  await confirm.check();
+  last = {due_at: '2026-12-30T06:00:00Z', task_id: null, checked: true, reason_code: null};
+  await save.click();
+  await list.getByText(en ? /up to date/ : /sind aktuell/).waitFor();
+  assert.equal(writes.length, 3);
+  assert.equal(writes[2].expected_version, 2);
+  assert.equal(writes[2].changes.enabled, true);
+  assert.equal(writes[2].changes.payload.source_revision, 'b'.repeat(40));
+  assert.equal(writes[2].changes.schedule.time, '08:15');
+  await fits(list);
+  available = careStatus({reason_code: 'backup_provider_not_configured'});
+  await refresh();
+  await offer.getByText(en ? /No backups/ : /keine Sicherung/).waitFor();
+  assert.equal(await offer.locator('button').count(), 0);
+  assert.equal(writes.length, 3);
+  await list.getByText(en ? 'Blocked' : 'Blockiert', {exact: true}).waitFor();
+  assert.equal(await list.getByText(en ? 'Active' : 'Aktiv', {exact: true}).count(), 0);
+  assert.equal(await list.getByText(en ? 'Next' : 'Als Nächstes', {exact: true}).count(), 0);
+  // A second device chose the later occurrence of 02:25 in Berlin, with sub-minute precision.
+  const original = {kind: 'once', at: '2040-10-28T02:25:37.123+01:00'};
+  saved[0] = {...saved[0], schedule: original, enabled: false};
+  available = careStatus({source_revision: 'c'.repeat(40)});
+  await refresh();
+  await list.locator('[data-key^=rebind]').click();
+  assert.equal(await confirm.isChecked(), false);
+  await confirm.check();
+  await save.click();
+  await list.locator('[data-key^=pause]').waitFor();
+  assert.equal(writes.length, 4);
+  assert.deepEqual(writes.at(-1).changes.schedule, original);
+});
+
+test('maintenance cannot promise a run between source loss and the next pause', () => {
+  const offer = maintenanceOffer(careStatus());
+  const draft = maintenanceConfig(offer, trigger().schedule, true);
+  const next = {next_due_at: '2026-12-30T06:00:00Z', last: null};
+  for (const other of [null, {...offer, source_revision: 'c'.repeat(40)}, {...offer, reason_code: 'backup_configuration_invalid'}]) {
+    const {rows, state} = describeTrigger(trigger(draft), next, ZONE, other);
+    assert.deepEqual([state.id, state.label], ['unavailable', 'Blockiert']);
+    assert.ok(!rows.some(row => row.label === 'Als Nächstes'));
+  }
+  assert.equal(describeTrigger(trigger(draft), next, ZONE, offer).state.id, 'ready');
+});
+
+test('a confirmed maintenance appointment keeps the original second and time offset unless edited', () => {
+  for (const at of ['2040-10-28T02:25:37.123+01:00', '2040-10-28T02:25:37.123+02:00', '2040-11-18T15:40:09Z']) {
+    const original = {kind: 'once', at};
+    const shown = formFromSchedule(original);
+    assert.deepEqual(scheduleFromForm(shown, ZONE, original), original);
+    const edited = {...shown, at: '2040-11-20T08:30'};
+    assert.deepEqual(scheduleFromForm(edited, ZONE, original), {kind: 'once', at: new Date(edited.at).toISOString()});
+  }
+  const elapsed = {kind: 'once', at: '2010-11-18T15:40:09Z'};
+  assert.throws(() => scheduleFromForm(formFromSchedule(elapsed), ZONE, elapsed));
 });

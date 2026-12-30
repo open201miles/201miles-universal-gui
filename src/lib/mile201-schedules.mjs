@@ -55,7 +55,7 @@ export function createSchedules(fetchImpl = fetch) {
 }
 
 /** The schedule a form describes. Throws a message for the person if a choice is missing. */
-export function scheduleFromForm({kind, time, days = [], amount, unit, at, expression}, timezone) {
+export function scheduleFromForm({kind, time, days = [], amount, unit, at, expression}, timezone, original = null) {
   if (kind === 'daily') return {kind, time, timezone};
   if (kind === 'weekly') {
     if (!days.length) throw new Error('Wähle mindestens einen Wochentag aus.');
@@ -68,6 +68,8 @@ export function scheduleFromForm({kind, time, days = [], amount, unit, at, expre
     return {kind, seconds};
   }
   if (kind === 'once') {
+    // datetime-local drops seconds and the offset, including which occurrence of a repeated hour was chosen.
+    if (original?.kind === 'once' && at === formFromSchedule(original).at && Date.parse(original.at) > Date.now()) return original;
     const moment = new Date(at);
     if (Number.isNaN(moment.getTime()) || moment.getTime() <= Date.now()) throw new Error('Wähle einen Zeitpunkt in der Zukunft.');
     return {kind, at: moment.toISOString()};
@@ -105,8 +107,76 @@ export function describeSchedule(schedule, timezone) {
   return form.kind === 'once' ? `Einmalig am ${formatWhen(schedule.at)} Uhr` : `Cron ${form.expression}${zone}`;
 }
 
+const CARE_TITLE = 'Sicherungsbelege prüfen';
+const careReasons = Object.freeze({
+  backup_provider_not_configured: 'Auf diesem Gerät ist keine Sicherung eingerichtet.',
+  backup_configuration_invalid: 'Die Einstellungen für die Sicherung sind ungültig.',
+  backup_receipt_missing: 'Ein Sicherungsbeleg oder die zugehörige Datei fehlt.',
+  backup_receipt_invalid: 'Mindestens ein Sicherungsbeleg ist ungültig.',
+  backup_receipt_stale: 'Mindestens eine Sicherung ist älter als 48 Stunden.',
+  maintenance_source_unavailable: 'Die Herkunft lässt sich nicht mehr bestätigen.',
+});
+
+function receiptAction(offer) {
+  return offer?.module_id === 'mile201' && offer.id === 'backup-receipts' && offer.class === 'job'
+    && offer.requires_model === false && offer.trigger === 'recurring' && offer.interval_ref === 'routine:daily'
+    && offer.difficulty === 'low' && typeof offer.label === 'string' && offer.label.trim() && offer.label.length <= 160
+    && Array.isArray(offer.requirements) && offer.requirements.length === 1 && offer.requirements[0] === 'local-backup-receipts'
+    && typeof offer.source_version === 'string' && /^[0-9][0-9A-Za-z.+-]{0,62}$/.test(offer.source_version)
+    && typeof offer.source_revision === 'string' && /^[a-f0-9]{40}$/.test(offer.source_revision)
+    && [null, 'backup_provider_not_configured', 'backup_configuration_invalid'].includes(offer.reason_code)
+    && Object.keys(offer).length === 12;
+}
+
+/** Ignore unknown operations. A disabled offer explains the missing setup without an activate button. */
+export function maintenanceOffer(status) {
+  if (status?.state !== 'available' || status.execution_enabled !== true || status.execution_reason_code !== null
+      || !Array.isArray(status.supported_executors) || !Array.isArray(status.maintenance)) return null;
+  const found = status.maintenance.filter(row => row?.module_id === 'mile201' && row.id === 'backup-receipts');
+  if (found.length !== 1 || !receiptAction(found[0])) return null;
+  return found[0].reason_code || status.supported_executors.includes('maintenance') ? found[0] : null;
+}
+
+export const maintenanceTitle = () => workspaceCopy(CARE_TITLE);
+export const maintenanceSource = item => item?.module_id === 'mile201' && typeof item.source_revision === 'string'
+  && /^[a-f0-9]{40}$/.test(item.source_revision) && typeof item.source_version === 'string' && /^[0-9][0-9A-Za-z.+-]{0,62}$/.test(item.source_version)
+  ? [item.module_id, item.source_version, item.source_revision.slice(0, 12)].join(' · ') : '—';
+export const maintenanceReason = code => Object.hasOwn(careReasons, code) ? careReasons[code] : 'Die Prüfung wurde nicht bestätigt.';
+
+export function maintenanceBinding(trigger, offer) {
+  if (!offer || trigger.executor !== 'maintenance' || trigger.agent_id !== 'module:mile201'
+      || trigger.payload?.action !== offer.id || trigger.payload.module_id !== offer.module_id
+      || trigger.payload.confirm !== true) return 'missing';
+  if (offer.reason_code) return 'unavailable';
+  return trigger.payload.source_revision === offer.source_revision && trigger.payload.source_version === offer.source_version
+    ? 'current' : 'changed';
+}
+
+export function maintenanceConfig(offer, schedule, confirmed) {
+  if (confirmed !== true || !receiptAction(offer) || offer.reason_code) throw new Error(workspaceCopy('Die Prüfung wurde nicht bestätigt.'));
+  return {executor: 'maintenance', agent_id: 'module:mile201', schedule, authorities: [],
+    payload: {action: offer.id, module_id: offer.module_id, source_version: offer.source_version,
+      source_revision: offer.source_revision, confirm: true}};
+}
+
+function describeMaintenance(trigger, appointment, timezone, offer) {
+  const bound = maintenanceBinding(trigger, offer) === 'current';
+  const {last, next_due_at: next} = appointment ?? {};
+  const rows = [{label: 'Wann', text: describeSchedule(trigger.schedule, timezone)},
+    {label: 'Herkunft', name: maintenanceSource(trigger.payload)}, {label: 'Art', text: 'Pflegeaufgabe ohne Modell'}];
+  if (bound && trigger.enabled && next) rows.push({label: 'Als Nächstes', text: formatWhen(next) + ' Uhr'});
+  if (last) rows.push({label: 'Zuletzt', note: formatWhen(last.due_at) + ' Uhr',
+    text: last.checked === true && last.reason_code === null && last.task_id === null
+      ? 'Alle geprüften Sicherungen sind aktuell.' : maintenanceReason(last.reason_code)});
+  const state = !trigger.enabled ? {id: 'paused', label: 'Pausiert', icon: 'player-pause'}
+    : !bound ? {id: 'unavailable', label: 'Blockiert', icon: 'alert-circle'}
+    : next ? {id: 'ready', label: 'Aktiv', icon: 'circle-check'} : {id: 'ended', label: 'Beendet', icon: 'check'};
+  return {title: maintenanceTitle(), rows, state};
+}
+
 /** What the page says about one schedule. `rows` fit `fact` in mile201-dom.mjs. */
-export function describeTrigger(trigger, appointment, timezone) {
+export function describeTrigger(trigger, appointment, timezone, offer = null) {
+  if (trigger.executor === 'maintenance') return describeMaintenance(trigger, appointment, timezone, offer);
   const runs = trigger.executor === 'agent', last = appointment?.last;
   const rows = [{label: 'Wann', text: describeSchedule(trigger.schedule, timezone)}];
   if (runs && trigger.enabled && appointment?.next_due_at) rows.push({label: 'Als Nächstes', text: formatWhen(appointment.next_due_at) + ' Uhr'});

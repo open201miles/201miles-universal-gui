@@ -24,6 +24,18 @@ Lass diesen Tab geöffnet. Der Nachweis gehört zu diesem Tab, auch wenn ein wei
 
 Unter **Aufgaben → Reservierte Tickets** siehst Du die aktiven Reservierungen des Ticket-Masters am selben lokalen Dienst. Mit **Aktualisieren** liest Du die neuesten Fristen. Die Liste enthält keine Ticketinhalte und bleibt in der persönlichen Ansicht verborgen. Getrennte lokale Installationen können einander keine Arbeit reservieren.
 
+## Eine Sicherung prüfen lassen
+
+Bietet dein Host **Sicherungsbelege prüfen** an, öffne **Zeitpläne** und wähle **Prüfung planen**.
+Lege die Uhrzeit fest. Prüfe Herkunft, Version und Modulstand. Setze das Häkchen zur Bestätigung und aktiviere
+den Zeitplan. Als Vorschlag ist eine tägliche Prüfung voreingestellt. Sie läuft lokal ohne Agent und Modell,
+liest die Belege und prüft die Dateigrößen. Sie erstellt keine Sicherung. Im Zeitplan siehst du das letzte
+Ergebnis und erfährst, ob ein Beleg fehlt, ungültig oder älter als 48 Stunden ist.
+
+Ändert sich das Hostmodul oder fällt es weg, bleiben deine Einstellungen auf dem Gerät erhalten. Prüfe die
+neue Herkunft, bevor du den Zeitplan fortsetzt. Ohne eingerichtete Sicherung oder bestätigtes Modul kann die
+Prüfung nicht starten. Auf älteren Hosts bleiben die bisherigen Möglichkeiten zur Zeitplanung erhalten.
+
 ## Ein Kalenderblatt mit allen Zeichen drucken
 
 Öffne unter `/life` den Kalender und wähle **PDF-Kalenderblatt**.

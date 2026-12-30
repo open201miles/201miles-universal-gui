@@ -7,7 +7,7 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "60ed7d3c9ab8f68c928892376000babcb6e695c58a1df2b3ff1c7f65e054015e",
+    "README.md": "12b498064f7bd0aba67566f10437acc0f2fb3b4e5646671665d155b3335dc9b1",
     "RELEASE_GATE.md": "6755f572725fbef80b7afba1cae1be3c1746e51f58b550ce71adb40b7961b1cd",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
@@ -468,11 +468,11 @@
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
     "tests/workspace-copy.test.mjs": "f3d76a78c8d7db74f1a81838c75180434d6aaf439ce9ee4f74a0c3421b73897b",
-    "src/components/Mile201Schedules.astro": "fb173429b1eee0a37987f12e44e0eb1780a2494fb16009298b017d251f02cbbc",
+    "src/components/Mile201Schedules.astro": "b31c97565f5de5f6220fe849e59fbba2e400d1b207281b6ee31770f68d13d036",
     "src/components/NativeAgentSlots.astro": "145b038530fba7f135aef3f5a23a8a1f9962c2cfe2205c33cdcd18a51397c627",
     "src/components/WorkspaceModules.astro": "81f6413686fce0a41b9f432fdeeadf4aa360ef5933cbd14d6c8407e5da46a533",
-    "src/lib/mile201-schedules.mjs": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716",
-    "src/lib/workspace-copy-pages.mjs": "d84f6c8f8fac14e91b2d38babd61e782934d22e02a2de8c8f2d0556922456909",
+    "src/lib/mile201-schedules.mjs": "31b80c3d74bc9594c3e43f25679dbe213dc22cd63dc8d8698bf47156f7394cb7",
+    "src/lib/workspace-copy-pages.mjs": "6d9507d64bd86dd2d76b1cac2a7f78b58ce5be5e9222d9898347484699e32432",
     "src/lib/workspace-modules.mjs": "c7827d61e3fa69666b61d73e5cd47aec95a8779548ef4f93830b1f0cca5c141c",
     "src/scripts/notizen-page.mjs": "8b89dde79682bd6823d8871f97c58f4576d350a6fa8ee0667db2816a7e1e9f6e",
     "tests/english-coverage.test.mjs": "f1a445dbbf85be54f5afa21326ea7ddb1e86cb5cd59912c1488332545e73a429",
@@ -491,17 +491,17 @@
     "tests/personal-counts.browser.test.mjs": "4c99c7998483411f5810a76a0d92819673a467bf13da5c62304377f8194b8109",
     "tests/personal-counts.test.mjs": "107f5e253e9e6ea9ad492d33f228813e906728f72bc3597d5c9269530db2ae5d",
     "scripts/page-copy.mjs": "653fbe874adcaf40bec4a9e1426f559dec5f81caeaeb79a3ebeb9c61411e9633",
-    "tests/mile201-schedules.test.mjs": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
+    "tests/mile201-schedules.test.mjs": "70cae11aba1b358dc65e381d9b9d4f486657e188de21c44f4e0765e489731279",
     "tests/page-copy.test.mjs": "5f0cf53b59982ec8e2ed4294f2f7306561243277acd22fa73d7d28b76f758b69",
     "tests/page-states.browser.test.mjs": "579aaf2f8fc92cc2b6690f45c07633cb15e495e36969868efd4373e7bf7ee1ca",
-    "src/i18n/pages/ar.json": "a26a3699ec0d2bcf9b980ff3ac6dca8bf2a7fd45f40402c60bcf99110d5157c5",
-    "src/i18n/pages/es.json": "4b7ba25b4367c8305ca648d43c5d61e00d63b06fc2bda7d8ad29b9635bc9a277",
-    "src/i18n/pages/fr.json": "d7e05182ce2c9d0ae024e901caf5f9f9d3dee54a178318cbafd704997f999fa4",
-    "src/i18n/pages/hi.json": "1d8d778a6fe36a88fb470fa932bd4a0ee464adf539cff332a142ef4d183866e0",
-    "src/i18n/pages/ja.json": "46eb957b686a0ded572f0978dd4d11c619dbe9bd64a22a8ac01d0c3b1e101db4",
-    "src/i18n/pages/pt.json": "9c4506e7d0c15472302069424a584ef2753be30f9964c11d7cd40655a85bd8e8",
-    "src/i18n/pages/ru.json": "500b54e3bf5e0b881880cc955e1899fe059b76f1ad2c9b4d096436d9c0b58822",
-    "src/i18n/pages/zh.json": "38578a1f7525248df7a82daf2846302768b09df6d373d80244dbabe6e227218d",
+    "src/i18n/pages/ar.json": "8d9fb565ab8365184e8378f9ec3e2b81d6563074fc6c7147d3356850884b2a51",
+    "src/i18n/pages/es.json": "fb067738e338b3744ee4d6c9fc743d5211487661c588e201faa56e84fe4975cc",
+    "src/i18n/pages/fr.json": "c32f471393ee762cada4a0485e34db6c221209975416c6b5990f785cb1159611",
+    "src/i18n/pages/hi.json": "894afed73fae4c9f589730feabca79df1a300630f36d1467e7ba0443460976da",
+    "src/i18n/pages/ja.json": "fbbdc6b07c5120e07e0ba20a37b4d2babdf7c20296236c3b654a1e5c26636dc6",
+    "src/i18n/pages/pt.json": "b245e058bebe7e7696e00d963fe43380633e64bfd91be01323d09ad485bb33e6",
+    "src/i18n/pages/ru.json": "e2e0081c8cdf9260b46ae68971b2f625e0019651ca20a3a1f23826550315c517",
+    "src/i18n/pages/zh.json": "683efacf82a70d84bfb904007ed80a685bebb34d0ddc02dbfe15fbb8579a256b",
     "src/styles/agent-workshop.css": "12aa991a6a9350f493987efc6e6385dfe0c5bbdd8a4669f920ad462c66e59aa7",
     "src/styles/workspace.css": "0f365fe1c49636ec1b95c220946cc83c36c6a81ad51b7064623cef8968194dcb",
     "tests/life-agenda-calendar.test.mjs": "a5655b82ead46ebca01fccdf9388dbd4f1075bc10d3701e02cc3c902df1ea507",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "e3463523573372b9a1c97cb462267851f446342e242d96d62f52b38f6e3230db",
+    "README_de.md": "383ea0d59931b4df50f5e2c1ab0918e1e2679d9f058c48815e574cfce84ca322",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -14944,6 +14944,105 @@
         {
           "path": "src/lib/schedule-capabilities.mjs",
           "sha256": "2bb040692f1a5aeb9feb970a21074f12ae69d8cd8bcaa66e3015e339de1e7770"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Choose a verified local maintenance check in Schedules",
+      "summary": "Require explicit consent for the displayed source and revision. Keep paused schedules on source changes and show only confirmed outcomes.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "60ed7d3c9ab8f68c928892376000babcb6e695c58a1df2b3ff1c7f65e054015e",
+          "sha256": "12b498064f7bd0aba67566f10437acc0f2fb3b4e5646671665d155b3335dc9b1"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "e3463523573372b9a1c97cb462267851f446342e242d96d62f52b38f6e3230db",
+          "sha256": "383ea0d59931b4df50f5e2c1ab0918e1e2679d9f058c48815e574cfce84ca322"
+        },
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "fb173429b1eee0a37987f12e44e0eb1780a2494fb16009298b017d251f02cbbc",
+          "sha256": "7883a9b7ad26d7c7e5881c9c90810d86e3260163f2b30cc5622dc0de2e33d148"
+        },
+        {
+          "path": "src/i18n/pages/ar.json",
+          "previous_sha256": "a26a3699ec0d2bcf9b980ff3ac6dca8bf2a7fd45f40402c60bcf99110d5157c5",
+          "sha256": "8d9fb565ab8365184e8378f9ec3e2b81d6563074fc6c7147d3356850884b2a51"
+        },
+        {
+          "path": "src/i18n/pages/es.json",
+          "previous_sha256": "4b7ba25b4367c8305ca648d43c5d61e00d63b06fc2bda7d8ad29b9635bc9a277",
+          "sha256": "fb067738e338b3744ee4d6c9fc743d5211487661c588e201faa56e84fe4975cc"
+        },
+        {
+          "path": "src/i18n/pages/fr.json",
+          "previous_sha256": "d7e05182ce2c9d0ae024e901caf5f9f9d3dee54a178318cbafd704997f999fa4",
+          "sha256": "c32f471393ee762cada4a0485e34db6c221209975416c6b5990f785cb1159611"
+        },
+        {
+          "path": "src/i18n/pages/hi.json",
+          "previous_sha256": "1d8d778a6fe36a88fb470fa932bd4a0ee464adf539cff332a142ef4d183866e0",
+          "sha256": "894afed73fae4c9f589730feabca79df1a300630f36d1467e7ba0443460976da"
+        },
+        {
+          "path": "src/i18n/pages/ja.json",
+          "previous_sha256": "46eb957b686a0ded572f0978dd4d11c619dbe9bd64a22a8ac01d0c3b1e101db4",
+          "sha256": "fbbdc6b07c5120e07e0ba20a37b4d2babdf7c20296236c3b654a1e5c26636dc6"
+        },
+        {
+          "path": "src/i18n/pages/pt.json",
+          "previous_sha256": "9c4506e7d0c15472302069424a584ef2753be30f9964c11d7cd40655a85bd8e8",
+          "sha256": "b245e058bebe7e7696e00d963fe43380633e64bfd91be01323d09ad485bb33e6"
+        },
+        {
+          "path": "src/i18n/pages/ru.json",
+          "previous_sha256": "500b54e3bf5e0b881880cc955e1899fe059b76f1ad2c9b4d096436d9c0b58822",
+          "sha256": "e2e0081c8cdf9260b46ae68971b2f625e0019651ca20a3a1f23826550315c517"
+        },
+        {
+          "path": "src/i18n/pages/zh.json",
+          "previous_sha256": "38578a1f7525248df7a82daf2846302768b09df6d373d80244dbabe6e227218d",
+          "sha256": "683efacf82a70d84bfb904007ed80a685bebb34d0ddc02dbfe15fbb8579a256b"
+        },
+        {
+          "path": "src/lib/mile201-schedules.mjs",
+          "previous_sha256": "0606fef02802dac75eb6282c35dbaff39407a1f89f0e333afeebe5353a6ad716",
+          "sha256": "d3bba9ee383e2b097bb6dc92077feb86fca6b2c25456d47d8fc8b82e1a6f1962"
+        },
+        {
+          "path": "src/lib/workspace-copy-pages.mjs",
+          "previous_sha256": "d84f6c8f8fac14e91b2d38babd61e782934d22e02a2de8c8f2d0556922456909",
+          "sha256": "6d9507d64bd86dd2d76b1cac2a7f78b58ce5be5e9222d9898347484699e32432"
+        },
+        {
+          "path": "tests/mile201-schedules.test.mjs",
+          "previous_sha256": "56eb7d4f581eb792728c8197a428773a4407970aa65a77db92749ea2cd61017d",
+          "sha256": "dff7a1f3554c710dcc7529e070181afa924415524d403292cf26926e712214c0"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "scope": "Respect an unavailable source and exact appointment time",
+      "summary": "Hide the next run when the declared check cannot run. Keep the original instant, including the offset in a repeated local hour, on unchanged edits.",
+      "files": [
+        {
+          "path": "src/components/Mile201Schedules.astro",
+          "previous_sha256": "7883a9b7ad26d7c7e5881c9c90810d86e3260163f2b30cc5622dc0de2e33d148",
+          "sha256": "b31c97565f5de5f6220fe849e59fbba2e400d1b207281b6ee31770f68d13d036"
+        },
+        {
+          "path": "src/lib/mile201-schedules.mjs",
+          "previous_sha256": "d3bba9ee383e2b097bb6dc92077feb86fca6b2c25456d47d8fc8b82e1a6f1962",
+          "sha256": "31b80c3d74bc9594c3e43f25679dbe213dc22cd63dc8d8698bf47156f7394cb7"
+        },
+        {
+          "path": "tests/mile201-schedules.test.mjs",
+          "previous_sha256": "dff7a1f3554c710dcc7529e070181afa924415524d403292cf26926e712214c0",
+          "sha256": "70cae11aba1b358dc65e381d9b9d4f486657e188de21c44f4e0765e489731279"
         }
       ]
     }

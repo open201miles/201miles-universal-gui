@@ -18,6 +18,18 @@ Keep the tab open. The receipt belongs to this tab, even if another tab uses the
 
 **Tasks → Reserved tickets** lists active reservations managed by Ticket Master on the same local service. Select **Refresh** to read the latest deadlines. The list omits ticket contents and stays out of the personal view. Separate local installations cannot reserve work for one another.
 
+## Schedule a backup check
+
+On a host that offers **Check backup receipts**, open **Schedules**, choose **Schedule check** and set a time.
+Review the source, version and revision. Tick the confirmation box and enable the schedule.
+A daily check is suggested. The check runs locally without an agent or a model. It reads the receipts and checks
+the file sizes. It never creates a backup. The schedule shows the last result and warns if a receipt is missing,
+invalid or more than 48 hours old.
+
+If the host module changes or disappears, your saved settings stay on the device. Review the new source before
+resuming. A missing backup configuration or unverified module cannot start a check. Earlier hosts keep their
+existing scheduling options.
+
 ## Print a calendar with all its characters
 
 Open the calendar on `/life` and select **PDF sheet**. If the PDF font
