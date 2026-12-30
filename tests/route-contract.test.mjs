@@ -27,7 +27,7 @@ const nativeCallers = new Map([
   ['src/lib/routine-notice.mjs', new Set(['GET /api/routines/notice', 'POST /api/routines/notice'])],
   ['src/lib/connection-check.mjs', new Set(['GET /api/connections/check', 'POST /api/connections/read-status'])],
   ['src/lib/personal-counts.mjs', new Set(['GET /api/personal/counts'])],
-  ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots'])],
+  ['src/components/NativeAgentSlots.astro', new Set(['GET /api/slots', 'GET /api/chat-provider'])],
   ['src/lib/mile201-schedules.mjs', new Set(['GET /api/scheduler/status'])],
   ['src/components/WorkspaceModules.astro', new Set(['GET /api/modules', 'POST /api/modules/refresh',
     'GET /api/modules/catalog', 'POST /api/modules/install/preview', 'POST /api/modules/install/apply',

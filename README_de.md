@@ -57,6 +57,18 @@ npm run test:dist
 
 Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss ein passendes Chromium verfügbar sein. Prüfe im Ergebnis auch die übersprungenen Tests.
 
+## Gespeicherte Systemplätze und Chatmodell
+
+Öffne auf der Agentenseite **Systemplätze**. Die Liste zeigt, welche Einstellungen der Host
+gespeichert hat. Ein als eingeschaltet gespeicherter Platz kann gerade unerreichbar sein.
+Der Chat kann auch antworten, wenn sein Platz als ausgeschaltet gespeichert ist.
+
+Auf einem gekoppelten Gerät erscheint **Chatmodell laut Host**, wenn mile201 diese Auskunft
+anbietet. **Aktualisieren** fragt die Auswahl und die angebotenen Modelle erneut ab. Dabei
+wird keine Nachricht verschickt. Ist das Modell im Startbefehl festgelegt, steht der Grund
+direkt dabei. Andernfalls führt **Zur Modellauswahl** bei erlaubter Änderung in die
+Einstellungen. Eine fehlende Bestätigung sagt nichts über die Verfügbarkeit des Modells aus.
+
 ## Ein Webpaket vorbereiten
 
 In **0.2.52** siehst du unter **Aufgaben** auf einem gekoppelten Gerät, ob eine Aufgabe reserviert ist. Reserviere sie vor der Bearbeitung. Brauchst du mehr Zeit, kannst du die Reservierung verlängern. Gib die Aufgabe wieder frei, wenn du aufhörst. Andere Sitzungen am selben lokalen Dienst sehen die Reservierung und können die Aufgabe nach der Freigabe oder dem Ablauf übernehmen. Getrennte Installationen teilen sich diese Reservierungen nicht. Den optionalen Ticket-Master-Adapter richtest du separat ein.

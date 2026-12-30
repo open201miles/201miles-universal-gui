@@ -114,6 +114,17 @@ python scripts/package_release.py
 
 `ellmos-module.v2.json` registers only `gui.static.distribution` and `gui.same-origin.client`. It owns no runtime state. Authentication, backend adapters, task authority and worker execution belong to the consumer; installing this static distribution does not make those capabilities available.
 
+## Saved system slots and the chat model
+
+Open **System slots** on the agents page. The list shows the settings saved on the host.
+A slot saved as on can be unavailable. Chat may still respond when its slot is saved as off.
+
+On a paired device, **Chat model reported by the host** appears when mile201 offers this
+information. **Refresh** checks the selection and available models without sending a message.
+If the startup command sets the model, the panel explains this. When you can change the
+selection, **Choose a model** opens Settings. An unconfirmed response leaves the model's
+availability unknown.
+
 ## Worker selection
 
 The Living & Running page displays optional dated task-selection receipts from the

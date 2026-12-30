@@ -1725,6 +1725,11 @@
     "required": false
    },
    {
+    "method": "GET",
+    "path": "/api/chat-provider",
+    "required": false
+   },
+   {
     "method": "POST",
     "path": "/api/talk/summon",
     "required": false

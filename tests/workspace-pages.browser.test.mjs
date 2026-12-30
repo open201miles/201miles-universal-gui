@@ -829,3 +829,125 @@ for (const lang of ['de', 'en']) test('verified module help in ' + lang + ' open
   assert.equal(await guide.evaluate(() => window.opener), null);
   await guide.close();
 });
+
+const chatRead = {method: 'GET', path: '/api/chat-provider', available: true, kind: 'read', auth: 'device-bearer'};
+const chatWrite = {...chatRead, method: 'PUT', kind: 'write'};
+const deviceHeaders = {'X-GUI-Auth-Mode': 'device', 'Cache-Control': 'no-store'};
+const chatAnswer = {
+  schema: 'mile201.chat-provider.v1', available: true, reason_code: null, editable: false,
+  selected: {backend: 'ollama', model: 'live/team:4'},
+  backends: [{id: 'ollama', reachable: true, models: ['live/team:4']}],
+};
+
+async function slotPage(t, endpoints, handler, width = 320) {
+  const page = await nativePage(t, {endpoints, width, height: 760});
+  await page.addInitScript(() => localStorage.setItem('bach_device_token', 'fictional-a'));
+  const requests = [];
+  let denied = false;
+  await page.route(origin + '/api/slots', route => {
+    requests.push(route.request().method() + ' slots');
+    return denied ? route.fulfill({status: 401, headers: deviceHeaders, json: {}}) : route.fulfill({
+      headers: deviceHeaders, json: {ok: true, slots: {
+        buddha_chat: {enabled: false, model: 'saved-only'},
+        buddha_connector: {enabled: true}, voice_relay: {},
+      }},
+    });
+  });
+  await page.route(origin + '/api/chat-provider', route => {
+    requests.push(route.request().method() + ' chat');
+    assert.equal(route.request().headers().authorization, 'Bearer fictional-a');
+    return handler(route);
+  });
+  await page.goto(origin + '/agenten/running');
+  const panel = page.locator('[data-native-agent-slots]');
+  const refresh = panel.locator('[data-slots-retry]');
+  const settled = () => panel.locator('[data-slots-list][aria-busy=false]').waitFor({state: 'attached'});
+  await settled();
+  return {page, panel, requests, source: panel.locator('[data-slots-source]'), deny: () => { denied = true; },
+    reload: async () => { await refresh.click(); await settled(); }};
+}
+
+test('system slots separate saved settings and the fixed chat model across languages', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  const {page, panel, source, requests, reload} = await slotPage(t, [chatRead, chatWrite],
+    route => route.fulfill({headers: deviceHeaders, json: chatAnswer}));
+  const rows = panel.locator('[data-slots-list]');
+  assert.match(await rows.innerText(), /Als ausgeschaltet gespeichert/);
+  assert.match(await rows.innerText(), /Als eingeschaltet gespeichert/);
+  assert.match(await rows.innerText(), /saved-only/);
+  assert.match(await source.innerText(), /live\/team:4/);
+  assert.match(await source.innerText(), /verfügbar/);
+  assert.match(await source.innerText(), /Startbefehl/);
+  assert.equal(await source.locator('a:visible').count(), 0);
+  await page.locator('#lang-switcher').selectOption('en');
+  await source.getByText(/startup command/).waitFor();
+  assert.match(await rows.innerText(), /Saved as off/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual(requests, ['GET slots', 'GET chat']);
+  await reload();
+  assert.deepEqual(requests, ['GET slots', 'GET chat', 'GET slots', 'GET chat']);
+});
+
+test('system slots only link editable chat settings and discard stale results', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  let reply = {headers: deviceHeaders, json: {...chatAnswer, editable: true}};
+  const {page, source, requests, panel, reload, deny} = await slotPage(t, [chatRead, chatWrite],
+    route => route.fulfill(reply), 390);
+  assert.equal(await source.locator('a:visible').getAttribute('href'), '/settings?tab=connections#chat-model');
+  for (const next of [
+    {headers: deviceHeaders, status: 503, json: {}}, {headers: {}, json: chatAnswer},
+    {headers: deviceHeaders, json: {...chatAnswer, backends: []}},
+  ]) {
+    reply = next;
+    await reload();
+    assert.match(await source.innerText(), /nicht bestätigt/);
+    assert.equal(await source.locator('a:visible').count(), 0);
+    assert.doesNotMatch(await source.innerText(), /live\/team/);
+    assert.equal(await panel.locator('li').count(), 3);
+  }
+  reply = {headers: deviceHeaders, json: chatAnswer};
+  await reload();
+  assert.match(await source.innerText(), /live\/team:4/);
+  deny();
+  await panel.locator('[data-slots-retry]').click();
+  await page.locator('#bach-device-login-needed').filter({hasText: /abgelaufen/}).waitFor();
+  assert.equal(await panel.count(), 0);
+  assert.doesNotMatch(await page.locator('body').innerText(), /live\/team|saved-only/);
+  assert.equal(requests.at(-1), 'GET slots');
+  assert.equal(requests.length, 11);
+});
+
+test('system slots do not trust a missing or ambiguous provider offer', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  for (const endpoints of [[], [chatRead, chatRead], [{...chatRead, auth: 'none'}], [{...chatRead, available: false}]]) {
+    const {source, requests, panel} = await slotPage(t, endpoints, route => route.abort());
+    assert.match(await panel.innerText(), /Als eingeschaltet gespeichert/);
+    assert.deepEqual(requests, ['GET slots']);
+    assert.equal(await source.isVisible(), false);
+  }
+});
+
+test('system slots drop an outstanding model response on a device change', async t => {
+  if (!browser) return t.skip('Playwright Chromium is unavailable');
+  let resume;
+  const delayed = new Promise(resolve => { resume = resolve; });
+  let count = 0;
+  const {page, panel, source, requests} = await slotPage(t, [chatRead], async route => {
+    if (++count === 2) await delayed;
+    await route.fulfill({headers: deviceHeaders, json: {...chatAnswer, editable: true}});
+  });
+  assert.equal(await source.locator('a:visible').count(), 0);
+  const started = page.waitForRequest(origin + '/api/chat-provider');
+  await panel.locator('[data-slots-retry]').click();
+  await started;
+  assert.doesNotMatch(await source.innerText(), /live\/team/);
+  await page.evaluate(() => {
+    localStorage.setItem('bach_device_token', 'fictional-b');
+    window.dispatchEvent(new StorageEvent('storage', {key: 'bach_device_token'}));
+  });
+  resume();
+  await page.locator('#bach-device-login-needed').filter({hasText: /geändert/}).waitFor();
+  assert.equal(await panel.count(), 0);
+  assert.doesNotMatch(await page.locator('body').innerText(), /live\/team|saved-only/);
+  assert.deepEqual(requests, ['GET slots', 'GET chat', 'GET slots', 'GET chat']);
+});
