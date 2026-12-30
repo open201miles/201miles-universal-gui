@@ -442,7 +442,7 @@
     "Jede Stunde": "Toutes les heures",
     "Jede Minute": "Toutes les minutes",
     "Nicht geplant": "Non planifié",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "L’agent appartient à un autre appareil ou a été retiré. Vous pouvez seulement supprimer la planification ici.",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "L’agent appartient à un autre appareil ou a été supprimé. Seul l’appareil de l’agent permet de reprendre la planification.",
     "Du hast noch keinen Zeitplan.": "Vous n’avez pas encore de planification.",
     "1 Zeitplan": "1 planification",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "L’hôte ne peut pas exécuter de planifications pour le moment. Il continue d’essayer.",

@@ -442,7 +442,7 @@
     "Jede Stunde": "1時間ごと",
     "Jede Minute": "1分ごと",
     "Nicht geplant": "予定なし",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "エージェントは別のデバイスのものか、削除されています。ここではスケジュールの削除のみできます。",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "このエージェントは別のデバイスに属しているか、削除されています。スケジュールを再開できるのはエージェントのデバイスだけです。",
     "Du hast noch keinen Zeitplan.": "スケジュールはまだありません。",
     "1 Zeitplan": "スケジュール 1 件",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "ホストは現在スケジュールを実行できません。再試行を続けます。",

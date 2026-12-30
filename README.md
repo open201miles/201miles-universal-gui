@@ -18,6 +18,26 @@ Keep the tab open. The receipt belongs to this tab, even if another tab uses the
 
 **Tasks → Reserved tickets** lists active reservations managed by Ticket Master on the same local service. Select **Refresh** to read the latest deadlines. The list omits ticket contents and stays out of the personal view. Separate local installations cannot reserve work for one another.
 
+## Edit a schedule from the agents page
+
+Open **Schedules** on the agents page to add, change, pause or resume a schedule. Use the agent
+number to tell agents with identical names apart. Choose **Agents** to return to the list.
+**Routines** opens the same schedules.
+
+All paired devices can read schedules. Only include titles and instructions you intend to share.
+You can pause an active schedule on a second device. To edit or resume it, use the device on
+which you set up the agent.
+
+A saved change refreshes the other open tab. An open draft stays in place for comparison. If another
+tab has saved a change, close the draft and check the latest version before entering your changes again.
+If the connection drops during a save, keep the draft open. Trying again checks for the same ID
+before sending another request. If the ID already exists, close the draft and check the schedule
+in the list. If the list did not load, select **Refresh** in the form. You can save once the original
+source and revision are verified. Reopen the form if they have changed.
+
+Changing the paired device discards the draft. The agents page offers this control only when the host
+provides the full schedule editor for the paired device. A schedule grants no additional access.
+
 ## Schedule a backup check
 
 On a host that offers **Check backup receipts**, open **Schedules**, choose **Schedule check** and set a time.

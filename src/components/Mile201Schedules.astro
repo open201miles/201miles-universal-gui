@@ -3,22 +3,27 @@ import Icon from './Icon.astro';
 import {WEEKDAYS} from '../lib/mile201-schedules.mjs';
 import '../styles/native-agent-slots.css';
 import '../styles/mile201-tasks.css';
+const {embedded = false} = Astro.props;
 ---
 
-<section class="native-agent-slots" data-mile201-schedules aria-labelledby="routine-board-title" hidden>
+<section class="native-agent-slots" data-mile201-schedules id={embedded ? 'agent-schedules' : undefined}
+  aria-labelledby={embedded ? 'mile201-schedules-list-title' : 'routine-board-title'} hidden>
   <header class="native-agent-slots-intro">
     <div>
       <p>Ein Zeitplan gibt einem Agenten zu festen Zeiten eine Aufgabe. Das Ergebnis steht danach in der Aufgabe und wartet auf deine Prüfung. 201miles muss zu dieser Zeit laufen. Einen verpassten Termin holt es beim nächsten Start einmal nach.</p>
     </div>
     <div class="native-agent-slots-links">
-      <a href="/agenten/running" class="btn"><Icon name="robot" /> Agenten</a>
+      {embedded ? <>
+        <button type="button" class="btn" data-schedules-return><Icon name="robot" /> Agenten</button>
+        <a href="/routinen" class="btn"><Icon name="clock" /> Routinen</a>
+      </> : <a href="/agenten/running" class="btn"><Icon name="robot" /> Agenten</a>}
       <a href="/tasks" class="btn"><Icon name="checklist" /> Aufgaben</a>
     </div>
   </header>
 
   <section class="native-agent-slots-panel" aria-labelledby="mile201-schedules-list-title">
     <header>
-      <h2 id="mile201-schedules-list-title"><Icon name="clock" size={20} /> Deine Zeitpläne</h2>
+      <h2 id="mile201-schedules-list-title" tabindex={embedded ? -1 : undefined}><Icon name="clock" size={20} /> Deine Zeitpläne</h2>
       <button class="native-agent-slots-refresh" type="button" data-schedules-refresh><Icon name="refresh" /> <span>Aktualisieren</span></button>
     </header>
     <p class="native-agent-slots-status" role="status"><span data-schedules-status>Zeitpläne werden geladen …</span></p>
@@ -96,6 +101,7 @@ import '../styles/mile201-tasks.css';
       </fieldset>
       <p class="mile-task-error" role="alert" data-schedules-form-error hidden></p>
       <footer class="mile-task-dialog-actions">
+        <button class="btn" type="button" data-schedules-recheck hidden><Icon name="refresh" /> <span>Aktualisieren</span></button>
         <button class="btn btn-primary" type="submit"><Icon name="device-floppy" /> <span data-schedules-save>Speichern</span></button>
       </footer>
     </form>
@@ -156,7 +162,9 @@ import '../styles/mile201-tasks.css';
     maintenanceBinding, maintenanceConfig, maintenanceOffer, maintenanceReason, maintenanceSource,
   } from '../lib/mile201-schedules.mjs';
   import {pair, workspaceCopy, writeCopy} from '../lib/workspace-copy.mjs';
-  import {placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+  import {getWorkspace, placeWorkspaceHeading} from '../lib/workspace-host.mjs';
+  import {offersScheduleEditor} from '../lib/schedule-capabilities.mjs';
+  import {bindConsumerDevice} from '../lib/consumer-api-auth.mjs';
   import {routineNotice} from '../lib/routine-notice.mjs';
 
   const view = document.querySelector<HTMLElement>('[data-mile201-schedules]')!;
@@ -168,11 +176,51 @@ import '../styles/mile201-tasks.css';
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   // A saved schedule keeps its own time zone.
   const zone = () => edited?.schedule.timezone ?? timezone;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-agent-schedules-toggle]');
+  const device = bindConsumerDevice();
+  let detached = false, sequence = 0;
+  let channel: BroadcastChannel | undefined;
+  const current = () => !detached && (!device || device.current()) && !document.getElementById('bach-device-login-needed');
+  function forget() {
+    detached = true;
+    if (toggle) toggle.hidden = true;
+    closePanel();
+    if (dialog.open) dialog.close();
+    form.reset();
+    field('agent').replaceChildren();
+    agents = [];
+    opener = null;
+    draftId = draftSnapshot = '';
+    edited = chosen = permissions = available = null;
+    status.textContent = error.textContent = formError.textContent = '';
+  }
+  // device-fetch.js pins each call to the credentials this page opened with.
   const schedules = createSchedules();
   let updateNotices: ReturnType<typeof routineNotice> | undefined;
   let agents: any[] = [], edited: any = null, busy = false, timer = 0;
   let permissions: any = null, available: any = null, chosen: any = null;
   let activating = false;
+  const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  const recheck = el<HTMLButtonElement>('recheck');
+  const reloadMessage = 'Die Zeitpläne konnten nicht geladen werden. Versuche es mit „Aktualisieren“ noch einmal.';
+  const changedMessage = 'Die Herkunft oder der Zeitplan hat sich geändert. Schließe das Formular und prüfe den aktuellen Stand.';
+  let checking = false, snapshot = '', draftSnapshot = '', draftId = '', found = false;
+
+  function draftCurrent() {
+    if (!drawn || checking || found) return false;
+    if (edited && !drawn.triggers.some(t => t.id === edited.id && t.version === edited.version)) return false;
+    if (chosen) return available && !available.reason_code && chosen.id === available.id &&
+      chosen.source_revision === available.source_revision && chosen.source_version === available.source_version;
+    return snapshot === draftSnapshot && agents.some(a => a.id === field('agent').value);
+  }
+
+  function checkDraft() {
+    if (!dialog.open) return;
+    submit.disabled = !draftCurrent();
+    recheck.hidden = !!drawn || checking;
+    formError.hidden = !submit.disabled || checking;
+    if (!formError.hidden) writeCopy(formError, drawn ? changedMessage : reloadMessage);
+  }
   const agentHelp = el('agent-help').textContent!;
 
   function showOffer() {
@@ -206,7 +254,7 @@ import '../styles/mile201-tasks.css';
       body.append(node('p', 'mile-agent-reason', workspaceCopy(why)));
     } else if (trigger.executor === 'agent' && !agent) {
       body.append(node('p', 'mile-agent-reason',
-        workspaceCopy('Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.')));
+        workspaceCopy('Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.')));
     } else if (agent?.runtime_reason_code && trigger.enabled) {
       body.append(node('p', 'mile-agent-reason', mile201AgentMessage({code: agent.runtime_reason_code})));
     }
@@ -226,7 +274,8 @@ import '../styles/mile201-tasks.css';
     } else if (agent || trigger.executor !== 'agent') {
       actions.append(button('edit' + trigger.id, 'Bearbeiten', 'pencil', () => open(trigger)));
     }
-    if ((agent || (care && trigger.enabled)) && state.id !== 'ended') {
+    // Any paired device may pause an agent schedule. Only the agent's device can resume it.
+    if ((agent || (trigger.enabled && (care || trigger.executor === 'agent'))) && state.id !== 'ended') {
       actions.append(button('pause' + trigger.id, trigger.enabled ? 'Pausieren' : 'Fortsetzen', trigger.enabled ? 'player-pause' : 'player-play',
         () => change(() => schedules.update(trigger, {enabled: !trigger.enabled}), en => trigger.enabled
           ? pair('{0} ist pausiert.', '{0} is paused.', en, title) : pair('{0} läuft wieder.', '{0} is running again.', en, title))));
@@ -243,17 +292,55 @@ import '../styles/mile201-tasks.css';
   }
 
   let drawn: {triggers: any[], now: any} | null = null;
+  function updateButtons() {
+    if (toggle) toggle.disabled = busy;
+    for (const control of view.querySelectorAll<HTMLButtonElement>(
+      '[data-schedules-return], [data-schedules-refresh], [data-schedules-new] button, [data-schedules-list] button, [data-schedules-care-actions] button',
+    )) control.disabled = busy;
+  }
+
+  let opener: Element | null = null;
+  function beginWrite(from: Element | null) {
+    const source = from instanceof HTMLButtonElement && view.contains(from) ? from : null;
+    const index = source ? [...list.children].findIndex(row => row.contains(source)) : -1;
+    busy = true;
+    ++sequence;
+    list.setAttribute('aria-busy', 'true');
+    updateButtons();
+    return () => {
+      busy = false;
+      list.removeAttribute('aria-busy');
+      updateButtons();
+      // A disabled button loses focus. Do not steal it if the user moved elsewhere.
+      if (!source || !current() || view.hidden || dialog.open || document.activeElement !== document.body) return;
+      const key = source.dataset.key;
+      const same = key ? view.querySelector<HTMLButtonElement>(`button[data-key="${CSS.escape(key)}"]`) : source;
+      const next = index < 0 ? null : list.children[Math.min(index, list.children.length - 1)]?.querySelector('button');
+      (same ?? next ?? el('refresh')).focus();
+    };
+  }
+
   function show() {
+    if (view.hidden || !current()) return;
     showOffer();
     if (drawn) replaceRows(list, drawn.triggers.map(trigger => row(trigger, drawn!.now.appointments[trigger.id])));
+    if (busy) updateButtons();
   }
 
   async function load() {
+    if (!current()) { forget(); return false; }
+    if (view.hidden) return false;
+    const run = ++sequence;
+    checking = true;
+    checkDraft();
     clearTimeout(timer);
     try {
       const [triggers, now, mine] = await Promise.all([schedules.list(), loadScheduleStatus(), loadMile201Agents()]);
+      if (!current()) { forget(); return false; }
+      if (run !== sequence) return false;
       if (!now) throw new Error('no schedule status');
       agents = mine.agents;
+      snapshot = JSON.stringify([mine.configurationVersion, agents.map(a => [a.id, a.name, a.profile_version, a.role?.version])]);
       permissions = mine.permissions;
       if (dialog.open) showSharing();
       available = maintenanceOffer(now);
@@ -269,31 +356,35 @@ import '../styles/mile201-tasks.css';
       timer = window.setTimeout(() => { if (!busy && !dialog.open) void load(); }, waiting ? 5000 : 60000);
       return true;
     } catch {
+      if (!current()) { forget(); return false; }
+      if (run !== sequence) return false;
+      resetList();
+      agents = [];
       permissions = null;
       if (dialog.open) showSharing();
-      available = null;
-      showOffer();
-      drawn = null;
       updateNotices?.([], []);
-      list.replaceChildren();
-      status.textContent = '';
-      writeCopy(error, 'Die Zeitpläne konnten nicht geladen werden. Versuche es mit „Aktualisieren“ noch einmal.');
+      writeCopy(error, reloadMessage);
       return false;
+    } finally {
+      if (run === sequence) {
+        checking = false;
+        checkDraft();
+      }
     }
   }
 
   async function change(action: () => Promise<unknown>, done: (en: boolean) => string) {
-    if (busy) return;
-    busy = true;
-    list.setAttribute('aria-busy', 'true');
+    if (!current()) return forget();
+    if (view.hidden || busy) return;
+    const finish = beginWrite(document.activeElement);
     try {
       await action();
+      channel?.postMessage('changed');
       if (await load()) writeCopy(status, done);
     } catch (caught) {
       if (await load()) writeCopy(error, (caught as Error).message);
     } finally {
-      busy = false;
-      list.removeAttribute('aria-busy');
+      finish();
     }
   }
 
@@ -313,10 +404,15 @@ import '../styles/mile201-tasks.css';
   }
 
   function open(trigger: any, template: any = {title: '', text: '', include_tasks: false}, offer: any = null, enable = false) {
-    if (busy || dialog.open || (trigger?.executor === 'maintenance' && !offer)) return;
+    if (!current()) return forget();
+    if (view.hidden || busy || dialog.open || (trigger?.executor === 'maintenance' && !offer)) return;
+    opener = document.activeElement;
     edited = trigger;
     chosen = offer;
     activating = enable;
+    draftSnapshot = snapshot;
+    draftId = '';
+    found = false;
     const order = trigger?.executor === 'agent' ? trigger.payload : template;
     const when: any = trigger ? formFromSchedule(trigger.schedule) : {kind: 'daily'};
     form.reset();
@@ -348,6 +444,7 @@ import '../styles/mile201-tasks.css';
     dialog.returnValue = '';
     writeCopy(view.querySelector('#mile201-schedule-title')!, trigger ? 'Zeitplan bearbeiten' : 'Neuer Zeitplan');
     dialog.showModal();
+    checkDraft();
   }
 
   async function save() {
@@ -359,25 +456,44 @@ import '../styles/mile201-tasks.css';
     const config = chosen ? maintenanceConfig(chosen, schedule, field('confirm_check').checked) : {agent_id: value('agent'), executor: 'agent', schedule, authorities: [],
       payload: {title: value('title').trim(), text: value('text').trim(), include_tasks: field('include_tasks').checked}};
     if (edited) await schedules.update(edited, {...config, enabled: activating || edited.enabled});
-    else await schedules.create({id: crypto.randomUUID(), ...config, enabled: true});
+    else {
+      // The write or its readback can lose the response. A retry belongs to this draft.
+      if (draftId) {
+        const previous = await schedules.list();
+        if (!current() || !dialog.open) return;
+        if (previous.some(item => item.id === draftId)) {
+          found = true;
+          submit.disabled = true;
+          channel?.postMessage('changed');
+          throw new Error(changedMessage);
+        }
+      } else draftId = crypto.randomUUID();
+      await schedules.create({id: draftId, ...config, enabled: true});
+    }
   }
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (busy) return;
-    busy = true;
+    if (!current()) return forget();
+    if (view.hidden || busy || !dialog.open || !draftCurrent()) return;
+    const finish = beginWrite(opener);
     formError.hidden = true;
     const fields = el<HTMLFieldSetElement>('fields');
+    el<HTMLButtonElement>('close').disabled = true;
+    submit.disabled = true;
     try {
       const saving = save();
       fields.disabled = true;
       await saving;
+      if (!current()) return forget();
+      channel?.postMessage('changed');
       dialog.close('saved');
       if (await load()) writeCopy(status, 'Der Zeitplan ist gespeichert.');
     } catch (caught) {
+      if (!current()) return forget();
       if (chosen && (caught as {state?: string}).state === 'conflict') {
         field('confirm_check').checked = false;
-        writeCopy(formError, 'Die Herkunft oder der Zeitplan hat sich geändert. Schließe das Formular und prüfe den aktuellen Stand.');
+        writeCopy(formError, changedMessage);
       } else if ((caught as {state?: string}).state === 'schedule-status') {
         writeCopy(formError, (en: boolean) => pair(
           'Der gemeldete Status weicht ab. Prüfe, ob der Zeitplan aktiv, pausiert oder gelöscht ist. Dein Entwurf bleibt hier.',
@@ -386,24 +502,93 @@ import '../styles/mile201-tasks.css';
       formError.hidden = false;
     } finally {
       fields.disabled = false;
-      busy = false;
+      el<HTMLButtonElement>('close').disabled = false;
+      submit.disabled = !draftCurrent();
+      finish();
     }
   });
   field('kind').addEventListener('change', showWhen);
   field('agent').addEventListener('change', showSharing);
   field('include_tasks').addEventListener('change', showSharing);
   el('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  recheck.addEventListener('click', () => { if (!checking && !busy && dialog.open) void load(); });
   // Saving loads the list itself. This event comes a frame later, so only the dialog can tell why it closed.
-  dialog.addEventListener('close', () => { if (dialog.returnValue !== 'saved') void load(); });
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) opener = null;
+    if (dialog.returnValue !== 'saved') void load();
+  });
   el('add').addEventListener('click', () => open(null));
   el('briefing').addEventListener('click', () => open(null, morningBriefing()));
   el('refresh').addEventListener('click', load);
   // Messages keep their own language, so nothing is fetched. Behind the open form the list follows when it closes.
   window.addEventListener('bach-locale-change', () => { if (!dialog.open) show(); });
-  view.addEventListener('schedules:open', () => {
-    updateNotices = routineNotice(view.querySelector<HTMLDetailsElement>('[data-routine-notice]')!);
-    placeWorkspaceHeading('routine-board-title', view.querySelector('.native-agent-slots-intro > div'), 'Zeitpläne');
+  function closePanel() {
+    ++sequence;
+    clearTimeout(timer);
+    channel?.close();
+    channel = undefined;
+    window.removeEventListener('focus', refreshOpenList);
+    view.hidden = true;
+    toggle?.setAttribute('aria-expanded', 'false');
+    resetList();
+  }
+
+  function resetList() {
+    drawn = available = null;
+    snapshot = '';
+    list.replaceChildren();
+    el('care').hidden = el('new').hidden = el('agentless').hidden = true;
+    el('care-actions').replaceChildren();
+    el('care-origin').textContent = '';
+    status.textContent = error.textContent = '';
+  }
+
+  function refreshOpenList() {
+    // An open editor retains its original version. Closing it reads the current state.
+    if (!view.hidden && !busy && !dialog.open) void load();
+  }
+
+  function openPanel() {
+    if (!current()) return forget();
+    if (!view.hidden) return;
+    if (!toggle) {
+      updateNotices = routineNotice(view.querySelector<HTMLDetailsElement>('[data-routine-notice]')!);
+      placeWorkspaceHeading('routine-board-title', view.querySelector('.native-agent-slots-intro > div'), 'Zeitpläne');
+    }
+    toggle?.setAttribute('aria-expanded', 'true');
     view.hidden = false;
+    if (toggle) {
+      view.querySelector<HTMLElement>('#mile201-schedules-list-title')!.focus({preventScroll: true});
+      view.scrollIntoView({block: 'start'});
+    }
+    writeCopy(status, 'Zeitpläne werden geladen …');
+    try {
+      // Only a hint. Each tab rereads the data with its own device binding.
+      channel = new BroadcastChannel('mile201-schedules');
+      channel.onmessage = event => { if (event.data === 'changed') refreshOpenList(); };
+    } catch {
+      window.addEventListener('focus', refreshOpenList);
+    }
     void load();
-  }, {once: true});
+  }
+
+  if (device) window.addEventListener('storage', event => { if (device.affectedBy(event)) forget(); });
+  if (toggle) {
+    getWorkspace().then(({host, capabilities}) => {
+      if (host !== 'mile201' || !device || !current() || !window.bachDeviceFetchInstalled ||
+          !offersScheduleEditor(capabilities?.endpoints)) return;
+      el('return').addEventListener('click', () => {
+        if (busy || dialog.open) return;
+        closePanel();
+        toggle.focus();
+      });
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        if (!busy && !dialog.open) view.hidden ? openPanel() : closePanel();
+      });
+    });
+  } else {
+    view.addEventListener('schedules:open', openPanel, {once: true});
+  }
 </script>

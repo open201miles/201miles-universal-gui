@@ -40,9 +40,14 @@ const reasons = Object.freeze({
 });
 const pad = number => String(number).padStart(2, '0');
 
+// Each operation, including the independent readback, gets its own deadline.
+const scheduleTimeout = 8000;
+
 /** What the host says about its schedules, or null if it cannot start agents on a schedule. */
 export async function loadScheduleStatus(fetchImpl = fetch) {
-  const response = await fetchImpl('/api/scheduler/status', {cache: 'no-store', redirect: 'error'});
+  const response = await fetchImpl('/api/scheduler/status', {
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(scheduleTimeout),
+  });
   if (response.status >= 500) throw new Error('scheduler status failed');  // Not the same as an older host without it.
   const status = response.ok ? await response.json().catch(() => null) : null;
   return Array.isArray(status?.supported_executors) && status.supported_executors.includes('agent')
@@ -50,7 +55,7 @@ export async function loadScheduleStatus(fetchImpl = fetch) {
 }
 
 export function createSchedules(fetchImpl = fetch) {
-  const client = createTriggerClient(fetchImpl);
+  const client = createTriggerClient(fetchImpl, {timeout: scheduleTimeout});
   return {...client, list: async () => (await client.list()).filter(trigger => !trigger.deleted)};
 }
 

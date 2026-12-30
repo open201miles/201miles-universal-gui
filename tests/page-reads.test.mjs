@@ -21,6 +21,16 @@ test('manifest is bound to the call sites: no undeclared, dead or mis-declared p
   assert.deepEqual(checkRoot(root), []);
 });
 
+test('the agent page declares the same optional trigger actions and scheduler read as routines', () => {
+  const {pages} = loadManifest(root);
+  const calls = path => pages[path].filter(e => e.path === '/api/scheduler/status'
+    || e.path === '/api/agent-triggers' || e.path === '/api/agent-triggers/{id}');
+  const expected = calls('/routinen');
+  assert.equal(expected.length, 6);
+  assert.ok(expected.every(e => e.required === false));
+  assert.deepEqual(calls('/agenten/running'), expected);
+});
+
 test('manifest is part of the build output source and has the contract schema', () => {
   assert.equal(existsSync(resolve(root, 'public', 'page-reads.v1.json')), true);
   const manifest = loadManifest(root);

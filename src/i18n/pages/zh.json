@@ -442,7 +442,7 @@
     "Jede Stunde": "每小时",
     "Jede Minute": "每分钟",
     "Nicht geplant": "未排定",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "该智能体属于另一台设备或已被移除。这里只能删除此计划。",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "此智能体属于另一台设备或已被移除。只能在该智能体所属的设备上恢复计划。",
     "Du hast noch keinen Zeitplan.": "你还没有计划。",
     "1 Zeitplan": "1 个计划",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "主机暂时无法执行计划，会继续尝试。",

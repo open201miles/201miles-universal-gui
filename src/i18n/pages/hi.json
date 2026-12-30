@@ -442,7 +442,7 @@
     "Jede Stunde": "हर घंटे",
     "Jede Minute": "हर मिनट",
     "Nicht geplant": "निर्धारित नहीं",
-    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Hier kannst du den Zeitplan nur löschen.": "एजेंट किसी दूसरे डिवाइस का है या हटा दिया गया है। यहाँ आप केवल शेड्यूल हटा सकते हैं।",
+    "Der Agent gehört zu einem anderen Gerät oder wurde entfernt. Nur auf dem Gerät des Agenten lässt sich der Zeitplan fortsetzen.": "एजेंट किसी दूसरे डिवाइस से जुड़ा है या उसे हटा दिया गया है। शेड्यूल सिर्फ़ एजेंट के डिवाइस पर फिर से शुरू किया जा सकता है।",
     "Du hast noch keinen Zeitplan.": "आपके पास अभी कोई शेड्यूल नहीं है।",
     "1 Zeitplan": "1 शेड्यूल",
     "Der Host kann gerade keine Zeitpläne ausführen. Er versucht es weiter.": "होस्ट अभी शेड्यूल नहीं चला सकता। वह कोशिश करता रहेगा।",
