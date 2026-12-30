@@ -105,3 +105,60 @@ test("saved slots, unconfirmed sources and invalid identifiers never imply live 
     assert.equal(slotChatSource(override && {...provider, ...override}), null, JSON.stringify(override));
   }
 });
+
+import { canChangeInbox, readInbox, updatedInbox } from "../src/lib/telegram-assignment.mjs";
+
+const candidates = [1, 2].map(n => ({
+  agent_id: "system-blueprint-" + n, name: "Robin", profile_version: 2, role_version: 3,
+  fingerprint: String(n).repeat(64), chat_slot_id: "module-role-" + n + "-v3",
+}));
+const idle = {
+  schema: "mile201.telegram-assignment.v1", state: "unassigned", reason: null,
+  generation: "0".repeat(32), choices: candidates, selected: null,
+  source: {module_id: "connectors", commit: "a".repeat(40), version: "1.2.2"},
+};
+const inboxWrite = {path: "/api/slots", method: "POST", auth: "device-bearer", kind: "write", available: true};
+
+test("private inbox requires one device offer and an unambiguous owner revision", () => {
+  assert.equal(canChangeInbox([inboxWrite]), true);
+  for (const offers of [null, [], [inboxWrite, inboxWrite], [{...inboxWrite, reason_code: "closed"}],
+    [{...inboxWrite, auth: "none"}], [{...inboxWrite, available: false}], [{...inboxWrite, kind: "read"}]]) {
+    assert.equal(canChangeInbox(offers), false);
+  }
+  assert.deepEqual(readInbox(idle), idle);
+  for (const change of [
+    {choices: [candidates[1], candidates[1]]}, {state: "assigned"}, {reason: "model"},
+    {selected: candidates[0].fingerprint}, {source: null}, {state: "paused", reason: null},
+    {source: {...idle.source, module_id: "other"}}, {source: {...idle.source, commit: "not verified"}},
+    {generation: []}, {schema: "other"}, {state: "running"}, {target_verified: true},
+  ]) assert.equal(readInbox({...idle, ...change}), null);
+  for (const change of [
+    {agent_id: "system-blueprint-2"}, {role_version: 4}, {profile_version: true}, {fingerprint: []},
+    {chat_slot_id: "buddha_chat"}, {name: "bad\u0000"}, {name: ["label"]}, {agent_id: "user-2"},
+  ]) assert.equal(readInbox({...idle, choices: [{...candidates[0], ...change}]}), null);
+  const paused = {...idle, state: "paused", reason: "permission", choices: [], source: null};
+  assert.deepEqual(readInbox(paused), paused);
+});
+
+test("private inbox requires a matching confirmation with a new generation", () => {
+  const choice = candidates[1].fingerprint;
+  const assigned = {...idle, state: "assigned", generation: "a".repeat(32), selected: choice};
+  const reply = {ok: true, slot_id: "telegram_inbox", telegram: assigned};
+  assert.equal(updatedInbox(reply, idle, choice), true);
+  assert.equal(updatedInbox(reply, idle, null), false);
+  assert.equal(updatedInbox(reply, idle, candidates[0].fingerprint), false);
+  assert.equal(updatedInbox(reply, assigned, choice), false);
+  assert.equal(updatedInbox({...reply, ok: 1}, idle, choice), false);
+  assert.equal(updatedInbox({...reply, slot_id: "other"}, idle, choice), false);
+  assert.equal(updatedInbox({...reply, telegram: {...idle, generation: "b".repeat(32)}}, assigned, null), true);
+});
+
+test("private inbox accepts the host's UTF-8 titles and printable device labels", () => {
+  const view = name => ({...idle, choices: [{...candidates[0], name}]});
+  for (const name of ["r".repeat(480), "ä".repeat(240), "🌎".repeat(160), "خط\n\u202eTest"]) {
+    assert.ok(readInbox(view(name)));
+  }
+  for (const name of ["r".repeat(481), "ä".repeat(241), "🌎".repeat(161), "x\u0000y"]) {
+    assert.equal(readInbox(view(name)), null);
+  }
+});

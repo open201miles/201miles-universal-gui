@@ -57,6 +57,21 @@ npm run test:dist
 
 Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss ein passendes Chromium verfügbar sein. Prüfe im Ergebnis auch die übersprungenen Tests.
 
+## Privater Telegram-Eingang
+
+Öffne auf dem gekoppelten Gerät unter **Agenten** die **Systemplätze**. Wenn der Eingang
+lokal freigegeben ist, findest du unter **Privater Telegram-Eingang** das Modul und seine
+Version. Bei gleichen Namen helfen dir die Kennung und die Versionsnummern von Rolle und
+Profil. Wähle einen Agenten, bestätige die Änderung und klicke auf **Zuordnung speichern**.
+Prüfe die gespeicherte Auswahl nach der Antwort des Hosts. Bleibt die Antwort unklar,
+aktualisiere die Liste vor einer weiteren Änderung.
+
+Mit **Zuordnung lösen** und einer Bestätigung versetzt du den Eingang in den Ruhezustand.
+Bei einer Pause siehst du den Grund. Der Eingang wechselt nie von selbst zu einem anderen
+Agenten. Die Auswahl gilt nur für den Chat. Sie erteilt keine Rechte, startet keinen
+Dienst und verschickt keine Nachricht. Bei älteren Hosts bleiben die bisherigen
+Systemplätze verfügbar.
+
 ## Gespeicherte Systemplätze und Chatmodell
 
 Öffne auf der Agentenseite **Systemplätze**. Die Liste zeigt, welche Einstellungen der Host

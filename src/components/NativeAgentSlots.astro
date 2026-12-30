@@ -11,6 +11,7 @@ import "../styles/native-agent-slots.css";
       <Icon name="refresh" /> <span>Aktualisieren</span>
     </button>
   </div>
+  <section class="native-inbox" data-telegram-assignment hidden></section>
   <div class="native-slot-source" data-slots-source role="status" hidden></div>
   <p class="native-agent-slots-status" data-slots-status role="status"><Icon name="clock" /> <span>Systemplätze werden geladen …</span></p>
   <div class="native-agent-slots-columns" data-slots-columns aria-hidden="true" hidden>
@@ -24,6 +25,8 @@ import "../styles/native-agent-slots.css";
   import { hostRunsAgents } from "../lib/mile201-agents.mjs";
   import { bindConsumerDevice } from "../lib/consumer-api-auth.mjs";
   import { offersChatSource, parseNativeAgentSlots, slotChatSource } from "../lib/native-agent-slots.mjs";
+  import { canChangeInbox, inboxError, readInbox, saveInbox, showInbox, trustedInboxReply }
+    from "../lib/telegram-assignment.mjs";
   import { createIconElement } from "../lib/icons.mjs";
   import { pair, workspaceCopy, writeCopy } from "../lib/workspace-copy.mjs";
 
@@ -35,6 +38,12 @@ import "../styles/native-agent-slots.css";
   const retryLabel = retry.querySelector("span")!;
   const source = view.querySelector<HTMLElement>("[data-slots-source]")!;
   const device = bindConsumerDevice();
+  const inbox = view.querySelector<HTMLElement>("[data-telegram-assignment]")!;
+  let editableInbox = false;
+  function clearInbox() {
+    inbox.hidden = true;
+    inbox.replaceChildren();
+  }
   let pending = false, agentsListed = false, denied = false;
   let readProvider = false, writeProvider = false;
 
@@ -152,10 +161,30 @@ import "../styles/native-agent-slots.css";
     return row;
   }
 
+  async function commitInbox(current: NonNullable<ReturnType<typeof readInbox>>, choice: string | null) {
+    if (!device || !stillHere()) return deny();
+    if (pending || !editableInbox) return inboxError(inbox);
+    pending = true;
+    retry.setAttribute("aria-disabled", "true");
+    let accepted = false;
+    try {
+      accepted = await saveInbox(current, choice);
+    } catch {
+      // The reply may have been lost. Only a fresh read can establish the current state.
+    } finally {
+      pending = false;
+      retry.removeAttribute("aria-disabled");
+    }
+    if (!stillHere()) return deny();
+    if (!accepted) return inboxError(inbox);
+    await loadSlots();
+  }
+
   async function loadSlots() {
     if (pending || denied) return;
     if (!stillHere()) return deny();
     pending = true;
+    clearInbox();
     clearSource();
     list.replaceChildren();
     columns.hidden = true;
@@ -176,7 +205,8 @@ import "../styles/native-agent-slots.css";
       }
 
       // The agents of the user have their own list above.
-      const slots = parseNativeAgentSlots(await response.json())
+      const payload = await response.json();
+      const slots = parseNativeAgentSlots(payload)
         .filter(slot => !agentsListed || !slot.id.startsWith("system-blueprint-"));
       if (!stillHere()) return deny();
       list.replaceChildren(...slots.map(slotRow));
@@ -186,6 +216,8 @@ import "../styles/native-agent-slots.css";
         : slots.length === 1 ? "1 Systemplatz" : slots.length + " Systemplätze";
       message("robot", text);
       await loadSource();
+      if (!stillHere()) return deny();
+      if (device && trustedInboxReply(response)) showInbox(inbox, readInbox(payload.telegram), editableInbox, commitInbox);
     } catch {
       if (!stillHere()) return deny();
       showLoadFailure("Systemplätze konnten nicht geladen werden.");
@@ -197,6 +229,7 @@ import "../styles/native-agent-slots.css";
   }
 
   function showLoadFailure(text: string) {
+    clearInbox();
     clearSource();
     list.replaceChildren();
     columns.hidden = true;
@@ -208,6 +241,7 @@ import "../styles/native-agent-slots.css";
     const {host, capabilities} = await getWorkspace();
     if (host !== "mile201") return;
     agentsListed = hostRunsAgents(capabilities);
+    editableInbox = canChangeInbox(capabilities?.endpoints);
     readProvider = offersChatSource(capabilities?.endpoints);
     writeProvider = offersChatSource(capabilities?.endpoints, "PUT");
     if (device) {
