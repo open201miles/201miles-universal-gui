@@ -59,7 +59,9 @@ Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss 
 
 ## Ein Webpaket vorbereiten
 
-In **0.2.52** siehst du unter **Aufgaben** auf einem gekoppelten Gerät, ob eine Aufgabe reserviert ist. Reserviere sie vor der Bearbeitung. Brauchst du mehr Zeit, kannst du die Reservierung verlängern. Gib die Aufgabe wieder frei, wenn du aufhörst. Andere Sitzungen am selben lokalen Dienst sehen die Reservierung und können die Aufgabe nach der Freigabe oder dem Ablauf übernehmen. Getrennte Installationen teilen sich diese Reservierungen nicht. Den optionalen Ticket-Master-Adapter richtest du separat ein.
+Prüfe in **0.2.53** nach einem PDF-Download den Hinweis im Kalender. Meldet der Host Zeichen, die im PDF fehlen, öffne über **Blatt** die HTML-Ansicht. Wenn der Host Förderberichte anbietet, siehst du vor dem Kopieren der Anweisung, welche Dateien ausgelassen wurden und welche du prüfen solltest. Die Verbindungsprüfung unterscheidet eine einmalige Telegram-Meldung auf diesem Gerät vom allgemeinen Zugang. Beim Öffnen der **Zeitpläne** wird nichts versendet.
+
+Seit **0.2.52** siehst du unter **Aufgaben** auf einem gekoppelten Gerät, ob eine Aufgabe reserviert ist. Reserviere sie vor der Bearbeitung. Brauchst du mehr Zeit, kannst du die Reservierung verlängern. Gib die Aufgabe wieder frei, wenn du aufhörst. Andere Sitzungen am selben lokalen Dienst sehen die Reservierung und können die Aufgabe nach der Freigabe oder dem Ablauf übernehmen. Getrennte Installationen teilen sich diese Reservierungen nicht. Den optionalen Ticket-Master-Adapter richtest du separat ein.
 
 Wenn dein Host ein MCP-Verzeichnis bereitstellt, zeigt ein Direktlink zu einem früheren Servernamen das zugehörige Paket. Widersprechen sich Name und Kennung, prüfe die Einstellungen im Client. Die Übersicht startet dabei keinen Server und zeigt die Konfiguration unabhängig vom Verbindungsstatus an.
 

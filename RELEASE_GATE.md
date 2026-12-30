@@ -1,6 +1,16 @@
 # Release gate: ellmos-system-gui
 
-## Release preparation 0.2.52 — 2026-12-29
+## Release preparation 0.2.53 — 2026-12-30
+
+Export a calendar PDF with a character outside the supported font. Check the warning, switch languages without a second export and open the HTML sheet. Verify that a new selection, a failed request and a legacy host cannot leave stale advice on screen.
+
+Use synthetic report data. Check both file lists before copying, a missing warning list, and a privacy block after a successful prompt. A blocked response must leave no earlier prompt available to copy.
+
+Compare the Telegram connection check on a host without a one-time notice and on a device with both notice actions and a readable schedule. Follow the link without opening the notice panel. No notice data should be fetched until the panel opens. No message should be sent.
+
+## Release 0.2.52 — 2026-12-29
+
+[Tag and ZIP](https://github.com/open201miles/201miles-universal-gui/releases/tag/v0.2.52) from `9e12e32e08e25291be9df1e610394cc0989b536e` passed independent review in #316, 1,927 source tests and six distribution tests. The downloaded archive matched SHA-256 `f89fdbe13ebd138e65a96e957f15a660f1ec8caa5caaeb605bcd7a5e34fbb9a8` on Windows and macOS.
 
 On a paired local host, reserve a task in one tab and confirm that another tab cannot take it over or save an older edit. Renew, save, release, reload and repeat with an expired reservation. Test restored tabs and interrupted requests. Check the optional Ticket Master adapter in isolated sessions only. Keep the default credentials and networking unchanged.
 
