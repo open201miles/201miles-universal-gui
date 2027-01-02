@@ -26,13 +26,13 @@ export function describeChatProvider({selected, available, reason_code: reason, 
     if (offered) return 'No model selected. Choose one so chat, roles and agents can respond.';
     return backends.some(({reachable}) => reachable)
       ? 'No model is loaded on this computer. Download one in Ollama or LM Studio and search again.'
-      : 'Neither Ollama nor LM Studio is responding on the computer running mile201. Start one of them and search again.';
+      : 'Neither Ollama nor LM Studio is responding on the computer running mile201. You need one of them to get replies, but no cloud account. Install it from ollama.com or lmstudio.ai, download a model there and search again.';
   }
   if (!selected) {
     if (offered) return 'Noch kein Modell ausgewählt. Wähle eines aus, damit Chat, Rollen und Agenten antworten können.';
     return backends.some(({reachable}) => reachable)
       ? 'Auf diesem Rechner ist noch kein Modell geladen. Lade in Ollama oder LM Studio eines herunter und suche dann erneut.'
-      : 'Weder Ollama noch LM Studio antwortet auf dem Rechner, auf dem mile201 läuft. Starte eines der beiden Programme und suche dann erneut.';
+      : 'Weder Ollama noch LM Studio antwortet auf dem Rechner, auf dem mile201 läuft. Eines der beiden Programme brauchst du für Antworten, ein Cloud-Konto nicht. Installiere es von ollama.com oder lmstudio.ai, lade dort ein Modell und suche dann erneut.';
   }
   const name = chatProviderNames[selected.backend] + ' · ' + selected.model;
   if (english) {
