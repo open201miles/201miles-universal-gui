@@ -19,3 +19,6 @@ release/
 .npm-cache/
 reports/
 MARKETING-LOG.txt
+
+# Agent locks stay on the computer that set them.
+LOCK*.txt
