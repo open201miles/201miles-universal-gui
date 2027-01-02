@@ -463,7 +463,7 @@
     "src/components/Mile201Chat.astro": "de2f7e56307b45465e391c03b5f0e343b9792ab96f088db3d665712762d0e704",
     "src/components/WorkspaceNavigation.astro": "b2ed3edb426e456a27005cc7aff96d1f3794a59fd1c499f5134e98667dfb8aa7",
     "src/lib/ai-report.mjs": "df6b49a27a0bc506f85092d5414b9d73b65271b69004a3cc9d87032a6d46c09a",
-    "src/lib/chat-provider.mjs": "b57b161d3194ecc62935b8ca0d6d48dd6df6cc2a646332b21aa2037e558af805",
+    "src/lib/chat-provider.mjs": "2a5ddb9a7e118f44af1406138892376ed8494bd4298cfcbb341e40ebd94f9561",
     "src/lib/header-status.mjs": "8e77e2a07aab10e32032cb14b7e3b2d55885208a8d2a7073117a56f4d8b85950",
     "src/lib/workspace-copy.mjs": "a35e572a0c4786ad0a5b0b6f9945431f763e5c4ec31df4e3512fd30180ad35c4",
     "src/lib/workspace-navigation.mjs": "5a7c0d728c6418a1bf27314ab0658e532f3fae4325d31e45e082b5bf90ea2906",
@@ -548,7 +548,7 @@
     "tests/routine-export.browser.test.mjs": "f6ef078717ab8bef786aebbaded933aa3a407ffb85f8dbcc5385d4adf710ed22",
     "tests/personal-summaries.browser.test.mjs": "041a2bcaaee90279d847759df5ee9f00114ee35b9357b7799f6241e2344f890a",
     "tests/workspace-modules.test.mjs": "3a13ec2717c335c84fe505a676ad219ca64c913f893b373b45bdb741e8478538",
-    "docs/DESKTOP-APP.md": "35477544d253650c7d51896bd8d68c56c18cda81322239a8219dccc2967be238",
+    "docs/DESKTOP-APP.md": "8a64d65eb352e82455d93fe71a8859ce44d31c03e1f5a4bade5d7cc4a0c93a3a",
     "scripts/check-native-gui-pages.mjs": "4878fff9443775923699fd6d88657f4745ced36d14195552072409e73faf85a3",
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
@@ -14996,6 +14996,23 @@
           "path": "src-tauri/tauri.conf.json",
           "previous_sha256": "b1f5f33e2241b9757a078886eb712f1370f1bf0d2709c83542461a8c0bb824f2",
           "sha256": "8b9dc90ad12fdf584823244e1328e5cde56a6d7687301f37c388eb94624738e0"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "scope": "First start of the Windows package without a console",
+      "summary": "The packaged app opens signed in. The chat model settings name the two programs a new user has to install for replies.",
+      "files": [
+        {
+          "path": "docs/DESKTOP-APP.md",
+          "previous_sha256": "35477544d253650c7d51896bd8d68c56c18cda81322239a8219dccc2967be238",
+          "sha256": "8a64d65eb352e82455d93fe71a8859ce44d31c03e1f5a4bade5d7cc4a0c93a3a"
+        },
+        {
+          "path": "src/lib/chat-provider.mjs",
+          "previous_sha256": "b57b161d3194ecc62935b8ca0d6d48dd6df6cc2a646332b21aa2037e558af805",
+          "sha256": "2a5ddb9a7e118f44af1406138892376ed8494bd4298cfcbb341e40ebd94f9561"
         }
       ]
     }
