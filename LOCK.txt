@@ -1,0 +1,8 @@
+owner: claude-code@ASUS-GEI.c3bfad94:aopen201-c0ce000706b3f01b
+created: 2027-01-02T10:18:53Z
+host: ASUS-GEI
+fence: 1798885133866339
+expires_after: 24h
+mode: hard
+purpose: Store-Paket 1.0.0.0
+scope: project

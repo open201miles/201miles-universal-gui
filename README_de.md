@@ -59,7 +59,9 @@ Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss 
 
 ## Ein Webpaket vorbereiten
 
-Prüfe in **0.2.53** nach einem PDF-Download den Hinweis im Kalender. Meldet der Host Zeichen, die im PDF fehlen, öffne über **Blatt** die HTML-Ansicht. Wenn der Host Förderberichte anbietet, siehst du vor dem Kopieren der Anweisung, welche Dateien ausgelassen wurden und welche du prüfen solltest. Die Verbindungsprüfung unterscheidet eine einmalige Telegram-Meldung auf diesem Gerät vom allgemeinen Zugang. Beim Öffnen der **Zeitpläne** wird nichts versendet.
+In **0.2.54** öffnet das Windows-App-Paket die Startseite ohne Anmeldung, wenn die mitgelieferte Laufzeit das unterstützt. Kann der lokale Dienst nicht starten, nennt das App-Fenster den Grund. In den Einstellungen zum Chatmodell steht, dass du für Antworten Ollama oder LM Studio brauchst und woher du sie bekommst.
+
+Prüfe seit **0.2.53** nach einem PDF-Download den Hinweis im Kalender. Meldet der Host Zeichen, die im PDF fehlen, öffne über **Blatt** die HTML-Ansicht. Wenn der Host Förderberichte anbietet, siehst du vor dem Kopieren der Anweisung, welche Dateien ausgelassen wurden und welche du prüfen solltest. Die Verbindungsprüfung unterscheidet eine einmalige Telegram-Meldung auf diesem Gerät vom allgemeinen Zugang. Beim Öffnen der **Zeitpläne** wird nichts versendet.
 
 Seit **0.2.52** siehst du unter **Aufgaben** auf einem gekoppelten Gerät, ob eine Aufgabe reserviert ist. Reserviere sie vor der Bearbeitung. Brauchst du mehr Zeit, kannst du die Reservierung verlängern. Gib die Aufgabe wieder frei, wenn du aufhörst. Andere Sitzungen am selben lokalen Dienst sehen die Reservierung und können die Aufgabe nach der Freigabe oder dem Ablauf übernehmen. Getrennte Installationen teilen sich diese Reservierungen nicht. Den optionalen Ticket-Master-Adapter richtest du separat ein.
 
