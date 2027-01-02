@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "3195a586a60f0093638332d32e2056ed6f3bad7fc59119fe1eb189a44e012be8",
-    "RELEASE_GATE.md": "c87b7d2abe9627bf21b93af7445c22c768578879f42782f620fb7e9dbe1f5225",
+    "README.md": "b3c1fae6570d0537040639d8be3754b508cffce854e9be2960364b778e925e94",
+    "RELEASE_GATE.md": "1963c6ae598eaead8480b8ce0c7d08e9c3192a84e74f1bd1e074db1319608cd4",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "bd1184c46cfec3654099380f9047c7dbdd1463c6273ded0810c57e34ae21848b",
+    "README_de.md": "8f63125ebc34443a6e3a9d0eabf11338da6e6f36f88c98d7e6c9da8abd70da63",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -15024,17 +15024,17 @@
         {
           "path": "README.md",
           "previous_sha256": "fb472718afd2162e98128bf042c102cd314bd4008643911189d7408dfbd43b09",
-          "sha256": "3195a586a60f0093638332d32e2056ed6f3bad7fc59119fe1eb189a44e012be8"
+          "sha256": "b3c1fae6570d0537040639d8be3754b508cffce854e9be2960364b778e925e94"
         },
         {
           "path": "README_de.md",
           "previous_sha256": "dec21cb79a1ba000afb47ace7ea52f500c2c3a831716cf1947f23e3bde7ef5f2",
-          "sha256": "bd1184c46cfec3654099380f9047c7dbdd1463c6273ded0810c57e34ae21848b"
+          "sha256": "8f63125ebc34443a6e3a9d0eabf11338da6e6f36f88c98d7e6c9da8abd70da63"
         },
         {
           "path": "RELEASE_GATE.md",
           "previous_sha256": "b1efefcc3ef34dc49648ca8ee5a00eebdd9d703b12df8c7c2cea07965b01110d",
-          "sha256": "c87b7d2abe9627bf21b93af7445c22c768578879f42782f620fb7e9dbe1f5225"
+          "sha256": "1963c6ae598eaead8480b8ce0c7d08e9c3192a84e74f1bd1e074db1319608cd4"
         },
         {
           "path": "ellmos-module.v2.json",

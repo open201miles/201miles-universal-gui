@@ -59,7 +59,7 @@ Der lokale Entwicklungsserver startet mit `npm run dev`. Für Browsertests muss 
 
 ## Ein Webpaket vorbereiten
 
-In **0.2.54** öffnet das Windows-App-Paket die Startseite ohne Anmeldung, wenn die mitgelieferte Laufzeit das unterstützt. Kann der lokale Dienst nicht starten, nennt das App-Fenster den Grund. In den Einstellungen zum Chatmodell steht, dass du für Antworten Ollama oder LM Studio brauchst und woher du sie bekommst.
+In **0.2.54** öffnet das Windows-App-Paket die Startseite ohne Anmeldung, wenn die mitgelieferte Laufzeit das unterstützt. Kann der lokale Dienst nicht starten, nennt das App-Fenster den Grund, sofern die mitgelieferte Laufzeit ihn meldet. In den Einstellungen zum Chatmodell steht, dass du für Antworten Ollama oder LM Studio brauchst und woher du sie bekommst.
 
 Prüfe seit **0.2.53** nach einem PDF-Download den Hinweis im Kalender. Meldet der Host Zeichen, die im PDF fehlen, öffne über **Blatt** die HTML-Ansicht. Wenn der Host Förderberichte anbietet, siehst du vor dem Kopieren der Anweisung, welche Dateien ausgelassen wurden und welche du prüfen solltest. Die Verbindungsprüfung unterscheidet eine einmalige Telegram-Meldung auf diesem Gerät vom allgemeinen Zugang. Beim Öffnen der **Zeitpläne** wird nichts versendet.
 
