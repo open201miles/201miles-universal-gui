@@ -53,6 +53,12 @@ andere Antwort bricht den Start ab. Endet sie später von selbst, schließt die 
 das leere Fenster, zeigt die Startseite und meldet das. Die normale Companion-App bleibt unverändert
 und startet weiterhin keine Dienste.
 
+Das App-Fenster ist beim Start schon angemeldet. Die Laufzeit meldet es als eigenes
+Gerät an und übergibt den Zugang mit der Bereitschaftsmeldung auf der privaten Pipe.
+Die App trägt ihn einmal je Fenster ein, nur für die gemeldete Adresse und nur in der
+obersten Seite. Wer sich in mile201 abmeldet, bleibt bis zum nächsten Start abgemeldet.
+
+Der Einmalcode ist für weitere Browser oder falls die Anmeldung beim Start scheitert.
 `Verbindung → Gerät mit Einmalcode verbinden …` öffnet ein eigenes Konsolenfenster.
 Nach einer Rückfrage zeigt es den Einmalcode, der dann auf der Anmeldeseite von
 mile201 eingegeben wird. Die App schickt der Laufzeit dafür nur ein Zeichen über
