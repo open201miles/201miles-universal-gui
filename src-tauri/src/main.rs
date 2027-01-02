@@ -189,7 +189,7 @@ async fn attach(
     state.backend_displayed.store(false, Ordering::Release);
     let target = target_url(&request)?;
     let contract = observe_contract(&target).await?;
-    open_backend_window(&app, &window, &state, epoch, target, contract, false)
+    open_backend_window(&app, &window, &state, epoch, target, contract, None)
 }
 
 #[tauri::command]
@@ -228,7 +228,7 @@ async fn start_packaged_runtime(
         move || packaged_runtime_ended(&ended_app, epoch))?;
     let result = async {
         let waiting_app = app.clone();
-        let target = tauri::async_runtime::spawn_blocking(move || {
+        let (target, device_token) = tauri::async_runtime::spawn_blocking(move || {
             packaged_runtime::wait_until_ready(receiver, packaged_runtime::START_TIMEOUT, || {
                 waiting_app.state::<DesktopState>().connection_epoch.load(Ordering::Acquire) == epoch
             })
@@ -240,7 +240,9 @@ async fn start_packaged_runtime(
         if !packaged_contract(contract) {
             return Err("Die mitgelieferte Laufzeit lieferte keinen bestätigten GUI-Vertrag.".into());
         }
-        open_backend_window(&app, &window, &state, epoch, target, contract, true)
+        let sign_in = device_token.map_or_else(String::new, |token|
+            packaged_runtime::sign_in_script(&target.origin().ascii_serialization(), &token));
+        open_backend_window(&app, &window, &state, epoch, target, contract, Some(sign_in))
     }.await;
     if result.is_err() {
         state.packaged_runtime.stop(Some(epoch));
@@ -255,14 +257,16 @@ fn open_backend_window(
     epoch: u64,
     target: Url,
     contract: &'static str,
-    backend_started: bool,
+    packaged_script: Option<String>,
 ) -> Result<AttachReceipt, String> {
     if state.connection_epoch.load(Ordering::Acquire) != epoch {
         return Err("Der Verbindungsaufbau wurde abgebrochen.".into());
     }
     let origin = target.origin().ascii_serialization();
     let allowed_origin = origin.clone();
+    let backend_started = packaged_script.is_some();
     let backend = WebviewWindowBuilder::new(app, BACKEND, WebviewUrl::External(target.clone()))
+        .initialization_script(packaged_script.unwrap_or_default())
         .title("mile201")
         .visible(false)
         .inner_size(1280.0, 840.0)

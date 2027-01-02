@@ -16,9 +16,26 @@ struct Ready {
     schema: String,
     status: String,
     origin: String,
+    #[serde(default)]
+    device_token: Option<String>,
 }
 
-fn read_ready(reader: &mut impl BufRead) -> Result<Url, String> {
+/// The runtime's address and, when it could sign this app in, the token for the app's own window.
+pub type Opened = (Url, Option<String>);
+
+fn is_device_token(token: &str) -> bool {
+    token.strip_prefix("m201d_").is_some_and(|secret| secret.len() == 43
+        && secret.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_'))
+}
+
+/// Signs the window in before its page loads. Only once per window, so signing out in the page lasts until the next
+/// start. WebView2 also runs such a script in frames and at other addresses, so the script checks both itself.
+pub fn sign_in_script(origin: &str, token: &str) -> String {
+    format!("if (window === window.top && location.origin === '{origin}' && !sessionStorage.getItem('mile201_signed_in')) {{ \
+        localStorage.setItem('bach_device_token', '{token}'); sessionStorage.setItem('mile201_signed_in', '1'); }}")
+}
+
+fn read_ready(reader: &mut impl BufRead) -> Result<Opened, String> {
     let invalid = || "Die mitgelieferte Laufzeit hat keinen gültigen Bereitschaftsbeleg geliefert.".to_string();
     let mut line = Vec::new();
     reader.take(READY_LIMIT + 1).read_until(b'\n', &mut line)
@@ -27,7 +44,9 @@ fn read_ready(reader: &mut impl BufRead) -> Result<Url, String> {
         return Err(invalid());
     }
     let ready: Ready = serde_json::from_slice(&line).map_err(|_| invalid())?;
-    if ready.schema != READY_SCHEMA || ready.status != "ready" {
+    if ready.schema != READY_SCHEMA || ready.status != "ready"
+        || ready.device_token.as_deref().is_some_and(|token| !is_device_token(token))
+    {
         return Err(invalid());
     }
     let url = Url::parse(&ready.origin).map_err(|_| invalid())?;
@@ -38,11 +57,11 @@ fn read_ready(reader: &mut impl BufRead) -> Result<Url, String> {
     {
         return Err("Die mitgelieferte Laufzeit hat keine gültige lokale HTTP-Adresse gemeldet.".into());
     }
-    Ok(url)
+    Ok((url, ready.device_token))
 }
 
 /// Report the first line, then follow the output to its end: that is when the runtime has stopped.
-fn follow(mut reader: impl BufRead, sender: SyncSender<Result<Url, String>>, ended: impl FnOnce()) {
+fn follow(mut reader: impl BufRead, sender: SyncSender<Result<Opened, String>>, ended: impl FnOnce()) {
     let ready = read_ready(&mut reader);
     let started = ready.is_ok();
     let _ = sender.send(ready);
@@ -54,10 +73,10 @@ fn follow(mut reader: impl BufRead, sender: SyncSender<Result<Url, String>>, end
 }
 
 pub fn wait_until_ready(
-    receiver: Receiver<Result<Url, String>>,
+    receiver: Receiver<Result<Opened, String>>,
     timeout: Duration,
     still_current: impl Fn() -> bool,
-) -> Result<Url, String> {
+) -> Result<Opened, String> {
     let deadline = Instant::now() + timeout;
     loop {
         if !still_current() {
@@ -199,7 +218,7 @@ mod windows_runtime {
             epoch: u64,
             still_current: impl FnOnce() -> bool,
             ended: impl FnOnce() + Send + 'static,
-        ) -> Result<Receiver<Result<Url, String>>, String> {
+        ) -> Result<Receiver<Result<Opened, String>>, String> {
             let (resources, python, backend) = resources()?;
             let system_root = system_root()?;
             let workspace = package_data(local_data)?.join("mile201");
@@ -218,6 +237,8 @@ mod windows_runtime {
                 .current_dir(resources)
                 .env_clear().env("SystemRoot", &system_root).env("WINDIR", &system_root)
                 .env("PATH", system_root.join("System32"))
+                // This app understands "device_token" in the readiness message. An older runtime ignores the variable.
+                .env("MILE201_DESKTOP_SIGN_IN", "1")
                 .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null())
                 .creation_flags(CREATE_NO_WINDOW);
             let mut child = command.spawn()
@@ -335,8 +356,8 @@ mod tests {
 
     #[test]
     fn ready_only_accepts_the_exact_http_loopback_origin() {
-        let target = read_ready(&mut Cursor::new(record("http://127.0.0.1:49153"))).unwrap();
-        assert_eq!(target.port(), Some(49153));
+        let (target, token) = read_ready(&mut Cursor::new(record("http://127.0.0.1:49153"))).unwrap();
+        assert_eq!((target.port(), token), (Some(49153), None));
         for origin in [
             "http://127.0.0.1", "http://127.0.0.1:0", "http://127.0.0.1:80", "http://127.0.0.1:65536",
             "http://127.0.0.1:049153", "http://127.0.0.1:49153/", "http://127.0.0.1:49153#x",
@@ -344,6 +365,22 @@ mod tests {
             "http://2130706433:49153", "http://[::1]:49153", "https://127.0.0.1:49153", "http://192.0.2.1:49153",
         ] {
             assert!(read_ready(&mut Cursor::new(record(origin))).is_err(), "accepted {origin}");
+        }
+    }
+
+    #[test]
+    fn only_a_well_formed_device_token_signs_the_own_window_in() {
+        let ready = |token: &str| read_ready(&mut Cursor::new(format!(
+            "{{\"schema\":\"{READY_SCHEMA}\",\"status\":\"ready\",\"origin\":\"http://127.0.0.1:49153\",\"device_token\":\"{token}\"}}\n")));
+        let token = format!("m201d_{}", &"aB3_-".repeat(9)[..43]);
+        assert_eq!(ready(&token).unwrap().1.as_deref(), Some(token.as_str()));
+        for bad in ["", "m201d_", &token[1..], &token[..48], &format!("{token}a"), &token.replace('B', "'"), &token.replace('B', "ä")] {
+            assert!(ready(bad).is_err(), "accepted {bad}");
+        }
+        let script = sign_in_script("http://127.0.0.1:49153", &token);
+        for part in ["window === window.top", "location.origin === 'http://127.0.0.1:49153'", "!sessionStorage.getItem(",
+                     &format!("localStorage.setItem('bach_device_token', '{token}')")] {
+            assert!(script.contains(part), "missing {part}");
         }
     }
 
@@ -407,7 +444,7 @@ mod tests {
         assert!(wait_until_ready(receiver, Duration::from_millis(5), || true)
             .unwrap_err().contains("Startzeitlimit"));
         let (sender, receiver) = mpsc::channel();
-        sender.send(Ok(Url::parse("http://127.0.0.1:49153").unwrap())).unwrap();
+        sender.send(Ok((Url::parse("http://127.0.0.1:49153").unwrap(), None))).unwrap();
         assert!(wait_until_ready(receiver, START_TIMEOUT, || false)
             .unwrap_err().contains("abgebrochen"));
         let (sender, receiver) = mpsc::channel();
