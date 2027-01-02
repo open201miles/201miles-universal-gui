@@ -1,6 +1,14 @@
 # Release gate: ellmos-system-gui
 
-## Release preparation 0.2.53 — 2026-12-30
+## Release preparation 0.2.54 — 2027-01-02
+
+Open the Windows package for the first time and a second time. The start page must appear without a code in both cases. Sign out in the page and confirm that it stays signed out until the next start. Let another program hold the port of the last start. The app must still open. Then make a start fail, for example with an empty `.git` folder in the workspace, and check that the app window names the reason. Repeat with a runtime that sends no reason. The window must ask the user to try again.
+
+Without Ollama or LM Studio, open the chat model settings in German and English. They must say what is missing and where to get it. Arabic shows the English text until it is translated.
+
+## Release 0.2.53 — 2026-12-30
+
+[Tag and ZIP](https://github.com/open201miles/201miles-universal-gui/releases/tag/v0.2.53) from `242a71e38eea435c66b77d8fc1415e7142e897d9` passed 1,952 source tests and six distribution tests. The archive has SHA-256 `ec8ada0bc9d886a13e4bf6ec1ac1e0ef1c1ced95c15bd9c0f665e14c8177364e`.
 
 Export a calendar PDF with a character outside the supported font. Check the warning, switch languages without a second export and open the HTML sheet. Verify that a new selection, a failed request and a legacy host cannot leave stale advice on screen.
 

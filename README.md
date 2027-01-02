@@ -64,7 +64,9 @@ Stage 2, not built yet: an LLM review of the report and screenshots against a fi
 
 ## Release
 
-In **0.2.53**, check the calendar after downloading a PDF. If your host reports characters that the PDF cannot display, use **Sheet** to open the HTML version. On hosts that provide report prompts, review skipped files and files that need attention before copying. The Telegram connection check distinguishes a one-time notice on this device from general access. Opening **Schedules** does not send a message.
+In **0.2.54**, the Windows app package opens on the start page without a sign-in when its bundled runtime supports this. If the local service cannot start, the app window shows the reason if the bundled runtime reports one. The chat model settings name the two programs that can answer, Ollama and LM Studio, and where to get them.
+
+On **0.2.53** and later, check the calendar after downloading a PDF. If your host reports characters that the PDF cannot display, use **Sheet** to open the HTML version. On hosts that provide report prompts, review skipped files and files that need attention before copying. The Telegram connection check distinguishes a one-time notice on this device from general access. Opening **Schedules** does not send a message.
 
 On **0.2.52** and later, open **Tasks** on a paired mile201 device to see whether a task is reserved. Reserve it before editing, extend the reservation if you need more time, or release it when you leave. Another session using the same local service can see the reservation and must wait for release or expiry. Separate installations do not share these reservations. The optional Ticket Master adapter needs its own configuration.
 

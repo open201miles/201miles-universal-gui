@@ -7,8 +7,8 @@
   "files_sha256": {
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6",
     ".github/workflows/tests.yml": "f62dcc1546b1ed166acba3ea774b76eec989375f84dea3424130675c7b0e7a6e",
-    "README.md": "fb472718afd2162e98128bf042c102cd314bd4008643911189d7408dfbd43b09",
-    "RELEASE_GATE.md": "b1efefcc3ef34dc49648ca8ee5a00eebdd9d703b12df8c7c2cea07965b01110d",
+    "README.md": "b3c1fae6570d0537040639d8be3754b508cffce854e9be2960364b778e925e94",
+    "RELEASE_GATE.md": "1963c6ae598eaead8480b8ce0c7d08e9c3192a84e74f1bd1e074db1319608cd4",
     "SECURITY.md": "3195f683cd4ff1270673e50b40999a430b6c9cca6044815b2db3101e89617a63",
     "assets/readme-bridge-banner.png": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "astro.config.mjs": "89ab453b48228d1bfc9027586060a119040bff5cb534ec9bde8c7293d294afd2",
@@ -20,9 +20,9 @@
     "docs/blueprint-revisions.md": "649fdfe61ef5a0a31e6aba1652703b056da14b8ed238ea1fe71e49a0536e15a7",
     "docs/model-residency-access.md": "b106d1177e1c160761585046ea4c76aff6968d41922d7b0c6498f25eaab7f40d",
     "docs/task-hindrances.md": "439269b9c092ea104382768bac9f74908e2ae197b46c15e838e35da22b448309",
-    "ellmos-module.v2.json": "57312b826d155726a0f9748761336ea716d296e4e5df645420eb104b6ee50d12",
-    "package-lock.json": "f02b760b1e6a320218f0542a299204a1c785264b64e037adef49cd42bbed90c5",
-    "package.json": "7646c5f66aa20714b81b52e5490468dfc65ba98cafbb71194d1415d13a0bf09c",
+    "ellmos-module.v2.json": "15db58a3b8f58bb608bcbc6127c99355f8ae0db067031bf83c3c50daa032c9c6",
+    "package-lock.json": "2a75c3cd1724bfc16e98f77e92b57c744030806d7cacc8dbb6921ca8513a9ddb",
+    "package.json": "6fbe3cfa0111aa343803bb0feeb57b8db11e892836b1acb8607b4e1c08203a7b",
     "public/device-fetch.js": "85a054e5331d8b4f1ac7c7ff1fe323e6a8f87eeb1add900af3fc70108969c3fb",
     "public/page-reads.v1.json": "0848d2fbbd08bfa4db354d6f4221356452b93bf138c848b268a7323dd1d2fde2",
     "scripts/generate-agent-avatar-thumbnails.mjs": "af2ad22825a81520c8c17de0bca02cb62e03dcdcaac9d8b8223d122d59a71ea8",
@@ -509,9 +509,9 @@
     "tests/fixtures/workspace-browser.mjs": "be09e2810c6ef2ed691f97cc35cff052d6fb2cc6cf1133157afc347ceb55578c",
     "tests/hover-stable.test.mjs": "fb75249a4d5efeea95d578cc4d89d89358ef13d2842d6bde84b786598ed4839a",
     "tests/history-mile201.browser.test.mjs": "2c88afba64fee87495f650df12deca586b90316cdf009c5dbb4f9f9096d93698",
-    "src-tauri/Cargo.lock": "b834a313d64163c311a75c5d94a126b5f389ea72cc6a380bff1dab40d003391b",
-    "src-tauri/Cargo.toml": "cb8f3bc3a549d30bf5cebd11988c5a805cfc99e588f7feac70eaa7baf04dc723",
-    "src-tauri/tauri.conf.json": "8b9dc90ad12fdf584823244e1328e5cde56a6d7687301f37c388eb94624738e0",
+    "src-tauri/Cargo.lock": "4bbfbeaa0638c0174e3b820ee9097c568fbe8f8afa061f28a9b7ff9b69d7a167",
+    "src-tauri/Cargo.toml": "abaf72d4c21bbd4a89d282c892c1f8789622354ecf783ad07a170a1e911b4275",
+    "src-tauri/tauri.conf.json": "4f1b571a34e4379049eeeeed485cee184c37c48fdd1419af617ff31125a2c570",
     "tests/life-calendar-status.test.mjs": "8cb67e1e9c26c4c4f05c0a3546792a27d6f71008bcf44ff46e41292026b85fe9",
     "src/components/PlainGovernance.astro": "f28293055a34b9a3a3e527f03248d1f8ae4307590982b2e532dea144e0e95277",
     "src/lib/catalog-views-ui.mjs": "bb8eec5b027fff3696b054a97aac8542a5aca51faf16a306611cc841cce8845c",
@@ -553,7 +553,7 @@
     "scripts/check-windows-installer.ps1": "f4eb1409efbdabe3f8c6297c0ce3909f868b197fd854fde81620a9c3b9d96a17",
     "tests/desktop-workspace-contract.test.mjs": "2cfd24af677b1bb65592be61536611c5abaea5d4c2a90eea8942c921d9eec052",
     "tests/windows-restore.test.mjs": "ceabc4ccd2256e0980e7db645fd8b0d69b5db260371640cb0f9a4f19da346bc1",
-    "README_de.md": "dec21cb79a1ba000afb47ace7ea52f500c2c3a831716cf1947f23e3bde7ef5f2",
+    "README_de.md": "8f63125ebc34443a6e3a9d0eabf11338da6e6f36f88c98d7e6c9da8abd70da63",
     "src/lib/role-assignment.mjs": "1ea18e124cd8b10497b2d73bb6d6fe369207fea18ab9ce47fd285f4a65c3f3ca",
     "src/styles/mile201-chat.css": "f1253d3d44dd0ad7aa5b6f249aeb184b75f17c208ab7113500fb7c2e6b5e281c",
     "tests/backup-status.test.mjs": "1c5b7f5eb55ea51576d720d906e12464062c0b57cb4d0712e324b9e62b900ffa",
@@ -15015,6 +15015,58 @@
           "sha256": "2a5ddb9a7e118f44af1406138892376ed8494bd4298cfcbb341e40ebd94f9561"
         }
       ]
+    },
+    {
+      "date": "2027-01-02",
+      "scope": "Prepare GUI and desktop version 0.2.54",
+      "summary": "Align the web and native versions. Document the Windows package that opens signed in and names the reason when it cannot start. Record the published 0.2.53 archive.",
+      "files": [
+        {
+          "path": "README.md",
+          "previous_sha256": "fb472718afd2162e98128bf042c102cd314bd4008643911189d7408dfbd43b09",
+          "sha256": "b3c1fae6570d0537040639d8be3754b508cffce854e9be2960364b778e925e94"
+        },
+        {
+          "path": "README_de.md",
+          "previous_sha256": "dec21cb79a1ba000afb47ace7ea52f500c2c3a831716cf1947f23e3bde7ef5f2",
+          "sha256": "8f63125ebc34443a6e3a9d0eabf11338da6e6f36f88c98d7e6c9da8abd70da63"
+        },
+        {
+          "path": "RELEASE_GATE.md",
+          "previous_sha256": "b1efefcc3ef34dc49648ca8ee5a00eebdd9d703b12df8c7c2cea07965b01110d",
+          "sha256": "1963c6ae598eaead8480b8ce0c7d08e9c3192a84e74f1bd1e074db1319608cd4"
+        },
+        {
+          "path": "ellmos-module.v2.json",
+          "previous_sha256": "57312b826d155726a0f9748761336ea716d296e4e5df645420eb104b6ee50d12",
+          "sha256": "15db58a3b8f58bb608bcbc6127c99355f8ae0db067031bf83c3c50daa032c9c6"
+        },
+        {
+          "path": "package-lock.json",
+          "previous_sha256": "f02b760b1e6a320218f0542a299204a1c785264b64e037adef49cd42bbed90c5",
+          "sha256": "2a75c3cd1724bfc16e98f77e92b57c744030806d7cacc8dbb6921ca8513a9ddb"
+        },
+        {
+          "path": "package.json",
+          "previous_sha256": "7646c5f66aa20714b81b52e5490468dfc65ba98cafbb71194d1415d13a0bf09c",
+          "sha256": "6fbe3cfa0111aa343803bb0feeb57b8db11e892836b1acb8607b4e1c08203a7b"
+        },
+        {
+          "path": "src-tauri/Cargo.lock",
+          "previous_sha256": "b834a313d64163c311a75c5d94a126b5f389ea72cc6a380bff1dab40d003391b",
+          "sha256": "4bbfbeaa0638c0174e3b820ee9097c568fbe8f8afa061f28a9b7ff9b69d7a167"
+        },
+        {
+          "path": "src-tauri/Cargo.toml",
+          "previous_sha256": "cb8f3bc3a549d30bf5cebd11988c5a805cfc99e588f7feac70eaa7baf04dc723",
+          "sha256": "abaf72d4c21bbd4a89d282c892c1f8789622354ecf783ad07a170a1e911b4275"
+        },
+        {
+          "path": "src-tauri/tauri.conf.json",
+          "previous_sha256": "8b9dc90ad12fdf584823244e1328e5cde56a6d7687301f37c388eb94624738e0",
+          "sha256": "4f1b571a34e4379049eeeeed485cee184c37c48fdd1419af617ff31125a2c570"
+        }
+      ]
     }
   ],
   "readme_banner": {
@@ -15025,7 +15077,7 @@
     "sha256": "a0e025755e99704c742274628019f25750f538c62dc78b7d50eac36a0200c977",
     "added_on": "2026-10-11"
   },
-  "version": "0.2.53",
+  "version": "0.2.54",
   "modifications": [
     {
       "date": "2026-11-24",

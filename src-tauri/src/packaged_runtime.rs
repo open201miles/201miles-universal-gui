@@ -15,9 +15,13 @@ pub const START_TIMEOUT: Duration = Duration::from_secs(300);
 struct Ready {
     schema: String,
     status: String,
+    #[serde(default)]
     origin: String,
     #[serde(default)]
     device_token: Option<String>,
+    /// Why the runtime could not start, in words for the person using the app.
+    #[serde(default)]
+    reason: Option<String>,
 }
 
 /// The runtime's address and, when it could sign this app in, the token for the app's own window.
@@ -40,10 +44,16 @@ fn read_ready(reader: &mut impl BufRead) -> Result<Opened, String> {
     let mut line = Vec::new();
     reader.take(READY_LIMIT + 1).read_until(b'\n', &mut line)
         .map_err(|_| "Die Bereitschaftsmeldung konnte nicht gelesen werden.".to_string())?;
+    if line.is_empty() {
+        return Err("mile201 konnte nicht gestartet werden. Versuche es noch einmal.".into());
+    }
     if line.len() as u64 > READY_LIMIT || !line.ends_with(b"\n") {
         return Err(invalid());
     }
     let ready: Ready = serde_json::from_slice(&line).map_err(|_| invalid())?;
+    if ready.schema == READY_SCHEMA && ready.status == "failed" {
+        return Err(ready.reason.filter(|reason| !reason.is_empty()).unwrap_or_else(invalid));
+    }
     if ready.schema != READY_SCHEMA || ready.status != "ready"
         || ready.device_token.as_deref().is_some_and(|token| !is_device_token(token))
     {
@@ -382,6 +392,15 @@ mod tests {
                      &format!("localStorage.setItem('bach_device_token', '{token}')")] {
             assert!(script.contains(part), "missing {part}");
         }
+    }
+
+    #[test]
+    fn a_runtime_that_cannot_start_tells_the_user_why() {
+        let failed = |rest: &str| read_ready(&mut Cursor::new(format!(
+            "{{\"schema\":\"{READY_SCHEMA}\",\"status\":\"failed\"{rest}}}\r\n"))).unwrap_err();
+        assert_eq!(failed(r#","reason":"Ein anderes Programm l\u00e4uft.""#), "Ein anderes Programm läuft.");
+        assert!(failed("").contains("Bereitschaftsbeleg"));
+        assert!(read_ready(&mut Cursor::new(b"")).unwrap_err().contains("noch einmal"));
     }
 
     #[test]
